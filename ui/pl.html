@@ -154,21 +154,105 @@
     .suivi-compteur button { width: 44px; height: 44px; font-size: 22px; font-weight: 700; border-radius: 10px; }
     .suivi-info { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--texte-2); margin-top: 4px; }
     .suivi-info .alerte { color: var(--erreur); font-weight: 600; }
+
+    /* --- v0.38 : carnet PL retravaillé --- */
+    .session-tete { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .session-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session-nom span { color: var(--texte-2); font-size: 12px; }
+    button.mini { padding: 3px 8px; font-size: 12.5px; }
+    button.confirme { border-color: var(--erreur) !important; color: var(--erreur); }
+    button.lien { background: none; border: none; color: var(--accent); padding: 0 2px; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline dotted; }
+    button.lien.alerte { color: var(--erreur); font-weight: 600; }
+    .groupe-ligne { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--texte-2); margin-top: 10px; }
+    .ajout { background: var(--carte); border: 1px dashed var(--bord); border-radius: 8px; padding: 7px; }
+    .client .nom { cursor: pointer; }
+    .note { font-size: 11.5px; color: var(--texte-2); font-style: italic; margin-top: 3px; white-space: pre-wrap; }
+    .gris { color: var(--texte-2); }
+    .edition { background: var(--carte); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px 10px; margin-bottom: 8px; }
+    .edition-titre { font-weight: 600; color: var(--accent); }
+    .edition .champ { margin-top: 6px; }
+    .edition .case { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--texte-2); margin-top: 8px; }
+    .edition .case input { accent-color: var(--accent); }
+    .edition-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .edition-actions .principal { flex: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .chip { background: var(--carte-2); color: var(--texte-2); border: 1px solid var(--bord); border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .chip.on { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); font-weight: 600; }
+    input.chip-libre { flex: 1; min-width: 90px; width: auto; padding: 3px 8px; font-size: 12px; }
+    .suivi-sous { font-size: 12px; color: var(--texte-2); margin-top: 2px; }
+    .suivi-carte.cible { border-color: var(--accent); }
+    .cible-info { text-align: center; font-size: 11px; color: var(--accent); margin-top: -2px; }
+    .combats-ligne .espace { flex: 1; }
+
+    /* --- Agencement liste + fiche + barre du bas --- */
+    header { flex-wrap: nowrap; }
+    .onglet { white-space: nowrap; padding: 3px 7px; }
+    header input[type="range"] { width: 44px; }
+    #barre-bas { display: flex; gap: 6px; padding: 8px; background: var(--carte); border-top: 1px solid var(--bord); }
+    #barre-bas[hidden] { display: none; }
+    #barre-bas .geant { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 10px; gap: 1px; }
+    #barre-bas .g-titre { font-size: 16px; font-weight: 700; }
+    #barre-bas .g-sous { font-size: 11.5px; font-weight: 500; opacity: .8; }
+    button.carre { width: 46px; font-size: 18px; padding: 0; }
+    #cadre.avec-barre #message { bottom: 78px; }
+    .bandeau { background: var(--carte); border: 1px solid var(--bord); border-radius: 9px; padding: 7px 9px; margin-bottom: 10px; }
+    .bandeau-l1 { display: flex; align-items: center; gap: 8px; }
+    .bandeau-l1 b { font-size: 14px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bandeau-l1 .gris { flex: 1; font-size: 12px; }
+    .bandeau-l2 { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; margin-top: 3px; }
+    .ok-t { color: var(--ok); }
+    .du-t { color: var(--accent); }
+    .liste-titre { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-2); margin: 4px 2px 5px; }
+    .liste-sel { text-transform: none; letter-spacing: 0; }
+    .liste { border: 1px solid var(--bord); border-radius: 9px; overflow: hidden; background: var(--carte); }
+    .ligne-bloc + .ligne-bloc, .liste > .ajout-ligne { border-top: 1px solid var(--bord); }
+    .ligne { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 9px 10px; cursor: pointer; }
+    .ligne:hover { background: var(--carte-2); }
+    .ligne-bloc.ouvert > .ligne { background: var(--carte-2); }
+    .ligne input[type="checkbox"], .ligne input[type="radio"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex: none; margin: 0; }
+    .ligne.absent .l-nom { color: var(--texte-2); }
+    .ligne.fini { opacity: .7; }
+    .ligne.cible { box-shadow: inset 3px 0 0 var(--accent); }
+    .l-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 13.5px; }
+    .l-sous { font-weight: 400; color: var(--texte-2); font-size: 12px; }
+    .l-prog { font-variant-numeric: tabular-nums; font-size: 13px; }
+    .l-argent { font-size: 12px; min-width: 52px; text-align: right; }
+    .l-fleche { color: var(--texte-2); width: 10px; }
+    .mini-jauge { position: absolute; left: 9px; right: 9px; bottom: 4px; height: 3px; background: var(--carte-2); border-radius: 2px; overflow: hidden; }
+    .mini-jauge div { height: 100%; background: var(--accent); }
+    .ligne.fini .mini-jauge div, .mini-jauge.ok div { background: var(--ok); }
+    .fiche { padding: 4px 10px 10px 34px; background: var(--carte-2); }
+    .fiche .edition { margin: 4px 0 0 -24px; }
+    .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 7px; font-size: 12px; }
+    .rangee .etiq { color: var(--texte-2); min-width: 72px; }
+    .rangee.actions { margin-top: 10px; }
+    .rangee button.pastille { padding: 3px 8px; font-size: 12.5px; min-width: 0; }
+    input.champ-court { width: 90px; flex: none; padding: 4px 7px; }
+    .ajout-ligne { display: flex; align-items: center; gap: 6px; padding: 7px 8px; cursor: default; }
+    .ajout-ligne:hover { background: none; }
+    .ajout-ligne #ajout-nom { flex: 1; min-width: 0; }
+    .ajout-ligne .nb-combats { width: 48px; flex: none; padding: 6px 4px; text-align: center; }
+    .payeur { display: flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--texte-2); cursor: pointer; }
+    .payeur input { accent-color: var(--accent); margin: 0; }
+    .pied-discret { margin-top: 18px; text-align: center; }
+    button.replier { width: 100%; margin-top: 14px; background: none; border: none; color: var(--texte-2); text-align: left; padding: 4px 2px; font: inherit; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
+    button.replier:hover { color: var(--accent); }
   </style>
 </head>
 <body>
 <div id="cadre">
   <header data-tauri-drag-region>
     <span class="titre" data-tauri-drag-region>PL</span>
-    <button class="onglet actif" data-onglet="combats">Combats</button>
-    <button class="onglet" data-onglet="suivi">Suivi</button>
-    <button class="onglet" data-onglet="calcul">Calculatrice</button>
+    <button class="onglet actif" data-onglet="combats" title="Tu fais passer des combats à des clients">Je PL</button>
+    <button class="onglet" data-onglet="suivi" title="Quelqu'un te fait passer des combats">On me PL</button>
+    <button class="onglet" data-onglet="calcul">Calcul</button>
     <button class="onglet" data-onglet="historique">Historique</button>
     <span class="espace" data-tauri-drag-region></span>
     <input type="range" id="opacite" min="20" max="100" step="5" title="Opacité">
     <button class="petit" id="fermer" title="Cacher le carnet (rien n'est perdu)">✕</button>
   </header>
   <main id="contenu"></main>
+  <footer id="barre-bas" hidden></footer>
   <div id="message"></div>
   <div class="poignee-taille" id="taille" title="Agrandir / réduire"></div>
 </div>
@@ -268,15 +352,105 @@
     return b;
   }
 
-  // ---------- Onglet Combats ----------
+  // ---------- Outils communs : formulaire de modification, confirmation ----------
+  // champs : [{ cle, label, type: "texte" | "entier" | "kamas", valeur, aide }]
+  // enregistrer(valeurs) renvoie un message d'erreur, ou rien si c'est bon.
+  function formulaire(titre, champs, enregistrer, extra, quandAnnule) {
+    const bloc = el("div", "edition");
+    if (titre) bloc.append(el("div", "edition-titre", titre));
+    const entrees = {};
+    for (const c of champs) {
+      const l = el("label", "champ", c.label);
+      const i = el("input");
+      i.type = c.type === "entier" ? "number" : "text";
+      if (c.type === "entier") i.min = "0";
+      i.value = c.valeur === undefined || c.valeur === null ? "" : c.valeur;
+      if (c.aide) i.placeholder = c.aide;
+      i.dataset.cle = c.cle;
+      entrees[c.cle] = i;
+      bloc.append(l, i);
+    }
+    if (extra) bloc.append(extra);
+    const actions = el("div", "edition-actions");
+    const ok = bouton("Enregistrer", "principal", async () => {
+      const v = {};
+      for (const c of champs) {
+        const brut = entrees[c.cle].value.trim();
+        if (c.type === "entier") v[c.cle] = brut === "" ? NaN : parseInt(brut, 10);
+        else if (c.type === "kamas") v[c.cle] = brut === "" ? 0 : lireKamas(brut);
+        else v[c.cle] = brut;
+      }
+      const erreur = await enregistrer(v);
+      if (erreur) message(erreur, "erreur");
+    });
+    const non = bouton("Annuler", "", () => { if (quandAnnule) quandAnnule(); afficher(); });
+    actions.append(ok, non);
+    bloc.append(actions);
+    bloc.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); ok.click(); }
+      if (e.key === "Escape") { e.preventDefault(); if (quandAnnule) quandAnnule(); afficher(); }
+    });
+    setTimeout(() => { const p = bloc.querySelector("input"); if (p) { p.focus(); p.select && p.select(); } }, 0);
+    return bloc;
+  }
+
+  // Bouton à deux clics (supprimer, terminer…).
+  function boutonSur(texte, texteConfirme, classe, action, titre) {
+    const b = bouton(texte, classe, async () => {
+      if (b.dataset.confirme !== "1") {
+        b.dataset.confirme = "1";
+        b.textContent = texteConfirme;
+        b.classList.add("confirme");
+        setTimeout(() => { if (b.isConnected) { b.dataset.confirme = ""; b.textContent = texte; b.classList.remove("confirme"); } }, 3000);
+        return;
+      }
+      await action();
+    }, titre);
+    return b;
+  }
+
+  const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+
+  // ---------- Agencement commun : liste compacte + fiche dépliée + barre du bas ----------
+  // Une ligne par personne. Un clic sur la ligne déplie sa fiche (une seule à la fois).
+  const deplie = { combats: null, suivi: null };
+  function basculerFiche(id) {
+    deplie[onglet] = deplie[onglet] === id ? null : id;
+    afficher();
+  }
+  function barreDuBas(principalBtn, petits) {
+    const pied = $("barre-bas");
+    pied.replaceChildren();
+    if (!principalBtn) { pied.hidden = true; return; }
+    pied.hidden = false;
+    pied.append(principalBtn, ...(petits || []));
+  }
+  function boutonAnnuler() {
+    const ann = bouton("↶", "carre", annuler, "Annuler la dernière action (Ctrl+Z)");
+    ann.disabled = annulations.length === 0;
+    return ann;
+  }
+  function grosBouton(titre, sousTitre, action, actif, infobulle) {
+    const b = bouton("", "principal geant", action, infobulle);
+    b.append(el("span", "g-titre", titre));
+    if (sousTitre) b.append(el("span", "g-sous", sousTitre));
+    b.disabled = !actif;
+    return b;
+  }
+
+  // ---------- Onglet « Je PL » (je vends des combats) ----------
   function vueNouvelleSession(zone) {
-    zone.append(el("h2", "", "Nouveau PL"), el("p", "aide", "Donne un nom (facultatif) et ton prix par combat. Tu peux écrire 250k, 1,5m ou 300 000."));
-    zone.append(el("label", "champ", "Nom du PL"));
-    const nom = el("input"); nom.type = "text"; nom.placeholder = "Ex. PL Frigost, PL donjon Bouftou…";
-    zone.append(nom);
-    zone.append(el("label", "champ", "Prix par combat (kamas)"));
-    const prix = el("input"); prix.type = "text"; prix.placeholder = "Ex. 250k";
+    barreDuBas(null);
+    zone.append(el("h2", "", "Je PL des joueurs"));
+    zone.append(el("p", "aide", "Tu fais passer des combats contre des kamas ? Lance un PL : tu ajoutes tes clients, tu appuies sur « Combat terminé » après chaque combat, et le carnet compte qui a payé et combien il reste à chacun."));
+    zone.append(el("label", "champ", "Prix par combat"));
+    const prix = el("input"); prix.type = "text"; prix.placeholder = "Ex. 250k, 1,5m ou 300 000";
+    const dernier = (carnet.archives || [])[0];
+    if (dernier && dernier.prix) prix.value = courtKamas(dernier.prix).replace(" ", "").replace("M", "m");
     zone.append(prix);
+    zone.append(el("label", "champ", "Nom du PL (facultatif)"));
+    const nom = el("input"); nom.type = "text"; nom.placeholder = "Ex. PL Frigost, donjon Bouftou…";
+    zone.append(nom);
     const go = bouton("Commencer le PL", "principal", async () => {
       const p = lireKamas(prix.value);
       if (!Number.isFinite(p) || p <= 0) { message("Indique un prix par combat, par exemple 250k.", "erreur"); prix.focus(); return; }
@@ -285,167 +459,215 @@
       noter("Début du PL — " + k(p) + " par combat");
       await sauver();
       afficher();
+      const c = $("ajout-nom"); if (c) c.focus();
     });
-    go.style.marginTop = "10px"; go.style.width = "100%";
+    go.style.marginTop = "12px"; go.style.width = "100%";
     zone.append(go);
-    prix.addEventListener("keydown", (e) => { if (e.key === "Enter") go.click(); });
-    nom.focus();
+    [nom, prix].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") go.click(); }));
+    prix.focus(); prix.select();
   }
 
   function vueSession(zone) {
     const s = carnet.session;
     const t = totaux();
 
-    // 1. L'action principale, tout en haut et bien visible.
-    const fin = bouton("Combat terminé", "principal geant", combatTermine,
-      "Retire un combat à chaque client coché");
-    fin.disabled = t.presents === 0;
-    zone.append(fin);
-    const sous = el("p", "sous-bouton", t.presents
-      ? "Retirera 1 combat à " + t.presents + " client" + (t.presents > 1 ? "s" : "")
-      : ((s.clients || []).length ? "Coche au moins un client pour compter un combat." : "Ajoute tes clients ci-dessous."));
-    zone.append(sous);
-
-    // 2. Le résumé, en une seule ligne.
-    const resume = el("div", "resume");
-    resume.append(el("span", "", t.faits + " combat" + (t.faits > 1 ? "s" : "") + " fait" + (t.faits > 1 ? "s" : "")));
-    resume.append(el("span", "", t.restants + " restant" + (t.restants > 1 ? "s" : "")));
-    resume.append(el("span", "ok-t", courtKamas(t.encaisse) + " encaissés"));
-    if (t.du > 0) resume.append(el("span", "du-t", courtKamas(t.du) + " à encaisser"));
-    // Rythme de la session : kamas par heure, dès qu'un peu de temps a passé.
+    // Bandeau du PL : nom, prix, chiffres. Un clic sur ✎ pour tout changer.
+    const tete = el("div", "bandeau");
+    const l1 = el("div", "bandeau-l1");
+    l1.append(el("b", "", s.nom), el("span", "gris", courtKamas(s.prix) + " / combat"),
+      bouton("✎", "mini", () => modifierSession(tete), "Changer le nom ou le prix du PL"));
+    tete.append(l1);
+    const l2 = el("div", "bandeau-l2");
+    l2.append(el("span", "", pluriel(t.faits, "combat") + " · " + t.restants + " restant" + (t.restants > 1 ? "s" : "")),
+      el("span", "ok-t", courtKamas(t.encaisse) + " encaissés"));
+    if (t.du > 0) l2.append(el("span", "du-t", courtKamas(t.du) + " dus"));
     if (s.debut) {
       const heures = (Date.now() - s.debut) / 3600000;
-      if (heures > 0.05 && t.encaisse > 0) {
-        resume.append(el("span", "", courtKamas(Math.round(t.encaisse / heures)) + "/h"));
-      }
+      if (heures > 0.05 && t.encaisse > 0) l2.append(el("span", "gris", courtKamas(Math.round(t.encaisse / heures)) + "/h"));
     }
-    zone.append(resume);
+    tete.append(l2);
+    zone.append(tete);
 
-    // 3. Les clients.
+    // Liste des clients : en cours d'abord, puis finis.
     const clients = [...(s.clients || [])].sort((a, b) => (reste(a) === 0) - (reste(b) === 0));
-    for (const c of clients) zone.append(carteClient(c));
-    if (!clients.length) zone.append(el("p", "aide", "Aucun client pour l'instant."));
+    const enCours = clients.filter((c) => reste(c) > 0);
+    const titreListe = el("div", "liste-titre");
+    titreListe.append(el("span", "", "Clients" + (clients.length ? " (" + clients.length + ")" : "")));
+    if (enCours.length > 1) {
+      const sel = el("span", "liste-sel");
+      sel.append("cocher : ", bouton("tous", "lien", () => cocherTous(true)), " · ", bouton("aucun", "lien", () => cocherTous(false)));
+      titreListe.append(sel);
+    }
+    zone.append(titreListe);
+    const liste = el("div", "liste");
+    for (const c of clients) liste.append(ligneClient(c));
+    liste.append(ligneAjoutClient());
+    zone.append(liste);
 
-    // 4. Ajouter un client : le formulaire ne s'ouvre que si on le demande.
-    const ajouter = bouton("+  Ajouter un client", "", () => {
-      if (zone.querySelector(".ajout")) return;
-      const ajout = el("div", "ajout");
-      const nom = el("input"); nom.type = "text"; nom.placeholder = "Nom du client";
-      const nb = el("input"); nb.type = "number"; nb.min = "1"; nb.value = "1"; nb.title = "Nombre de combats achetés";
-      const ligneCase = el("label", "case");
-      const paye = el("input"); paye.type = "checkbox"; paye.checked = true;
-      const libelle = el("span", "", "Il a déjà payé (" + k(s.prix) + ")");
-      nb.addEventListener("input", () => (libelle.textContent = "Il a déjà payé (" + k(s.prix * (parseInt(nb.value, 10) || 0)) + ")"));
-      ligneCase.append(paye, libelle);
-      const ok = bouton("Ajouter", "principal", () => ajouterClient(nom.value, nb.value, paye.checked));
-      ajout.append(nom, nb, ok, ligneCase);
-      [nom, nb].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); }));
-      ajouter.after(ajout);
-      nom.focus();
-    });
-    ajouter.style.width = "100%";
-    ajouter.style.marginTop = "10px";
-    zone.append(ajouter);
-
-    // 5. Réglages du PL, discrets, tout en bas.
-    const pied = el("div", "pied-pl");
-    pied.append(el("span", "", s.nom + " · " + k(s.prix) + " par combat"));
-    const ann = bouton("↶ Annuler la dernière action", "", annuler);
-    ann.disabled = annulations.length === 0;
-    pied.append(ann, bouton("Changer le prix", "", () => modifierPrix()),
-      bouton("Terminer et archiver", "danger", terminerSession, "Le PL passe dans l'historique avec ses totaux"));
+    const pied = el("div", "pied-discret");
     zone.append(pied);
+    pied.append(boutonSur("Terminer et archiver ce PL", "Cliquer encore pour confirmer", "danger", terminerSession, "Le PL passe dans l'historique avec ses totaux"));
+
+    // Barre du bas, toujours visible : l'action principale.
+    barreDuBas(grosBouton("Combat terminé",
+      t.presents ? "−1 combat pour " + pluriel(t.presents, "client") + " · Ctrl+Entrée" : (clients.length ? "coche qui est dans le groupe" : "ajoute d'abord tes clients"),
+      combatTermine, t.presents > 0), [boutonAnnuler()]);
   }
 
-  function carteClient(c) {
+  function ligneAjoutClient() {
+    const s = carnet.session;
+    const ligne = el("div", "ligne ajout-ligne");
+    const nom = el("input"); nom.type = "text"; nom.placeholder = "+ pseudo du client"; nom.id = "ajout-nom";
+    const nb = el("input"); nb.type = "number"; nb.min = "1"; nb.value = "1"; nb.title = "Combats achetés"; nb.className = "nb-combats";
+    const paye = el("input"); paye.type = "checkbox"; paye.checked = memoPaye;
+    paye.title = "Déjà payé";
+    paye.addEventListener("change", () => (memoPaye = paye.checked));
+    const lp = el("label", "payeur", "");
+    lp.append(paye, el("span", "", "payé"));
+    lp.title = "Coché : il a déjà payé ses combats (" + courtKamas(s.prix) + " l'unité)";
+    const ok = bouton("Ajouter", "principal mini", () => ajouterClient(nom.value, nb.value, paye.checked));
+    ligne.append(nom, nb, lp, ok);
+    [nom, nb].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); }));
+    return ligne;
+  }
+  let memoPaye = true;
+
+  async function cocherTous(oui) {
+    retenir();
+    for (const c of carnet.session.clients) c.present = oui && reste(c) > 0;
+    await sauver(); afficher();
+  }
+
+  function ligneClient(c) {
     const r = reste(c);
     const fini = r === 0;
-    const carte = el("div", "client" + (fini ? " fini" : ""));
+    const ouvert = deplie.combats === c.id;
+    const bloc = el("div", "ligne-bloc" + (ouvert ? " ouvert" : ""));
+    const ligne = el("div", "ligne" + (fini ? " fini" : "") + (!fini && !c.present ? " absent" : ""));
 
-    // Ligne du haut : dans le groupe ? · nom · état.
-    const haut = el("div", "haut");
     const groupe = el("input"); groupe.type = "checkbox";
     groupe.checked = !!c.present && !fini;
     groupe.disabled = fini;
-    groupe.title = fini
-      ? "Il a fini ses combats. Ajoute-lui des combats pour qu'il revienne dans le groupe."
-      : "Coché = il est dans le groupe et perdra un combat au prochain « Combat terminé »";
+    groupe.title = fini ? "Il a fini ses combats" : "Coché = dans le groupe : il perd 1 combat à chaque « Combat terminé »";
+    groupe.addEventListener("click", (e) => e.stopPropagation());
     groupe.addEventListener("change", async () => { retenir(); c.present = groupe.checked; await sauver(); afficher(); });
-    haut.append(groupe, el("span", "nom", c.nom));
-    haut.append(el("span", "compte", fini ? "fini ✔" : r + " à faire"));
-    carte.append(haut);
 
-    // Jauge de progression : faits / achetés.
-    const jauge = el("div", "jauge");
+    const nom = el("span", "l-nom", c.nom);
+    const prog = el("span", "l-prog", fini ? "✔ " + (c.faits || 0) + "/" + (c.achetes || 0) : (c.faits || 0) + "/" + (c.achetes || 0));
+    const d = du(c);
+    const argent = el("span", "l-argent " + (d > 0 ? "du-t" : "ok-t"), d > 0 ? "doit " + courtKamas(d) : "payé");
+    const fleche = el("span", "l-fleche", ouvert ? "▾" : "▸");
+    ligne.append(groupe, nom, prog, argent, fleche);
+    ligne.title = "Cliquer pour ouvrir sa fiche (acheter, encaisser, modifier…)";
+    ligne.addEventListener("click", () => basculerFiche(c.id));
+    const jauge = el("div", "mini-jauge");
     const plein = el("div");
     plein.style.width = (c.achetes ? Math.min(100, (100 * (c.faits || 0)) / c.achetes) : 0) + "%";
     jauge.append(plein);
-    carte.append(jauge);
-    carte.append(el("div", "detail-combats", (c.faits || 0) + " fait" + ((c.faits || 0) > 1 ? "s" : "") + " sur " + (c.achetes || 0) + " acheté" + ((c.achetes || 0) > 1 ? "s" : "")));
+    ligne.append(jauge);
+    bloc.append(ligne);
+    if (ouvert) bloc.append(ficheClient(c));
+    return bloc;
+  }
 
-    // Ligne des combats : ajouter / enlever, toujours accessible (même terminé).
-    const ligneC = el("div", "combats-ligne");
-    ligneC.append(el("span", "etiq", "Combats :"));
-    const moins = bouton("−", "rond", async () => {
-      if ((c.achetes || 0) <= (c.faits || 0)) { message("Impossible : ses " + (c.faits || 0) + " combats faits sont déjà joués.", "erreur"); return; }
-      retenir(); c.achetes -= 1; noter(c.nom + " : 1 combat acheté en moins"); await sauver(); afficher();
-    }, "Enlever un combat acheté (erreur de saisie)");
-    moins.disabled = (c.achetes || 0) <= (c.faits || 0);
-    ligneC.append(moins);
-    for (const n of [1, 2, 3, 5, 10]) {
-      ligneC.append(bouton("+" + n, "pastille", async () => {
+  function ficheClient(c) {
+    const fiche = el("div", "fiche");
+    if (c.note) fiche.append(el("div", "note", c.note));
+
+    const achat = el("div", "rangee");
+    achat.append(el("span", "etiq", "Il achète :"));
+    for (const n of [1, 2, 5, 10]) {
+      achat.append(bouton("+" + n, "pastille", async () => {
         retenir();
         const etaitFini = reste(c) === 0;
         c.achetes = (c.achetes || 0) + n;
-        if (reste(c) > 0) c.present = true;   // il (re)vient dans le groupe tout seul
-        noter(c.nom + (etaitFini ? " reprend " : " achète ") + n + " combat" + (n > 1 ? "s" : ""));
+        c.present = true;
+        noter(c.nom + (etaitFini ? " reprend " : " achète ") + pluriel(n, "combat"));
         await sauver(); afficher();
-        if (etaitFini) message(c.nom + " repart pour " + n + " combat" + (n > 1 ? "s" : "") + ".");
-      }, "Ajouter " + n + " combat" + (n > 1 ? "s" : "")));
+        message(c.nom + " : +" + pluriel(n, "combat") + (du(c) > 0 ? ". Pense à encaisser." : "."));
+      }, "Il achète " + pluriel(n, "combat") + " de plus"));
     }
-    carte.append(ligneC);
+    const moins = bouton("−1", "pastille", async () => {
+      if ((c.achetes || 0) <= (c.faits || 0)) return;
+      retenir(); c.achetes -= 1; noter(c.nom + " : 1 combat acheté en moins"); await sauver(); afficher();
+    }, "Un combat acheté en moins (erreur de saisie)");
+    moins.disabled = (c.achetes || 0) <= (c.faits || 0);
+    achat.append(moins);
+    fiche.append(achat);
 
-    // Ligne du bas : argent + message + retirer.
-    const bas = el("div", "bas");
+    const argent = el("div", "rangee");
     const d = du(c);
     if (d > 0) {
-      bas.append(bouton("Doit " + courtKamas(d) + " — encaisser", "a-payer", () => champPaiement(carte, c), "Enregistrer ce qu'il te donne"));
+      argent.append(el("span", "etiq", "Il donne :"));
+      const champ = el("input"); champ.type = "text"; champ.className = "champ-court";
+      champ.value = courtKamas(d).replace(" ", "").replace("M", "m");
+      const ok = bouton("Encaisser", "principal mini", async () => {
+        const m = lireKamas(champ.value);
+        if (!Number.isFinite(m) || m === 0) { message("Montant non reconnu (ex. 250k ou 1,5m).", "erreur"); return; }
+        retenir(); c.paye = (c.paye || 0) + m; noter(c.nom + " paie " + k(m)); await sauver(); afficher();
+        message(c.nom + " : " + k(m) + " encaissés.");
+      });
+      champ.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); });
+      argent.append(champ, ok);
     } else {
-      bas.append(el("span", "info", "payé ✔ " + courtKamas(c.paye || 0)));
+      argent.append(el("span", "ok-t", "Tout est payé ✔ (" + k(c.paye || 0) + ")"));
     }
-    bas.append(
-      bouton("📋", "", () => copierMessage(c), "Copier un message pour lui (à coller dans le chat du jeu)"),
-      bouton("✕", "danger", (e) => retirerClient(c, e.currentTarget), "Retirer ce client")
-    );
-    carte.append(bas);
-    return carte;
+    fiche.append(argent);
+
+    const actions = el("div", "rangee actions");
+    actions.append(
+      bouton("✎ Modifier", "mini", () => fiche.replaceChildren(formulaireClient(c)), "Pseudo, combats achetés / faits, montant payé, note"),
+      bouton("📋 Message", "mini", () => copierMessage(c), "Copier un petit point à lui coller dans le chat du jeu"),
+      boutonSur("✕ Retirer", "Sûr ?", "mini danger", () => retirerClient(c)));
+    fiche.append(actions);
+    return fiche;
   }
 
-  function champPaiement(carte, c) {
-    if (carte.querySelector(".paiement")) return;
-    const ligne = el("div", "paiement");
-    const champ = el("input"); champ.type = "text"; champ.placeholder = du(c) > 0 ? "Ex. " + courtKamas(du(c)).replace(" ", "") : "Montant reçu";
-    const ok = bouton("Encaisser", "principal", async () => {
-      const m = lireKamas(champ.value);
-      if (!Number.isFinite(m) || m === 0) { message("Montant non reconnu (ex. 250k ou 1,5m).", "erreur"); return; }
+  function formulaireClient(c) {
+    const s = carnet.session;
+    return formulaire("", [
+      { cle: "nom", label: "Pseudo", type: "texte", valeur: c.nom },
+      { cle: "achetes", label: "Combats achetés", type: "entier", valeur: c.achetes || 0 },
+      { cle: "faits", label: "Combats déjà faits", type: "entier", valeur: c.faits || 0 },
+      { cle: "paye", label: "Total déjà payé (" + courtKamas((c.achetes || 0) * s.prix) + " pour tout)", type: "kamas", valeur: c.paye ? String(c.paye) : "", aide: "0" },
+      { cle: "note", label: "Note", type: "texte", valeur: c.note || "", aide: "Ex. paie à la fin, vient avec son pote…" },
+    ], async (v) => {
+      if (!v.nom) return "Le pseudo ne peut pas être vide.";
+      if (!(v.achetes >= 0) || !(v.faits >= 0)) return "Indique des nombres de combats (0 ou plus).";
+      if (v.faits > v.achetes) return "Il ne peut pas avoir fait plus de combats qu'il n'en a acheté.";
+      if (!Number.isFinite(v.paye) || v.paye < 0) return "Montant payé non reconnu (ex. 750k).";
+      if (s.clients.some((x) => x !== c && x.nom.toLowerCase() === v.nom.toLowerCase())) return "Un autre client s'appelle déjà " + v.nom + ".";
       retenir();
-      c.paye = (c.paye || 0) + m;
-      noter(c.nom + " paie " + k(m));
-      await sauver();
-      afficher();
-      message(c.nom + " : " + k(m) + " encaissés.");
+      const avant = c.nom + " " + (c.faits || 0) + "/" + (c.achetes || 0) + ", payé " + courtKamas(c.paye || 0);
+      Object.assign(c, { nom: v.nom, achetes: v.achetes, faits: v.faits, paye: Math.round(v.paye), note: v.note });
+      if (reste(c) === 0) c.present = false;
+      noter("Correction : " + avant + " → " + c.nom + " " + c.faits + "/" + c.achetes + ", payé " + courtKamas(c.paye));
+      await sauver(); afficher();
+      message(c.nom + " modifié.");
     });
-    champ.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); if (e.key === "Escape") ligne.remove(); });
-    ligne.append(champ, ok);
-    carte.append(ligne);
-    champ.focus();
+  }
+
+  function modifierSession(tete) {
+    const s = carnet.session;
+    tete.replaceWith(formulaire("Modifier le PL", [
+      { cle: "nom", label: "Nom du PL", type: "texte", valeur: s.nom },
+      { cle: "prix", label: "Prix par combat", type: "kamas", valeur: courtKamas(s.prix).replace(" ", "").replace("M", "m") },
+    ], async (v) => {
+      if (!Number.isFinite(v.prix) || v.prix <= 0) return "Prix non reconnu (ex. 250k).";
+      retenir();
+      if (v.prix !== s.prix) noter("Nouveau prix : " + k(v.prix) + " par combat");
+      s.nom = v.nom || s.nom;
+      s.prix = v.prix;
+      await sauver(); afficher();
+      message("PL modifié.");
+    }));
   }
 
   async function ajouterClient(nom, nb, dejaPaye) {
     const s = carnet.session;
     nom = (nom || "").trim();
     const n = parseInt(nb, 10);
-    if (!nom) { message("Indique le nom du client.", "erreur"); return; }
+    if (!nom) { message("Tape le pseudo du client.", "erreur"); const c = $("ajout-nom"); if (c) c.focus(); return; }
     if (!(n > 0)) { message("Indique le nombre de combats achetés.", "erreur"); return; }
     retenir();
     const existant = s.clients.find((c) => c.nom.toLowerCase() === nom.toLowerCase());
@@ -453,29 +675,25 @@
       existant.achetes += n;
       if (dejaPaye) existant.paye = (existant.paye || 0) + n * s.prix;
       existant.present = true;
-      noter(existant.nom + " rachète " + n + " combat" + (n > 1 ? "s" : ""));
-      message(existant.nom + " était déjà là : " + n + " combat" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + ".");
+      noter(existant.nom + " rachète " + pluriel(n, "combat"));
+      message(existant.nom + " était déjà là : +" + pluriel(n, "combat") + ".");
     } else {
-      s.clients.push({ id: Date.now(), nom, achetes: n, faits: 0, paye: dejaPaye ? n * s.prix : 0, present: true });
-      noter(nom + " arrive : " + n + " combat" + (n > 1 ? "s" : "") + (dejaPaye ? ", payé " + k(n * s.prix) : ", pas encore payé"));
+      s.clients.push({ id: Date.now(), nom, achetes: n, faits: 0, paye: dejaPaye ? n * s.prix : 0, present: true, note: "" });
+      noter(nom + " arrive : " + pluriel(n, "combat") + (dejaPaye ? ", payé " + k(n * s.prix) : ", pas encore payé"));
+      message(nom + " ajouté (" + pluriel(n, "combat") + ").");
     }
     await sauver();
     afficher();
+    const champ = $("ajout-nom");   // on garde la main pour enchaîner
+    if (champ) champ.focus();
   }
 
-  async function retirerClient(c, b) {
-    // Deux clics pour éviter une erreur.
-    if (b.dataset.confirme !== "1") {
-      b.dataset.confirme = "1";
-      b.textContent = "Sûr ?";
-      setTimeout(() => { b.dataset.confirme = ""; b.textContent = "✕"; }, 2500);
-      return;
-    }
+  async function retirerClient(c) {
     retenir();
     carnet.session.clients = carnet.session.clients.filter((x) => x !== c);
     noter(c.nom + " retiré du carnet");
-    await sauver();
-    afficher();
+    await sauver(); afficher();
+    message(c.nom + " retiré. (↶ pour annuler)");
   }
 
   async function combatTermine() {
@@ -490,38 +708,16 @@
       if (reste(c) === 0) { c.present = false; finis.push(c.nom); }
     }
     noter("Combat n°" + s.combats + " — " + concernes.map((c) => c.nom + " " + c.faits + "/" + c.achetes).join(", "));
-    await sauver();
-    afficher();
+    await sauver(); afficher();
     message(finis.length ? "Combat compté. Terminé pour : " + finis.join(", ") + " ✔" : "Combat n°" + s.combats + " compté.");
-  }
-
-  function modifierPrix() {
-    const zone = $("contenu");
-    const s = carnet.session;
-    const bloc = el("div", "paiement");
-    const champ = el("input"); champ.type = "text"; champ.value = courtKamas(s.prix).replace(" ", "").replace("M", "m");
-    const ok = bouton("Changer le prix", "principal", async () => {
-      const p = lireKamas(champ.value);
-      if (!Number.isFinite(p) || p <= 0) { message("Prix non reconnu (ex. 250k).", "erreur"); return; }
-      retenir();
-      s.prix = p;
-      noter("Nouveau prix : " + k(p) + " par combat");
-      await sauver();
-      afficher();
-    });
-    champ.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); });
-    bloc.append(champ, ok);
-    zone.prepend(bloc);
-    champ.focus();
-    champ.select();
   }
 
   async function copierMessage(c) {
     const r = reste(c);
     const d = du(c);
     let texte = r > 0
-      ? c.nom + " : " + c.faits + "/" + c.achetes + " combats faits, il t'en reste " + r + "."
-      : c.nom + " : tes " + c.achetes + " combats sont faits, merci !";
+      ? (c.faits || 0) + "/" + c.achetes + " combats faits, il t'en reste " + r + "."
+      : "Tes " + c.achetes + " combats sont faits, merci !";
     if (d > 0) texte += " Il reste " + k(d) + " à payer.";
     try {
       await invoke("copier", { texte });
@@ -529,168 +725,280 @@
     } catch (e) { message(e, "erreur"); }
   }
 
-  async function terminerSession(e) {
-    const b = e.currentTarget;
-    if (b.dataset.confirme !== "1") {
-      b.dataset.confirme = "1";
-      b.textContent = "Cliquer encore pour confirmer";
-      setTimeout(() => { b.dataset.confirme = ""; b.textContent = "Terminer et archiver ce PL"; }, 3000);
-      return;
-    }
+  async function terminerSession() {
     retenir();
     const s = carnet.session;
     const t = totaux();
     carnet.archives = carnet.archives || [];
-    carnet.archives.unshift({ nom: s.nom, debut: s.debut, fin: Date.now(), prix: s.prix, combats: t.faits, encaisse: t.encaisse, du: t.du, clients: s.clients.length });
+    carnet.archives.unshift({ nom: s.nom, debut: s.debut, fin: Date.now(), prix: s.prix, combats: t.faits, encaisse: t.encaisse, du: t.du, clients: s.clients.length,
+      detail: s.clients.map((c) => ({ nom: c.nom, faits: c.faits || 0, achetes: c.achetes || 0, du: du(c) })) });
     carnet.session = null;
-    await sauver();
-    afficher();
-    message("PL archivé : " + t.faits + " combat" + (t.faits > 1 ? "s" : "") + ", " + k(t.encaisse) + " encaissés.");
+    await sauver(); afficher();
+    message("PL archivé : " + pluriel(t.faits, "combat") + ", " + k(t.encaisse) + " encaissés.");
   }
 
-  // ---------- Onglet Suivi (quand on se fait PL) ----------
-  function vueSuivi(zone) {
-    zone.append(el("h2", "", "Suivi de mes PL"));
-    zone.append(el("p", "aide", "Quand quelqu'un te PL : note ici ce qu'il doit faire et compte les combats pour vérifier."));
+  // ---------- Onglet « On me PL » (je me fais PL) ----------
+  let persosConnus = [];
+  let suiviCourant = null;   // celui que le gros bouton / Ctrl+Entrée fait avancer
+  let formSuiviOuvert = false;
+  let archivesOuvertes = false;
 
+  function suiviActif() {
+    const actifs = (carnet.suivis || []).filter((s) => !s.termine);
+    return actifs.find((s) => s.id === suiviCourant) || actifs[0] || null;
+  }
+
+  // Une pastille par perso de la team + un champ libre.
+  function choixPersos(choisis) {
+    const bloc = el("div", "chips");
+    const selection = new Set(choisis || []);
+    const noms = [...new Set([...persosConnus, ...selection])];
+    for (const n of noms) {
+      const b = el("button", "chip" + (selection.has(n) ? " on" : ""), n);
+      b.type = "button";
+      b.addEventListener("click", () => { selection.has(n) ? selection.delete(n) : selection.add(n); b.classList.toggle("on"); });
+      bloc.append(b);
+    }
+    const autre = el("input"); autre.type = "text"; autre.placeholder = noms.length ? "autre…" : "Ex. Cra, Eni";
+    autre.className = "chip-libre";
+    bloc.append(autre);
+    bloc.valeur = () => [...new Set([...selection, ...autre.value.split(",").map((x) => x.trim()).filter(Boolean)])];
+    return bloc;
+  }
+
+  function vueSuivi(zone) {
     const suivis = carnet.suivis || [];
     const actifs = suivis.filter((s) => !s.termine);
-    const termines = suivis.filter((s) => s.termine);
+    const archives = suivis.filter((s) => s.termine).sort((a, b) => (b.fin || 0) - (a.fin || 0));
+    const cible = suiviActif();
 
-    for (const s of actifs) zone.append(carteSuivi(s));
-    if (!actifs.length && !termines.length) zone.append(el("p", "aide", "Aucun suivi en cours."));
+    if (!actifs.length && !formSuiviOuvert) {
+      zone.append(el("h2", "", "On me PL"));
+      zone.append(el("p", "aide", "Quelqu'un te fait passer des combats ? Note ce qu'il t'a promis, puis appuie sur le gros bouton après chaque combat (ou Ctrl+Entrée). Tu vois tout de suite s'il en manque."));
+    }
 
-    // Bouton ajouter
-    const ajouter = bouton("+ Nouveau suivi", "", () => {
-      if (zone.querySelector(".ajout-suivi")) return;
-      const bloc = el("div", "ajout-suivi");
-      bloc.style.cssText = "margin-top:8px";
-      const nomI = el("input"); nomI.type = "text"; nomI.placeholder = "Pseudo du PLeur";
-      nomI.style.marginBottom = "5px";
-      const nbI = el("input"); nbI.type = "number"; nbI.min = "1"; nbI.value = ""; nbI.placeholder = "Combats promis";
-      nbI.style.marginBottom = "5px";
-      const prixI = el("input"); prixI.type = "text"; prixI.placeholder = "Prix total payé (ex. 2m)";
-      prixI.style.marginBottom = "5px";
-      const ok = bouton("Ajouter", "principal", async () => {
-        const nom = nomI.value.trim();
-        const nb = parseInt(nbI.value, 10);
-        if (!nom) { message("Indique le pseudo du PLeur.", "erreur"); nomI.focus(); return; }
-        if (!(nb > 0)) { message("Combien de combats il doit faire ?", "erreur"); nbI.focus(); return; }
-        retenir();
-        carnet.suivis = carnet.suivis || [];
-        const paye = lireKamas(prixI.value);
-        carnet.suivis.push({ id: Date.now(), pleur: nom, promis: nb, faits: 0, paye: Number.isFinite(paye) ? paye : 0, debut: Date.now(), termine: false });
-        await sauver();
-        afficher();
-        message("Suivi ajouté : " + nom + " te doit " + nb + " combat" + (nb > 1 ? "s" : "") + ".");
-      });
-      ok.style.width = "100%";
-      bloc.append(nomI, nbI, prixI, ok);
-      [nomI, nbI, prixI].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); }));
-      ajouter.after(bloc);
-      nomI.focus();
-    });
-    ajouter.style.cssText = "width:100%;margin-top:10px";
-    zone.append(ajouter);
+    if (actifs.length) {
+      zone.append(el("div", "liste-titre", "En cours (" + actifs.length + ")"));
+      const liste = el("div", "liste");
+      for (const s of actifs) liste.append(ligneSuivi(s, cible === s, actifs.length > 1));
+      zone.append(liste);
+    }
 
-    // Suivis terminés
-    if (termines.length) {
-      const t2 = el("h2", "", "Suivis terminés");
-      t2.style.marginTop = "14px";
+    // Nouveau : le formulaire s'ouvre directement s'il n'y a rien en cours.
+    if (formSuiviOuvert || !actifs.length) zone.append(formulaireNouveauSuivi());
+    else {
+      const b = bouton("+ Nouveau PL reçu", "", () => { formSuiviOuvert = true; afficher(); });
+      b.style.cssText = "width:100%;margin-top:8px";
+      zone.append(b);
+    }
+
+    // Archives, repliées par défaut.
+    if (archives.length) {
+      const t2 = bouton((archivesOuvertes ? "▾" : "▸") + " Archives (" + archives.length + ")", "replier", () => { archivesOuvertes = !archivesOuvertes; afficher(); });
       zone.append(t2);
-      for (const s of termines) {
-        const d = el("div", "archive");
-        const tete = el("div", "archive-tete");
-        tete.append(el("b", "", s.pleur));
-        const sup = bouton("✕", "danger petit-sup", (e) => supprimerSuivi(s, e.currentTarget), "Supprimer ce suivi");
-        tete.append(sup);
-        d.append(tete);
-        d.append(el("div", "", s.faits + "/" + s.promis + " combats" + (s.faits < s.promis ? " — il en manque " + (s.promis - s.faits) + " !" : " — tout est bon ✔") + (s.paye ? " · payé " + k(s.paye) : "")));
-        zone.append(d);
+      if (archivesOuvertes) {
+        for (const s of archives) zone.append(carteArchiveSuivi(s));
+        if (archives.length > 1) {
+          const toutes = boutonSur("Vider les archives", "Tout supprimer ? cliquer encore", "danger mini", async () => {
+            retenir(); carnet.suivis = carnet.suivis.filter((x) => !x.termine); await sauver(); afficher(); message("Archives vidées. (↶ pour annuler)");
+          });
+          toutes.style.marginTop = "6px";
+          zone.append(toutes);
+        }
       }
     }
+
+    // Barre du bas : +1 combat reçu pour le PL sélectionné.
+    if (cible) {
+      const r = cible.promis - cible.faits;
+      barreDuBas(grosBouton("+1 combat fait",
+        cible.pleur + " · " + cible.faits + "/" + cible.promis + (r > 0 ? "" : " ✔") + " · Ctrl+Entrée",
+        () => combatRecu(cible), true, "Compte un combat pour " + cible.pleur), [boutonAnnuler()]);
+    } else barreDuBas(null);
   }
 
-  function carteSuivi(s) {
+  function ligneSuivi(s, cible, plusieurs) {
     const restant = Math.max(0, s.promis - s.faits);
     const fini = restant === 0;
-    const carte = el("div", "suivi-carte" + (fini ? " termine" : ""));
-
-    // En-tête
-    const tete = el("div", "suivi-tete");
-    tete.append(el("span", "pleur", s.pleur));
-    tete.append(el("span", "etat " + (fini ? "ok" : "att"), fini ? "Terminé ✔" : restant + " restant" + (restant > 1 ? "s" : "")));
-    carte.append(tete);
-
-    // Compteur central : − [faits / promis] +
-    const compteur = el("div", "suivi-compteur");
-    const moins = bouton("−", "b rond", async () => {
-      if (s.faits <= 0) return;
-      retenir(); s.faits--; await sauver(); afficher();
-    });
-    moins.disabled = s.faits <= 0;
-    const texte = el("span", "");
-    texte.innerHTML = '<span class="nb">' + s.faits + '</span> <span class="sur">/ ' + s.promis + '</span>';
-    const plus = bouton("+", "b rond principal", async () => {
-      retenir(); s.faits++; await sauver(); afficher();
-      if (s.faits >= s.promis) message(s.pleur + " a fait tous ses combats ✔");
-    });
-    compteur.append(moins, texte, plus);
-    carte.append(compteur);
-
-    // Jauge
-    const jauge = el("div", "jauge");
+    const ouvert = deplie.suivi === s.id;
+    const bloc = el("div", "ligne-bloc" + (ouvert ? " ouvert" : ""));
+    const ligne = el("div", "ligne" + (fini ? " fini" : "") + (cible && plusieurs ? " cible" : ""));
+    const radio = el("input"); radio.type = "radio"; radio.name = "cible"; radio.checked = cible;
+    radio.title = "Le gros bouton du bas compte pour lui";
+    radio.addEventListener("click", (e) => { e.stopPropagation(); suiviCourant = s.id; afficher(); });
+    if (plusieurs) ligne.append(radio);
+    const nom = el("span", "l-nom");
+    nom.append(el("b", "", s.pleur));
+    const sous = [];
+    if (s.persos && s.persos.length) sous.push(s.persos.join(", "));
+    if (s.lieu) sous.push(s.lieu);
+    if (sous.length) nom.append(el("span", "l-sous", " · " + sous.join(" · ")));
+    ligne.append(nom);
+    ligne.append(el("span", "l-prog" + (fini ? " ok-t" : ""), (fini ? "✔ " : "") + s.faits + "/" + s.promis));
+    if (s.paye && s.payeFait === false) ligne.append(el("span", "l-argent du-t", "à payer"));
+    ligne.append(el("span", "l-fleche", ouvert ? "▾" : "▸"));
+    ligne.addEventListener("click", () => { suiviCourant = s.id; basculerFiche(s.id); });
+    const jauge = el("div", "mini-jauge" + (fini ? " ok" : ""));
     const plein = el("div");
     plein.style.width = (s.promis ? Math.min(100, (100 * s.faits) / s.promis) : 0) + "%";
-    if (fini) plein.style.background = "var(--ok)";
     jauge.append(plein);
-    carte.append(jauge);
-
-    // Infos
-    const info = el("div", "suivi-info");
-    if (s.paye) info.append(el("span", "", "Payé : " + courtKamas(s.paye)));
-    if (s.debut) {
-      const heures = (Date.now() - s.debut) / 3600000;
-      if (heures > 0.05 && s.faits > 0) {
-        info.append(el("span", "", Math.round(s.faits / heures) + " combats/h"));
-      }
-    }
-    if (s.faits > 0 && s.faits < s.promis) {
-      info.append(el("span", "", "~" + Math.ceil(restant * ((Date.now() - s.debut) / s.faits / 60000)) + " min restantes"));
-    }
-    carte.append(info);
-
-    // Actions en bas
-    const bas = el("div", "bas");
-    bas.style.marginTop = "8px";
-    if (!fini) {
-      // Ajout de combats promis (s'il en rajoute)
-      bas.append(bouton("+5 promis", "", async () => {
-        retenir(); s.promis += 5; await sauver(); afficher();
-      }, "Il te fait 5 combats de plus"));
-    }
-    if (fini && !s.termine) {
-      bas.append(bouton("Archiver ✔", "principal", async () => {
-        retenir(); s.termine = true; await sauver(); afficher();
-        message("Suivi de " + s.pleur + " archivé.");
-      }));
-    }
-    bas.append(bouton("✕", "danger", (e) => supprimerSuivi(s, e.currentTarget), "Supprimer ce suivi"));
-    carte.append(bas);
-
-    return carte;
+    ligne.append(jauge);
+    bloc.append(ligne);
+    if (ouvert) bloc.append(ficheSuivi(s));
+    return bloc;
   }
 
-  async function supprimerSuivi(s, b) {
-    if (b.dataset.confirme !== "1") {
-      b.dataset.confirme = "1"; b.textContent = "Sûr ?";
-      setTimeout(() => { b.dataset.confirme = ""; b.textContent = "✕"; }, 2500);
-      return;
+  function ficheSuivi(s) {
+    const restant = Math.max(0, s.promis - s.faits);
+    const fiche = el("div", "fiche");
+    if (s.note) fiche.append(el("div", "note", s.note));
+
+    const infos = el("div", "rangee gris");
+    if (s.paye) {
+      infos.append(bouton(s.payeFait === false ? "pas encore payé (" + courtKamas(s.paye) + ")" : "payé ✔ " + courtKamas(s.paye),
+        "lien" + (s.payeFait === false ? " alerte" : ""), async () => { retenir(); s.payeFait = s.payeFait === false; await sauver(); afficher(); },
+        "Cliquer pour basculer payé / pas payé"));
+      infos.append(el("span", "", courtKamas(Math.round(s.paye / s.promis)) + "/combat"));
+    } else infos.append(el("span", "", "gratuit"));
+    if (s.debut && s.faits > 0) {
+      const minutes = (Date.now() - s.debut) / 60000;
+      if (minutes > 3) {
+        infos.append(el("span", "", "~" + Math.max(1, Math.round(minutes / s.faits)) + " min/combat"));
+        if (restant) infos.append(el("span", "", "fin dans ~" + Math.ceil(restant * minutes / s.faits) + " min"));
+      }
     }
+    fiche.append(infos);
+
+    const promis = el("div", "rangee");
+    promis.append(el("span", "etiq", "Il en promet :"));
+    for (const n of [1, 5, 10]) {
+      promis.append(bouton("+" + n, "pastille", async () => { retenir(); s.promis += n; await sauver(); afficher(); }, "Il te fait " + pluriel(n, "combat") + " de plus"));
+    }
+    const moins = bouton("−1 fait", "pastille", async () => { if (s.faits <= 0) return; retenir(); s.faits--; await sauver(); afficher(); }, "Un combat compté en trop");
+    moins.disabled = s.faits <= 0;
+    promis.append(moins);
+    fiche.append(promis);
+
+    const actions = el("div", "rangee actions");
+    actions.append(
+      bouton("✎ Modifier", "mini", () => fiche.replaceChildren(formulaireSuivi(s)), "Pseudo, persos, lieu, combats, prix, note"),
+      bouton("📋", "mini", () => copierPoint(s), "Copier un petit point à lui envoyer dans le chat du jeu"),
+      restant === 0
+        ? bouton("📦 Archiver ✔", "principal mini", () => archiverSuivi(s), "Ranger ce PL dans les archives (tu peux le reprendre)")
+        : boutonSur("📦 Archiver", "Il en manque " + restant + " : archiver ?", "mini", () => archiverSuivi(s), "Ranger ce PL dans les archives, même s'il en manque"),
+      boutonSur("✕", "Sûr ?", "mini danger", () => supprimerSuivi(s), "Supprimer définitivement"));
+    fiche.append(actions);
+    return fiche;
+  }
+
+  function carteArchiveSuivi(s) {
+    const d = el("div", "archive");
+    const tete = el("div", "archive-tete");
+    tete.append(el("b", "", s.pleur + (s.persos && s.persos.length ? " → " + s.persos.join(", ") : "")));
+    const act = el("span", "");
+    act.append(
+      bouton("Reprendre", "mini", async () => {
+        retenir(); s.termine = false; delete s.fin; suiviCourant = s.id; deplie.suivi = s.id; await sauver(); afficher();
+        message("PL de " + s.pleur + " remis en cours.");
+      }, "Le sortir des archives"),
+      boutonSur("✕", "Sûr ?", "mini danger", () => supprimerSuivi(s), "Supprimer définitivement"));
+    tete.append(act);
+    d.append(tete);
+    const manque = s.promis - s.faits;
+    d.append(el("div", "", (s.lieu ? s.lieu + " · " : "") + s.faits + "/" + s.promis + " combats" + (manque > 0 ? " — il en manquait " + manque + " !" : " ✔")));
+    d.append(el("div", "gris", (s.fin ? new Date(s.fin).toLocaleDateString("fr-FR") + " · " : "") + (s.paye ? k(s.paye) + (s.payeFait === false ? " (pas payé)" : "") : "gratuit")));
+    if (s.note) d.append(el("div", "note", s.note));
+    return d;
+  }
+
+  function champsSuivi(s) {
+    return [
+      { cle: "pleur", label: "Qui te PL ? (pseudo)", type: "texte", valeur: s ? s.pleur : "", aide: "Ex. Xelor-du-36" },
+      { cle: "promis", label: "Combats promis", type: "entier", valeur: s ? s.promis : "", aide: "Ex. 10" },
+    ].concat(s ? [{ cle: "faits", label: "Combats déjà faits", type: "entier", valeur: s.faits }] : []).concat([
+      { cle: "paye", label: "Prix total (vide = gratuit)", type: "kamas", valeur: s && s.paye ? String(s.paye) : "", aide: "Ex. 2m" },
+      { cle: "lieu", label: "Où ? (facultatif)", type: "texte", valeur: s ? s.lieu || "" : "", aide: "Ex. Frigost, donjon Kardorim…" },
+      { cle: "note", label: "Note (facultatif)", type: "texte", valeur: s ? s.note || "" : "", aide: "Ex. rdv 21 h" },
+    ]);
+  }
+  function extraSuivi(s) {
+    const persos = choixPersos(s ? s.persos : []);
+    const extra = el("div", "");
+    extra.append(el("label", "champ", "Pour quel(s) perso(s) ?"), persos);
+    const caseL = el("label", "case");
+    const dejaPaye = el("input"); dejaPaye.type = "checkbox"; dejaPaye.checked = s ? s.payeFait !== false : true;
+    caseL.append(dejaPaye, el("span", "", "Je l'ai déjà payé"));
+    extra.append(caseL);
+    extra.lire = () => ({ persos: persos.valeur(), payeFait: dejaPaye.checked });
+    return extra;
+  }
+  function verifierSuivi(v) {
+    if (!v.pleur) return "Indique le pseudo de celui qui te PL.";
+    if (!(v.promis > 0)) return "Combien de combats il doit te faire ?";
+    if ("faits" in v && !(v.faits >= 0)) return "Combats faits : 0 ou plus.";
+    if (!Number.isFinite(v.paye) || v.paye < 0) return "Prix non reconnu (ex. 2m).";
+    return "";
+  }
+
+  function formulaireNouveauSuivi() {
+    const extra = extraSuivi(null);
+    const form = formulaire("Nouveau PL reçu", champsSuivi(null), async (v) => {
+      const err = verifierSuivi(v);
+      if (err) return err;
+      retenir();
+      carnet.suivis = carnet.suivis || [];
+      const s = Object.assign({ id: Date.now(), pleur: v.pleur, promis: v.promis, faits: 0, paye: Math.round(v.paye), lieu: v.lieu, note: v.note, debut: Date.now(), termine: false }, extra.lire());
+      carnet.suivis.push(s);
+      suiviCourant = s.id;
+      formSuiviOuvert = false;
+      await sauver(); afficher();
+      message(v.pleur + " te doit " + pluriel(v.promis, "combat") + ". Gros bouton en bas après chaque combat.");
+    }, extra, () => { formSuiviOuvert = false; });
+    return form;
+  }
+
+  function formulaireSuivi(s) {
+    const extra = extraSuivi(s);
+    return formulaire("", champsSuivi(s), async (v) => {
+      const err = verifierSuivi(v);
+      if (err) return err;
+      retenir();
+      Object.assign(s, { pleur: v.pleur, promis: v.promis, faits: v.faits, lieu: v.lieu, paye: Math.round(v.paye), note: v.note }, extra.lire());
+      await sauver(); afficher();
+      message("Modifié.");
+    }, extra);
+  }
+
+  async function combatRecu(s) {
+    retenir();
+    s.faits++;
+    await sauver(); afficher();
+    if (s.faits === s.promis) message(s.pleur + " a fait tous ses combats ✔ Tu peux l'archiver.");
+    else if (s.faits > s.promis) message("Bonus : " + s.pleur + " en a fait " + (s.faits - s.promis) + " de plus que prévu.");
+  }
+
+  async function copierPoint(s) {
+    const r = s.promis - s.faits;
+    const texte = r > 0
+      ? "Petit point : " + s.faits + "/" + s.promis + " combats faits, il en reste " + r + "."
+      : "Les " + s.promis + " combats sont faits, merci !";
+    try { await invoke("copier", { texte }); message("Message copié : colle-le dans le chat du jeu."); } catch (e) { message(e, "erreur"); }
+  }
+
+  async function archiverSuivi(s) {
+    retenir();
+    s.termine = true;
+    s.fin = Date.now();
+    deplie.suivi = null;
+    await sauver(); afficher();
+    message("PL de " + s.pleur + " archivé (en bas, « Archives »).");
+  }
+
+  async function supprimerSuivi(s) {
     retenir();
     carnet.suivis = (carnet.suivis || []).filter((x) => x !== s);
     await sauver(); afficher();
-    message("Suivi supprimé.");
+    message("Supprimé. (↶ pour annuler)");
   }
 
   // ---------- Onglet Calculatrice ----------
@@ -851,6 +1159,9 @@
       d.append(tete);
       d.append(el("div", "", new Date(a.debut).toLocaleDateString("fr-FR") + " · " + a.combats + " combat" + (a.combats > 1 ? "s" : "") + " · " + a.clients + " client" + (a.clients > 1 ? "s" : "")));
       d.append(el("div", "", "Encaissé : " + k(a.encaisse) + (a.du > 0 ? " · resté dû : " + k(a.du) : "")));
+      if (a.detail && a.detail.length) {
+        d.append(el("div", "gris", a.detail.map((c) => c.nom + " " + c.faits + "/" + c.achetes + (c.du > 0 ? " (doit " + courtKamas(c.du) + ")" : "")).join(" · ")));
+      }
       zone.append(d);
     }
     if (arch.length > 1) zone.append(el("p", "aide", "Total encaissé sur tous les PL : " + k(total)));
@@ -876,12 +1187,14 @@
     const zone = $("contenu");
     const defilement = zone.scrollTop;
     zone.innerHTML = "";
+    barreDuBas(null);
     if (onglet === "calcul") vueCalcul(zone);
     else if (onglet === "historique") vueHistorique(zone);
     else if (onglet === "suivi") vueSuivi(zone);
     else if (carnet.session) vueSession(zone);
     else vueNouvelleSession(zone);
     zone.scrollTop = defilement;
+    $("cadre").classList.toggle("avec-barre", !$("barre-bas").hidden);
   }
 
   function opacite(v) {
@@ -891,7 +1204,12 @@
   }
 
   async function demarrer() {
-    document.querySelectorAll(".onglet").forEach((b) => b.addEventListener("click", () => { onglet = b.dataset.onglet; $("contenu").scrollTop = 0; afficher(); }));
+    try { const o = localStorage.getItem("pl-onglet"); if (["combats", "suivi", "calcul", "historique"].includes(o)) onglet = o; } catch (_) {}
+    document.querySelectorAll(".onglet").forEach((b) => b.addEventListener("click", () => {
+      onglet = b.dataset.onglet;
+      try { localStorage.setItem("pl-onglet", onglet); } catch (_) {}
+      $("contenu").scrollTop = 0; afficher();
+    }));
     $("fermer").addEventListener("click", () => invoke("afficher_pl", { visible: false }).catch(() => {}));
     $("opacite").addEventListener("input", () => opacite(parseInt($("opacite").value, 10)));
     $("taille").addEventListener("mousedown", (e) => {
@@ -900,7 +1218,10 @@
     });
     // Ctrl+Entrée = combat terminé (quand le carnet est sélectionné).
     document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey && e.key === "Enter" && carnet.session) { e.preventDefault(); combatTermine(); }
+      if (e.ctrlKey && e.key === "Enter") {
+        if (onglet === "combats" && carnet.session) { e.preventDefault(); combatTermine(); }
+        else if (onglet === "suivi" && suiviActif()) { e.preventDefault(); const s = suiviActif(); suiviCourant = s.id; combatRecu(s); }
+      }
       if (e.ctrlKey && (e.key === "z" || e.key === "Z") && document.activeElement.tagName !== "INPUT") { e.preventDefault(); annuler(); }
     });
     for (let essai = 0; essai < 10; essai++) {
@@ -909,6 +1230,10 @@
     carnet.archives = carnet.archives || [];
     carnet.suivis = carnet.suivis || [];
     if (carnet.session === undefined) carnet.session = null;
+    try {
+      const config = await invoke("lire_config");
+      persosConnus = ((config && config.persos) || []).map((p) => (p.nom || "").trim()).filter(Boolean);
+    } catch (_) { persosConnus = []; }
     opacite(100);
     afficher();
   }

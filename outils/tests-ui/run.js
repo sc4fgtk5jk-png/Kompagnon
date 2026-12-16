@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.37", "version affichée v0.37");
+    verifier((await page.textContent("#version")) === "v0.38", "version affichée v0.38");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.37 installée"), "après une mise à jour : « version 0.37 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.38 installée"), "après une mise à jour : « version 0.38 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -358,10 +358,55 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const t = await page.textContent("#cadre");
     verifier(t.length > 50, "carnet PL affiché");
     await page.screenshot({ path: CAPT + "/14-pl.png", fullPage: true });
-    const onglets = await page.$$eval("button", (l) => l.map((b) => b.textContent.trim()).filter(Boolean));
-    verifier(onglets.some((x) => /Suivi/.test(x)), "onglet « Suivi » présent");
-    const suivi = await page.$("button:has-text('Suivi')");
-    if (suivi) { await suivi.click(); await page.waitForTimeout(300); await page.screenshot({ path: CAPT + "/15-pl-suivi.png", fullPage: true }); }
+    const dernier = () => page.evaluate(() => { const l = window.__appels.filter((a) => a[0] === "ecrire_pl"); return l.length ? l[l.length - 1][1].carnet : null; });
+    verifier(await page.isVisible("button.onglet:has-text('Je PL')") && await page.isVisible("button.onglet:has-text('On me PL')"), "onglets « Je PL » et « On me PL »");
+    // Je PL : démarrer, ajouter des clients au clavier, compter un combat.
+    await page.fill("input[placeholder*='250k']", "300k");
+    await page.press("input[placeholder*='250k']", "Enter");
+    for (const [n, c] of [["Bobby", "5"], ["Zaza", "2"]]) { await page.fill("#ajout-nom", n); await page.fill(".nb-combats", c); await page.press("#ajout-nom", "Enter"); await page.waitForTimeout(80); }
+    verifier((await page.$$(".ligne-bloc")).length === 2, "deux clients ajoutés à la suite au clavier");
+    verifier(await page.evaluate(() => document.activeElement.id === "ajout-nom"), "le champ pseudo garde la main pour enchaîner");
+    await page.click("#barre-bas .geant");
+    let c = await dernier();
+    verifier(c.session.combats === 1 && c.session.clients.every((x) => x.faits === 1), "gros bouton du bas : combat compté pour tous");
+    await page.click(".ligne:has-text('Zaza')");
+    await page.click(".fiche >> text=✎ Modifier");
+    await page.fill(".edition input[data-cle='nom']", "Zazou");
+    await page.fill(".edition input[data-cle='achetes']", "4");
+    await page.fill(".edition input[data-cle='paye']", "600k");
+    await page.click(".edition >> text=Enregistrer");
+    c = await dernier();
+    const z = c.session.clients.find((x) => x.nom === "Zazou");
+    verifier(z && z.achetes === 4 && z.paye === 600000, "fiche client : pseudo, combats et montant payé modifiables");
+    await page.screenshot({ path: CAPT + "/14-pl.png" });
+    await page.click("#barre-bas .carre");
+    c = await dernier();
+    verifier(c.session.clients.some((x) => x.nom === "Zaza"), "↶ annule la modification");
+    // On me PL : nouveau suivi, compter au clavier, archiver, reprendre.
+    await page.click("button.onglet:has-text('On me PL')");
+    await page.fill(".edition input[data-cle='pleur']", "Xelor-du-36");
+    await page.fill(".edition input[data-cle='promis']", "2");
+    await page.click(".chip:has-text('Cra')");
+    await page.click(".edition >> text=Enregistrer");
+    await page.keyboard.press("Control+Enter");
+    await page.keyboard.press("Control+Enter");
+    c = await dernier();
+    let s = c.suivis[0];
+    verifier(s && s.faits === 2 && s.persos.includes("Cra"), "On me PL : perso noté, Ctrl+Entrée compte les combats");
+    await page.screenshot({ path: CAPT + "/15-pl-suivi.png" });
+    await page.click(".ligne:has-text('Xelor-du-36')");
+    await page.click(".fiche >> text=Archiver");
+    c = await dernier();
+    verifier(c.suivis[0].termine === true, "un PL reçu peut être archivé");
+    await page.click("button.replier");
+    await page.click(".archive >> text=Reprendre");
+    c = await dernier();
+    verifier(c.suivis[0].termine === false, "un PL archivé peut être repris");
+    // Ctrl+Entrée dans la calculatrice ne compte rien.
+    await page.click("button.onglet:has-text('Calcul')");
+    const avant = (await dernier()).session.combats;
+    await page.keyboard.press("Control+Enter");
+    verifier((await dernier()).session.combats === avant, "Ctrl+Entrée ne compte pas de combat depuis la calculatrice");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }

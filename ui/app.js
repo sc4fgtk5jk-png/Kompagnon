@@ -386,6 +386,12 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.38", [
+    "Carnet PL refait : deux onglets clairs, « Je PL » (tu vends des combats) et « On me PL » (quelqu'un te fait passer des combats).",
+    "Une ligne par personne : coche, pseudo, combats faits / achetés et ce qu'il doit. Un clic sur la ligne ouvre sa fiche : acheter, encaisser, message, et ✎ Modifier pour tout corriger (pseudo, combats, montant payé, note).",
+    "Le gros bouton reste toujours en bas : « Combat terminé » pour tes clients, « +1 combat fait » quand on te PL (ou Ctrl+Entrée), avec ↶ pour annuler.",
+    "On me PL : note pour quel perso (Cra, Eni…), où, le prix et si tu as payé. Tu peux archiver un PL quand tu veux, le reprendre ou vider les archives.",
+  ]],
   ["0.37", [
     "Kompagnon surveille les nouvelles versions en arrière-plan : si tu le laisses ouvert, il regarde toutes les 6 heures s'il y a une mise à jour (même après une mise en veille du PC).",
     "Bandeau de mise à jour : nouveau bouton « Plus tard ». Il ne te redemande plus pour cette version, même après un redémarrage ; un petit lien « ⬆ 0.xx disponible » reste en haut pour l'installer quand tu veux.",
