@@ -95,6 +95,9 @@ pub struct Config {
     /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
     #[serde(default)]
     pub voix_nom: String,
+    /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
+    #[serde(default = "vrai")]
+    pub son_perso_actif: bool,
     #[serde(default)]
     pub pl_visible: bool,
     #[serde(default)]
@@ -120,6 +123,7 @@ impl Default for Config {
             opacite_guide: 100,
             voix_guide: false,
             voix_nom: String::new(),
+            son_perso_actif: true,
             pl_visible: false,
             chasse_visible: false,
             maj_url: maj_url_par_defaut(),

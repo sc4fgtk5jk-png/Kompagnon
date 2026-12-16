@@ -1,5 +1,13 @@
-KOMPAGNON v0.40
+KOMPAGNON v0.41
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.41 :
+- Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre,
+  clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes.
+  C'est Windows qui coupe le son (comme le mélangeur de volume) : rien n'est envoyé au jeu,
+  et ta musique ou Discord ne sont jamais touchés.
+- Activé d'office. Pour l'enlever : décoche "Son seulement sur le perso actif" dans la
+  fenêtre principale. En fermant Kompagnon, toutes les fenêtres retrouvent le son.
 
 NOUVEAU dans la 0.40 :
 - Nouveau look façon Dofus pour les fenêtres en jeu (barre, guide, carnet PL, chasse) :

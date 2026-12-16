@@ -86,6 +86,7 @@
         if (window.__naturellePanne) throw "connexion impossible";
         window.__naturelles.push({ texte: a.texte, voix: a.voix });
         return "SUQz";
+      case "reglage_son": config.son_perso_actif = a.actif; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "verifier_maj": return window.__majManuelle
         ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }

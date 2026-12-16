@@ -1,6 +1,6 @@
 [package]
 name = "organiseur-dofus"
-version = "0.40.0"
+version = "0.41.0"
 description = "Kompagnon — ton compagnon multi-comptes pour Dofus : change de fenêtre en une touche, sans rien envoyer au jeu"
 edition = "2021"
 
@@ -34,6 +34,13 @@ windows-sys = { version = "0.59", features = [
     "Win32_System_LibraryLoader",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Shell",
+] }
+# Son par perso : mélangeur de volume de Windows (Core Audio, interfaces COM).
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 
 [profile.release]

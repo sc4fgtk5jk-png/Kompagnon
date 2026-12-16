@@ -247,6 +247,7 @@ async function enregistrer() {
   config.chasse_visible = $("chasse-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
+  config.son_perso_actif = $("son-actif").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
   config.persos = config.persos.filter((p) => p.nom.trim() !== "");
   try {
@@ -331,6 +332,18 @@ async function demarrer() {
   );
   $("focus-auto").checked = config.focus_auto !== false;
   $("ordre-auto").checked = config.ordre_auto !== false;
+  $("son-actif").checked = config.son_perso_actif !== false;
+  // Le son par perso s'applique tout de suite, sans « Enregistrer ».
+  $("son-actif").addEventListener("change", async () => {
+    const actif = $("son-actif").checked;
+    config.son_perso_actif = actif;
+    try {
+      await invoke("reglage_son", { actif });
+      message(actif ? "Son seulement sur le perso actif : activé." : "Son sur toutes les fenêtres Dofus.");
+    } catch (e) {
+      message(e, "erreur");
+    }
+  });
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
@@ -399,6 +412,11 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.41", [
+    "Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre, clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes. Fini les 4 musiques en même temps !",
+    "C'est Windows qui coupe le son (comme le mélangeur de volume), rien n'est envoyé au jeu. Ta musique, Discord et les autres applis ne sont jamais touchés.",
+    "Activé d'office. Pour l'enlever : décoche « Son seulement sur le perso actif » dans la fenêtre principale (ça s'applique tout de suite). En fermant Kompagnon, toutes les fenêtres retrouvent le son.",
+  ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
     "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",
