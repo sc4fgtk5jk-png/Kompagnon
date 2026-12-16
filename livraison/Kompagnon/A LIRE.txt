@@ -1,7 +1,7 @@
-KOMPAGNON v0.41
+KOMPAGNON v0.43
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.41 :
+NOUVEAU dans la 0.43 :
 - Minuteurs (fenêtre principale, section "Minuteurs") : enclos, craft, événement, rappel
   ou ton propre minuteur. Tape la durée comme tu veux : 12h, 1h30, 45min, 90s, 2j…
   Tu peux le lier à un perso et le faire recommencer tout seul à chaque fin.
@@ -11,6 +11,23 @@ NOUVEAU dans la 0.41 :
 - Carnet PL : chrono de run. "▶ Chrono" au début de la run, "■ Fin de run" à la fin.
   Les temps sont gardés par PL : record, moyenne, temps par combat, et si tu vas plus vite
   ou plus lentement (onglet Historique, "Temps des runs").
+
+NOUVEAU dans la 0.42 :
+- Cadres de couleur : chaque fenêtre Dofus a un liseré fin de sa couleur, avec le nom
+  du perso dans un petit onglet en haut. En grille 2x2, tu vois tout de suite qui est où.
+- Couleur au choix pour chaque perso : clique sur la pastille ronde à gauche de son nom
+  dans "Ma team" (par défaut bleu, vert, rouge, jaune...).
+- Le cadre suit la fenêtre, disparaît quand elle est réduite, et les clics passent au
+  travers. Réglages dans "Raccourcis et affichage" : place du nom, ou cadres coupés.
+  (Pour les curieux : couleurs, palette et épaisseur aussi dans config.json.)
+
+NOUVEAU dans la 0.41 :
+- Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre,
+  clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes.
+  C'est Windows qui coupe le son (comme le mélangeur de volume) : rien n'est envoyé au jeu,
+  et ta musique ou Discord ne sont jamais touchés.
+- Activé d'office. Pour l'enlever : décoche "Son seulement sur le perso actif" dans la
+  fenêtre principale. En fermant Kompagnon, toutes les fenêtres retrouvent le son.
 
 NOUVEAU dans la 0.40 :
 - Nouveau look façon Dofus pour les fenêtres en jeu (barre, guide, carnet PL, chasse) :

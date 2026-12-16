@@ -31,9 +31,40 @@ fn vrai() -> bool {
 fn cent() -> u32 {
     100
 }
+fn trois() -> u32 {
+    3
+}
 fn maj_url_par_defaut() -> String {
     MAJ_URL_PAR_DEFAUT.to_string()
 }
+
+/// Couleurs des cadres, données dans l'ordre aux persos qui n'en ont pas encore
+/// (bleu, vert, rouge, jaune, puis violet, orange, cyan, rose).
+pub const COULEURS_CADRES: [&str; 8] =
+    ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f", "#b36bff", "#ff9a3c", "#2ee6e6", "#ff6bc1"];
+
+fn couleurs_par_defaut() -> Vec<String> {
+    COULEURS_CADRES.iter().map(|c| c.to_string()).collect()
+}
+fn haut() -> String {
+    "haut".into()
+}
+
+/// « #3B9CFF », « 3b9cff » ou « #39f » → « #3b9cff ». None si ce n'est pas une couleur.
+pub fn couleur_valide(texte: &str) -> Option<String> {
+    let t = texte.trim().trim_start_matches('#').to_lowercase();
+    if !t.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match t.len() {
+        6 => Some(format!("#{t}")),
+        3 => Some(format!("#{}", t.chars().flat_map(|c| [c, c]).collect::<String>())),
+        _ => None,
+    }
+}
+
+/// Positions possibles du nom du perso sur le cadre.
+pub const POSITIONS_NOM: [&str; 6] = ["haut", "haut-gauche", "haut-droite", "bas-gauche", "bas-droite", "aucun"];
 
 /// Un personnage de la team.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -50,11 +81,14 @@ pub struct Perso {
     /// false = perso « de côté » : sa fenêtre reste ouverte mais Kompagnon l'ignore.
     #[serde(default = "vrai")]
     pub actif: bool,
+    /// Couleur du cadre autour de sa fenêtre Dofus (« #3b9cff »). Donnée automatiquement.
+    #[serde(default)]
+    pub couleur: String,
 }
 
 impl Perso {
     pub fn nouveau(nom: &str) -> Self {
-        Perso { nom: nom.to_string(), raccourci: String::new(), initiative: 0, actif: true }
+        Perso { nom: nom.to_string(), raccourci: String::new(), initiative: 0, actif: true, couleur: String::new() }
     }
 }
 
@@ -95,10 +129,26 @@ pub struct Config {
     /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
     #[serde(default)]
     pub voix_nom: String,
+    /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
+    #[serde(default = "vrai")]
+    pub son_perso_actif: bool,
     #[serde(default)]
     pub pl_visible: bool,
     #[serde(default)]
     pub chasse_visible: bool,
+    /// Cadre de couleur fin autour de chaque fenêtre Dofus, avec le nom du perso.
+    #[serde(default = "vrai")]
+    pub cadres_visibles: bool,
+    /// Couleurs proposées aux nouveaux persos, dans l'ordre (modifiable dans config.json).
+    #[serde(default = "couleurs_par_defaut")]
+    pub couleurs_cadres: Vec<String>,
+    /// Où écrire le nom du perso sur le cadre : haut, haut-gauche, haut-droite,
+    /// bas-gauche, bas-droite ou aucun.
+    #[serde(default = "haut")]
+    pub nom_cadres: String,
+    /// Épaisseur du cadre en pixels (1 à 12, à 100 % d'échelle Windows).
+    #[serde(default = "trois")]
+    pub epaisseur_cadres: u32,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -120,8 +170,13 @@ impl Default for Config {
             opacite_guide: 100,
             voix_guide: false,
             voix_nom: String::new(),
+            son_perso_actif: true,
             pl_visible: false,
             chasse_visible: false,
+            cadres_visibles: true,
+            couleurs_cadres: couleurs_par_defaut(),
+            nom_cadres: haut(),
+            epaisseur_cadres: 3,
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -151,6 +206,33 @@ impl Config {
                 true
             }
         });
+        // Cadres de couleur : palette propre, puis une couleur stable pour chaque perso.
+        self.couleurs_cadres = self.couleurs_cadres.iter().filter_map(|c| couleur_valide(c)).collect();
+        if self.couleurs_cadres.is_empty() {
+            self.couleurs_cadres = couleurs_par_defaut();
+        }
+        if !POSITIONS_NOM.contains(&self.nom_cadres.as_str()) {
+            self.nom_cadres = haut();
+        }
+        self.epaisseur_cadres = self.epaisseur_cadres.clamp(1, 12);
+        self.attribuer_couleurs();
+    }
+
+    /// Donne à chaque perso sans couleur la première couleur de la palette que personne
+    /// n'a encore. La couleur est ensuite gardée (même si la team change d'ordre).
+    pub fn attribuer_couleurs(&mut self) {
+        for p in &mut self.persos {
+            p.couleur = couleur_valide(&p.couleur).unwrap_or_default();
+        }
+        for i in 0..self.persos.len() {
+            if !self.persos[i].couleur.is_empty() {
+                continue;
+            }
+            let prises: Vec<String> = self.persos.iter().map(|p| p.couleur.clone()).collect();
+            let libre = self.couleurs_cadres.iter().find(|c| !prises.contains(c)).cloned();
+            self.persos[i].couleur =
+                libre.unwrap_or_else(|| self.couleurs_cadres[i % self.couleurs_cadres.len()].clone());
+        }
     }
 }
 
@@ -265,5 +347,33 @@ mod tests {
         let noms: Vec<_> = c.persos.iter().map(|p| p.nom.as_str()).collect();
         assert_eq!(noms, ["Cra", "Eni"]);
         assert!(!c.persos[1].actif);
+    }
+
+    #[test]
+    fn couleurs_des_cadres() {
+        assert_eq!(couleur_valide(" #3B9CFF ").as_deref(), Some("#3b9cff"));
+        assert_eq!(couleur_valide("f0a").as_deref(), Some("#ff00aa"));
+        assert_eq!(couleur_valide("bleu"), None);
+        assert_eq!(couleur_valide("#12345"), None);
+        // Ancien config.json : cadres activés, couleurs données dans l'ordre de la palette.
+        let mut c: Config = serde_json::from_str(r##"{"persos":[{"nom":"Cra"},{"nom":"Eni","couleur":"#3B9CFF"},{"nom":"Enu"}]}"##).unwrap();
+        c.reparer();
+        assert!(c.cadres_visibles);
+        assert_eq!(c.nom_cadres, "haut");
+        let couleurs: Vec<_> = c.persos.iter().map(|p| p.couleur.as_str()).collect();
+        // Eni garde sa couleur choisie (bleu) : Cra prend la suivante libre (vert), Enu le rouge.
+        assert_eq!(couleurs, ["#4cd964", "#3b9cff", "#ff4d4d"]);
+        // La couleur reste au perso quand la team change d'ordre.
+        c.persos.reverse();
+        c.reparer();
+        assert_eq!(c.persos[0].nom, "Enu");
+        assert_eq!(c.persos[0].couleur, "#ff4d4d");
+        // Palette perso dans config.json, valeurs farfelues corrigées.
+        let mut c2: Config = serde_json::from_str(r##"{"persos":[{"nom":"A"},{"nom":"B"},{"nom":"C"}],"couleurs_cadres":["#000","pas une couleur"],"nom_cadres":"milieu","epaisseur_cadres":99}"##).unwrap();
+        c2.reparer();
+        assert_eq!(c2.couleurs_cadres, ["#000000"]);
+        assert_eq!(c2.nom_cadres, "haut");
+        assert_eq!(c2.epaisseur_cadres, 12);
+        assert!(c2.persos.iter().all(|p| p.couleur == "#000000"), "palette d'une couleur : tout le monde l'a");
     }
 }

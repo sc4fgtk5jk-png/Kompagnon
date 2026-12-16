@@ -108,6 +108,21 @@ function afficherTeam() {
     rang.className = "rang";
     rang.textContent = rangVisible + 1;
 
+    // Couleur du cadre autour de sa fenêtre Dofus (appliquée tout de suite).
+    const couleur = document.createElement("input");
+    couleur.type = "color";
+    couleur.className = "couleur-cadre";
+    couleur.title = "Couleur du cadre autour de la fenêtre de ce perso";
+    couleur.value = /^#[0-9a-f]{6}$/i.test(p.couleur || "") ? p.couleur : "#3b9cff";
+    couleur.addEventListener("change", async () => {
+      p.couleur = couleur.value;
+      try {
+        await invoke("couleur_perso", { nom: p.nom, couleur: couleur.value });
+      } catch (e) {
+        message(e, "erreur");
+      }
+    });
+
     const nom = document.createElement("span");
     nom.className = "titre nom-perso";
     nom.textContent = p.nom;
@@ -138,7 +153,7 @@ function afficherTeam() {
     brancherCaseRaccourci(raccourci, p.raccourci, (v) => attribuer(v, (x) => (p.raccourci = x)));
 
     ligne.append(
-      rang, nom, ini, raccourci,
+      rang, couleur, nom, ini, raccourci,
       bascule,
       bouton("➜", "Passer sur ce perso", () => aller(p.nom)),
       bouton("↑", "Monter", () => deplacer(rangVisible, -1)),
@@ -247,6 +262,9 @@ async function enregistrer() {
   config.chasse_visible = $("chasse-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
+  config.cadres_visibles = $("cadres").checked;
+  config.nom_cadres = $("nom-cadres").value;
+  config.son_perso_actif = $("son-actif").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
   config.persos = config.persos.filter((p) => p.nom.trim() !== "");
   try {
@@ -331,6 +349,30 @@ async function demarrer() {
   );
   $("focus-auto").checked = config.focus_auto !== false;
   $("ordre-auto").checked = config.ordre_auto !== false;
+  // Cadres de couleur : cocher / décocher ou changer la place du nom s'applique tout de suite.
+  $("cadres").checked = config.cadres_visibles !== false;
+  $("nom-cadres").value = config.nom_cadres || "haut";
+  $("nom-cadres").disabled = !$("cadres").checked;
+  const reglerCadres = () => {
+    $("nom-cadres").disabled = !$("cadres").checked;
+    config.cadres_visibles = $("cadres").checked;
+    config.nom_cadres = $("nom-cadres").value;
+    invoke("reglage_cadres", { visibles: $("cadres").checked, position: $("nom-cadres").value }).catch((e) => message(e, "erreur"));
+  };
+  $("cadres").addEventListener("change", reglerCadres);
+  $("nom-cadres").addEventListener("change", reglerCadres);
+  $("son-actif").checked = config.son_perso_actif !== false;
+  // Le son par perso s'applique tout de suite, sans « Enregistrer ».
+  $("son-actif").addEventListener("change", async () => {
+    const actif = $("son-actif").checked;
+    config.son_perso_actif = actif;
+    try {
+      await invoke("reglage_son", { actif });
+      message(actif ? "Son seulement sur le perso actif : activé." : "Son sur toutes les fenêtres Dofus.");
+    } catch (e) {
+      message(e, "erreur");
+    }
+  });
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
@@ -357,6 +399,13 @@ async function demarrer() {
     $("chasse-visible").checked = !!config.chasse_visible;
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
+    if (e.payload.cadres_visibles !== undefined) {
+      config.cadres_visibles = e.payload.cadres_visibles;
+      config.nom_cadres = e.payload.nom_cadres;
+      $("cadres").checked = config.cadres_visibles !== false;
+      $("nom-cadres").value = config.nom_cadres || "haut";
+      $("nom-cadres").disabled = !$("cadres").checked;
+    }
       if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
       afficherTeam();
     });
@@ -399,10 +448,21 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.41", [
+  ["0.43", [
     "Minuteurs : nouvelle section dans la fenêtre principale. Enclos, craft, événement ou ton propre minuteur (« 12h », « 1h30 », « 45min »…), pour un perso si tu veux, avec option « recommencer tout seul ».",
     "Ils continuent même si Kompagnon est caché ou fermé. À zéro, une petite alerte apparaît au-dessus du jeu (sans voler le clavier) avec un carillon : OK, +5 min ou relancer.",
     "Carnet PL : chrono de run ! « ▶ Chrono » au début, « ■ Fin de run » à la fin. Kompagnon garde tes temps par PL : record, moyenne, temps par combat et si tu vas plus vite (onglet Historique).",
+  ]],
+  ["0.42", [
+    "Cadres de couleur : chaque fenêtre Dofus a maintenant un liseré fin de sa couleur, avec le nom du perso dans un petit onglet. En grille 2×2, tu vois tout de suite qui est où.",
+    "Couleur au choix pour chaque perso : clique sur la pastille de couleur à gauche de son nom dans « Ma team ». Par défaut : bleu, vert, rouge, jaune…",
+    "Le cadre suit la fenêtre quand tu la bouges ou la redimensionnes, disparaît quand elle est réduite, et les clics passent au travers : il ne gêne jamais le jeu.",
+    "Tu peux choisir où va le nom (en haut, dans un coin, ou pas de nom) ou couper les cadres dans « Raccourcis et affichage ».",
+  ]],
+  ["0.41", [
+    "Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre, clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes. Fini les 4 musiques en même temps !",
+    "C'est Windows qui coupe le son (comme le mélangeur de volume), rien n'est envoyé au jeu. Ta musique, Discord et les autres applis ne sont jamais touchés.",
+    "Activé d'office. Pour l'enlever : décoche « Son seulement sur le perso actif » dans la fenêtre principale (ça s'applique tout de suite). En fermant Kompagnon, toutes les fenêtres retrouvent le son.",
   ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",

@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.41", "version affichée v0.41");
+    verifier((await page.textContent("#version")) === "v0.43", "version affichée v0.43");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -52,10 +52,38 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
     await page.screenshot({ path: CAPT + "/1-principale-quoi-de-neuf.png" });
     await page.click("#panneau-neuf button.lien");
+    verifier(await page.isChecked("#son-actif"), "« Son seulement sur le perso actif » coché par défaut");
+    await page.click("#son-actif");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify(await appels(page, "reglage_son")) === JSON.stringify([{ actif: false }]), "décocher le son par perso → reglage_son(false) tout de suite");
+    await page.click("#son-actif");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "reglage_son")).length === 2 && (await page.textContent("#message")).includes("activé"), "recocher → reglage_son(true) + message");
     await page.click("#enregistrer");
     await page.waitForTimeout(200);
     const enr = await appels(page, "enregistrer_config");
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
+    verifier(enr[0].config.son_perso_actif === true, "Enregistrer garde le son par perso activé");
+    // Cadres de couleur (v0.42).
+    verifier(enr[0].config.cadres_visibles === true && enr[0].config.nom_cadres === "haut", "Enregistrer garde les cadres de couleur (activés, nom en haut)");
+    verifier(await page.isChecked("#cadres"), "case « Cadre de couleur » cochée par défaut");
+    const pastilles = await page.$$eval("#team input.couleur-cadre", (l) => l.map((i) => i.value));
+    verifier(pastilles.length >= 2 && pastilles[0] === "#3b9cff" && pastilles[1] === "#4cd964", "pastille de couleur par perso (bleu, vert)");
+    await page.$eval("#team input.couleur-cadre", (i) => { i.value = "#ffd23f"; i.dispatchEvent(new Event("change")); });
+    await page.waitForTimeout(100);
+    const coul = await appels(page, "couleur_perso");
+    verifier(coul.length === 1 && coul[0].nom === "Cra" && coul[0].couleur === "#ffd23f", "changer la pastille envoie la couleur du perso");
+    await page.selectOption("#nom-cadres", "bas-droite");
+    await page.waitForTimeout(100);
+    let rc = await appels(page, "reglage_cadres");
+    verifier(rc.length === 1 && rc[0].visibles === true && rc[0].position === "bas-droite", "place du nom appliquée tout de suite");
+    await page.click("#cadres");
+    await page.waitForTimeout(100);
+    rc = await appels(page, "reglage_cadres");
+    verifier(rc.length === 2 && rc[1].visibles === false && await page.isDisabled("#nom-cadres"), "décocher coupe les cadres (et grise la place du nom)");
+    await page.click("#cadres");
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: CAPT + "/1b-principale-cadres.png", fullPage: true });
     // La barre coche la chasse : la case de la fenêtre principale suit.
     await page.evaluate(() => window.__declencher("config-maj", Object.assign({}, window.__dernier || {}, { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }, { nom: "Enu", actif: false }], chasse_visible: true, barre_visible: false, pl_visible: true, guide_visible: false, opacite_guide: 80 })));
     await page.waitForTimeout(100);
@@ -108,7 +136,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.41 installée"), "après une mise à jour : « version 0.41 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.43 installée"), "après une mise à jour : « version 0.43 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

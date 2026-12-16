@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod almanax;
+mod cadres;
 mod chasse;
 mod combat;
 mod config;
@@ -20,6 +21,7 @@ mod installation;
 mod maj;
 mod minuteurs;
 mod placement;
+mod son;
 mod voix;
 mod voix_drm;
 
@@ -126,6 +128,7 @@ fn mode_test() -> bool {
 /// Enregistre les réglages et prévient toutes les fenêtres (barre, guide…).
 fn sauver_et_diffuser(app: &AppHandle, config: &Config) -> Result<(), String> {
     let r = config::sauver(app, config);
+    cadres::configurer(config);
     let _ = app.emit("config-maj", config);
     r
 }
@@ -250,6 +253,7 @@ fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
         if ajoutes.is_empty() {
             return;
         }
+        c.attribuer_couleurs();
         c.clone()
     };
     config::journal(&format!("Ajouté(s) à la team : {}", ajoutes.join(", ")));
@@ -291,6 +295,7 @@ fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
     };
     let (nom, hwnd) = &connectes[i];
     fenetres::activer(*hwnd)?;
+    son::fenetre_devant(*hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -300,6 +305,7 @@ fn aller_vers(app: &AppHandle, nom: &str) -> Result<(), String> {
     let f = fenetre_du_perso(&fenetres, nom)
         .ok_or_else(|| format!("Fenêtre de « {} » introuvable : le perso est-il connecté ?", nom.trim()))?;
     fenetres::activer(f.hwnd)?;
+    son::fenetre_devant(f.hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -394,7 +400,10 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     }
     if focus_auto {
         match fenetres::activer(hwnd) {
-            Ok(()) => marquer_actif(app, &nom),
+            Ok(()) => {
+                son::fenetre_devant(hwnd);
+                marquer_actif(app, &nom)
+            }
             Err(e) => config::journal(&format!("Passage automatique sur {nom} impossible : {e}")),
         }
     }
@@ -403,6 +412,7 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
 /// Une fenêtre passe au premier plan (clic, Alt+Tab…) : la barre et le guide suivent.
 fn sur_activation(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
+    son::fenetre_devant(hwnd);
     let etat = app.state::<Etat>();
     let Some(nom) = perso_de_la_fenetre(&etat.config.lock().unwrap(), &f) else { return };
     let change = {
@@ -558,6 +568,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
     nouvelle.reparer();
     let raccourcis = appliquer_raccourcis(&app, &nouvelle);
     *etat.config.lock().unwrap() = nouvelle.clone();
+    son::regler(nouvelle.son_perso_actif);
     let enregistre = sauver_et_diffuser(&app, &nouvelle);
     appliquer_overlays(&app, &nouvelle);
     enregistre?;
@@ -662,6 +673,32 @@ fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
 }
 
+/// Cadres de couleur autour des fenêtres Dofus : activés ou non, et place du nom.
+#[tauri::command]
+fn reglage_cadres(app: AppHandle, visibles: bool, position: Option<String>) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.cadres_visibles = visibles;
+        if let Some(p) = position {
+            if config::POSITIONS_NOM.contains(&p.as_str()) {
+                c.nom_cadres = p;
+            }
+        }
+    })
+    .map(|_| ())
+}
+
+/// Couleur du cadre d'un perso (« #rrggbb »).
+#[tauri::command]
+fn couleur_perso(app: AppHandle, nom: String, couleur: String) -> Result<(), String> {
+    let couleur = config::couleur_valide(&couleur).ok_or("Couleur invalide")?;
+    modifier_config(&app, |c| {
+        if let Some(p) = c.persos.iter_mut().find(|p| meme_nom(&p.nom, &nom)) {
+            p.couleur = couleur;
+        }
+    })
+    .map(|_| ())
+}
+
 /// Narration du guide : activée ou non, et voix choisie (sauvé dans config.json).
 #[tauri::command]
 fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(), String> {
@@ -672,6 +709,14 @@ fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(),
         }
     })
     .map(|_| ())
+}
+
+/// « Son seulement sur le perso actif » : s'applique tout de suite (sauvé dans config.json).
+#[tauri::command]
+fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.son_perso_actif = actif)?;
+    son::regler(actif);
+    Ok(())
 }
 
 #[tauri::command]
@@ -866,9 +911,16 @@ fn demarrer(app: &AppHandle) {
     }
     placement::sauver_regulierement(app.clone());
     appliquer_overlays(app, &config);
+    cadres::configurer(&config);
+    cadres::demarrer();
 
     if let Err(e) = creer_icone(app) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
+    }
+
+    son::demarrer(config.son_perso_actif);
+    if let Some(h) = fenetres::fenetre_devant() {
+        son::fenetre_devant(h);
     }
 
     let (a1, a2, a3) = (app.clone(), app.clone(), app.clone());
@@ -936,6 +988,9 @@ fn main() {
             afficher_chasse,
             opacite_guide,
             reglage_voix,
+            reglage_cadres,
+            couleur_perso,
+            reglage_son,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
@@ -982,6 +1037,7 @@ fn main() {
         .run(|app, evenement| {
             if let tauri::RunEvent::Exit = evenement {
                 placement::sauver_maintenant(app);
+                son::arreter();
             }
         });
 }
