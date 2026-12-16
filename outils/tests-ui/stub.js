@@ -11,7 +11,7 @@
       { nom: "Eni", raccourci: "", initiative: 0, actif: true },
       { nom: "Enu", raccourci: "", initiative: 0, actif: false },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "",
     pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
@@ -135,6 +135,36 @@
       case "oublier_indice": return null;
       case "exporter_indices": return base;
       case "importer_indices": return 2;
+      // Recherche rapide : une petite base qui répond comme le Rust (mêmes formes).
+      case "recherche_locale": {
+        const t = a.texte.trim().toLowerCase();
+        const m = t.match(/^\[?\s*(-?\d+)\s*[ ,;]\s*(-?\d+)\s*\]?$/);
+        if (m) return [{ genre: "carte", nom: `Carte [${m[1]},${m[2]}]`, detail: "Coordonnées tapées", x: +m[1], y: +m[2], source: "local", cle: "", zones: [] }];
+        if (!t) return [];
+        return dofus.filter((d) => d.nom.toLowerCase().includes(t)).slice(0, 5).map((d) => ({
+          genre: "dofus", nom: d.nom, detail: `Niv. ${d.niveau} · ${d.zone}${d.donjon ? " · donjon" : ""}`, x: null, y: null,
+          source: "local", cle: d.donjon ? "donjon:" + d.donjon : "", zones: [],
+        }));
+      }
+      case "recherche_dofusdb": {
+        if (window.__rechercheHorsLigne) throw "Impossible de joindre DofusDB : vérifie ta connexion internet.";
+        const t = a.texte.trim().toLowerCase();
+        const base = [
+          { genre: "monstre", nom: "Bouftou", detail: "Plaine des Bouftous +1 zone", x: null, y: null, source: "dofusdb", cle: "zone:10", zones: [[10, "Plaine des Bouftous"], [11, "Champs d'Astrub"]] },
+          { genre: "monstre", nom: "Bouftou Royal", detail: "Boss · Donjon des Bouftous", x: null, y: null, source: "dofusdb", cle: "zone:12", zones: [[12, "Donjon des Bouftous"]] },
+          { genre: "donjon", nom: "Donjon des Bouftous", detail: "Niv. 20 · entrée du donjon", x: 5, y: 7, source: "dofusdb", cle: "", zones: [] },
+          { genre: "pnj", nom: "Bob le Bouftou", detail: "position non fournie par DofusDB", x: null, y: null, source: "dofusdb", cle: "", zones: [] },
+          { genre: "zone", nom: "Forêt des Abraknydes", detail: "Amakna · Niv. 60", x: null, y: null, source: "dofusdb", cle: "zone:20", zones: [] },
+        ];
+        return base.filter((r) => r.nom.toLowerCase().includes(t));
+      }
+      case "position_resultat": {
+        const pos = { "zone:10": [4, -20], "zone:11": [3, -18], "zone:12": [5, 7], "zone:20": [-1, 12], "donjon:46": [-5, 14] }[a.cle];
+        if (!pos) throw "Pas de carte connue pour cette zone.";
+        return pos;
+      }
+      case "choisir_resultat": window.__copie = a.texte; return null;
+      case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
       case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
       default: return { __inconnue: cmd };

@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
+    verifier((await page.textContent("#version")) === "v0.47", "version affichée v0.47");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.47 installée"), "après une mise à jour : « version 0.47 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -451,6 +451,96 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const avant = (await dernier()).session.combats;
     await page.keyboard.press("Control+Enter");
     verifier((await dernier()).session.combats === avant, "Ctrl+Entrée ne compte pas de combat depuis la calculatrice");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Recherche rapide (Ctrl+Espace) ----------
+  console.log("Recherche rapide");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "recherche.html", { width: 560, height: 420 });
+    const copie = () => page.evaluate(() => window.__copie || null);
+    const fermetures = async () => (await appels(page, "fermer_recherche")).length;
+    verifier(await page.evaluate(() => document.activeElement && document.activeElement.id === "texte"), "le champ a le focus à l'ouverture");
+    verifier((await page.textContent("#vide")).includes("-2,-3"), "aide affichée quand il n'y a rien");
+    await page.screenshot({ path: CAPT + "/18-recherche-vide.png" });
+    // Recherche : le local (Dofus) d'abord, puis DofusDB.
+    await page.fill("#texte", "bouftou");
+    await page.waitForTimeout(450);
+    let noms = await page.$$eval(".res .nom", (l) => l.map((e) => e.textContent));
+    verifier(noms[0] === "Bouftou" && noms.includes("Donjon des Bouftous"), "résultats DofusDB affichés (monstres, donjon, PNJ)");
+    verifier((await page.textContent("#liste")).includes("DofusDB"), "groupe « DofusDB »");
+    verifier(await page.isVisible(".res.sel"), "le premier résultat est sélectionné");
+    verifier((await appels(page, "ajuster_recherche")).length > 0, "la fenêtre prend la hauteur du contenu");
+    await page.screenshot({ path: CAPT + "/18-recherche-bouftou.png" });
+    // Flèche bas jusqu'au donjon puis Entrée : /travel de l'entrée.
+    const iDonjon = noms.indexOf("Donjon des Bouftous");
+    for (let i = 0; i < iDonjon; i++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "/travel 5,7", "Entrée sur un donjon copie /travel 5,7");
+    // Monstre dans 2 zones : Entrée ouvre le choix de la zone, Échap revient.
+    await page.fill("#texte", "bouftou");
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await page.textContent("#liste")).includes("Où trouver : Bouftou"), "monstre à plusieurs zones : choix de la zone");
+    await page.screenshot({ path: CAPT + "/18-recherche-zones.png" });
+    await page.keyboard.press("Escape");
+    verifier((await fermetures()) === 0 && (await page.textContent("#liste")).includes("DofusDB"), "Échap revient aux résultats sans fermer");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    verifier((await copie()) === "/travel 3,-18", "zone choisie : carte centrale copiée (/travel 3,-18)");
+    // Clic sur un Dofus local à donjon.
+    await page.fill("#texte", "kaliptus");
+    await page.waitForTimeout(450);
+    verifier((await page.textContent("#liste")).includes("Dans Kompagnon"), "Dofus trouvé dans la base locale");
+    await page.click(".res:has-text('Dofus Kaliptus')");
+    await page.waitForTimeout(150);
+    verifier((await copie()) === "/travel -5,14", "clic sur un Dofus à donjon : /travel de l'entrée");
+    // Coordonnées tapées : pas d'appel DofusDB.
+    const avantDb = (await appels(page, "recherche_dofusdb")).length;
+    await page.fill("#texte", "-2, -3");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "/travel -2,-3", "coordonnées tapées → /travel -2,-3");
+    verifier((await appels(page, "recherche_dofusdb")).length === avantDb, "pas d'appel DofusDB pour des coordonnées");
+    // PNJ sans position : message clair, rien de copié.
+    await page.evaluate(() => (window.__copie = null));
+    await page.fill("#texte", "bob le");
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Enter");
+    verifier((await copie()) === null && (await page.textContent("#message")).includes("Position inconnue"), "PNJ sans position : message, rien copié");
+    // Panne réseau : message d'erreur.
+    await page.evaluate(() => (window.__rechercheHorsLigne = true));
+    await page.fill("#texte", "tofu des bois");
+    await page.waitForTimeout(450);
+    verifier((await page.textContent("#vide")).includes("Impossible de joindre DofusDB"), "sans Internet : message clair");
+    await page.evaluate(() => (window.__rechercheHorsLigne = false));
+    // Réouverture : champ vidé, récents affichés.
+    await page.evaluate(() => window.__declencher("recherche-ouverte", null));
+    await page.waitForTimeout(100);
+    verifier((await page.inputValue("#texte")) === "", "réouverture : champ vidé");
+    const recents = await page.textContent("#liste");
+    verifier(recents.includes("Récents") && recents.includes("Carte [-2,-3]") && recents.includes("Dofus Kaliptus"), "les dernières recherches sont proposées");
+    await page.screenshot({ path: CAPT + "/18-recherche-recents.png" });
+    await page.keyboard.press("Escape");
+    verifier((await fermetures()) === 1, "Échap ferme la barre");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // Fenêtre principale : réglage du raccourci de recherche.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await page.waitForTimeout(500);
+    verifier((await page.inputValue("#r-recherche")) === "Ctrl + Espace", "raccourci de recherche affiché « Ctrl + Espace »");
+    await page.click("#ouvrir-recherche");
+    await page.waitForTimeout(50);
+    verifier((await appels(page, "ouvrir_recherche")).length === 1, "bouton « essayer » ouvre la recherche");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }

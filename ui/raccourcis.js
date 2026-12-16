@@ -44,7 +44,7 @@ function afficherRaccourci(texte) {
   if (libelle) return libelle;
   return texte
     .split("+")
-    .map((p) => p.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Pavé "))
+    .map((p) => p.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Pavé ").replace(/^Space$/, "Espace"))
     .join(" + ");
 }
 

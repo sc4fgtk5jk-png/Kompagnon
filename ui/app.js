@@ -154,13 +154,14 @@ function attribuer(valeur, appliquer) {
     const libres = [];
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
+    if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
   }
@@ -335,6 +336,8 @@ async function demarrer() {
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
+  brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
+  $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
   try {
@@ -399,6 +402,12 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.47", [
+    "Nouveau : la recherche rapide ! Appuie sur Ctrl + Espace (même en plein jeu) : une petite barre apparaît par-dessus Dofus.",
+    "Tape un monstre, un donjon, un PNJ, une zone ou un Dofus : les résultats arrivent pendant que tu tapes (ce que Kompagnon connaît, puis DofusDB). Entrée copie le /travel, la barre se ferme et ton perso repasse devant : il ne reste qu'à coller dans le chat.",
+    "Un monstre qui vit dans plusieurs zones ? Entrée te laisse choisir la zone. Tu peux aussi taper des coordonnées (-2,-3) et tes 6 dernières recherches restent sous la main.",
+    "La touche se change dans « Raccourcis et affichage » (efface-la pour désactiver). Aussi dans le menu de l'icône près de l'horloge.",
+  ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
     "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",

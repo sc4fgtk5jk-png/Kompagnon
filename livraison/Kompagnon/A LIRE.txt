@@ -1,5 +1,16 @@
-KOMPAGNON v0.40
+KOMPAGNON v0.47
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.47 :
+- Recherche rapide : appuie sur Ctrl + Espace, même en plein jeu. Une petite barre
+  apparaît par-dessus Dofus. Tape un monstre, un donjon, un PNJ, une zone ou un Dofus :
+  les résultats arrivent pendant que tu tapes.
+- Entrée (ou clic) copie le /travel, la barre se ferme et ta fenêtre Dofus repasse
+  devant : colle dans le chat (Ctrl+V puis Entrée). Échap ferme sans rien copier.
+- Monstre présent dans plusieurs zones : Entrée te laisse choisir la zone.
+  Tu peux aussi taper des coordonnées (-2,-3). Tes 6 dernières recherches restent affichées.
+- La touche se change dans "Raccourcis et affichage" (efface-la pour désactiver).
+  Les résultats DofusDB demandent Internet. Kompagnon ne lit toujours rien dans le jeu.
 
 NOUVEAU dans la 0.40 :
 - Nouveau look façon Dofus pour les fenêtres en jeu (barre, guide, carnet PL, chasse) :
