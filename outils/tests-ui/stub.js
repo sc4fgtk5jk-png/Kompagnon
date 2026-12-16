@@ -7,14 +7,17 @@
   window.__declencher = declencher;
   let config = {
     persos: [
-      { nom: "Cra", raccourci: "Alt+Digit1", initiative: 0, actif: true },
-      { nom: "Eni", raccourci: "", initiative: 0, actif: true },
-      { nom: "Enu", raccourci: "", initiative: 0, actif: false },
+      { nom: "Cra", raccourci: "Alt+Digit1", initiative: 0, actif: true, couleur: "#3b9cff" },
+      { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
+      { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
-    voix_guide: false, voix_nom: "",
-    pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
+    voix_guide: false, voix_nom: "", annonce_tour: false,
+    cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
+    pl_visible: false, chasse_visible: false, disposition: "grille", raccourci_disposition: "Ctrl+Shift+KeyD",
+    vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
+    maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
   const paroles = [];
@@ -65,8 +68,35 @@
     prerequis: { niveau: 10, quetes: [103], au_choix: [[102, 104]] },
     objets: [[289, 3]],
   };
+  // Minuteurs : même logique que minuteurs.rs (en plus simple).
+  window.__minuteurs = window.__minuteursDepart || [];
+  function diffuserMinuteurs() { declencher("minuteurs-maj", JSON.parse(JSON.stringify(window.__minuteurs))); return JSON.parse(JSON.stringify(window.__minuteurs)); }
+  function actionMinuteur(id, action) {
+    const l = window.__minuteurs;
+    const i = l.findIndex((m) => m.id === id);
+    if (i < 0) throw "Ce minuteur n'existe plus.";
+    const m = l[i], t = Date.now();
+    if (action === "supprimer") window.__minuteurs = l.filter((x) => x.id !== id);
+    else if (action === "demarrer") { m.fin_ms = t + m.duree_s * 1000; m.reste_ms = null; m.fini = false; }
+    else if (action === "pause") { if (m.fin_ms) { m.reste_ms = Math.max(0, m.fin_ms - t); m.fin_ms = null; } }
+    else if (action === "reprendre") { if (m.reste_ms != null) { m.fin_ms = t + m.reste_ms; m.reste_ms = null; } }
+    else if (action === "arreter") { m.fin_ms = null; m.reste_ms = null; m.fini = false; }
+    else if (action === "vu") m.fini = false;
+    else if (action === "rappel") { m.fini = false; m.fin_ms = t + 300000; }
+    else if (action === "son") m.son = !m.son;
+    return diffuserMinuteurs();
+  }
   function repondre(cmd, a) {
     switch (cmd) {
+      case "minuteurs": return JSON.parse(JSON.stringify(window.__minuteurs));
+      case "creer_minuteur": {
+        if (!a.nom.trim()) throw "Donne un nom au minuteur (ex. Enclos Cra).";
+        const id = window.__minuteurs.reduce((x, m) => Math.max(x, m.id), 0) + 1;
+        window.__minuteurs.push({ id, nom: a.nom.trim(), duree_s: a.dureeS, categorie: a.categorie || "", perso: a.perso || "", repete: !!a.repete, son: a.son !== false, fin_ms: Date.now() + a.dureeS * 1000, reste_ms: null, fini: false, fini_a: null });
+        return diffuserMinuteurs();
+      }
+      case "action_minuteur": return actionMinuteur(a.id, a.action);
+      case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
       case "lister_fenetres": return [
@@ -77,16 +107,26 @@
       case "perso_devant": return "Cra";
       case "aller_a": declencher("perso-actif", a.nom); return null;
       case "classer_selon_combat": return "Team classée selon le combat : Cra → Eni";
+      case "reglage_cadres": config.cadres_visibles = a.visibles; if (a.position) config.nom_cadres = a.position; declencher("config-maj", config); return null;
+      case "couleur_perso": { const p = config.persos.find((q) => q.nom === a.nom); if (p) p.couleur = a.couleur; declencher("config-maj", config); return null; }
       case "afficher_guide": config.guide_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
+      case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_vignettes":
+        config.vignettes_verticale = a.verticale; config.vignettes_taille = a.taille; config.vignettes_cacher_actif = a.cacherActif;
+        declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      // Comme Windows : la taille de la zone cliente de chaque fenêtre Dofus (ici 4/3 pour Eni).
+      case "placer_vignettes": return a.cases.map((c) => ({ hwnd: c.hwnd, largeur: 1600, hauteur: c.hwnd === 1002 ? 1200 : 900 })).reverse();
       case "opacite_guide": config.opacite_guide = a.valeur; return null;
       case "lire_voix_naturelle":
         if (window.__naturellePanne) throw "connexion impossible";
         window.__naturelles.push({ texte: a.texte, voix: a.voix });
         return "SUQz";
+      case "reglage_son": config.son_perso_actif = a.actif; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
+      case "reglage_annonce_tour": config.annonce_tour = a.active; declencher("config-maj", config); return null;
       case "verifier_maj": return window.__majManuelle
         ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }
         : { version: window.__majVersion || "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.37.0/Kompagnon-0.37.0-Windows.zip", notes: "Test du bandeau", installable: true };
@@ -99,6 +139,15 @@
         declencher("maj-progression", { etape: "redemarrage", recu: 0, total: null });
         return null;
       case "vient_d_etre_mis_a_jour": return !!window.__apresMaj;
+      case "almanax_semaine": {
+        const noms = ["Plume de Tofu", "Laine de Bouftou", "Bave de Bouftou", "Patte d'Arakne", "Poils de Milimulou", "Cuir de Larve", "Graine de Sésame"];
+        const [y, m, d] = a.debut.split("-").map(Number);
+        return noms.map((nom, i) => {
+          const j = new Date(y, m - 1, d + i);
+          const iso = j.getFullYear() + "-" + String(j.getMonth() + 1).padStart(2, "0") + "-" + String(j.getDate()).padStart(2, "0");
+          return { date: iso, offrande: nom, quantite: i + 2, bonus: "Bonus du jour n°" + (i + 1) + " : un très long texte de bonus pour vérifier que la ligne reste compacte sans déborder", bonus_detail: "Butin", kamas: 1000 * (i + 1), image: "" };
+        });
+      }
       case "almanax": return { date: a.date, offrande: "Plume de Tofu", quantite: 7, bonus: "Plus de butin en combat", bonus_detail: "Butin", kamas: 12345, image: "" };
       case "lire_progression": return stockage.progression;
       case "ecrire_progression": stockage.progression = a.progression; return null;
@@ -135,8 +184,45 @@
       case "oublier_indice": return null;
       case "exporter_indices": return base;
       case "importer_indices": return 2;
-      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre":
+      // Recherche rapide : une petite base qui répond comme le Rust (mêmes formes).
+      case "recherche_locale": {
+        const t = a.texte.trim().toLowerCase();
+        const m = t.match(/^\[?\s*(-?\d+)\s*[ ,;]\s*(-?\d+)\s*\]?$/);
+        if (m) return [{ genre: "carte", nom: `Carte [${m[1]},${m[2]}]`, detail: "Coordonnées tapées", x: +m[1], y: +m[2], source: "local", cle: "", zones: [] }];
+        if (!t) return [];
+        return dofus.filter((d) => d.nom.toLowerCase().includes(t)).slice(0, 5).map((d) => ({
+          genre: "dofus", nom: d.nom, detail: `Niv. ${d.niveau} · ${d.zone}${d.donjon ? " · donjon" : ""}`, x: null, y: null,
+          source: "local", cle: d.donjon ? "donjon:" + d.donjon : "", zones: [],
+        }));
+      }
+      case "recherche_dofusdb": {
+        if (window.__rechercheHorsLigne) throw "Impossible de joindre DofusDB : vérifie ta connexion internet.";
+        const t = a.texte.trim().toLowerCase();
+        const base = [
+          { genre: "monstre", nom: "Bouftou", detail: "Plaine des Bouftous +1 zone", x: null, y: null, source: "dofusdb", cle: "zone:10", zones: [[10, "Plaine des Bouftous"], [11, "Champs d'Astrub"]] },
+          { genre: "monstre", nom: "Bouftou Royal", detail: "Boss · Donjon des Bouftous", x: null, y: null, source: "dofusdb", cle: "zone:12", zones: [[12, "Donjon des Bouftous"]] },
+          { genre: "donjon", nom: "Donjon des Bouftous", detail: "Niv. 20 · entrée du donjon", x: 5, y: 7, source: "dofusdb", cle: "", zones: [] },
+          { genre: "pnj", nom: "Bob le Bouftou", detail: "position non fournie par DofusDB", x: null, y: null, source: "dofusdb", cle: "", zones: [] },
+          { genre: "zone", nom: "Forêt des Abraknydes", detail: "Amakna · Niv. 60", x: null, y: null, source: "dofusdb", cle: "zone:20", zones: [] },
+        ];
+        return base.filter((r) => r.nom.toLowerCase().includes(t));
+      }
+      case "position_resultat": {
+        const pos = { "zone:10": [4, -20], "zone:11": [3, -18], "zone:12": [5, 7], "zone:20": [-1, 12], "donjon:46": [-5, 14] }[a.cle];
+        if (!pos) throw "Pas de carte connue pour cette zone.";
+        return pos;
+      }
+      case "choisir_resultat": window.__copie = a.texte; return null;
+      case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
+      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
+      case "disposer_fenetres": {
+        if (window.__dispoEchec) throw "Aucune fenêtre Dofus ouverte à disposer.";
+        config.disposition = a.disposition;
+        const noms = { grille: "grille 2×2", principale: "1 principale + 2", ligne: "en ligne", "plein-ecran": "plein écran" };
+        return a.disposition === "plein-ecran" ? "Fenêtre active en plein écran. « Annuler » remet tout comme avant." : `3 fenêtres disposées : ${noms[a.disposition]}.`;
+      }
+      case "annuler_disposition": return "3 fenêtres remises comme avant.";
       default: return { __inconnue: cmd };
     }
   }

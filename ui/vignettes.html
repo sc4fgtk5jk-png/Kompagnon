@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Vignettes live</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: transparent; overflow: hidden; }
+    body { font: 11.5px "Segoe UI", system-ui, sans-serif; color: #e9e6df; user-select: none; }
+
+    /* Le cadre prend exactement la taille de son contenu ; la fenêtre s'ajuste dessus. */
+    #cadre { position: relative; display: inline-flex; flex-direction: column; padding: 3px 5px 5px; }
+
+    .entete { display: flex; align-items: center; gap: 4px; height: 20px; cursor: grab; }
+    .poignee { color: var(--or-sombre); font-size: 10px; width: 10px; text-align: center; }
+    .titre { font-family: var(--titre-police); color: var(--or-clair); font-size: 11px; letter-spacing: 0.3px; flex: 1; white-space: nowrap; }
+    .outils { display: flex; gap: 1px; }
+    .outil {
+      min-width: 19px; height: 18px; padding: 0 3px; border-radius: 4px; border: 1px solid transparent; background: none;
+      color: var(--texte-2); font: 600 10px "Segoe UI", system-ui, sans-serif; cursor: pointer;
+    }
+    .outil:hover { color: var(--or-clair); border-color: var(--or-sombre); background: rgba(230, 180, 80, 0.08); }
+    .outil.allume { color: var(--or); }
+
+    #liste { display: flex; gap: 5px; margin-top: 3px; }
+    .verticale #liste { flex-direction: column; }
+
+    .vignette {
+      display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0; margin: 0;
+      background: none; border: none; color: inherit; font: inherit; cursor: pointer;
+    }
+    /* L'écran : Windows y projette l'image en direct de la fenêtre Dofus (par-dessus le fond). */
+    .ecran {
+      position: relative; border: 2px solid var(--bord); border-radius: 4px; overflow: hidden;
+      background: repeating-linear-gradient(135deg, #15110c 0 8px, #19140e 8px 16px);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.12s, box-shadow 0.12s;
+    }
+    .lettre {
+      width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: var(--titre-police); font-size: 15px; color: var(--or-clair);
+      background: radial-gradient(circle at 35% 30%, #4a3b28, #1c1610); border: 1px solid var(--or-sombre);
+    }
+    .vignette:hover .ecran { border-color: var(--or-sombre); }
+    .vignette.actif .ecran { border-color: var(--or); box-shadow: 0 0 7px rgba(230, 180, 80, 0.45); }
+    .nom {
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--texte); font-size: 11px; line-height: 14px;
+    }
+    .vignette.actif .nom { color: var(--or-clair); font-weight: 600; }
+    .vide { color: var(--texte-2); font-style: italic; padding: 10px 14px; white-space: nowrap; }
+  </style>
+  <link rel="stylesheet" href="theme-dofus.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="cadre">
+    <div class="entete" data-tauri-drag-region title="Glisser pour déplacer">
+      <span class="poignee" data-tauri-drag-region>⋮⋮</span>
+      <span class="titre" data-tauri-drag-region>Vignettes live</span>
+      <div class="outils">
+        <button class="outil" id="b-moins" title="Vignettes plus petites">−</button>
+        <button class="outil" id="b-plus" title="Vignettes plus grandes">+</button>
+        <button class="outil" id="b-sens" title="Vignettes en ligne ou en colonne">⇅</button>
+        <button class="outil" id="b-actif" title="Cacher la vignette du perso que tu joues">◐</button>
+        <button class="outil" id="b-fermer" title="Cacher les vignettes (réaffichables depuis Kompagnon ou l'icône près de l'horloge)">✕</button>
+      </div>
+    </div>
+    <div id="liste"></div>
+  </div>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const PAS = 40, MIN = 120, MAX = 480;
+  let config = { persos: [], vignettes_taille: 220 };
+  let fenetres = [];
+  let actif = null;
+  // Proportions des fenêtres Dofus (hauteur / largeur), apprises auprès de Windows.
+  let proportion = 9 / 16;
+  let derniereTaille = "";
+  let dernieresCases = "";
+
+  function fenetreDe(nom) {
+    const n = nom.trim().toLowerCase();
+    return fenetres.find((f) => {
+      const t = f.titre.trim().toLowerCase();
+      return t === n || t.startsWith(n + " - ");
+    });
+  }
+
+  function taille() {
+    const t = parseInt(config.vignettes_taille, 10) || 220;
+    return Math.min(MAX, Math.max(MIN, t));
+  }
+
+  // Persos montrés : ceux de la team, connectés et pas mis de côté, dans l'ordre de la team.
+  function persosMontres() {
+    return config.persos
+      .filter((p) => p.actif !== false)
+      .map((p) => ({ nom: p.nom, fenetre: fenetreDe(p.nom) }))
+      .filter((x) => x.fenetre && !(config.vignettes_cacher_actif && x.nom === actif));
+  }
+
+  function afficher() {
+    document.body.classList.toggle("verticale", !!config.vignettes_verticale);
+    document.getElementById("b-sens").textContent = config.vignettes_verticale ? "⇆" : "⇅";
+    document.getElementById("b-actif").classList.toggle("allume", !!config.vignettes_cacher_actif);
+    const liste = document.getElementById("liste");
+    liste.innerHTML = "";
+    const montres = persosMontres();
+    if (montres.length === 0) {
+      liste.innerHTML = '<span class="vide">Aucun perso connecté</span>';
+    }
+    const l = taille();
+    const h = Math.round(l * proportion);
+    for (const p of montres) {
+      const b = document.createElement("button");
+      b.className = "vignette" + (p.nom === actif ? " actif" : "");
+      b.title = "Aller sur " + p.nom;
+      b.dataset.hwnd = String(p.fenetre.hwnd);
+      b.innerHTML = '<div class="ecran"><span class="lettre"></span></div><div class="nom"></div>';
+      const ecran = b.querySelector(".ecran");
+      ecran.style.width = l + "px";
+      ecran.style.height = h + "px";
+      b.querySelector(".lettre").textContent = (p.nom[0] || "?").toUpperCase();
+      b.querySelector(".nom").textContent = p.nom;
+      b.querySelector(".nom").style.maxWidth = l + "px";
+      b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));
+      liste.appendChild(b);
+    }
+    requestAnimationFrame(() => { ajusterTaille(); placer(true); });
+  }
+
+  // La fenêtre du panneau prend la taille de son contenu.
+  function ajusterTaille() {
+    const r = document.getElementById("cadre").getBoundingClientRect();
+    const largeur = Math.ceil(r.width) + 2;
+    const hauteur = Math.ceil(r.height) + 2;
+    const cle = largeur + "x" + hauteur;
+    if (cle !== derniereTaille) {
+      derniereTaille = cle;
+      invoke("ajuster_vignettes", { largeur, hauteur }).catch(() => {});
+    }
+  }
+
+  // Donne à Windows la place de chaque écran (en pixels réels, à l'intérieur du liseré).
+  async function placer(forcer) {
+    if (!config.vignettes_visible) return; // panneau caché : rien à projeter
+    const e = window.devicePixelRatio || 1;
+    const cases = [...document.querySelectorAll(".vignette")].map((b) => {
+      const ecran = b.querySelector(".ecran");
+      const r = ecran.getBoundingClientRect();
+      const zoom = r.width / (ecran.offsetWidth || r.width || 1);
+      const bord = ecran.clientLeft * zoom;
+      return {
+        hwnd: parseInt(b.dataset.hwnd, 10),
+        x: Math.round((r.left + bord) * e),
+        y: Math.round((r.top + bord) * e),
+        largeur: Math.round((r.width - 2 * bord) * e),
+        hauteur: Math.round((r.height - 2 * bord) * e),
+      };
+    });
+    const cle = JSON.stringify(cases);
+    if (!forcer && cle === dernieresCases) return;
+    dernieresCases = cle;
+    try {
+      const sources = await invoke("placer_vignettes", { cases });
+      // Proportions du 1er perso de la liste (toutes les cases ont la même taille).
+      const valables = (sources || []).filter((x) => x.largeur > 0 && x.hauteur > 0);
+      const s = valables.find((x) => cases.length && x.hwnd === cases[0].hwnd) || valables[0];
+      if (s) {
+        const p = Math.min(1.5, Math.max(0.3, s.hauteur / s.largeur));
+        if (Math.abs(p - proportion) > 0.01) { proportion = p; afficher(); }
+      }
+    } catch (_) {}
+  }
+
+  async function regler(changement) {
+    Object.assign(config, changement);
+    afficher();
+    try {
+      await invoke("reglage_vignettes", {
+        verticale: !!config.vignettes_verticale,
+        taille: taille(),
+        cacherActif: !!config.vignettes_cacher_actif,
+      });
+    } catch (_) {}
+  }
+
+  async function demarrer() {
+    document.getElementById("b-moins").addEventListener("click", () => regler({ vignettes_taille: Math.max(MIN, taille() - PAS) }));
+    document.getElementById("b-plus").addEventListener("click", () => regler({ vignettes_taille: Math.min(MAX, taille() + PAS) }));
+    document.getElementById("b-sens").addEventListener("click", () => regler({ vignettes_verticale: !config.vignettes_verticale }));
+    document.getElementById("b-actif").addEventListener("click", () => regler({ vignettes_cacher_actif: !config.vignettes_cacher_actif }));
+    document.getElementById("b-fermer").addEventListener("click", () => invoke("afficher_vignettes", { visible: false }).catch(() => {}));
+    for (let essai = 0; essai < 10; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    }
+    try {
+      await listen("config-maj", (e) => {
+        const reapparait = e.payload.vignettes_visible && !config.vignettes_visible;
+        config = e.payload;
+        afficher();
+        // Le panneau revient : les vignettes avaient été retirées, on les redemande.
+        if (reapparait) placer(true);
+      });
+      await listen("perso-actif", (e) => { actif = e.payload; afficher(); });
+      fenetres = await invoke("lister_fenetres");
+      actif = await invoke("perso_devant");
+    } catch (_) {}
+    afficher();
+    // Persos qui se connectent ou se déconnectent, fenêtre agrandie après avoir été réduite…
+    setInterval(async () => {
+      try {
+        const avant = JSON.stringify(fenetres);
+        fenetres = await invoke("lister_fenetres");
+        if (JSON.stringify(fenetres) !== avant) afficher();
+        else placer(true);
+      } catch (_) {}
+    }, 2000);
+  }
+  window.addEventListener("resize", () => placer(false));
+  window.addEventListener("taille-jeu", () => requestAnimationFrame(() => { ajusterTaille(); placer(false); }));
+  demarrer();
+</script>
+</body>
+</html>

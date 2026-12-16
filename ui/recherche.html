@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Recherche rapide</title>
+  <link rel="stylesheet" href="theme-dofus.css">
+  <script src="theme.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #1a1510; --carte: #241d16; --carte-2: #2f261c; --bord: #4a3b28;
+      --or: #e6b450; --or-clair: #f6d88a; --or-sombre: #8c6a32;
+      --texte: #efe3c6; --texte-2: #a8977a; --erreur: #e2714f; --ok: #a3c95a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: transparent; overflow: hidden; }
+    body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--texte); padding: 6px; }
+    #cadre { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+
+    .champ { display: flex; align-items: center; gap: 8px; padding: 9px 12px 8px; }
+    .loupe { color: var(--or); font-size: 17px; flex: none; }
+    #texte {
+      flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--texte);
+      font: 18px/1.2 "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    }
+    #texte::placeholder { color: var(--texte-2); opacity: 0.75; }
+    .etat { font-size: 11px; color: var(--texte-2); flex: none; white-space: nowrap; }
+    .etat.charge::before { content: "⟳ "; display: inline-block; animation: tourne 0.9s linear infinite; }
+    @keyframes tourne { to { transform: rotate(360deg); } }
+
+    #liste { list-style: none; margin: 0; padding: 0 5px 5px; max-height: 318px; overflow-y: auto; }
+    #liste:empty { display: none; }
+    #liste::-webkit-scrollbar { width: 7px; }
+    #liste::-webkit-scrollbar-thumb { background: var(--bord); border-radius: 4px; }
+    .groupe { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--or-sombre); padding: 6px 8px 2px; }
+    .res {
+      display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 5px; cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .res.sel { background: rgba(230, 180, 80, 0.13); border-color: rgba(230, 180, 80, 0.45); }
+    .res .ico { width: 22px; text-align: center; font-size: 15px; flex: none; }
+    .res .txt { flex: 1; min-width: 0; }
+    .res .nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res .nom mark { background: none; color: var(--or-clair); font-weight: 600; }
+    .res .detail { font-size: 11.5px; color: var(--texte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res .coord { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--or); flex: none; }
+    .res .coord.vide { color: var(--texte-2); }
+    .vide-msg { padding: 8px 12px 10px; color: var(--texte-2); font-size: 12px; }
+    .vide-msg.erreur { color: var(--erreur); }
+
+    footer {
+      display: flex; gap: 10px; padding: 4px 12px 5px; font-size: 10.5px; color: var(--texte-2);
+      border-top: 1px solid rgba(230, 180, 80, 0.16);
+    }
+    footer kbd {
+      font: inherit; border: 1px solid var(--bord); border-bottom-width: 2px; border-radius: 3px;
+      padding: 0 4px; color: var(--texte); background: var(--carte);
+    }
+    footer .espace { flex: 1; }
+    footer #message { padding: 0; background: none; border: none; font-size: 11px; }
+    footer #message.ok { color: var(--ok); }
+    footer #message.erreur { color: var(--erreur); }
+    #texte, #texte:focus { padding: 0; border: none; outline: none; background: none; box-shadow: none; }
+    #texte::placeholder { color: #8a7a60; }
+  </style>
+</head>
+<body>
+<div id="cadre">
+  <div class="champ">
+    <span class="loupe">🔍</span>
+    <input id="texte" type="text" autocomplete="off" spellcheck="false"
+           placeholder="Monstre, donjon, PNJ, zone, Dofus ou -2,-3…">
+    <span id="etat" class="etat"></span>
+  </div>
+  <ul id="liste"></ul>
+  <div id="vide" class="vide-msg" style="display:none"></div>
+  <footer>
+    <span><kbd>↑</kbd><kbd>↓</kbd> choisir</span>
+    <span><kbd>Entrée</kbd> copier le /travel</span>
+    <span><kbd>Échap</kbd> fermer</span>
+    <span class="espace"></span>
+    <span id="message"></span>
+  </footer>
+</div>
+<script>
+(() => {
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const $ = (id) => document.getElementById(id);
+  const ICONES = { donjon: "🏰", monstre: "🐗", zone: "🗺️", pnj: "💬", dofus: "🥚", carte: "📍" };
+  const GENRES = { donjon: "Donjon", monstre: "Monstre", zone: "Zone", pnj: "PNJ", dofus: "Dofus", carte: "Carte" };
+  const CLE_RECENTS = "recherche-recents";
+
+  let locaux = [], distants = [], erreurDistante = "";
+  let liste = [];          // ce qui est affiché, dans l'ordre
+  let sel = 0;
+  let zonesDe = null;      // monstre dont on choisit la zone
+  let numero = 0;          // pour ignorer les réponses arrivées trop tard
+  let minuterie = null;
+  let enCours = false;
+
+  function lireRecents() {
+    try { return JSON.parse(localStorage.getItem(CLE_RECENTS) || "[]").slice(0, 6); } catch (_) { return []; }
+  }
+  function noterRecent(r, x, y) {
+    const e = { genre: r.genre, nom: r.nom, detail: r.detail, x, y, source: "local", cle: "", zones: [] };
+    const autres = lireRecents().filter((a) => !(a.nom === e.nom && a.x === x && a.y === y));
+    try { localStorage.setItem(CLE_RECENTS, JSON.stringify([e, ...autres].slice(0, 6))); } catch (_) {}
+  }
+
+  function message(t, classe) { $("message").textContent = t || ""; $("message").className = classe || ""; }
+
+  // Met en valeur la partie du nom qui correspond (sans tenir compte des accents).
+  function sansAccents(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function surligner(nom, cherche) {
+    const el = document.createElement("span");
+    const c = sansAccents(cherche.trim());
+    const i = c ? sansAccents(nom).indexOf(c) : -1;
+    if (i < 0) { el.textContent = nom; return el; }
+    el.append(nom.slice(0, i));
+    const m = document.createElement("mark");
+    m.textContent = nom.slice(i, i + c.length);
+    el.append(m, nom.slice(i + c.length));
+    return el;
+  }
+
+  function ajuster() {
+    requestAnimationFrame(() => {
+      const h = Math.ceil($("cadre").getBoundingClientRect().height) + 12;
+      invoke("ajuster_recherche", { hauteur: h }).catch(() => {});
+    });
+  }
+
+  function afficher() {
+    const texte = $("texte").value;
+    const ul = $("liste");
+    ul.innerHTML = "";
+    liste = [];
+    const groupes = [];
+    if (zonesDe) {
+      groupes.push(["Où trouver : " + zonesDe.nom, zonesDe.zones.map(([id, nom]) => ({
+        genre: "zone", nom, detail: zonesDe.nom, x: null, y: null, source: "dofusdb", cle: "zone:" + id, zones: [],
+      }))]);
+    } else if (!texte.trim()) {
+      const r = lireRecents();
+      if (r.length) groupes.push(["Récents", r]);
+    } else {
+      if (locaux.length) groupes.push(["Dans Kompagnon", locaux]);
+      // Pas deux fois le même nom (un Dofus local et son donjon, par exemple).
+      const vus = new Set(locaux.map((r) => r.genre + "|" + r.nom));
+      const d = distants.filter((r) => !vus.has(r.genre + "|" + r.nom));
+      if (d.length) groupes.push(["DofusDB", d]);
+    }
+    for (const [titre, elements] of groupes) {
+      const g = document.createElement("li");
+      g.className = "groupe";
+      g.textContent = titre;
+      ul.appendChild(g);
+      for (const r of elements) {
+        const i = liste.length;
+        liste.push(r);
+        const li = document.createElement("li");
+        li.className = "res";
+        li.dataset.i = i;
+        const ico = document.createElement("span");
+        ico.className = "ico";
+        ico.textContent = ICONES[r.genre] || "•";
+        ico.title = GENRES[r.genre] || "";
+        const txt = document.createElement("div");
+        txt.className = "txt";
+        const nom = document.createElement("div");
+        nom.className = "nom";
+        nom.appendChild(surligner(r.nom, zonesDe ? "" : texte));
+        const detail = document.createElement("div");
+        detail.className = "detail";
+        detail.textContent = [GENRES[r.genre], r.detail].filter(Boolean).join(" · ");
+        txt.append(nom, detail);
+        const pos = document.createElement("span");
+        pos.className = "coord";
+        if (r.x !== null && r.x !== undefined) pos.textContent = "[" + r.x + "," + r.y + "]";
+        else if (r.genre === "monstre" && r.zones && r.zones.length > 1) { pos.textContent = r.zones.length + " zones ›"; pos.classList.add("vide"); }
+        else if (r.cle) { pos.textContent = "→"; pos.classList.add("vide"); }
+        else { pos.textContent = "?"; pos.classList.add("vide"); }
+        li.append(ico, txt, pos);
+        li.addEventListener("mousemove", () => { if (sel !== i) { sel = i; marquer(); } });
+        li.addEventListener("click", () => { sel = i; marquer(); valider(); });
+        ul.appendChild(li);
+      }
+    }
+    if (sel >= liste.length) sel = Math.max(0, liste.length - 1);
+    marquer();
+    const vide = $("vide");
+    let t = "";
+    if (!zonesDe && texte.trim()) {
+      if (erreurDistante && !liste.length) t = erreurDistante;
+      else if (!liste.length && !enCours) t = texte.trim().length < 3 ? "Tape au moins 3 lettres…" : "Rien trouvé pour « " + texte.trim() + " ».";
+    } else if (!texte.trim() && !liste.length) {
+      t = "Tape un nom, ou des coordonnées comme -2,-3. Entrée copie le /travel.";
+    }
+    vide.textContent = t;
+    vide.className = "vide-msg" + (erreurDistante && !liste.length ? " erreur" : "");
+    vide.style.display = t ? "" : "none";
+    $("etat").textContent = enCours ? "DofusDB" : "";
+    $("etat").className = "etat" + (enCours ? " charge" : "");
+    ajuster();
+  }
+
+  function marquer() {
+    for (const li of document.querySelectorAll(".res")) {
+      const actif = Number(li.dataset.i) === sel;
+      li.classList.toggle("sel", actif);
+      if (actif) li.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  async function chercher() {
+    const texte = $("texte").value;
+    const n = ++numero;
+    zonesDe = null;
+    erreurDistante = "";
+    sel = 0;
+    message("");
+    clearTimeout(minuterie);
+    try { locaux = texte.trim() ? await invoke("recherche_locale", { texte }) : []; } catch (_) { locaux = []; }
+    if (n !== numero) return;
+    distants = [];
+    const t = texte.trim();
+    enCours = t.length >= 3 && !(locaux[0] && locaux[0].genre === "carte");
+    afficher();
+    if (!enCours) return;
+    minuterie = setTimeout(async () => {
+      try {
+        const r = await invoke("recherche_dofusdb", { texte });
+        if (n !== numero) return;
+        distants = r || [];
+      } catch (e) {
+        if (n !== numero) return;
+        erreurDistante = String(e);
+      }
+      enCours = false;
+      afficher();
+    }, 250);
+  }
+
+  async function copier(r, x, y) {
+    const commande = "/travel " + x + "," + y;
+    try {
+      noterRecent(r, x, y);
+      message("Copié : " + commande, "ok");
+      await invoke("choisir_resultat", { texte: commande });
+    } catch (e) { message(String(e), "erreur"); }
+  }
+
+  async function valider() {
+    const r = liste[sel];
+    if (!r) return;
+    if (r.x !== null && r.x !== undefined) return copier(r, r.x, r.y);
+    if (r.genre === "monstre" && r.zones && r.zones.length > 1) {
+      zonesDe = r; sel = 0; afficher(); return;
+    }
+    if (!r.cle) { message("Position inconnue pour « " + r.nom + " ».", "erreur"); return; }
+    message("Je cherche la carte…");
+    try {
+      const [x, y] = await invoke("position_resultat", { cle: r.cle });
+      r.x = x; r.y = y;
+      await copier(r, x, y);
+    } catch (e) { message(String(e), "erreur"); }
+  }
+
+  function bouger(pas) {
+    if (!liste.length) return;
+    sel = (sel + pas + liste.length) % liste.length;
+    marquer();
+  }
+
+  $("texte").addEventListener("input", chercher);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); bouger(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); bouger(-1); }
+    else if (e.key === "Enter") { e.preventDefault(); valider(); }
+    else if (e.key === "Escape") {
+      e.preventDefault();
+      if (zonesDe) { zonesDe = null; sel = 0; afficher(); }
+      else invoke("fermer_recherche").catch(() => {});
+    }
+  });
+
+  function reinitialiser() {
+    $("texte").value = "";
+    locaux = []; distants = []; zonesDe = null; erreurDistante = ""; enCours = false; sel = 0; numero++;
+    message("");
+    afficher();
+    $("texte").focus();
+  }
+  listen("recherche-ouverte", reinitialiser);
+  window.addEventListener("focus", () => $("texte").focus());
+  window.addEventListener("taille-jeu", ajuster);
+  reinitialiser();
+})();
+</script>
+</body>
+</html>

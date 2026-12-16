@@ -9,16 +9,22 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod almanax;
+mod cadres;
 mod chasse;
 mod combat;
 mod config;
 mod dofus;
+mod disposition;
 mod dofusdb;
 mod fenetres;
 mod guide;
 mod installation;
 mod maj;
+mod minuteurs;
 mod placement;
+mod son;
+mod recherche;
+mod vignettes;
 mod voix;
 mod voix_drm;
 
@@ -41,6 +47,8 @@ enum Action {
     Suivant,
     Precedent,
     Perso(String),
+    Disposition,
+    Recherche,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -51,6 +59,7 @@ pub struct Etat {
     /// Une case « raccourci » attend une touche : les raccourcis lui sont renvoyés.
     capture: AtomicBool,
     combat: Mutex<combat::Combat>,
+    annonce: Mutex<combat::AnnonceTour>,
     /// Dernier perso passé devant.
     actif: Mutex<Option<String>>,
     /// Persos vus à la dernière recherche de fenêtres (pour ne pas remplir le journal).
@@ -75,6 +84,7 @@ impl Etat {
             raccourcis: Mutex::new(Vec::new()),
             capture: AtomicBool::new(false),
             combat: Mutex::new(combat::Combat::default()),
+            annonce: Mutex::new(combat::AnnonceTour::default()),
             actif: Mutex::new(None),
             noms_vus: Mutex::new(None),
             http,
@@ -125,6 +135,7 @@ fn mode_test() -> bool {
 /// Enregistre les réglages et prévient toutes les fenêtres (barre, guide…).
 fn sauver_et_diffuser(app: &AppHandle, config: &Config) -> Result<(), String> {
     let r = config::sauver(app, config);
+    cadres::configurer(config);
     let _ = app.emit("config-maj", config);
     r
 }
@@ -154,6 +165,23 @@ fn montrer_principale(app: &AppHandle) {
     }
 }
 
+/// Montre la petite fenêtre d'alerte des minuteurs (sans prendre le clavier au jeu).
+fn montrer_alerte(app: &AppHandle) {
+    if let Some(f) = app.get_webview_window("alerte") {
+        if !f.is_visible().unwrap_or(false) {
+            let _ = f.show();
+        }
+        let _ = f.set_always_on_top(true);
+    }
+}
+
+#[tauri::command]
+fn cacher_alerte(app: AppHandle) {
+    if let Some(f) = app.get_webview_window("alerte") {
+        let _ = f.hide();
+    }
+}
+
 /// Affiche ou cache une fenêtre flottante.
 fn montrer(app: &AppHandle, label: &str, visible: bool) {
     let Some(f) = app.get_webview_window(label) else { return };
@@ -163,11 +191,21 @@ fn montrer(app: &AppHandle, label: &str, visible: bool) {
     } else if !visible && deja {
         let _ = f.hide();
     }
+    if label == "vignettes" && !visible {
+        // Panneau caché : on rend la main à Windows (plus aucun aperçu à composer).
+        vignettes::vider();
+    }
 }
 
 fn appliquer_overlays(app: &AppHandle, c: &Config) {
     for (label, visible) in
-        [("barre", c.barre_visible), ("guide", c.guide_visible), ("pl", c.pl_visible), ("chasse", c.chasse_visible)]
+        [
+        ("barre", c.barre_visible),
+        ("guide", c.guide_visible),
+        ("pl", c.pl_visible),
+        ("chasse", c.chasse_visible),
+        ("vignettes", c.vignettes_visible),
+    ]
     {
         montrer(app, label, visible);
     }
@@ -179,6 +217,7 @@ fn overlay_visible(c: &Config, label: &str) -> bool {
         "guide" => c.guide_visible,
         "pl" => c.pl_visible,
         "chasse" => c.chasse_visible,
+        "vignettes" => c.vignettes_visible,
         _ => false,
     }
 }
@@ -191,6 +230,7 @@ fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
         "guide" => c.guide_visible = visible,
         "pl" => c.pl_visible = visible,
         "chasse" => c.chasse_visible = visible,
+        "vignettes" => c.vignettes_visible = visible,
         _ => {}
     })
     .map(|_| ())
@@ -232,6 +272,7 @@ fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
         if ajoutes.is_empty() {
             return;
         }
+        c.attribuer_couleurs();
         c.clone()
     };
     config::journal(&format!("Ajouté(s) à la team : {}", ajoutes.join(", ")));
@@ -273,6 +314,7 @@ fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
     };
     let (nom, hwnd) = &connectes[i];
     fenetres::activer(*hwnd)?;
+    son::fenetre_devant(*hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -282,6 +324,7 @@ fn aller_vers(app: &AppHandle, nom: &str) -> Result<(), String> {
     let f = fenetre_du_perso(&fenetres, nom)
         .ok_or_else(|| format!("Fenêtre de « {} » introuvable : le perso est-il connecté ?", nom.trim()))?;
     fenetres::activer(f.hwnd)?;
+    son::fenetre_devant(f.hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -359,14 +402,21 @@ fn ranger_si_auto(app: &AppHandle, ordre: &[String]) {
 fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
     let etat = app.state::<Etat>();
-    let (nom, actif, focus_auto) = {
+    let (nom, actif, focus_auto, annonce_tour) = {
         let c = etat.config.lock().unwrap();
         let Some(nom) = perso_de_la_fenetre(&c, &f) else { return };
         let actif = c.persos.iter().find(|p| p.nom == nom).map(|p| p.actif).unwrap_or(false);
-        (nom, actif, c.focus_auto)
+        (nom, actif, c.focus_auto, c.annonce_tour)
     };
     if !actif {
         return; // perso « de côté » : Kompagnon l'ignore
+    }
+    // Annonce parlée, décidée AVANT le passage automatique (après, le perso serait devant).
+    let devant = fenetres::fenetre_devant() == Some(hwnd);
+    let annoncer = etat.annonce.lock().unwrap().noter(&nom, devant, Instant::now());
+    if annonce_tour && annoncer {
+        // La fenêtre principale (toujours chargée, même cachée) joue la voix.
+        let _ = app.emit_to("main", "annonce-tour", combat::phrase_tour(&nom));
     }
     let nouvel_ordre = etat.combat.lock().unwrap().noter_flash(&nom, Instant::now());
     if let Some(ordre) = nouvel_ordre {
@@ -376,7 +426,10 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     }
     if focus_auto {
         match fenetres::activer(hwnd) {
-            Ok(()) => marquer_actif(app, &nom),
+            Ok(()) => {
+                son::fenetre_devant(hwnd);
+                marquer_actif(app, &nom)
+            }
             Err(e) => config::journal(&format!("Passage automatique sur {nom} impossible : {e}")),
         }
     }
@@ -385,6 +438,7 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
 /// Une fenêtre passe au premier plan (clic, Alt+Tab…) : la barre et le guide suivent.
 fn sur_activation(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
+    son::fenetre_devant(hwnd);
     let etat = app.state::<Etat>();
     let Some(nom) = perso_de_la_fenetre(&etat.config.lock().unwrap(), &f) else { return };
     let change = {
@@ -415,6 +469,8 @@ fn joli(raccourci: &str) -> String {
                 r.to_string()
             } else if let Some(r) = p.strip_prefix("Numpad") {
                 format!("Pavé {r}")
+            } else if p == "Space" {
+                "Espace".to_string()
             } else {
                 p.to_string()
             }
@@ -434,6 +490,12 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     }
     for p in c.persos.iter().filter(|p| p.actif && !p.raccourci.trim().is_empty()) {
         v.push((p.raccourci.trim().to_string(), Action::Perso(p.nom.clone()), p.nom.clone()));
+    }
+    if !c.raccourci_disposition.trim().is_empty() {
+        v.push((c.raccourci_disposition.trim().to_string(), Action::Disposition, "changer de disposition".to_string()));
+    }
+    if !c.raccourci_recherche.trim().is_empty() {
+        v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
     v
 }
@@ -502,10 +564,101 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Suivant => changer(app, 1),
         Action::Precedent => changer(app, -1),
         Action::Perso(nom) => aller_vers(app, &nom),
+        Action::Disposition => {
+            disposition::disposition_suivante(app);
+            Ok(())
+        }
+        Action::Recherche => basculer_recherche(app),
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
     }
+}
+
+// ---------- Recherche rapide (Ctrl+Espace) ----------
+
+/// Fenêtre au premier plan juste avant l'ouverture de la recherche (souvent un Dofus).
+static AVANT_RECHERCHE: Mutex<Option<isize>> = Mutex::new(None);
+
+/// Ouvre la barre de recherche (ou la ferme si elle est déjà ouverte).
+fn basculer_recherche(app: &AppHandle) -> Result<(), String> {
+    let f = app.get_webview_window("recherche").ok_or("Fenêtre de recherche introuvable")?;
+    if f.is_visible().unwrap_or(false) {
+        return fermer_recherche_et_revenir(app, false);
+    }
+    *AVANT_RECHERCHE.lock().unwrap() = fenetres::fenetre_devant();
+    // En haut au centre de l'écran où se trouve la souris (là où on joue).
+    let ecran = app
+        .cursor_position()
+        .ok()
+        .and_then(|c| app.monitor_from_point(c.x, c.y).ok().flatten())
+        .or_else(|| f.primary_monitor().ok().flatten());
+    if let Some(e) = ecran {
+        let (pos, taille) = (e.position(), e.size());
+        let largeur = f.outer_size().map(|t| t.width as i32).unwrap_or((560.0 * e.scale_factor()) as i32);
+        let x = pos.x + (taille.width as i32 - largeur) / 2;
+        let y = pos.y + (taille.height as f64 * 0.18) as i32;
+        let _ = f.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+    let _ = f.show();
+    let _ = f.set_focus();
+    #[cfg(windows)]
+    if let Ok(h) = f.hwnd() {
+        if fenetres::fenetre_devant() != Some(h.0 as isize) {
+            let _ = fenetres::activer(h.0 as isize);
+        }
+    }
+    let _ = app.emit_to("recherche", "recherche-ouverte", ());
+    Ok(())
+}
+
+/// Cache la barre ; `revenir` = remettre devant la fenêtre d'avant (pour coller le /travel).
+fn fermer_recherche_et_revenir(app: &AppHandle, revenir: bool) -> Result<(), String> {
+    if let Some(f) = app.get_webview_window("recherche") {
+        let _ = f.hide();
+    }
+    let avant = AVANT_RECHERCHE.lock().unwrap().take();
+    if revenir {
+        if let Some(h) = avant {
+            let _ = fenetres::activer(h);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn ouvrir_recherche(app: AppHandle) -> Result<(), String> {
+    let deja = app.get_webview_window("recherche").and_then(|f| f.is_visible().ok()).unwrap_or(false);
+    if deja {
+        Ok(())
+    } else {
+        basculer_recherche(&app)
+    }
+}
+
+/// Copie le /travel choisi, ferme la barre et rend la main au jeu.
+#[tauri::command]
+fn choisir_resultat(app: AppHandle, texte: String) -> Result<(), String> {
+    fenetres::copier_texte(&texte)?;
+    fermer_recherche_et_revenir(&app, true)
+}
+
+/// La barre de recherche prend la hauteur de son contenu (pixels CSS).
+#[tauri::command]
+fn ajuster_recherche(app: AppHandle, hauteur: f64) -> Result<(), String> {
+    let f = app.get_webview_window("recherche").ok_or("Fenêtre de recherche introuvable")?;
+    let largeur = f
+        .inner_size()
+        .ok()
+        .zip(f.scale_factor().ok())
+        .map(|(t, e)| t.width as f64 / e)
+        .unwrap_or(560.0);
+    f.set_size(LogicalSize::new(largeur, hauteur.clamp(60.0, 700.0))).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn fermer_recherche(app: AppHandle) -> Result<(), String> {
+    fermer_recherche_et_revenir(&app, true)
 }
 
 // ---------- Commandes de l'interface ----------
@@ -533,6 +686,11 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.opacite_guide = actuelle.opacite_guide;
         nouvelle.voix_guide = actuelle.voix_guide;
         nouvelle.voix_nom = actuelle.voix_nom.clone();
+        nouvelle.annonce_tour = actuelle.annonce_tour;
+        // Choisie par les boutons de disposition ou le raccourci, pas par « Enregistrer ».
+        nouvelle.disposition = actuelle.disposition.clone();
+        nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
+        nouvelle.vignettes_taille = actuelle.vignettes_taille;
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -540,6 +698,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
     nouvelle.reparer();
     let raccourcis = appliquer_raccourcis(&app, &nouvelle);
     *etat.config.lock().unwrap() = nouvelle.clone();
+    son::regler(nouvelle.son_perso_actif);
     let enregistre = sauver_et_diffuser(&app, &nouvelle);
     appliquer_overlays(&app, &nouvelle);
     enregistre?;
@@ -614,6 +773,30 @@ fn ajuster_barre(app: AppHandle, largeur: f64, hauteur: f64) -> Result<(), Strin
     Ok(())
 }
 
+/// Le panneau des vignettes prend la taille de son contenu (pixels CSS).
+#[tauri::command]
+fn ajuster_vignettes(app: AppHandle, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let f = app.get_webview_window("vignettes").ok_or("Panneau des vignettes introuvable")?;
+    let (l, h) = (largeur.clamp(60.0, 6000.0), hauteur.clamp(40.0, 4000.0));
+    f.set_size(LogicalSize::new(l, h)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn afficher_vignettes(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "vignettes", visible)
+}
+
+/// Réglages du panneau des vignettes changés depuis le panneau lui-même.
+#[tauri::command]
+fn reglage_vignettes(app: AppHandle, verticale: bool, taille: u32, cacher_actif: bool) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.vignettes_verticale = verticale;
+        c.vignettes_taille = taille.clamp(120, 480);
+        c.vignettes_cacher_actif = cacher_actif;
+    })
+    .map(|_| ())
+}
+
 #[tauri::command]
 fn reglage_barre(app: AppHandle, compacte: bool, verticale: bool) -> Result<(), String> {
     modifier_config(&app, |c| {
@@ -644,6 +827,32 @@ fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
 }
 
+/// Cadres de couleur autour des fenêtres Dofus : activés ou non, et place du nom.
+#[tauri::command]
+fn reglage_cadres(app: AppHandle, visibles: bool, position: Option<String>) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.cadres_visibles = visibles;
+        if let Some(p) = position {
+            if config::POSITIONS_NOM.contains(&p.as_str()) {
+                c.nom_cadres = p;
+            }
+        }
+    })
+    .map(|_| ())
+}
+
+/// Couleur du cadre d'un perso (« #rrggbb »).
+#[tauri::command]
+fn couleur_perso(app: AppHandle, nom: String, couleur: String) -> Result<(), String> {
+    let couleur = config::couleur_valide(&couleur).ok_or("Couleur invalide")?;
+    modifier_config(&app, |c| {
+        if let Some(p) = c.persos.iter_mut().find(|p| meme_nom(&p.nom, &nom)) {
+            p.couleur = couleur;
+        }
+    })
+    .map(|_| ())
+}
+
 /// Narration du guide : activée ou non, et voix choisie (sauvé dans config.json).
 #[tauri::command]
 fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(), String> {
@@ -654,6 +863,20 @@ fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(),
         }
     })
     .map(|_| ())
+}
+
+/// « Son seulement sur le perso actif » : s'applique tout de suite (sauvé dans config.json).
+#[tauri::command]
+fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.son_perso_actif = actif)?;
+    son::regler(actif);
+    Ok(())
+}
+
+/// Annonce parlée du tour en combat (case de la fenêtre principale, appliquée tout de suite).
+#[tauri::command]
+fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
 }
 
 #[tauri::command]
@@ -746,6 +969,7 @@ fn ecrire_chasse(app: AppHandle, carnet: Value) -> Result<(), String> {
 fn fichier_de_donnees(nom: &str) -> Result<&'static str, String> {
     match nom {
         "positions" => Ok("positions.json"),
+        "checklist" => Ok("checklist.json"),
         _ => Err("Fichier inconnu".into()),
     }
 }
@@ -768,13 +992,15 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
     let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
     let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
+    let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
     let separateur1 = PredefinedMenuItem::separator(app)?;
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -782,6 +1008,11 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, evenement| match evenement.id().as_ref() {
             "afficher" => montrer_principale(app),
+            "recherche" => {
+                if let Err(e) = ouvrir_recherche(app.clone()) {
+                    config::journal(&e);
+                }
+            }
             "dossier" => {
                 if let Err(e) = ouvrir_dossier_config(app.clone()) {
                     config::journal(&e);
@@ -792,7 +1023,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                 config::journal("Fermeture de Kompagnon");
                 app.exit(0);
             }
-            label @ ("barre" | "guide" | "pl" | "chasse") => {
+            label @ ("barre" | "guide" | "pl" | "chasse" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
                     config::journal(&e);
@@ -820,6 +1051,8 @@ fn demarrer(app: &AppHandle) {
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
+    app.manage(minuteurs::EtatMinuteurs::default());
+    minuteurs::charger(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -835,9 +1068,10 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "alerte", "vignettes"] {
         if let Some(f) = app.get_webview_window(label) {
-            let avec_taille = label != "barre";
+            // La barre, l'alerte et les vignettes prennent la taille de leur contenu.
+            let avec_taille = label != "barre" && label != "alerte" && label != "vignettes";
             if !placement::restaurer(app, &f, avec_taille) && label != "main" {
                 placement::placer_par_defaut(app, &f, decalage);
                 decalage += 36;
@@ -846,9 +1080,16 @@ fn demarrer(app: &AppHandle) {
     }
     placement::sauver_regulierement(app.clone());
     appliquer_overlays(app, &config);
+    cadres::configurer(&config);
+    cadres::demarrer();
 
     if let Err(e) = creer_icone(app) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
+    }
+
+    son::demarrer(config.son_perso_actif);
+    if let Some(h) = fenetres::fenetre_devant() {
+        son::fenetre_devant(h);
     }
 
     let (a1, a2, a3) = (app.clone(), app.clone(), app.clone());
@@ -859,6 +1100,7 @@ fn demarrer(app: &AppHandle) {
     });
 
     maj::surveiller(app.clone());
+    minuteurs::surveiller(app.clone(), montrer_alerte);
 }
 
 fn main() {
@@ -895,6 +1137,11 @@ fn main() {
                 // Réduire range aussi Kompagnon près de l'horloge.
                 let _ = fenetre.hide();
             }
+            // La recherche se ferme dès qu'on clique ailleurs, comme Spotlight.
+            WindowEvent::Focused(false) if fenetre.label() == "recherche" => {
+                let _ = fenetre.hide();
+            }
+            WindowEvent::Moved(_) | WindowEvent::Resized(_) if fenetre.label() == "recherche" => {}
             WindowEvent::Moved(_) | WindowEvent::Resized(_) => placement::noter(fenetre.app_handle(), fenetre),
             _ => {}
         })
@@ -910,16 +1157,26 @@ fn main() {
             journal,
             ajuster_barre,
             reglage_barre,
+            ajuster_vignettes,
+            afficher_vignettes,
+            reglage_vignettes,
+            vignettes::placer_vignettes,
             afficher_guide,
             afficher_pl,
             afficher_chasse,
             opacite_guide,
             reglage_voix,
+            reglage_cadres,
+            couleur_perso,
+            reglage_son,
+            reglage_annonce_tour,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
             ouvrir_dossier_config,
             version_actuelle,
+            disposition::disposer_fenetres,
+            disposition::annuler_disposition,
             lire_progression,
             ecrire_progression,
             lire_pl,
@@ -932,6 +1189,7 @@ fn main() {
             installation::installer_maj,
             installation::vient_d_etre_mis_a_jour,
             almanax::almanax,
+            almanax::almanax_semaine,
             guide::chercher_quetes,
             guide::charger_quete,
             guide::resumes_quetes,
@@ -951,12 +1209,24 @@ fn main() {
             chasse::oublier_indice,
             chasse::exporter_indices,
             chasse::importer_indices,
+            minuteurs::minuteurs,
+            minuteurs::creer_minuteur,
+            minuteurs::action_minuteur,
+            cacher_alerte,
+            recherche::recherche_locale,
+            recherche::recherche_dofusdb,
+            recherche::position_resultat,
+            ouvrir_recherche,
+            choisir_resultat,
+            fermer_recherche,
+            ajuster_recherche,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")
         .run(|app, evenement| {
             if let tauri::RunEvent::Exit = evenement {
                 placement::sauver_maintenant(app);
+                son::arreter();
             }
         });
 }
@@ -979,12 +1249,13 @@ mod tests {
 
     #[test]
     fn comprend_les_raccourcis_de_l_interface() {
-        for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
+        for texte in ["Ctrl+Space", "Ctrl+Shift+KeyD", "F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
             assert!(texte.parse::<Shortcut>().is_ok(), "{texte} refusé");
         }
         assert!("Ctrl+".parse::<Shortcut>().is_err());
         assert_eq!(joli("Ctrl+Alt+KeyA"), "Ctrl + Alt + A");
         assert_eq!(joli("Shift+Numpad3"), "Shift + Pavé 3");
+        assert_eq!(joli("Ctrl+Space"), "Ctrl + Espace");
     }
 
     #[test]
@@ -995,7 +1266,11 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 3, "F2, F1 et Alt+1");
+        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Shift+D et Ctrl+Espace");
+        assert_eq!(voulus[3].1, Action::Disposition);
+        assert_eq!(voulus[4].1, Action::Recherche);
+        c.raccourci_recherche = String::new();
+        assert_eq!(raccourcis_voulus(&c).len(), 4, "recherche sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

@@ -121,6 +121,34 @@ impl Combat {
     }
 }
 
+/// Silence au-delà duquel un nouveau clignotement du même perso est un nouveau tour.
+/// Tant que sa fenêtre clignote en continu, chaque clignotement repousse ce délai.
+pub const PAUSE_NOUVEAU_TOUR: Duration = Duration::from_secs(10);
+
+/// Décide quand dire « Tour de [perso] » : une seule fois par tour, et jamais pour le perso
+/// déjà au premier plan (inutile de prévenir le joueur de ce qu'il a sous les yeux).
+#[derive(Default, Debug)]
+pub struct AnnonceTour {
+    dernier: Option<(String, Instant)>,
+}
+
+impl AnnonceTour {
+    /// Note un clignotement ; vrai s'il faut l'annoncer.
+    pub fn noter(&mut self, nom: &str, devant: bool, maintenant: Instant) -> bool {
+        let meme_tour = match &self.dernier {
+            Some((n, t)) => n == nom && maintenant.saturating_duration_since(*t) <= PAUSE_NOUVEAU_TOUR,
+            None => false,
+        };
+        self.dernier = Some((nom.to_string(), maintenant));
+        !devant && !meme_tour
+    }
+}
+
+/// Phrase dite au début du tour d'un perso.
+pub fn phrase_tour(nom: &str) -> String {
+    format!("Tour de {}", nom.trim())
+}
+
 /// Fait tourner `ordre` pour qu'il commence par le perso le plus haut dans `actuel`
 /// (l'ordre de la team) : l'ordre circulaire est respecté, la tête de liste aussi.
 pub fn aligner(ordre: &[String], actuel: &[String]) -> Vec<String> {
@@ -208,6 +236,31 @@ mod tests {
         assert_eq!(c.noter_flash("A", plus_tard), None);
         assert_eq!(c.noter_flash("C", plus_tard), None);
         assert_eq!(c.noter_flash("A", plus_tard), Some(v(&["A", "C"])));
+    }
+
+    #[test]
+    fn annonce_une_fois_par_tour() {
+        let mut a = AnnonceTour::default();
+        let t = Instant::now();
+        let s = |n: u64| t + Duration::from_secs(n);
+        assert!(a.noter("Cra", false, t), "début du tour du Cra");
+        // La fenêtre continue de clignoter pendant son tour : pas de répétition.
+        assert!(!a.noter("Cra", false, s(2)));
+        assert!(!a.noter("Cra", false, s(9)));
+        assert!(!a.noter("Cra", false, s(18)), "clignotement continu = même tour");
+        assert!(a.noter("Eni", false, s(20)), "au tour de l'Eni");
+        assert!(a.noter("Cra", false, s(25)), "le Cra rejoue après l'Eni");
+        // Perso seul en combat : un nouveau tour après un vrai silence.
+        assert!(a.noter("Cra", false, s(25 + PAUSE_NOUVEAU_TOUR.as_secs() + 1)));
+    }
+
+    #[test]
+    fn pas_d_annonce_pour_le_perso_deja_devant() {
+        let mut a = AnnonceTour::default();
+        let t = Instant::now();
+        assert!(!a.noter("Cra", true, t));
+        assert!(a.noter("Eni", false, t));
+        assert_eq!(phrase_tour(" Keke-Cra "), "Tour de Keke-Cra");
     }
 
     #[test]

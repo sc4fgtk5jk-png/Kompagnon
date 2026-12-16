@@ -108,6 +108,21 @@ function afficherTeam() {
     rang.className = "rang";
     rang.textContent = rangVisible + 1;
 
+    // Couleur du cadre autour de sa fenêtre Dofus (appliquée tout de suite).
+    const couleur = document.createElement("input");
+    couleur.type = "color";
+    couleur.className = "couleur-cadre";
+    couleur.title = "Couleur du cadre autour de la fenêtre de ce perso";
+    couleur.value = /^#[0-9a-f]{6}$/i.test(p.couleur || "") ? p.couleur : "#3b9cff";
+    couleur.addEventListener("change", async () => {
+      p.couleur = couleur.value;
+      try {
+        await invoke("couleur_perso", { nom: p.nom, couleur: couleur.value });
+      } catch (e) {
+        message(e, "erreur");
+      }
+    });
+
     const nom = document.createElement("span");
     nom.className = "titre nom-perso";
     nom.textContent = p.nom;
@@ -138,7 +153,7 @@ function afficherTeam() {
     brancherCaseRaccourci(raccourci, p.raccourci, (v) => attribuer(v, (x) => (p.raccourci = x)));
 
     ligne.append(
-      rang, nom, ini, raccourci,
+      rang, couleur, nom, ini, raccourci,
       bascule,
       bouton("➜", "Passer sur ce perso", () => aller(p.nom)),
       bouton("↑", "Monter", () => deplacer(rangVisible, -1)),
@@ -154,13 +169,16 @@ function attribuer(valeur, appliquer) {
     const libres = [];
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
+    if (config.raccourci_disposition === valeur) { config.raccourci_disposition = ""; libres.push("changer de disposition"); }
+    if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"], ["r-recherche", "raccourci_recherche"]]) {
+    if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
   }
@@ -245,8 +263,12 @@ async function enregistrer() {
   config.guide_visible = $("guide-visible").checked;
   config.pl_visible = $("pl-visible").checked;
   config.chasse_visible = $("chasse-visible").checked;
+  config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
+  config.cadres_visibles = $("cadres").checked;
+  config.nom_cadres = $("nom-cadres").value;
+  config.son_perso_actif = $("son-actif").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
   config.persos = config.persos.filter((p) => p.nom.trim() !== "");
   try {
@@ -289,6 +311,42 @@ function brancherBoutons() {
   }
 }
 
+// ---------- Disposition des fenêtres ----------
+
+function afficherDisposition() {
+  for (const b of document.querySelectorAll("#dispositions .dispo")) {
+    b.classList.toggle("choisie", b.dataset.disposition === (config.disposition || "grille"));
+  }
+}
+
+async function disposer(disposition, bouton) {
+  if (bouton) bouton.classList.add("en-cours");
+  try {
+    const texte = await invoke("disposer_fenetres", { disposition });
+    config.disposition = disposition;
+    message(texte);
+  } catch (e) {
+    // Le choix est quand même retenu (il servira quand les fenêtres seront ouvertes).
+    config.disposition = disposition;
+    message(e, "erreur");
+  } finally {
+    if (bouton) bouton.classList.remove("en-cours");
+    afficherDisposition();
+  }
+}
+
+function brancherDisposition() {
+  if (!$("dispositions")) return;
+  for (const b of document.querySelectorAll("#dispositions .dispo")) {
+    b.addEventListener("click", () => disposer(b.dataset.disposition, b));
+  }
+  $("annuler-disposition").addEventListener("click", async () => {
+    try { message(await invoke("annuler_disposition")); } catch (e) { message(e, "erreur"); }
+  });
+  brancherCaseRaccourci($("r-disposition"), config.raccourci_disposition, (v) => attribuer(v, (x) => (config.raccourci_disposition = x)));
+  afficherDisposition();
+}
+
 function etat(texte, ok) {
   const e = $("etat-appli");
   e.textContent = texte;
@@ -318,6 +376,7 @@ async function demarrer() {
   $("barre").checked = config.barre_visible;
   $("guide-visible").checked = !!config.guide_visible;
   $("chasse-visible").checked = !!config.chasse_visible;
+  $("vignettes-visible").checked = !!config.vignettes_visible;
   $("chasse-visible").addEventListener("change", () =>
     invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
   );
@@ -331,15 +390,57 @@ async function demarrer() {
   );
   $("focus-auto").checked = config.focus_auto !== false;
   $("ordre-auto").checked = config.ordre_auto !== false;
+  // Cadres de couleur : cocher / décocher ou changer la place du nom s'applique tout de suite.
+  $("cadres").checked = config.cadres_visibles !== false;
+  $("nom-cadres").value = config.nom_cadres || "haut";
+  $("nom-cadres").disabled = !$("cadres").checked;
+  const reglerCadres = () => {
+    $("nom-cadres").disabled = !$("cadres").checked;
+    config.cadres_visibles = $("cadres").checked;
+    config.nom_cadres = $("nom-cadres").value;
+    invoke("reglage_cadres", { visibles: $("cadres").checked, position: $("nom-cadres").value }).catch((e) => message(e, "erreur"));
+  };
+  $("cadres").addEventListener("change", reglerCadres);
+  $("nom-cadres").addEventListener("change", reglerCadres);
+  $("son-actif").checked = config.son_perso_actif !== false;
+  // Le son par perso s'applique tout de suite, sans « Enregistrer ».
+  $("son-actif").addEventListener("change", async () => {
+    const actif = $("son-actif").checked;
+    config.son_perso_actif = actif;
+    try {
+      await invoke("reglage_son", { actif });
+      message(actif ? "Son seulement sur le perso actif : activé." : "Son sur toutes les fenêtres Dofus.");
+    } catch (e) {
+      message(e, "erreur");
+    }
+  });
+  $("annonce-tour").checked = !!config.annonce_tour;
+  $("annonce-tour").addEventListener("change", async () => {
+    const active = $("annonce-tour").checked;
+    config.annonce_tour = active;
+    try {
+      await invoke("reglage_annonce_tour", { active });
+      message(active ? "Annonce du tour activée : « Tour de … » au début du tour de chaque perso." : "Annonce du tour coupée.");
+      if (active) { prechargerAnnonces(); essayerAnnonce(); }
+    } catch (e) { message(e, "erreur"); }
+  });
+  $("essai-annonce").addEventListener("click", essayerAnnonce);
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
+  brancherDisposition();
+  brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
+  $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
   try {
     await listen("perso-actif", (e) => { persoActif = e.payload; afficherTeam(); });
+    // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
+    await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
+    // Le raccourci a changé la disposition.
+    await listen("disposition-faite", (e) => message(e.payload));
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
@@ -357,6 +458,22 @@ async function demarrer() {
     $("chasse-visible").checked = !!config.chasse_visible;
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
+    if (e.payload.cadres_visibles !== undefined) {
+      config.cadres_visibles = e.payload.cadres_visibles;
+      config.nom_cadres = e.payload.nom_cadres;
+      $("cadres").checked = config.cadres_visibles !== false;
+      $("nom-cadres").value = config.nom_cadres || "haut";
+      $("nom-cadres").disabled = !$("cadres").checked;
+    }
+    if (e.payload.voix_nom !== undefined) config.voix_nom = e.payload.voix_nom;
+    config.annonce_tour = !!e.payload.annonce_tour;
+    $("annonce-tour").checked = config.annonce_tour;
+    if (e.payload.disposition) { config.disposition = e.payload.disposition; afficherDisposition(); }
+    config.vignettes_visible = e.payload.vignettes_visible;
+    config.vignettes_verticale = e.payload.vignettes_verticale;
+    config.vignettes_taille = e.payload.vignettes_taille;
+    config.vignettes_cacher_actif = e.payload.vignettes_cacher_actif;
+    $("vignettes-visible").checked = !!config.vignettes_visible;
       if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
       afficherTeam();
     });
@@ -372,6 +489,7 @@ async function demarrer() {
   if (bDossier) bDossier.addEventListener("click", () => invoke("ouvrir_dossier_config").catch((e) => message(e, "erreur")));
 
   await actualiser();
+  if (config.annonce_tour) prechargerAnnonces();
   chargerAlmanax();
   annoncerMiseAJour();
   verifierMaj();
@@ -381,7 +499,7 @@ async function demarrer() {
     const maintenant = dateLocale(0);
     if (maintenant !== jourCourant) {
       jourCourant = maintenant;
-      almaJour = 0;
+      if (almaJour !== "semaine") almaJour = 0;
       chargerAlmanax();
     }
   }, 60000);
@@ -397,8 +515,94 @@ async function demarrer() {
   }, 3000);
 }
 
+// ---------- Annonce parlée du tour ----------
+// En combat, Kompagnon dit « Tour de Cra » quand un perso qui n'est pas devant doit jouer.
+// Même voix que la narration du guide (voix_nom) : voix naturelle demandée au service de
+// Microsoft, sinon voix Windows. Rien n'est lu ni envoyé au jeu.
+const VOIX_ANNONCE_DEFAUT = "fr-CH-ArianeNeural";
+let sonAnnonce = null;
+let numeroAnnonce = 0;
+
+// voix_nom : "" = Ariane naturelle, "naturelle:<id>" = autre voix naturelle, sinon voix Windows.
+function voixAnnonce() {
+  let n = (config.voix_nom || "").trim();
+  if (/Online \(Natural\)/i.test(n)) n = "";   // ancien réglage (v0.36/0.37)
+  if (!n) return { naturelle: VOIX_ANNONCE_DEFAUT };
+  if (n.startsWith("naturelle:")) return { naturelle: n.slice("naturelle:".length) || VOIX_ANNONCE_DEFAUT };
+  return { windows: n };
+}
+
+function direAvecWindows(texte, nomVoix) {
+  const s = window.speechSynthesis;
+  if (!s || typeof SpeechSynthesisUtterance === "undefined") return;
+  const u = new SpeechSynthesisUtterance(texte);
+  const voix = s.getVoices();
+  const v = (nomVoix && voix.find((x) => x.name === nomVoix)) || voix.find((x) => /^fr/i.test(x.lang));
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "fr-FR";
+  u.rate = 1.1;
+  s.cancel();
+  s.speak(u);
+}
+
+function mp3Annonce(texte, voix) {
+  // La première fois, le service peut mettre quelques secondes ; ensuite c'est en cache.
+  return Promise.race([
+    invoquer("lire_voix_naturelle", { texte, voix }),
+    new Promise((_, rejeter) => setTimeout(() => rejeter("délai dépassé"), 6000)),
+  ]);
+}
+
+async function direAnnonce(texte) {
+  if (!texte) return;
+  const numero = ++numeroAnnonce;
+  const debut = Date.now();
+  if (sonAnnonce) { try { sonAnnonce.pause(); } catch (_) {} sonAnnonce = null; }
+  const v = voixAnnonce();
+  if (v.naturelle) {
+    try {
+      const mp3 = await mp3Annonce(texte, v.naturelle);
+      if (numero !== numeroAnnonce) return;            // un autre tour a commencé entre-temps
+      if (Date.now() - debut > 4000) return;           // trop tard : l'annonce ne servirait plus
+      const son = new Audio("data:audio/mpeg;base64," + mp3);
+      sonAnnonce = son;
+      await son.play();
+      return;
+    } catch (e) {
+      if (numero !== numeroAnnonce) return;
+      try { window.__TAURI__.core.invoke("journal", { texte: "Annonce du tour : voix naturelle indisponible (" + e + "), voix Windows." }); } catch (_) {}
+    }
+  }
+  direAvecWindows(texte, v.windows);
+}
+
+// Prépare « Tour de … » pour chaque perso : au combat, l'annonce part sans attendre.
+async function prechargerAnnonces() {
+  const v = voixAnnonce();
+  if (!v.naturelle) return;
+  for (const p of config.persos.filter((p) => p.actif !== false && p.nom.trim())) {
+    try { await mp3Annonce("Tour de " + p.nom.trim(), v.naturelle); } catch (_) { return; }
+  }
+}
+
+function essayerAnnonce() {
+  const p = config.persos.find((p) => p.actif !== false && p.nom.trim());
+  direAnnonce("Tour de " + (p ? p.nom.trim() : "Kompagnon"));
+}
+
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.50", [
+    "Grosse mise à jour : 9 nouveautés d'un coup !",
+    "Son seulement sur le perso actif : les autres fenêtres Dofus deviennent muettes (c'est Windows qui coupe, comme le mélangeur de volume). Activé d'office, décochable dans la fenêtre principale.",
+    "Cadres de couleur : chaque fenêtre Dofus a un liseré de sa couleur avec le nom du perso. Couleur au choix en cliquant sur la pastille à gauche du nom dans « Ma team ».",
+    "Minuteurs (enclos, craft, événement ou le tien : « 12h », « 1h30 »…) qui continuent même Kompagnon fermé, avec une petite alerte au-dessus du jeu. Et un chrono de run dans le carnet PL : record, moyenne, temps par combat.",
+    "Annonce du tour : en combat, Kompagnon dit « Tour de Cra » pour le perso qui doit jouer (coupé par défaut, à cocher dans « Raccourcis et affichage »).",
+    "Almanax de la semaine : onglet « 7 jours » avec les offrandes et bonus, et un bouton pour copier la liste des offrandes.",
+    "Disposition des fenêtres en un clic : grille 2×2, 1 grande + 3 petites, en ligne ou plein écran. Ctrl + Maj + D les fait défiler, « ↶ Annuler » remet tout comme avant.",
+    "Checklist du jour : une colonne par perso (Almanax, Kolizéum, répétables, chasse… et tes propres tâches), remise à zéro chaque jour à minuit, avec une flamme 🔥 pour les séries.",
+    "Recherche rapide : Ctrl + Espace, même en jeu. Tape un monstre, un donjon, un PNJ, une zone ou des coordonnées : Entrée copie le /travel.",
+    "Vignettes live : un panneau avec une miniature en direct de chaque fenêtre Dofus, clic = tu passes sur ce perso (dessinées par Windows, aucune capture).",
+  ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
     "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",
@@ -640,21 +844,103 @@ function dateLocale(offset = 0) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-let almaJour = 0; // 0 = aujourd'hui, 1 = demain
+// 0 = aujourd'hui, 1 = demain, "semaine" = les 7 prochains jours (onglet retenu d'une fois sur l'autre).
+let almaJour = localStorage.getItem("alma-onglet") === "semaine" ? "semaine" : 0;
 
-// Almanax : l'offrande vient de l'API du jeu ; on peut voir aujourd'hui ou demain.
+const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+
+// « mer. 16 » à partir de « 2026-12-16 » (sans décalage de fuseau).
+function jourCourt(iso) {
+  const [a, m, j] = iso.split("-").map(Number);
+  const d = new Date(a, m - 1, j);
+  return JOURS_COURTS[d.getDay()] + " " + j;
+}
+
+async function copierOffrande(nom) {
+  try { await invoke("copier", { texte: nom }); message("Offrande copiée : « " + nom + " »."); }
+  catch (e) { message(e, "erreur"); }
+}
+
+// Almanax de la semaine : une ligne compacte par jour (date, image, offrande, bonus), un seul appel réseau.
+async function afficherSemaine(corps) {
+  const jours = await invoke("almanax_semaine", { debut: dateLocale(0) });
+  corps.innerHTML = "";
+  const liste = document.createElement("div");
+  liste.className = "alma-semaine";
+  const auj = dateLocale(0), dem = dateLocale(1);
+  for (const a of jours) {
+    const ligne = document.createElement("div");
+    ligne.className = "alma-jour" + (a.date === auj ? " aujourdhui" : "");
+    ligne.title = (a.bonus_detail ? a.bonus_detail + " — " : "") + (a.bonus || "")
+      + (a.kamas ? "\nRécompense : " + a.kamas.toLocaleString("fr-FR") + " kamas" : "");
+
+    const date = document.createElement("div");
+    date.className = "alma-date";
+    date.textContent = a.date === auj ? "Auj." : a.date === dem ? "Dem." : jourCourt(a.date);
+    if (a.date === auj || a.date === dem) date.title = jourCourt(a.date);
+    ligne.append(date);
+
+    const img = document.createElement("img");
+    img.className = "alma-item-img petite";
+    img.width = 26; img.height = 26; img.alt = "";
+    if (a.image) { img.src = a.image; img.onerror = () => img.style.visibility = "hidden"; }
+    else img.style.visibility = "hidden";
+    ligne.append(img);
+
+    const texte = document.createElement("div");
+    texte.className = "alma-jour-texte";
+    const off = document.createElement("button");
+    off.className = "alma-offrande";
+    off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
+    off.textContent = a.quantite + " × " + a.offrande;
+    off.addEventListener("click", () => copierOffrande(a.offrande));
+    texte.append(off);
+    if (a.bonus) {
+      const b = document.createElement("div");
+      b.className = "alma-jour-bonus";
+      b.textContent = a.bonus;
+      texte.append(b);
+    }
+    ligne.append(texte);
+    liste.append(ligne);
+  }
+  corps.append(liste);
+
+  // Petit plus : toute la liste de courses de la semaine en un clic.
+  const pied = document.createElement("div");
+  pied.className = "alma-pied";
+  const tout = document.createElement("button");
+  tout.className = "lien";
+  tout.textContent = "📋 Copier la liste des offrandes";
+  tout.title = "Copie les offrandes des 7 jours, une par ligne";
+  tout.addEventListener("click", async () => {
+    const texteListe = jours.map((a) => jourCourt(a.date) + " : " + a.quantite + " × " + a.offrande).join("\n");
+    try { await invoke("copier", { texte: texteListe }); message("Offrandes de la semaine copiées (" + jours.length + " jours)."); }
+    catch (e) { message(e, "erreur"); }
+  });
+  pied.append(tout);
+  corps.append(pied);
+}
+
+// Almanax : l'offrande vient de l'API du jeu ; on peut voir aujourd'hui, demain ou toute la semaine.
 async function chargerAlmanax() {
   const zone = $("almanax");
   if (!zone) return;
   zone.innerHTML = "";
+  const titre = $("titre-almanax");
+  if (titre) titre.textContent = almaJour === "semaine" ? "Almanax de la semaine" : "Almanax du jour";
 
   const onglets = document.createElement("div");
   onglets.className = "alma-onglets";
-  for (const [dec, nom] of [[0, "Aujourd'hui"], [1, "Demain"]]) {
+  for (const [dec, nom] of [[0, "Aujourd'hui"], [1, "Demain"], ["semaine", "7 jours"]]) {
     const b = document.createElement("button");
     b.className = "alma-onglet" + (almaJour === dec ? " actif" : "");
     b.textContent = nom;
-    b.addEventListener("click", () => { almaJour = dec; chargerAlmanax(); });
+    b.addEventListener("click", () => {
+      almaJour = dec;
+      localStorage.setItem("alma-onglet", dec === "semaine" ? "semaine" : "jour");
+      chargerAlmanax();
+    });
     onglets.append(b);
   }
   zone.append(onglets);
@@ -662,6 +948,11 @@ async function chargerAlmanax() {
   const corps = document.createElement("div");
   corps.textContent = "Chargement…";
   zone.append(corps);
+  if (almaJour === "semaine") {
+    try { await afficherSemaine(corps); }
+    catch (e) { corps.textContent = "Almanax de la semaine indisponible (vérifie ta connexion)."; }
+    return;
+  }
   try {
     const a = await invoke("almanax", { date: dateLocale(almaJour) });
     corps.innerHTML = "";
@@ -682,12 +973,14 @@ async function chargerAlmanax() {
     off.className = "alma-offrande";
     off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
     off.textContent = a.quantite + " × " + a.offrande;
-    off.addEventListener("click", async () => {
-      try { await invoke("copier", { texte: a.offrande }); message("Offrande copiée : « " + a.offrande + " »."); }
-      catch (e) { message(e, "erreur"); }
-    });
+    off.addEventListener("click", () => copierOffrande(a.offrande));
     ligneOff.append(off);
     corps.append(ligneOff);
+    if (almaJour === 0) {
+      // La checklist du jour affiche l'offrande à côté de la tâche « Almanax ».
+      window.__offrandeDuJour = a.quantite + " × " + a.offrande;
+      window.dispatchEvent(new CustomEvent("almanax-du-jour", { detail: window.__offrandeDuJour }));
+    }
     if (a.bonus) {
       const b = document.createElement("div");
       b.className = "alma-bonus";

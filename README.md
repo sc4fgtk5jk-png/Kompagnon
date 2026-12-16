@@ -27,6 +27,8 @@ conditions d'utilisation de Dofus :
 - **Changement de fenêtre** : F1 / F2 (ou les touches de son choix) pour passer au personnage
   suivant ou précédent, et une touche par personnage.
 - **Barre de team** au-dessus du jeu, qui suit l'ordre de jeu appris pendant les combats.
+- **Cadres de couleur** : un liseré fin de la couleur du perso autour de chaque fenêtre de jeu,
+  avec son nom, pour s'y retrouver en grille (transparent aux clics).
 - **Guide de quêtes** : recherche, étapes, positions vérifiées, prérequis, parcours ; la
   commande `/travel` est prête à coller.
 - **Guides des Dofus** et suivi de l'Archidex.
@@ -34,7 +36,10 @@ conditions d'utilisation de Dofus :
 - **Assistant de chasse au trésor** (via l'API publique de [DofusDB](https://dofusdb.fr)).
 - **Narration des quêtes** avec des voix naturelles de Microsoft (service de lecture à voix
   haute d'Edge ; seul le texte de l'étape est envoyé), voix Windows sans Internet.
-- **Carnet PL** pour suivre ses sessions de montée en niveau.
+- **Carnet PL** pour suivre ses sessions de montée en niveau, avec un chrono de run (record,
+  moyenne, progression par groupe).
+- **Minuteurs** (enclos, craft, événements…) qui tournent même fenêtres cachées, avec une petite
+  alerte au-dessus du jeu qui ne prend pas le clavier.
 - **Mémoire de la place** de chaque fenêtre, icône près de l'horloge, mises à jour signalées
   par un bandeau (rien ne s'installe tout seul).
 
