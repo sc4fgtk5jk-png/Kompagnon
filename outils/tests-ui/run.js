@@ -43,6 +43,28 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
+    // Almanax de la semaine : un seul appel, 7 lignes, copie de la liste.
+    await page.click(".alma-onglet:has-text('7 jours')");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#titre-almanax")) === "Almanax de la semaine", "titre « Almanax de la semaine »");
+    verifier((await page.locator(".alma-jour").count()) === 7, "7 jours affichés");
+    verifier((await page.textContent(".alma-jour.aujourdhui .alma-date")) === "Auj.", "aujourd'hui mis en avant");
+    verifier((await page.textContent(".alma-semaine")).includes("7 × Cuir de Larve"), "offrande du 6e jour affichée");
+    verifier((await appels(page, "almanax_semaine")).length === 1, "un seul appel pour la semaine");
+    const largeur = await page.evaluate(() => { const z = document.querySelector(".alma-semaine"); return z.scrollWidth <= z.clientWidth; });
+    verifier(largeur, "les longs bonus ne débordent pas");
+    await page.setViewportSize({ width: 800, height: 1400 });
+    await page.locator("#section-almanax").screenshot({ path: CAPT + "/1b-almanax-semaine.png" });
+    await page.setViewportSize({ width: 800, height: 740 });
+    await page.click(".alma-jour >> nth=2 >> .alma-offrande");
+    await page.click(".alma-pied button");
+    const copies = await appels(page, "copier");
+    verifier(copies[copies.length - 2].texte === "Bave de Bouftou", "clic sur une offrande = copie de son nom");
+    verifier(copies[copies.length - 1].texte.split("\n").length === 7 && copies[copies.length - 1].texte.includes("× Plume de Tofu"), "copie de la liste des 7 offrandes");
+    verifier(await page.evaluate(() => localStorage.getItem("alma-onglet")) === "semaine", "onglet semaine retenu");
+    await page.click(".alma-onglet:has-text('Aujourd')");
+    await page.waitForTimeout(100);
+    verifier((await page.textContent("#titre-almanax")) === "Almanax du jour", "retour à l'almanax du jour");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
     verifier((await page.textContent("#banniere-maj")).includes("0.37"), "bandeau annonce la 0.37");
     verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "bouton « Installer maintenant »");

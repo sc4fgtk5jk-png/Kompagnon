@@ -447,7 +447,7 @@ async function demarrer() {
     const maintenant = dateLocale(0);
     if (maintenant !== jourCourant) {
       jourCourant = maintenant;
-      almaJour = 0;
+      if (almaJour !== "semaine") almaJour = 0;
       chargerAlmanax();
     }
   }, 60000);
@@ -539,6 +539,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.45", [
+    "Almanax de la semaine : nouvel onglet « 7 jours » avec, pour chaque jour, l'offrande à préparer et le bonus.",
+    "Bouton pour copier d'un coup la liste des offrandes de la semaine (pratique pour faire ses courses en HDV).",
+  ]],
   ["0.44", [
     "Nouveau : l'annonce du tour. En combat, Kompagnon dit « Tour de Cra » (avec le nom de ton perso) au début du tour de chaque perso qui n'est pas devant toi. Rien n'est dit pour le perso que tu as déjà sous les yeux.",
     "Même voix que la narration du guide (Ariane naturelle par défaut). À cocher dans « Raccourcis et affichage » : c'est coupé par défaut, et le bouton « ▶ Écouter » te fait entendre le résultat.",
@@ -800,21 +804,103 @@ function dateLocale(offset = 0) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-let almaJour = 0; // 0 = aujourd'hui, 1 = demain
+// 0 = aujourd'hui, 1 = demain, "semaine" = les 7 prochains jours (onglet retenu d'une fois sur l'autre).
+let almaJour = localStorage.getItem("alma-onglet") === "semaine" ? "semaine" : 0;
 
-// Almanax : l'offrande vient de l'API du jeu ; on peut voir aujourd'hui ou demain.
+const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+
+// « mer. 16 » à partir de « 2026-12-16 » (sans décalage de fuseau).
+function jourCourt(iso) {
+  const [a, m, j] = iso.split("-").map(Number);
+  const d = new Date(a, m - 1, j);
+  return JOURS_COURTS[d.getDay()] + " " + j;
+}
+
+async function copierOffrande(nom) {
+  try { await invoke("copier", { texte: nom }); message("Offrande copiée : « " + nom + " »."); }
+  catch (e) { message(e, "erreur"); }
+}
+
+// Almanax de la semaine : une ligne compacte par jour (date, image, offrande, bonus), un seul appel réseau.
+async function afficherSemaine(corps) {
+  const jours = await invoke("almanax_semaine", { debut: dateLocale(0) });
+  corps.innerHTML = "";
+  const liste = document.createElement("div");
+  liste.className = "alma-semaine";
+  const auj = dateLocale(0), dem = dateLocale(1);
+  for (const a of jours) {
+    const ligne = document.createElement("div");
+    ligne.className = "alma-jour" + (a.date === auj ? " aujourdhui" : "");
+    ligne.title = (a.bonus_detail ? a.bonus_detail + " — " : "") + (a.bonus || "")
+      + (a.kamas ? "\nRécompense : " + a.kamas.toLocaleString("fr-FR") + " kamas" : "");
+
+    const date = document.createElement("div");
+    date.className = "alma-date";
+    date.textContent = a.date === auj ? "Auj." : a.date === dem ? "Dem." : jourCourt(a.date);
+    if (a.date === auj || a.date === dem) date.title = jourCourt(a.date);
+    ligne.append(date);
+
+    const img = document.createElement("img");
+    img.className = "alma-item-img petite";
+    img.width = 26; img.height = 26; img.alt = "";
+    if (a.image) { img.src = a.image; img.onerror = () => img.style.visibility = "hidden"; }
+    else img.style.visibility = "hidden";
+    ligne.append(img);
+
+    const texte = document.createElement("div");
+    texte.className = "alma-jour-texte";
+    const off = document.createElement("button");
+    off.className = "alma-offrande";
+    off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
+    off.textContent = a.quantite + " × " + a.offrande;
+    off.addEventListener("click", () => copierOffrande(a.offrande));
+    texte.append(off);
+    if (a.bonus) {
+      const b = document.createElement("div");
+      b.className = "alma-jour-bonus";
+      b.textContent = a.bonus;
+      texte.append(b);
+    }
+    ligne.append(texte);
+    liste.append(ligne);
+  }
+  corps.append(liste);
+
+  // Petit plus : toute la liste de courses de la semaine en un clic.
+  const pied = document.createElement("div");
+  pied.className = "alma-pied";
+  const tout = document.createElement("button");
+  tout.className = "lien";
+  tout.textContent = "📋 Copier la liste des offrandes";
+  tout.title = "Copie les offrandes des 7 jours, une par ligne";
+  tout.addEventListener("click", async () => {
+    const texteListe = jours.map((a) => jourCourt(a.date) + " : " + a.quantite + " × " + a.offrande).join("\n");
+    try { await invoke("copier", { texte: texteListe }); message("Offrandes de la semaine copiées (" + jours.length + " jours)."); }
+    catch (e) { message(e, "erreur"); }
+  });
+  pied.append(tout);
+  corps.append(pied);
+}
+
+// Almanax : l'offrande vient de l'API du jeu ; on peut voir aujourd'hui, demain ou toute la semaine.
 async function chargerAlmanax() {
   const zone = $("almanax");
   if (!zone) return;
   zone.innerHTML = "";
+  const titre = $("titre-almanax");
+  if (titre) titre.textContent = almaJour === "semaine" ? "Almanax de la semaine" : "Almanax du jour";
 
   const onglets = document.createElement("div");
   onglets.className = "alma-onglets";
-  for (const [dec, nom] of [[0, "Aujourd'hui"], [1, "Demain"]]) {
+  for (const [dec, nom] of [[0, "Aujourd'hui"], [1, "Demain"], ["semaine", "7 jours"]]) {
     const b = document.createElement("button");
     b.className = "alma-onglet" + (almaJour === dec ? " actif" : "");
     b.textContent = nom;
-    b.addEventListener("click", () => { almaJour = dec; chargerAlmanax(); });
+    b.addEventListener("click", () => {
+      almaJour = dec;
+      localStorage.setItem("alma-onglet", dec === "semaine" ? "semaine" : "jour");
+      chargerAlmanax();
+    });
     onglets.append(b);
   }
   zone.append(onglets);
@@ -822,6 +908,11 @@ async function chargerAlmanax() {
   const corps = document.createElement("div");
   corps.textContent = "Chargement…";
   zone.append(corps);
+  if (almaJour === "semaine") {
+    try { await afficherSemaine(corps); }
+    catch (e) { corps.textContent = "Almanax de la semaine indisponible (vérifie ta connexion)."; }
+    return;
+  }
   try {
     const a = await invoke("almanax", { date: dateLocale(almaJour) });
     corps.innerHTML = "";
@@ -842,10 +933,7 @@ async function chargerAlmanax() {
     off.className = "alma-offrande";
     off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
     off.textContent = a.quantite + " × " + a.offrande;
-    off.addEventListener("click", async () => {
-      try { await invoke("copier", { texte: a.offrande }); message("Offrande copiée : « " + a.offrande + " »."); }
-      catch (e) { message(e, "erreur"); }
-    });
+    off.addEventListener("click", () => copierOffrande(a.offrande));
     ligneOff.append(off);
     corps.append(ligneOff);
     if (a.bonus) {

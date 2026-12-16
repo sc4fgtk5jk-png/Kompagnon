@@ -22,10 +22,48 @@ pub struct Almanax {
     pub image: String,
 }
 
+fn base() -> String {
+    std::env::var("ORGANISEUR_ALMANAX")
+        .unwrap_or_else(|_| "https://api.dofusdu.de/dofus3/v1/fr/almanax".to_string())
+        .trim_end_matches('/')
+        .to_string()
+}
+
 fn adresse(date: &str) -> String {
-    let base = std::env::var("ORGANISEUR_ALMANAX")
-        .unwrap_or_else(|_| "https://api.dofusdu.de/dofus3/v1/fr/almanax".to_string());
-    format!("{}/{date}", base.trim_end_matches('/'))
+    format!("{}/{date}", base())
+}
+
+/// Nombre de jours affichés dans « Almanax de la semaine ».
+pub const JOURS_SEMAINE: i64 = 7;
+
+/// Dernier jour (inclus) d'une semaine qui commence à `debut`.
+pub fn fin_semaine(debut: &str) -> Option<String> {
+    let d = chrono::NaiveDate::parse_from_str(debut, "%Y-%m-%d").ok()?;
+    Some((d + chrono::Duration::days(JOURS_SEMAINE - 1)).format("%Y-%m-%d").to_string())
+}
+
+/// Un seul appel pour toute la semaine : l'API accepte une plage (bornes incluses).
+fn adresse_semaine(debut: &str, fin: &str) -> String {
+    format!("{}?range[from]={debut}&range[to]={fin}", base())
+}
+
+/// Lit la réponse « plage » de l'API (une liste de jours), triée par date.
+/// Les jours illisibles sont ignorés plutôt que de tout faire échouer.
+pub fn lire_semaine(v: &Value) -> Result<Vec<Almanax>, String> {
+    let liste = v.as_array().ok_or("Réponse almanax inattendue.")?;
+    let mut jours: Vec<Almanax> = liste
+        .iter()
+        .filter_map(|j| {
+            let date = j["date"].as_str().unwrap_or("").to_string();
+            lire_almanax(&date, j).ok().filter(|a| date_valide(&a.date))
+        })
+        .collect();
+    jours.sort_by(|a, b| a.date.cmp(&b.date));
+    jours.dedup_by(|a, b| a.date == b.date);
+    if jours.is_empty() {
+        return Err("Pas d'almanax pour ces dates.".into());
+    }
+    Ok(jours)
 }
 
 /// AAAA-MM-JJ valide ?
@@ -85,6 +123,52 @@ pub async fn almanax(etat: State<'_, Etat>, date: String) -> Result<Almanax, Str
     Ok(a)
 }
 
+/// Les 7 jours à partir de `debut` (le jour du PC), en un seul appel réseau.
+/// Chaque jour reçu remplit aussi le cache du jour par jour (onglets Aujourd'hui/Demain, guide).
+#[tauri::command]
+pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String) -> Result<Vec<Almanax>, String> {
+    let debut = debut.trim().to_string();
+    if !date_valide(&debut) {
+        return Err("Date invalide.".into());
+    }
+    let fin = fin_semaine(&debut).ok_or("Date invalide.")?;
+    // Déjà tout en cache ? (ex. semaine déjà ouverte)
+    {
+        let cache = etat.almanax.lock().unwrap();
+        let d0 = chrono::NaiveDate::parse_from_str(&debut, "%Y-%m-%d").unwrap();
+        let jours: Vec<Almanax> = (0..JOURS_SEMAINE)
+            .filter_map(|i| cache.get(&(d0 + chrono::Duration::days(i)).format("%Y-%m-%d").to_string()).cloned())
+            .collect();
+        if jours.len() as i64 == JOURS_SEMAINE {
+            return Ok(jours);
+        }
+    }
+    let reponse = etat
+        .http
+        .get(adresse_semaine(&debut, &fin))
+        .timeout(Duration::from_millis(6000))
+        .send()
+        .await
+        .map_err(|e| format!("Almanax injoignable : {e}"))?;
+    let statut = reponse.status();
+    if statut.as_u16() == 404 {
+        return Err("Pas d'almanax pour ces dates.".into());
+    }
+    if !statut.is_success() {
+        return Err(format!("Almanax indisponible (code {}).", statut.as_u16()));
+    }
+    let v: Value = reponse.json().await.map_err(|e| format!("Réponse almanax illisible : {e}"))?;
+    let jours: Vec<Almanax> = lire_semaine(&v)?
+        .into_iter()
+        .filter(|a| a.date >= debut && a.date <= fin)
+        .collect();
+    let mut cache = etat.almanax.lock().unwrap();
+    for a in &jours {
+        cache.insert(a.date.clone(), a.clone());
+    }
+    Ok(jours)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -108,6 +192,20 @@ mod tests {
         assert_eq!(a.bonus_detail, "Challenge supplémentaire");
         assert!(a.image.ends_with("154000-128.png"));
         assert!(lire_almanax("2026-12-16", &json!({})).is_err());
+    }
+
+    #[test]
+    fn semaine() {
+        assert_eq!(fin_semaine("2026-12-28").as_deref(), Some("2027-01-03"));
+        assert_eq!(fin_semaine("bof"), None);
+        assert!(adresse_semaine("2026-12-16", "2026-12-22").ends_with("/almanax?range[from]=2026-12-16&range[to]=2026-12-22"));
+        let jour = |d: &str, nom: &str| json!({"date": d, "bonus": {"description": "b", "type": {"name": "t"}},
+            "reward_kamas": 10, "tribute": {"item": {"name": nom, "image_urls": {}}, "quantity": 3}});
+        let v = json!([jour("2026-12-17", "B"), jour("2026-12-16", "A"), {"date": "2026-12-18"}, jour("2026-12-16", "A")]);
+        let s = lire_semaine(&v).unwrap();
+        assert_eq!(s.iter().map(|a| a.offrande.as_str()).collect::<Vec<_>>(), vec!["A", "B"]);
+        assert!(lire_semaine(&json!([])).is_err());
+        assert!(lire_semaine(&json!({"x": 1})).is_err());
     }
 
     #[test]
