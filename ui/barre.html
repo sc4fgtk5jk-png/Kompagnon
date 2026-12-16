@@ -44,6 +44,42 @@
     button.perso.actif .pastille { background: #e0a24a; color: #1a1408; }
     .vide { color: #9aa0ab; font-style: italic; padding: 0 6px; }
   </style>
+  <link rel="stylesheet" href="theme-dofus.css">
+  <script src="theme.js"></script>
+  <style>
+    /* Thème « Krosmoz » de la barre : bandeau de bois, médaillons dorés. */
+    body { font-size: 11.5px; }
+    #cadre { position: relative; gap: 3px; padding: 3px 5px; border-radius: 7px; }
+    #cadre::after { border-radius: 5px; }
+    #persos { gap: 3px; }
+    .poignee { width: 10px; height: 20px; color: var(--or-sombre); font-size: 10px; }
+    .poignee:hover { color: var(--or); }
+    .outils { gap: 1px; padding-left: 4px; margin-left: 1px; border-left: 1px solid rgba(140, 106, 50, 0.45); }
+    .verticale .outils { border-left: none; padding-left: 0; margin-left: 0; border-top: 1px solid rgba(140, 106, 50, 0.45); padding-top: 3px; }
+    .outil { min-width: 19px; height: 19px; font-size: 10px; color: var(--texte-2); border-radius: 4px; font-weight: 600; }
+    .outil:hover { color: var(--or-clair); border-color: var(--or-sombre); background: rgba(230, 180, 80, 0.08); }
+    button.perso {
+      gap: 4px; padding: 2px 7px 2px 2px; border-radius: 5px; color: var(--texte);
+      background: linear-gradient(180deg, #33291e, #251e16); border: 1px solid var(--bord);
+      box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.06);
+    }
+    .compacte button.perso { padding: 2px; }
+    button.perso:hover { border-color: var(--or-sombre); }
+    button.perso.actif {
+      border-color: var(--or); color: var(--or-clair);
+      background: linear-gradient(180deg, rgba(230, 180, 80, 0.3), rgba(230, 180, 80, 0.1));
+      box-shadow: 0 0 6px rgba(230, 180, 80, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.2);
+    }
+    .pastille {
+      width: 16px; height: 16px; border-radius: 50%; font-size: 9.5px; color: var(--or-clair);
+      background: radial-gradient(circle at 35% 30%, #4a3b28, #1c1610); border: 1px solid var(--or-sombre);
+      font-family: var(--titre-police);
+    }
+    button.perso.actif .pastille {
+      background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); color: #2a1a06; border-color: #6e4d1a;
+    }
+    .vide { color: var(--texte-2); }
+  </style>
 </head>
 <body>
   <div id="cadre">
@@ -151,6 +187,7 @@
       } catch (_) {}
     }, 3000);
   }
+  window.addEventListener("taille-jeu", () => requestAnimationFrame(ajusterTaille));
   demarrer();
 </script>
 </body>

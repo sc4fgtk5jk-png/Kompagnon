@@ -1,0 +1,258 @@
+/* =====================================================================
+   Kompagnon — thème « Krosmoz » (v0.40)
+   Bois sombre, liserés dorés, texte parchemin : inspiré de l'ambiance
+   des interfaces Dofus, sans reprendre aucun de leurs éléments graphiques
+   (tout est dessiné en CSS). Chargé APRÈS les styles propres à chaque page :
+   il remplace les couleurs et resserre les tailles pour être plus discret
+   au-dessus du jeu.
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+  /* Bois et cuir */
+  --fond: #1a1510;
+  --fond-2: #120e0a;
+  --carte: #241d16;
+  --carte-2: #2f261c;
+  --bord: #4a3b28;
+  /* Or et bronze */
+  --or: #e6b450;
+  --or-clair: #f6d88a;
+  --or-sombre: #8c6a32;
+  --accent: #e6b450;
+  --accent-fond: rgba(230, 180, 80, 0.13);
+  /* Parchemin */
+  --texte: #efe3c6;
+  --texte-2: #a8977a;
+  /* États */
+  --ok: #a3c95a;
+  --ok-fond: rgba(163, 201, 90, 0.13);
+  --erreur: #e2714f;
+  --erreur-fond: rgba(226, 113, 79, 0.13);
+  --titre-police: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --rayon: 5px;
+}
+
+/* ---------- Cadre commun des fenêtres en jeu ---------- */
+#cadre {
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(230, 180, 80, 0.06), transparent 60%),
+    linear-gradient(180deg, #211a13 0%, var(--fond) 40%, #16120d 100%);
+  border: 1px solid var(--or-sombre);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #0b0806;
+}
+/* Second liseré doré à l'intérieur, façon cadre de panneau. */
+#cadre::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 20;
+  border: 1px solid rgba(230, 180, 80, 0.14); border-radius: 5px;
+}
+
+/* En-tête : barre de titre en bois, filet doré dessous. */
+header {
+  background: linear-gradient(180deg, #34291d 0%, #261e15 100%);
+  border-bottom: 1px solid #0b0806;
+  box-shadow: 0 1px 0 rgba(230, 180, 80, 0.28);
+  padding: 4px 7px;
+  gap: 5px;
+}
+header .titre {
+  font-family: var(--titre-police);
+  font-weight: 700;
+  color: var(--or-clair);
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 0 #000;
+}
+header .titre::before {
+  content: "◆"; color: var(--or); font-size: 8px; margin-right: 5px; vertical-align: 2px;
+  text-shadow: 0 0 4px rgba(230, 180, 80, 0.6);
+}
+header .titre span { color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; font-weight: 600; }
+
+/* Petits boutons ronds de l'en-tête (✕, voix…) */
+.petit, .petit-bouton {
+  width: 20px; height: 20px; border-radius: 50%; color: var(--texte-2);
+  border: 1px solid transparent; font-size: 11px; line-height: 1;
+}
+.petit:hover, .petit-bouton:hover { color: var(--or-clair); border-color: var(--or-sombre); background: rgba(230, 180, 80, 0.08); }
+.petit-bouton.actif { color: var(--or); border-color: var(--or); background: var(--accent-fond); }
+#fermer:hover { color: #ffb39b; border-color: #8a3b26; background: rgba(226, 113, 79, 0.12); }
+
+/* Onglets façon intercalaires */
+.onglet {
+  border-radius: 4px; padding: 2px 7px; font-size: 11.5px; color: var(--texte-2);
+  border: 1px solid transparent;
+}
+.onglet:hover { color: var(--texte); }
+.onglet.actif {
+  color: var(--or-clair); border-color: var(--or-sombre);
+  background: linear-gradient(180deg, rgba(230, 180, 80, 0.22), rgba(230, 180, 80, 0.06));
+  text-shadow: 0 1px 0 #000;
+}
+
+/* Curseur d'opacité fin et doré */
+input[type="range"] { accent-color: var(--or); height: 12px; }
+header input[type="range"] { width: 48px; }
+
+/* Zone de contenu + ascenseur discret */
+main { padding: 8px; }
+main::-webkit-scrollbar { width: 6px; }
+main::-webkit-scrollbar-track { background: transparent; }
+main::-webkit-scrollbar-thumb { background: var(--or-sombre); border-radius: 3px; border: 1px solid #0b0806; }
+main::-webkit-scrollbar-thumb:hover { background: var(--or); }
+
+/* ---------- Boutons ---------- */
+button.b, footer button, .actions button, .bouton-texte, .modes button, .fleche {
+  background: linear-gradient(180deg, #3a2f22 0%, #2a2219 100%);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.07);
+}
+button.b:hover:not(:disabled), footer button:hover:not(:disabled), .actions button:hover,
+.bouton-texte:hover, .modes button:hover, .fleche:hover {
+  border-color: var(--or); color: var(--or-clair);
+}
+button.b { padding: 4px 9px; font-size: 12px; }
+
+/* Bouton principal : or massif, texte gravé. */
+button.principal, footer button.principal, .touches .egal {
+  background: linear-gradient(180deg, #f3cd73 0%, #d9a03e 55%, #b97f27 100%);
+  border: 1px solid #6e4d1a;
+  color: #2a1a06;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 210, 0.55), 0 1px 0 #0b0806;
+}
+button.principal:hover:not(:disabled), footer button.principal:hover:not(:disabled) {
+  filter: brightness(1.07); color: #2a1a06; border-color: #6e4d1a;
+}
+button.principal:disabled { filter: grayscale(0.6); }
+
+/* ---------- Champs de saisie ---------- */
+input[type="text"], input[type="number"], input[type="search"], select, textarea {
+  background: var(--fond-2);
+  border: 1px solid var(--bord);
+  border-radius: 4px;
+  color: var(--texte);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+input[type="text"], input[type="number"] { padding: 4px 7px; }
+input[type="search"] { padding: 5px 8px; }
+input:focus, select:focus, textarea:focus { outline: 1px solid var(--or); border-color: var(--or); }
+input::placeholder { color: #6f6250; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--or); }
+
+/* ---------- Pied de fenêtre ---------- */
+footer, #barre-bas {
+  background: linear-gradient(180deg, #261e15 0%, #1d1711 100%);
+  border-top: 1px solid #0b0806;
+  box-shadow: inset 0 1px 0 rgba(230, 180, 80, 0.2);
+}
+footer { padding: 5px 6px; gap: 5px; }
+footer button { padding: 4px; font-size: 11.5px; }
+
+/* ---------- Messages ---------- */
+#message.ok { background: #1f2a14; color: var(--ok); border: 1px solid rgba(163, 201, 90, 0.35); }
+#message.erreur { background: #2e1610; color: var(--erreur); border: 1px solid rgba(226, 113, 79, 0.35); }
+#message { padding: 5px 8px; font-size: 11.5px; }
+
+/* ---------- Titres de rubriques avec filet doré ---------- */
+.section h3, .liste-titre, button.replier {
+  font-family: var(--titre-police);
+  color: var(--or);
+  letter-spacing: 0.5px;
+}
+.section h3 { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.section h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--or-sombre), transparent); }
+.section { border-top-color: rgba(140, 106, 50, 0.35); }
+
+h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); }
+
+/* Pastille d'Almanax en haut du guide */
+.alma-guide {
+  background: linear-gradient(90deg, rgba(230, 180, 80, 0.2), rgba(230, 180, 80, 0.04));
+  color: var(--or-clair); border-bottom: 1px solid rgba(140, 106, 50, 0.5); padding: 3px 9px; font-size: 11.5px;
+}
+.alma-guide img { width: 22px; height: 22px; }
+
+/* Cartes, cases et lignes : coins plus nets, bordure bronze */
+.objectif, .chiffre, .client, .archive, .ecran, .ou, .reponse, .suivi-carte, .edition,
+.bandeau, .liste, .dofus-resume, .verif-chiffres div, .ajout {
+  border-color: var(--bord);
+  border-radius: var(--rayon);
+}
+.objectif { padding: 5px 7px; margin-bottom: 4px; gap: 7px; background: linear-gradient(180deg, #282017, #211a13); }
+.edition { border-color: var(--or-sombre); }
+.suivi-carte.cible, .suivi-carte.termine { border-color: var(--or-sombre); }
+
+/* Coordonnées [x,y] façon étiquette dorée */
+.pos {
+  border-radius: 3px; border-color: var(--or-sombre); padding: 0 5px; font-size: 11px;
+  background: rgba(230, 180, 80, 0.1); color: var(--or-clair);
+}
+.pos:hover { background: var(--or); color: #2a1a06; border-color: var(--or); }
+
+/* Jauges : barre dorée façon barre d'XP */
+.barre-progres, .jauge, .mini-jauge { background: #0f0c09; box-shadow: inset 0 0 0 1px rgba(140, 106, 50, 0.35); }
+.barre-progres div, .jauge div, .mini-jauge div { background: linear-gradient(90deg, #b97f27, var(--or), var(--or-clair)); }
+.client.fini .jauge div, .ligne.fini .mini-jauge div, .mini-jauge.ok div { background: linear-gradient(90deg, #6d8f33, var(--ok)); }
+
+/* Puces / étiquettes */
+.chip, .puce-recente, .etiquette { border-color: var(--bord); }
+.chip.on, .etiquette.archi { color: var(--or-clair); border-color: var(--or-sombre); }
+
+/* Poignée de redimensionnement visible mais discrète */
+.poignee-taille {
+  background: linear-gradient(135deg, transparent 50%, var(--or-sombre) 50%, var(--or-sombre) 58%, transparent 58%, transparent 70%, var(--or-sombre) 70%, var(--or-sombre) 78%, transparent 78%);
+  opacity: 0.7; z-index: 21;
+}
+
+/* ---------- Plus compact : les fenêtres en jeu prennent moins de place ---------- */
+.aide { font-size: 11.5px; margin-bottom: 6px; }
+.resultat { padding: 5px 4px; }
+.etape-tete { margin: 8px 0 5px; }
+.actions { gap: 5px; margin-top: 8px; }
+.actions button, .bouton-texte { padding: 4px 8px; font-size: 11.5px; }
+.ligne-parcours, .dofus-ligne, .zone-ligne { padding-top: 4px; padding-bottom: 4px; }
+
+/* Carnet PL */
+.ligne { padding: 6px 8px 8px; }
+.l-nom { font-size: 13px; }
+#barre-bas { padding: 6px; gap: 5px; }
+#barre-bas .geant { padding: 5px 8px; border-radius: 6px; }
+#barre-bas .g-titre { font-size: 14px; font-family: var(--titre-police); }
+#barre-bas .g-sous { font-size: 10.5px; }
+button.carre { width: 38px; font-size: 16px; }
+#cadre.avec-barre #message { bottom: 64px; }
+.suivi-compteur { margin: 6px 0 4px; }
+.suivi-compteur .nb { font-size: 24px; color: var(--or-clair); font-family: var(--titre-police); }
+.suivi-compteur button { width: 36px; height: 36px; font-size: 19px; }
+.suivi-carte { padding: 8px; }
+.chiffre .v { font-size: 15px; }
+.touches button { padding: 7px 0; font-size: 13px; }
+.ecran .resultat { font-size: 18px; color: var(--or-clair); }
+
+/* Chasse au trésor */
+.fleches { gap: 5px; margin-bottom: 8px; }
+.fleche { padding: 7px 0; font-size: 17px; border-radius: var(--rayon); }
+.fleche .mot { font-size: 9.5px; margin-top: 2px; }
+.fleche.actif { background: linear-gradient(180deg, rgba(230, 180, 80, 0.28), rgba(230, 180, 80, 0.08)); border-color: var(--or); color: var(--or-clair); }
+.ou { padding: 7px 9px; margin-bottom: 7px; }
+.ou .v { font-size: 17px; color: var(--or-clair); }
+.reponse { padding: 8px; margin: 7px 0; }
+.reponse .gros { font-size: 19px; }
+.reponse.trouvee { border-color: rgba(163, 201, 90, 0.6); }
+.distances button { padding: 6px 0; font-size: 13px; }
+
+/* Texte de base un cran plus petit dans les fenêtres en jeu */
+body { font-size: 12px; }
+
+/* Curseur d'opacité : fil de bronze et petite gemme dorée */
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--or-sombre), #3a2f22); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 10px; margin-top: -3.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); border: 1px solid #5a3e14;
+}
+input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 5px rgba(230, 180, 80, 0.6); }
