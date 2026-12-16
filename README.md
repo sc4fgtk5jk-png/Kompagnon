@@ -27,6 +27,8 @@ conditions d'utilisation de Dofus :
 - **Changement de fenêtre** : F1 / F2 (ou les touches de son choix) pour passer au personnage
   suivant ou précédent, et une touche par personnage.
 - **Barre de team** au-dessus du jeu, qui suit l'ordre de jeu appris pendant les combats.
+- **Cadres de couleur** : un liseré fin de la couleur du perso autour de chaque fenêtre de jeu,
+  avec son nom, pour s'y retrouver en grille (transparent aux clics).
 - **Guide de quêtes** : recherche, étapes, positions vérifiées, prérequis, parcours ; la
   commande `/travel` est prête à coller.
 - **Guides des Dofus** et suivi de l'Archidex.

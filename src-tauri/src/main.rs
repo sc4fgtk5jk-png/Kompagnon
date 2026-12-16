@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod almanax;
+mod cadres;
 mod chasse;
 mod combat;
 mod config;
@@ -125,6 +126,7 @@ fn mode_test() -> bool {
 /// Enregistre les réglages et prévient toutes les fenêtres (barre, guide…).
 fn sauver_et_diffuser(app: &AppHandle, config: &Config) -> Result<(), String> {
     let r = config::sauver(app, config);
+    cadres::configurer(config);
     let _ = app.emit("config-maj", config);
     r
 }
@@ -232,6 +234,7 @@ fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
         if ajoutes.is_empty() {
             return;
         }
+        c.attribuer_couleurs();
         c.clone()
     };
     config::journal(&format!("Ajouté(s) à la team : {}", ajoutes.join(", ")));
@@ -644,6 +647,32 @@ fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
 }
 
+/// Cadres de couleur autour des fenêtres Dofus : activés ou non, et place du nom.
+#[tauri::command]
+fn reglage_cadres(app: AppHandle, visibles: bool, position: Option<String>) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.cadres_visibles = visibles;
+        if let Some(p) = position {
+            if config::POSITIONS_NOM.contains(&p.as_str()) {
+                c.nom_cadres = p;
+            }
+        }
+    })
+    .map(|_| ())
+}
+
+/// Couleur du cadre d'un perso (« #rrggbb »).
+#[tauri::command]
+fn couleur_perso(app: AppHandle, nom: String, couleur: String) -> Result<(), String> {
+    let couleur = config::couleur_valide(&couleur).ok_or("Couleur invalide")?;
+    modifier_config(&app, |c| {
+        if let Some(p) = c.persos.iter_mut().find(|p| meme_nom(&p.nom, &nom)) {
+            p.couleur = couleur;
+        }
+    })
+    .map(|_| ())
+}
+
 /// Narration du guide : activée ou non, et voix choisie (sauvé dans config.json).
 #[tauri::command]
 fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(), String> {
@@ -846,6 +875,8 @@ fn demarrer(app: &AppHandle) {
     }
     placement::sauver_regulierement(app.clone());
     appliquer_overlays(app, &config);
+    cadres::configurer(&config);
+    cadres::demarrer();
 
     if let Err(e) = creer_icone(app) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
@@ -915,6 +946,8 @@ fn main() {
             afficher_chasse,
             opacite_guide,
             reglage_voix,
+            reglage_cadres,
+            couleur_perso,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,

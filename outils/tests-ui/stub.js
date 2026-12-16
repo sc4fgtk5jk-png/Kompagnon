@@ -7,13 +7,14 @@
   window.__declencher = declencher;
   let config = {
     persos: [
-      { nom: "Cra", raccourci: "Alt+Digit1", initiative: 0, actif: true },
-      { nom: "Eni", raccourci: "", initiative: 0, actif: true },
-      { nom: "Enu", raccourci: "", initiative: 0, actif: false },
+      { nom: "Cra", raccourci: "Alt+Digit1", initiative: 0, actif: true, couleur: "#3b9cff" },
+      { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
+      { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
     raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "",
+    cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
@@ -77,6 +78,8 @@
       case "perso_devant": return "Cra";
       case "aller_a": declencher("perso-actif", a.nom); return null;
       case "classer_selon_combat": return "Team classée selon le combat : Cra → Eni";
+      case "reglage_cadres": config.cadres_visibles = a.visibles; if (a.position) config.nom_cadres = a.position; declencher("config-maj", config); return null;
+      case "couleur_perso": { const p = config.persos.find((q) => q.nom === a.nom); if (p) p.couleur = a.couleur; declencher("config-maj", config); return null; }
       case "afficher_guide": config.guide_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
