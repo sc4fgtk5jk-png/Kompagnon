@@ -31,6 +31,9 @@ fn vrai() -> bool {
 fn cent() -> u32 {
     100
 }
+fn taille_vignettes() -> u32 {
+    220
+}
 fn maj_url_par_defaut() -> String {
     MAJ_URL_PAR_DEFAUT.to_string()
 }
@@ -99,6 +102,18 @@ pub struct Config {
     pub pl_visible: bool,
     #[serde(default)]
     pub chasse_visible: bool,
+    /// Panneau des vignettes live (aperçu en direct de chaque fenêtre Dofus).
+    #[serde(default)]
+    pub vignettes_visible: bool,
+    /// Vignettes empilées en colonne (sinon en ligne).
+    #[serde(default)]
+    pub vignettes_verticale: bool,
+    /// Largeur d'une vignette, en pixels (de 120 à 480).
+    #[serde(default = "taille_vignettes")]
+    pub vignettes_taille: u32,
+    /// Ne pas montrer la vignette du perso qu'on joue déjà.
+    #[serde(default)]
+    pub vignettes_cacher_actif: bool,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -122,6 +137,10 @@ impl Default for Config {
             voix_nom: String::new(),
             pl_visible: false,
             chasse_visible: false,
+            vignettes_visible: false,
+            vignettes_verticale: false,
+            vignettes_taille: taille_vignettes(),
+            vignettes_cacher_actif: false,
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -136,6 +155,7 @@ impl Config {
         }
         self.opacite_barre = self.opacite_barre.clamp(20, 100);
         self.opacite_guide = self.opacite_guide.clamp(20, 100);
+        self.vignettes_taille = self.vignettes_taille.clamp(120, 480);
         self.persos.retain(|p| !p.nom.trim().is_empty());
         for p in &mut self.persos {
             p.nom = p.nom.trim().to_string();

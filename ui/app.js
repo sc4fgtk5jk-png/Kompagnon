@@ -245,6 +245,7 @@ async function enregistrer() {
   config.guide_visible = $("guide-visible").checked;
   config.pl_visible = $("pl-visible").checked;
   config.chasse_visible = $("chasse-visible").checked;
+  config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
@@ -318,6 +319,7 @@ async function demarrer() {
   $("barre").checked = config.barre_visible;
   $("guide-visible").checked = !!config.guide_visible;
   $("chasse-visible").checked = !!config.chasse_visible;
+  $("vignettes-visible").checked = !!config.vignettes_visible;
   $("chasse-visible").addEventListener("change", () =>
     invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
   );
@@ -357,6 +359,11 @@ async function demarrer() {
     $("chasse-visible").checked = !!config.chasse_visible;
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
+    config.vignettes_visible = e.payload.vignettes_visible;
+    config.vignettes_verticale = e.payload.vignettes_verticale;
+    config.vignettes_taille = e.payload.vignettes_taille;
+    config.vignettes_cacher_actif = e.payload.vignettes_cacher_actif;
+    $("vignettes-visible").checked = !!config.vignettes_visible;
       if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
       afficherTeam();
     });
@@ -399,6 +406,11 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.49", [
+    "Nouveau : les vignettes live ! Un petit panneau montre en direct une miniature de chaque fenêtre Dofus, avec le nom du perso dessous. Un clic sur une vignette et tu passes sur ce perso.",
+    "C'est Windows qui dessine les miniatures (le même système que les aperçus de la barre des tâches) : aucune capture d'écran, rien n'est lu dans le jeu ni envoyé au jeu.",
+    "Dans le panneau : − et + pour la taille, ⇅ pour passer en ligne ou en colonne, ◐ pour cacher la vignette du perso que tu joues déjà. Il se déplace en glissant son titre et se cache avec ✕ (ou depuis l'icône près de l'horloge).",
+  ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
     "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",

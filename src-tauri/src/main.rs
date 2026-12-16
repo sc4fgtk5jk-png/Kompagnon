@@ -19,6 +19,7 @@ mod guide;
 mod installation;
 mod maj;
 mod placement;
+mod vignettes;
 mod voix;
 mod voix_drm;
 
@@ -163,11 +164,21 @@ fn montrer(app: &AppHandle, label: &str, visible: bool) {
     } else if !visible && deja {
         let _ = f.hide();
     }
+    if label == "vignettes" && !visible {
+        // Panneau caché : on rend la main à Windows (plus aucun aperçu à composer).
+        vignettes::vider();
+    }
 }
 
 fn appliquer_overlays(app: &AppHandle, c: &Config) {
     for (label, visible) in
-        [("barre", c.barre_visible), ("guide", c.guide_visible), ("pl", c.pl_visible), ("chasse", c.chasse_visible)]
+        [
+        ("barre", c.barre_visible),
+        ("guide", c.guide_visible),
+        ("pl", c.pl_visible),
+        ("chasse", c.chasse_visible),
+        ("vignettes", c.vignettes_visible),
+    ]
     {
         montrer(app, label, visible);
     }
@@ -179,6 +190,7 @@ fn overlay_visible(c: &Config, label: &str) -> bool {
         "guide" => c.guide_visible,
         "pl" => c.pl_visible,
         "chasse" => c.chasse_visible,
+        "vignettes" => c.vignettes_visible,
         _ => false,
     }
 }
@@ -191,6 +203,7 @@ fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
         "guide" => c.guide_visible = visible,
         "pl" => c.pl_visible = visible,
         "chasse" => c.chasse_visible = visible,
+        "vignettes" => c.vignettes_visible = visible,
         _ => {}
     })
     .map(|_| ())
@@ -533,6 +546,8 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.opacite_guide = actuelle.opacite_guide;
         nouvelle.voix_guide = actuelle.voix_guide;
         nouvelle.voix_nom = actuelle.voix_nom.clone();
+        nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
+        nouvelle.vignettes_taille = actuelle.vignettes_taille;
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -612,6 +627,30 @@ fn ajuster_barre(app: AppHandle, largeur: f64, hauteur: f64) -> Result<(), Strin
         config::journal(&format!("[test] barre demandée {l:.0}x{h:.0}, obtenue {obtenue}"));
     }
     Ok(())
+}
+
+/// Le panneau des vignettes prend la taille de son contenu (pixels CSS).
+#[tauri::command]
+fn ajuster_vignettes(app: AppHandle, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let f = app.get_webview_window("vignettes").ok_or("Panneau des vignettes introuvable")?;
+    let (l, h) = (largeur.clamp(60.0, 6000.0), hauteur.clamp(40.0, 4000.0));
+    f.set_size(LogicalSize::new(l, h)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn afficher_vignettes(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "vignettes", visible)
+}
+
+/// Réglages du panneau des vignettes changés depuis le panneau lui-même.
+#[tauri::command]
+fn reglage_vignettes(app: AppHandle, verticale: bool, taille: u32, cacher_actif: bool) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.vignettes_verticale = verticale;
+        c.vignettes_taille = taille.clamp(120, 480);
+        c.vignettes_cacher_actif = cacher_actif;
+    })
+    .map(|_| ())
 }
 
 #[tauri::command]
@@ -768,13 +807,14 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
     let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
     let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
     let separateur1 = PredefinedMenuItem::separator(app)?;
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -792,7 +832,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                 config::journal("Fermeture de Kompagnon");
                 app.exit(0);
             }
-            label @ ("barre" | "guide" | "pl" | "chasse") => {
+            label @ ("barre" | "guide" | "pl" | "chasse" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
                     config::journal(&e);
@@ -835,9 +875,10 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "vignettes"] {
         if let Some(f) = app.get_webview_window(label) {
-            let avec_taille = label != "barre";
+            // La barre et les vignettes prennent la taille de leur contenu.
+            let avec_taille = label != "barre" && label != "vignettes";
             if !placement::restaurer(app, &f, avec_taille) && label != "main" {
                 placement::placer_par_defaut(app, &f, decalage);
                 decalage += 36;
@@ -910,6 +951,10 @@ fn main() {
             journal,
             ajuster_barre,
             reglage_barre,
+            ajuster_vignettes,
+            afficher_vignettes,
+            reglage_vignettes,
+            vignettes::placer_vignettes,
             afficher_guide,
             afficher_pl,
             afficher_chasse,

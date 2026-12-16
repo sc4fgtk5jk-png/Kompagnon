@@ -14,7 +14,9 @@
     raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "",
-    pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
+    pl_visible: false, chasse_visible: false,
+    vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
+    maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
   const paroles = [];
@@ -81,6 +83,12 @@
       case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
+      case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_vignettes":
+        config.vignettes_verticale = a.verticale; config.vignettes_taille = a.taille; config.vignettes_cacher_actif = a.cacherActif;
+        declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      // Comme Windows : la taille de la zone cliente de chaque fenêtre Dofus (ici 4/3 pour Eni).
+      case "placer_vignettes": return a.cases.map((c) => ({ hwnd: c.hwnd, largeur: 1600, hauteur: c.hwnd === 1002 ? 1200 : 900 })).reverse();
       case "opacite_guide": config.opacite_guide = a.valeur; return null;
       case "lire_voix_naturelle":
         if (window.__naturellePanne) throw "connexion impossible";
@@ -135,7 +143,7 @@
       case "oublier_indice": return null;
       case "exporter_indices": return base;
       case "importer_indices": return 2;
-      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre":
+      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
       default: return { __inconnue: cmd };
     }
