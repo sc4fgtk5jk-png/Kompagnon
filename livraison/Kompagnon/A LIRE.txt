@@ -1,5 +1,15 @@
-KOMPAGNON v0.37
+KOMPAGNON v0.38
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.38 :
+- Carnet PL refait de A à Z. Deux onglets : "Je PL" (tu vends des combats à des clients)
+  et "On me PL" (quelqu'un te fait passer des combats).
+- Une ligne par personne. Clique sur la ligne pour ouvrir sa fiche : acheter des combats,
+  encaisser, copier un message, et "Modifier" pour tout corriger (pseudo, combats, payé, note).
+- Le gros bouton est toujours en bas ("Combat terminé" / "+1 combat fait", ou Ctrl+Entrée),
+  avec ↶ pour annuler la dernière action.
+- On me PL : pour quel perso, où, combien tu as payé. Archive un PL quand tu veux,
+  reprends-le ou vide les archives.
 
 NOUVEAU dans la 0.37 :
 - Si tu laisses Kompagnon ouvert, il regarde tout seul toutes les 6 heures s'il existe
