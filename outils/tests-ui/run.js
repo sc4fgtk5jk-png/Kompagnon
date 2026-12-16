@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.43", "version affichée v0.43");
+    verifier((await page.textContent("#version")) === "v0.50", "version affichée v0.50");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -184,7 +184,9 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#enregistrer");
     await page.waitForTimeout(150);
     await page.screenshot({ path: CAPT + "/2f-annonce-tour.png", fullPage: true });
-}
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
 
   // ---------- Disposition des fenêtres ----------
   console.log("Disposition des fenêtres");
@@ -242,7 +244,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.43 installée"), "après une mise à jour : « version 0.43 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.50 installée"), "après une mise à jour : « version 0.50 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -821,7 +823,9 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(c.jour !== jour && Object.keys(c.fait).length === 0, "le lendemain tout est décoché");
     verifier(c.historique[jour] && c.historique[jour].Enu[0] === c.historique[jour].Enu[1] - 1, "le bilan d'hier est gardé dans l'historique");
     verifier(await page.evaluate(() => !window.__checklist.remiseAZeroSiBesoin()), "pas de 2e remise à zéro le même jour");
-}
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
 
   // ---------- Recherche rapide (Ctrl+Espace) ----------
   console.log("Recherche rapide");

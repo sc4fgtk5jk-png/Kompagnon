@@ -493,8 +493,7 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     }
     if !c.raccourci_disposition.trim().is_empty() {
         v.push((c.raccourci_disposition.trim().to_string(), Action::Disposition, "changer de disposition".to_string()));
-}
-
+    }
     if !c.raccourci_recherche.trim().is_empty() {
         v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
@@ -1001,8 +1000,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &recherche, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
-        &[&afficher, &separateur1, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -1070,13 +1068,10 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse", "alerte"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "alerte", "vignettes"] {
         if let Some(f) = app.get_webview_window(label) {
-            let avec_taille = label != "barre" && label != "alerte";
-    for label in ["main", "barre", "guide", "pl", "chasse", "vignettes"] {
-        if let Some(f) = app.get_webview_window(label) {
-            // La barre et les vignettes prennent la taille de leur contenu.
-            let avec_taille = label != "barre" && label != "vignettes";
+            // La barre, l'alerte et les vignettes prennent la taille de leur contenu.
+            let avec_taille = label != "barre" && label != "alerte" && label != "vignettes";
             if !placement::restaurer(app, &f, avec_taille) && label != "main" {
                 placement::placer_par_defaut(app, &f, decalage);
                 decalage += 36;
@@ -1254,10 +1249,7 @@ mod tests {
 
     #[test]
     fn comprend_les_raccourcis_de_l_interface() {
-        for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Ctrl+Shift+KeyD", "Backquote", "Quote", "NumpadAdd"] {
-}
-
-        for texte in ["Ctrl+Space", "F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
+        for texte in ["Ctrl+Space", "Ctrl+Shift+KeyD", "F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
             assert!(texte.parse::<Shortcut>().is_ok(), "{texte} refusé");
         }
         assert!("Ctrl+".parse::<Shortcut>().is_err());
@@ -1274,12 +1266,11 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Shift+D");
+        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Shift+D et Ctrl+Espace");
         assert_eq!(voulus[3].1, Action::Disposition);
-        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Espace");
-        assert_eq!(voulus[3].1, Action::Recherche);
+        assert_eq!(voulus[4].1, Action::Recherche);
         c.raccourci_recherche = String::new();
-        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche sans raccourci");
+        assert_eq!(raccourcis_voulus(&c).len(), 4, "recherche sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

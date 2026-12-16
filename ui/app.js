@@ -177,11 +177,8 @@ function attribuer(valeur, appliquer) {
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"], ["r-recherche", "raccourci_recherche"]]) {
     if (!$(id)) continue;
-}
-
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
   }
@@ -594,51 +591,17 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.49", [
-    "Nouveau : les vignettes live ! Un petit panneau montre en direct une miniature de chaque fenêtre Dofus, avec le nom du perso dessous. Un clic sur une vignette et tu passes sur ce perso.",
-    "C'est Windows qui dessine les miniatures (le même système que les aperçus de la barre des tâches) : aucune capture d'écran, rien n'est lu dans le jeu ni envoyé au jeu.",
-    "Dans le panneau : − et + pour la taille, ⇅ pour passer en ligne ou en colonne, ◐ pour cacher la vignette du perso que tu joues déjà. Il se déplace en glissant son titre et se cache avec ✕ (ou depuis l'icône près de l'horloge).",
-  ]],
-  ["0.47", [
-    "Nouveau : la recherche rapide ! Appuie sur Ctrl + Espace (même en plein jeu) : une petite barre apparaît par-dessus Dofus.",
-    "Tape un monstre, un donjon, un PNJ, une zone ou un Dofus : les résultats arrivent pendant que tu tapes (ce que Kompagnon connaît, puis DofusDB). Entrée copie le /travel, la barre se ferme et ton perso repasse devant : il ne reste qu'à coller dans le chat.",
-    "Un monstre qui vit dans plusieurs zones ? Entrée te laisse choisir la zone. Tu peux aussi taper des coordonnées (-2,-3) et tes 6 dernières recherches restent sous la main.",
-    "La touche se change dans « Raccourcis et affichage » (efface-la pour désactiver). Aussi dans le menu de l'icône près de l'horloge.",
-  ]],
-  ["0.48", [
-    "Nouvelle « Checklist du jour » dans la fenêtre principale : un tableau avec une colonne par perso et une ligne par tâche (Almanax, Kolizéum, quêtes répétables, chasse au trésor). Un clic coche, un clic sur le nom d'un perso coche toute sa colonne.",
-    "Tu ajoutes tes propres tâches (donjon du jour, enclos, métier…) et tu masques celles qui ne te servent pas. Clic droit sur une case : « pas pour ce perso » (pratique pour une mule).",
-    "Tout se décoche tout seul chaque jour à minuit, même si Kompagnon reste ouvert. Au choix : minuit chez toi ou minuit heure de Paris (serveurs Dofus).",
-    "Petit bonus : l'offrande de l'Almanax s'affiche à côté de la tâche, et une flamme 🔥 compte les jours d'affilée où un perso a tout bouclé.",
-  ]],
-  ["0.46", [
-    "Disposition des fenêtres en un clic : Grille 2×2, 1 grande + 3 petites (le perso actif en grand), En ligne ou Plein écran. Tes fenêtres Dofus se rangent sur l'écran du perso actif, sans passer sous la barre des tâches.",
-    "Ctrl + Maj + D fait défiler les 4 dispositions, même en plein jeu (touche modifiable dans le cadre « Disposition des fenêtres »).",
-    "« ↶ Annuler » remet les fenêtres exactement là où elles étaient. Kompagnon déplace seulement les fenêtres, comme Win+Flèche : rien n'est envoyé au jeu.",
-  ]],
-  ["0.45", [
-    "Almanax de la semaine : nouvel onglet « 7 jours » avec, pour chaque jour, l'offrande à préparer et le bonus.",
-    "Bouton pour copier d'un coup la liste des offrandes de la semaine (pratique pour faire ses courses en HDV).",
-  ]],
-  ["0.44", [
-    "Nouveau : l'annonce du tour. En combat, Kompagnon dit « Tour de Cra » (avec le nom de ton perso) au début du tour de chaque perso qui n'est pas devant toi. Rien n'est dit pour le perso que tu as déjà sous les yeux.",
-    "Même voix que la narration du guide (Ariane naturelle par défaut). À cocher dans « Raccourcis et affichage » : c'est coupé par défaut, et le bouton « ▶ Écouter » te fait entendre le résultat.",
-  ]],
-  ["0.43", [
-    "Minuteurs : nouvelle section dans la fenêtre principale. Enclos, craft, événement ou ton propre minuteur (« 12h », « 1h30 », « 45min »…), pour un perso si tu veux, avec option « recommencer tout seul ».",
-    "Ils continuent même si Kompagnon est caché ou fermé. À zéro, une petite alerte apparaît au-dessus du jeu (sans voler le clavier) avec un carillon : OK, +5 min ou relancer.",
-    "Carnet PL : chrono de run ! « ▶ Chrono » au début, « ■ Fin de run » à la fin. Kompagnon garde tes temps par PL : record, moyenne, temps par combat et si tu vas plus vite (onglet Historique).",
-  ]],
-  ["0.42", [
-    "Cadres de couleur : chaque fenêtre Dofus a maintenant un liseré fin de sa couleur, avec le nom du perso dans un petit onglet. En grille 2×2, tu vois tout de suite qui est où.",
-    "Couleur au choix pour chaque perso : clique sur la pastille de couleur à gauche de son nom dans « Ma team ». Par défaut : bleu, vert, rouge, jaune…",
-    "Le cadre suit la fenêtre quand tu la bouges ou la redimensionnes, disparaît quand elle est réduite, et les clics passent au travers : il ne gêne jamais le jeu.",
-    "Tu peux choisir où va le nom (en haut, dans un coin, ou pas de nom) ou couper les cadres dans « Raccourcis et affichage ».",
-  ]],
-  ["0.41", [
-    "Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre, clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes. Fini les 4 musiques en même temps !",
-    "C'est Windows qui coupe le son (comme le mélangeur de volume), rien n'est envoyé au jeu. Ta musique, Discord et les autres applis ne sont jamais touchés.",
-    "Activé d'office. Pour l'enlever : décoche « Son seulement sur le perso actif » dans la fenêtre principale (ça s'applique tout de suite). En fermant Kompagnon, toutes les fenêtres retrouvent le son.",
+  ["0.50", [
+    "Grosse mise à jour : 9 nouveautés d'un coup !",
+    "Son seulement sur le perso actif : les autres fenêtres Dofus deviennent muettes (c'est Windows qui coupe, comme le mélangeur de volume). Activé d'office, décochable dans la fenêtre principale.",
+    "Cadres de couleur : chaque fenêtre Dofus a un liseré de sa couleur avec le nom du perso. Couleur au choix en cliquant sur la pastille à gauche du nom dans « Ma team ».",
+    "Minuteurs (enclos, craft, événement ou le tien : « 12h », « 1h30 »…) qui continuent même Kompagnon fermé, avec une petite alerte au-dessus du jeu. Et un chrono de run dans le carnet PL : record, moyenne, temps par combat.",
+    "Annonce du tour : en combat, Kompagnon dit « Tour de Cra » pour le perso qui doit jouer (coupé par défaut, à cocher dans « Raccourcis et affichage »).",
+    "Almanax de la semaine : onglet « 7 jours » avec les offrandes et bonus, et un bouton pour copier la liste des offrandes.",
+    "Disposition des fenêtres en un clic : grille 2×2, 1 grande + 3 petites, en ligne ou plein écran. Ctrl + Maj + D les fait défiler, « ↶ Annuler » remet tout comme avant.",
+    "Checklist du jour : une colonne par perso (Almanax, Kolizéum, répétables, chasse… et tes propres tâches), remise à zéro chaque jour à minuit, avec une flamme 🔥 pour les séries.",
+    "Recherche rapide : Ctrl + Espace, même en jeu. Tape un monstre, un donjon, un PNJ, une zone ou des coordonnées : Entrée copie le /travel.",
+    "Vignettes live : un panneau avec une miniature en direct de chaque fenêtre Dofus, clic = tu passes sur ce perso (dessinées par Windows, aucune capture).",
   ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",

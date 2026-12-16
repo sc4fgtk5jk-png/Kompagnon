@@ -13,12 +13,9 @@
     ],
     raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
-    voix_guide: false, voix_nom: "",
-    cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     voix_guide: false, voix_nom: "", annonce_tour: false,
-    pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
-    pl_visible: false, chasse_visible: false, disposition: "grille", raccourci_disposition: "Ctrl+Shift+KeyD", maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
-    pl_visible: false, chasse_visible: false,
+    cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
+    pl_visible: false, chasse_visible: false, disposition: "grille", raccourci_disposition: "Ctrl+Shift+KeyD",
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
@@ -217,7 +214,6 @@
       }
       case "choisir_resultat": window.__copie = a.texte; return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
-      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre":
       case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
       case "disposer_fenetres": {
