@@ -1,7 +1,7 @@
-KOMPAGNON v0.43
+KOMPAGNON v0.45
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.43 :
+NOUVEAU dans la 0.45 :
 - Almanax de la semaine : dans la fenêtre principale, onglet "7 jours" à côté de
   "Aujourd'hui" et "Demain". Une ligne par jour : la date, l'offrande à préparer et le bonus.
   Passe la souris sur une ligne pour voir le bonus complet et les kamas.

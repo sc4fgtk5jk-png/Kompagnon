@@ -399,7 +399,7 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.43", [
+  ["0.45", [
     "Almanax de la semaine : nouvel onglet « 7 jours » avec, pour chaque jour, l'offrande à préparer et le bonus.",
     "Bouton pour copier d'un coup la liste des offrandes de la semaine (pratique pour faire ses courses en HDV).",
   ]],
