@@ -581,6 +581,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.48", [
+    "Nouvelle « Checklist du jour » dans la fenêtre principale : un tableau avec une colonne par perso et une ligne par tâche (Almanax, Kolizéum, quêtes répétables, chasse au trésor). Un clic coche, un clic sur le nom d'un perso coche toute sa colonne.",
+    "Tu ajoutes tes propres tâches (donjon du jour, enclos, métier…) et tu masques celles qui ne te servent pas. Clic droit sur une case : « pas pour ce perso » (pratique pour une mule).",
+    "Tout se décoche tout seul chaque jour à minuit, même si Kompagnon reste ouvert. Au choix : minuit chez toi ou minuit heure de Paris (serveurs Dofus).",
+    "Petit bonus : l'offrande de l'Almanax s'affiche à côté de la tâche, et une flamme 🔥 compte les jours d'affilée où un perso a tout bouclé.",
+  ]],
   ["0.46", [
     "Disposition des fenêtres en un clic : Grille 2×2, 1 grande + 3 petites (le perso actif en grand), En ligne ou Plein écran. Tes fenêtres Dofus se rangent sur l'écran du perso actif, sans passer sous la barre des tâches.",
     "Ctrl + Maj + D fait défiler les 4 dispositions, même en plein jeu (touche modifiable dans le cadre « Disposition des fenêtres »).",
@@ -983,6 +989,11 @@ async function chargerAlmanax() {
     off.addEventListener("click", () => copierOffrande(a.offrande));
     ligneOff.append(off);
     corps.append(ligneOff);
+    if (almaJour === 0) {
+      // La checklist du jour affiche l'offrande à côté de la tâche « Almanax ».
+      window.__offrandeDuJour = a.quantite + " × " + a.offrande;
+      window.dispatchEvent(new CustomEvent("almanax-du-jour", { detail: window.__offrandeDuJour }));
+    }
     if (a.bonus) {
       const b = document.createElement("div");
       b.className = "alma-bonus";

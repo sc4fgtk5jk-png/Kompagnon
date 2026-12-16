@@ -836,6 +836,7 @@ fn ecrire_chasse(app: AppHandle, carnet: Value) -> Result<(), String> {
 fn fichier_de_donnees(nom: &str) -> Result<&'static str, String> {
     match nom {
         "positions" => Ok("positions.json"),
+        "checklist" => Ok("checklist.json"),
         _ => Err("Fichier inconnu".into()),
     }
 }

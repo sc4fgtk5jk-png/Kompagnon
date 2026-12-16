@@ -75,6 +75,14 @@
       <label class="case"><input type="checkbox" id="minu-repete"> Recommencer tout seul à chaque fin</label>
       <label class="case"><input type="checkbox" id="minu-son" checked> Son</label>
     </div>
+  <section id="section-checklist">
+    <div class="entete-section">
+      <h2>Checklist du jour</h2>
+      <span id="checklist-resume" class="ck-resume"></span>
+      <button id="checklist-gerer">Gérer les tâches</button>
+    </div>
+    <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
+    <div id="checklist" class="checklist">Chargement…</div>
   </section>
 
   <section>
@@ -147,5 +155,6 @@
 <script src="app.js"></script>
 <script src="minuteurs-outils.js"></script>
 <script src="minuteurs.js"></script>
+<script src="checklist.js"></script>
 </body>
 </html>

@@ -1,3 +1,14 @@
+KOMPAGNON v0.48
+Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.48 :
+- "Checklist du jour" dans la fenêtre principale : une colonne par perso, une ligne
+  par tâche (Almanax, Kolizéum, quêtes répétables, chasse au trésor). Un clic coche,
+  un clic sur le nom d'un perso coche toute sa colonne.
+- "Gérer les tâches" : ajoute les tiennes, masque celles qui ne servent pas, change l'ordre.
+  Clic droit sur une case = "pas pour ce perso" (pratique pour une mule).
+- Tout se décoche tout seul chaque jour à minuit (chez toi, ou heure de Paris au choix).
+  Sauvegardé dans checklist.json, dans le dossier de Kompagnon.
 KOMPAGNON v0.46
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
