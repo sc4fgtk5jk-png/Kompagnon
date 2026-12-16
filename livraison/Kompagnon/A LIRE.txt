@@ -1,5 +1,14 @@
-KOMPAGNON v0.34
+KOMPAGNON v0.35
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.35 :
+- Mise à jour en un clic : quand une nouvelle version sort, un bandeau apparaît dans
+  Kompagnon. Clique sur "Installer maintenant" puis "Oui, installer" : Kompagnon la télécharge
+  (tu vois le pourcentage), remplace ses fichiers et redémarre tout seul. Plus rien à dézipper.
+- Tes réglages, ta team et ton ordre de combat sont gardés. En cas de souci, tout est remis
+  comme avant et le lien "Télécharger à la main" reste là.
+- Si Kompagnon est dans un dossier protégé (ex. Program Files), la mise à jour auto ne peut pas
+  écrire : mets plutôt le dossier sur le Bureau ou dans Documents.
 
 NOUVEAU dans la 0.34 :
 - Kompagnon se souvient de l'ordre de combat de ta team : après avoir relancé l'appli,

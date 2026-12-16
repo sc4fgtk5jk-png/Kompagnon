@@ -16,6 +16,7 @@ mod dofus;
 mod dofusdb;
 mod fenetres;
 mod guide;
+mod installation;
 mod maj;
 mod placement;
 
@@ -800,6 +801,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
 fn demarrer(app: &AppHandle) {
     let config = config::charger(app);
     config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
+    installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
     recharger_ordre(app);
@@ -845,7 +847,9 @@ fn demarrer(app: &AppHandle) {
 
 fn main() {
     // Kompagnon tourne déjà : on le montre au lieu d'en lancer un deuxième.
-    if fenetres::autre_instance_reveillee() {
+    // Lancé par une mise à jour : on attend d'abord que l'ancien Kompagnon soit fermé.
+    let apres_maj = installation::au_lancement();
+    if !apres_maj && fenetres::autre_instance_reveillee() {
         return;
     }
     tauri::Builder::default()
@@ -902,6 +906,8 @@ fn main() {
             lire_donnees,
             ecrire_donnees,
             maj::verifier_maj,
+            installation::installer_maj,
+            installation::vient_d_etre_mis_a_jour,
             almanax::almanax,
             guide::chercher_quetes,
             guide::charger_quete,

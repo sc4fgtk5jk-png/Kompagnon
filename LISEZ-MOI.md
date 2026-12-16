@@ -83,12 +83,30 @@ Sous Windows, `cargo tauri build` marche aussi (Build Tools C++, Rust et tauri-c
 
 Au démarrage puis toutes les 6 heures, Kompagnon demande à GitHub la dernière release publiée :
 `https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest` (API publique, sans jeton).
-Si son `tag_name` (ex. `v0.34.0`) est plus récent que la version de l'appli, un bandeau propose
-« Télécharger » : le zip joint à la release (celui dont le nom contient « Windows » de préférence),
-sinon la page de la release. Le texte de la release sert de notes. Rien ne s'installe tout seul.
+Si son `tag_name` (ex. `v0.35.0`) est plus récent que la version de l'appli, un bandeau l'annonce
+(le texte de la release sert de notes). Le zip retenu est celui joint à la release dont le nom
+contient « Windows » (sinon le premier zip, sinon la page de la release).
+
+Si le zip est joint à la release (`https://github.com/…/releases/download/…`), le bandeau propose
+« Installer maintenant » (code : `src-tauri/src/installation.rs`). Rien ne s'installe sans la
+confirmation « Oui, installer ». Ensuite :
+
+1. le zip est téléchargé dans `.kompagnon-maj\` à côté de l'exe (événement `maj-progression`
+   `{ etape, recu, total }` pour la barre de progression) ;
+2. il est décompressé ; il doit contenir `Kompagnon.exe` (commençant par `MZ`), à la racine ou
+   dans un dossier. Les `.json` du zip ne sont jamais installés ;
+3. chaque fichier en place est renommé `nom.ancien-kompagnon` (Windows accepte de renommer un
+   exe ou une dll en cours d'utilisation), puis le nouveau est copié. Le `Kompagnon.exe` du zip
+   remplace l'exe lancé même s'il a été renommé. Au moindre échec, tout est remis comme avant ;
+4. le nouvel exe est lancé avec `--apres-maj` (il attend que l'ancien soit fermé, au plus 20 s)
+   et l'ancien se ferme. Au démarrage, les `.ancien-kompagnon` et `.kompagnon-maj\` sont supprimés,
+   puis « Quoi de neuf » s'ouvre.
+
+Les réglages et données sont dans le dossier de configuration (AppData), pas à côté de l'exe :
+la mise à jour n'y touche pas. Sans zip joint, le bandeau propose seulement « Télécharger ».
 
 Pour publier une mise à jour : créer une release avec un tag `v0.xx.0`, y joindre
-`Kompagnon-0.xx-Windows.zip`, et la **publier** (un brouillon ou une pré-version n'est pas vu).
+`Kompagnon-0.xx.0-Windows.zip`, et la **publier** (un brouillon ou une pré-version n'est pas vu).
 
 Une autre adresse peut être mise dans `config.json` (champ `maj_url`) ; elle peut renvoyer une
 release GitHub ou l'ancien format `{ "version": "0.34", "url": "https://…", "notes": "…" }`.

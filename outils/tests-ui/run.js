@@ -39,12 +39,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.34", "version affichée v0.34");
+    verifier((await page.textContent("#version")) === "v0.35", "version affichée v0.35");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
-    verifier((await page.textContent("#banniere-maj")).includes("0.34"), "bandeau annonce la 0.34");
+    verifier((await page.textContent("#banniere-maj")).includes("0.36"), "bandeau annonce la 0.36");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "bouton « Installer maintenant »");
+    verifier((await appels(page, "vient_d_etre_mis_a_jour")).length === 1, "demande au démarrage si on sort d'une mise à jour");
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
@@ -61,10 +63,54 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(!(await page.isChecked("#barre")), "case barre décochée après config-maj (icône près de l'horloge)");
     await page.evaluate(() => window.__declencher("erreur", "Aucune fenêtre Dofus ouverte"));
     verifier((await page.textContent("#message")).includes("Aucune fenêtre Dofus ouverte"), "les erreurs de l'appli s'affichent");
-    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.34" }));
+    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.36" }));
     await page.waitForTimeout(100);
     verifier((await appels(page, "verifier_maj")).length >= 2, "maj-disponible relance la vérification");
     await page.screenshot({ path: CAPT + "/2-principale.png", fullPage: true });
+
+    // Installation de la mise à jour : confirmation, puis progression.
+    await page.click("#banniere-maj button:has-text('Installer maintenant')");
+    verifier((await page.textContent("#banniere-maj")).includes("Installer la version 0.36 maintenant ?"), "confirmation avant d'installer");
+    verifier((await appels(page, "installer_maj")).length === 0, "rien n'est installé avant la confirmation");
+    await page.screenshot({ path: CAPT + "/2b-maj-confirmation.png" });
+    await page.click("#banniere-maj button:has-text('Pas maintenant')");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "« Pas maintenant » revient au bandeau");
+    // Échec du téléchargement : message clair, on peut réessayer.
+    await page.evaluate(() => (window.__majEchec = true));
+    await page.click("#banniere-maj button:has-text('Installer maintenant')");
+    await page.click("#banniere-maj button:has-text('Oui, installer')");
+    await page.waitForTimeout(150);
+    verifier((await page.evaluate(() => window.__progressionVue || "")).includes("50 %"), "progression en % pendant le téléchargement → " + (await page.evaluate(() => window.__progressionVue)));
+    verifier((await page.textContent("#message")).includes("téléchargement coupé"), "échec affiché");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Réessayer')") && await page.isVisible("#banniere-maj button:has-text('Télécharger à la main')"), "après un échec : Réessayer + Télécharger à la main");
+    await page.screenshot({ path: CAPT + "/2c-maj-echec.png" });
+    // Réussite.
+    await page.evaluate(() => (window.__majEchec = false));
+    await page.click("#banniere-maj button:has-text('Réessayer')");
+    await page.click("#banniere-maj button:has-text('Oui, installer')");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "installer_maj")).length === 2, "installer_maj appelé après confirmation");
+    verifier((await page.textContent("#banniere-maj")).includes("redémarre"), "« Kompagnon redémarre… » affiché");
+    await page.screenshot({ path: CAPT + "/2d-maj-redemarre.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Mise à jour : version non installable, et premier lancement après une mise à jour ----------
+  console.log("Mise à jour (cas particuliers)");
+  {
+    const contexte = await navigateur.newContext({ viewport: { width: 800, height: 740 }, locale: "fr-FR" });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+    await page.addInitScript({ content: "window.__majManuelle = true; window.__apresMaj = true;" });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.goto("file://" + path.join(UI, "index.html"));
+    await page.waitForTimeout(1000);
+    verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
+    verifier((await page.textContent("#message")).includes("version 0.35 installée"), "après une mise à jour : « version 0.35 installée ✓ »");
+    verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
+    await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }

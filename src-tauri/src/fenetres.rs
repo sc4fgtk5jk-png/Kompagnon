@@ -103,7 +103,7 @@ pub struct Rappels {
     pub reveil: Box<dyn Fn() + Send + Sync>,
 }
 
-pub use imp::{autre_instance_reveillee, copier_texte, ecouter, ouvrir};
+pub use imp::{autre_instance_reveillee, copier_texte, ecouter, instance_en_cours, ouvrir};
 
 #[cfg(windows)]
 mod imp {
@@ -403,6 +403,12 @@ mod imp {
     }
 
     /// Si Kompagnon tourne déjà, on lui demande de se montrer et on renvoie true.
+    /// Vrai si une autre instance de Kompagnon tourne (sans la réveiller).
+    pub fn instance_en_cours() -> bool {
+        let classe = large(CLASSE_ECOUTE);
+        unsafe { !FindWindowW(classe.as_ptr(), ptr::null()).is_null() }
+    }
+
     pub fn autre_instance_reveillee() -> bool {
         let classe = large(CLASSE_ECOUTE);
         unsafe {
@@ -435,6 +441,9 @@ mod imp {
     }
     pub fn copier_texte(_texte: &str) -> Result<(), String> {
         Err("Copie impossible : presse-papier disponible uniquement sous Windows".into())
+    }
+    pub fn instance_en_cours() -> bool {
+        false
     }
     pub fn ouvrir(_cible: &str) -> Result<(), String> {
         Err("ouverture disponible uniquement sous Windows".into())

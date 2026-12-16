@@ -107,6 +107,10 @@ input[type="range"] { accent-color: var(--accent); width: 200px; }
 .lien { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12.5px; padding: 0; text-decoration: underline; }
 .banniere-maj { background: var(--accent-fond); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 10px; }
 .banniere-maj:not([hidden]) { display: flex; }
+.banniere-maj { flex-wrap: wrap; }
+.maj-texte { flex: 1 1 260px; }
+.maj-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#maj-progression { flex: 1 1 100%; height: 10px; accent-color: var(--accent); }
 .panneau-neuf { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
 .panneau-neuf h3 { margin: 0 0 8px; }
 .neuf-version { margin-bottom: 8px; }

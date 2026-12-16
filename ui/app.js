@@ -358,6 +358,7 @@ async function demarrer() {
 
   await actualiser();
   chargerAlmanax();
+  annoncerMiseAJour();
   verifierMaj();
   // Si l'appli reste ouverte après minuit, l'almanax du jour se met à jour tout seul.
   let jourCourant = dateLocale(0);
@@ -383,6 +384,10 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.35", [
+    "Mise à jour en un clic : quand une nouvelle version sort, clique sur « Installer maintenant ». Kompagnon la télécharge (avec la progression), se remplace et redémarre tout seul. Plus besoin de dézipper !",
+    "Tes réglages, ta team et ton ordre de combat sont gardés. Si quelque chose coince, tout est remis comme avant et tu peux toujours télécharger à la main.",
+  ]],
   ["0.34", [
     "Kompagnon se souvient de l'ordre de combat de ta team : plus besoin de refaire un combat après avoir relancé l'appli, la barre est tout de suite dans le bon ordre.",
     "Un perso qui se reconnecte reprend directement sa place dans l'ordre.",
@@ -438,28 +443,125 @@ function afficherQuoiDeNeuf() {
   z.style.display = "block";
 }
 
-// Vérifie s'il existe une version plus récente (si une adresse de mise à jour est configurée).
+// Vérifie s'il existe une version plus récente ; si oui, le bandeau propose de l'installer.
+let majEnCours = false;
 async function verifierMaj() {
   const z = $("banniere-maj");
-  if (!z) return;
+  if (!z || majEnCours) return;
   try {
     const maj = await invoke("verifier_maj");
-    if (!maj) return;
-    z.innerHTML = "";
-    const txt = document.createElement("span");
-    txt.textContent = "Nouvelle version " + maj.version + " disponible" + (maj.notes ? " — " + maj.notes : "") + ".";
-    z.append(txt);
-    if (maj.url) {
-      const b = document.createElement("button");
-      b.className = "principal";
-      b.textContent = "Télécharger";
-      b.addEventListener("click", () => invoke("ouvrir_lien", { url: maj.url }).catch((e) => message(e, "erreur")));
-      z.append(b);
-    }
-    z.style.display = "flex";
+    if (!maj || majEnCours) return;
+    bandeauMaj(maj);
   } catch (_) {
     // Pas d'adresse configurée ou injoignable : on ne dit rien.
   }
+}
+
+function boutonMaj(texte, classe, action) {
+  const b = document.createElement("button");
+  if (classe) b.className = classe;
+  b.textContent = texte;
+  b.addEventListener("click", action);
+  return b;
+}
+
+function telechargerALaMain(maj) {
+  return boutonMaj(maj.installable ? "Télécharger à la main" : "Télécharger", maj.installable ? "lien" : "principal",
+    () => invoke("ouvrir_lien", { url: maj.url }).catch((e) => message(e, "erreur")));
+}
+
+// Bandeau : « Nouvelle version… » + Installer maintenant (ou Télécharger si pas installable).
+function bandeauMaj(maj, erreur) {
+  const z = $("banniere-maj");
+  z.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.className = "maj-texte";
+  txt.textContent = erreur
+    ? erreur.replace(/[.!\s]*$/, ".") + " Tu peux réessayer ou télécharger la version " + maj.version + " à la main."
+    : "Nouvelle version " + maj.version + " disponible" + (maj.notes ? " — " + maj.notes : "") + ".";
+  z.append(txt);
+  const actions = document.createElement("span");
+  actions.className = "maj-actions";
+  if (maj.installable) actions.append(boutonMaj(erreur ? "Réessayer" : "Installer maintenant", "principal", () => confirmerMaj(maj)));
+  if (maj.url) actions.append(telechargerALaMain(maj));
+  z.append(actions);
+  z.style.display = "flex";
+}
+
+// Demande confirmation avant d'installer (Kompagnon va se fermer et redémarrer).
+function confirmerMaj(maj) {
+  const z = $("banniere-maj");
+  z.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.className = "maj-texte";
+  txt.textContent = "Installer la version " + maj.version + " maintenant ? Kompagnon va la télécharger, se fermer et redémarrer tout seul (quelques secondes). Tes réglages, ta team et ton ordre de combat sont gardés.";
+  z.append(txt);
+  const actions = document.createElement("span");
+  actions.className = "maj-actions";
+  actions.append(boutonMaj("Oui, installer", "principal", () => installerMaj(maj)));
+  actions.append(boutonMaj("Pas maintenant", "", () => bandeauMaj(maj)));
+  z.append(actions);
+}
+
+async function installerMaj(maj) {
+  const z = $("banniere-maj");
+  majEnCours = true;
+  z.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.className = "maj-texte";
+  txt.id = "maj-etat";
+  txt.textContent = "Téléchargement de la version " + maj.version + "…";
+  const barre = document.createElement("progress");
+  barre.id = "maj-progression";
+  barre.max = 100;
+  z.append(txt, barre);
+  let arreter = null;
+  try {
+    arreter = await listen("maj-progression", (e) => afficherProgressionMaj(e.payload, maj.version));
+  } catch (_) {}
+  try {
+    await invoke("installer_maj");
+    // L'appli va se fermer et la nouvelle version démarrer.
+    txt.textContent = "Version " + maj.version + " installée : Kompagnon redémarre…";
+    barre.value = 100;
+  } catch (e) {
+    majEnCours = false;
+    if (arreter) arreter();
+    message(String(e), "erreur");
+    bandeauMaj(maj, String(e));
+  }
+}
+
+function afficherProgressionMaj(p, version) {
+  const txt = $("maj-etat");
+  const barre = $("maj-progression");
+  if (!txt || !barre) return;
+  if (p.etape === "telechargement") {
+    if (p.total) {
+      const pct = Math.min(100, Math.round((p.recu / p.total) * 100));
+      barre.value = pct;
+      txt.textContent = "Téléchargement de la version " + version + "… " + pct + " % (" + (p.recu / 1048576).toFixed(1) + " / " + (p.total / 1048576).toFixed(1) + " Mo)";
+    } else {
+      barre.removeAttribute("value");
+      txt.textContent = "Téléchargement de la version " + version + "… " + (p.recu / 1048576).toFixed(1) + " Mo";
+    }
+  } else if (p.etape === "installation") {
+    barre.value = 100;
+    txt.textContent = "Installation de la version " + version + "…";
+  } else if (p.etape === "redemarrage") {
+    barre.value = 100;
+    txt.textContent = "Version " + version + " installée : Kompagnon redémarre…";
+  }
+}
+
+// Juste après une mise à jour automatique : on le dit et on montre les nouveautés.
+async function annoncerMiseAJour() {
+  try {
+    if (await invoke("vient_d_etre_mis_a_jour")) {
+      message("Kompagnon est à jour : version " + $("version").textContent.replace(/^v/, "") + " installée ✓");
+      afficherQuoiDeNeuf();
+    }
+  } catch (_) {}
 }
 
 // Date locale (celle du PC) décalée de `offset` jours, au format AAAA-MM-JJ.

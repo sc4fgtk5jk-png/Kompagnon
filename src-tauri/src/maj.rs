@@ -1,9 +1,9 @@
 //! Vérification des mises à jour.
 //!
-//! L'adresse de mise à jour (un script Google Apps Script) renvoie un petit JSON :
-//! { "version": "0.34", "url": "https://drive.google.com/…", "notes": "…" }.
-//! Si la version annoncée est plus récente que celle de l'appli, un bandeau propose le
-//! téléchargement. Rien n'est installé tout seul : c'est l'utilisateur qui clique.
+//! L'adresse de mise à jour est la dernière release GitHub du dépôt (l'ancien format
+//! version.json { "version", "url", "notes" } est encore compris).
+//! Si la version annoncée est plus récente que celle de l'appli, un bandeau propose de
+//! l'installer : rien ne s'installe sans que l'utilisateur confirme (voir installation.rs).
 
 use crate::config;
 use crate::Etat;
@@ -21,6 +21,15 @@ pub struct MiseAJour {
     pub version: String,
     pub url: Option<String>,
     pub notes: Option<String>,
+    /// Vrai si le zip peut être installé automatiquement (fichier joint à une release GitHub).
+    pub installable: bool,
+}
+
+impl MiseAJour {
+    fn nouvelle(version: String, url: Option<String>, notes: Option<String>) -> Self {
+        let installable = url.as_deref().is_some_and(crate::installation::adresse_installable);
+        MiseAJour { version, url, notes, installable }
+    }
 }
 
 #[derive(Default)]
@@ -127,7 +136,7 @@ pub fn lire_reponse(v: &Value, version_locale: &str) -> Result<Option<MiseAJour>
         }
         let version = tag.trim_start_matches(['v', 'V']).to_string();
         let notes = v.get("body").and_then(Value::as_str).and_then(notes_release).or_else(|| champ(v, &["name"]));
-        return Ok(Some(MiseAJour { version, url: lien_release(v), notes }));
+        return Ok(Some(MiseAJour::nouvelle(version, lien_release(v), notes)));
     }
     // Ancien format version.json.
     let version = champ(v, &["version", "derniere", "latest"]).ok_or("pas de numéro de version")?;
@@ -137,7 +146,7 @@ pub fn lire_reponse(v: &Value, version_locale: &str) -> Result<Option<MiseAJour>
     // Seuls les liens https sont gardés (le bouton « Télécharger » n'ouvre que ceux-là).
     let url = champ(v, &["url", "lien", "telechargement", "download"]).filter(|u| u.starts_with("https://"));
     let notes = champ(v, &["notes", "nouveautes", "changelog"]);
-    Ok(Some(MiseAJour { version, url, notes }))
+    Ok(Some(MiseAJour::nouvelle(version, url, notes)))
 }
 
 /// Interroge l'adresse de mise à jour.
@@ -165,6 +174,11 @@ async fn interroger(etat: &Etat) -> Result<Option<MiseAJour>, String> {
     let corps = reponse.text().await.map_err(|e| format!("Vérification impossible : {e}"))?;
     let v: Value = serde_json::from_str(corps.trim()).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))?;
     lire_reponse(&v, crate::VERSION).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))
+}
+
+/// Dernière nouvelle version trouvée (celle que le bandeau propose d'installer).
+pub fn derniere(etat: &Etat) -> Option<MiseAJour> {
+    etat.maj.dernier.lock().unwrap().as_ref().and_then(|(_, m)| m.clone())
 }
 
 /// Une seule vérification à la fois ; le résultat est gardé quelques heures.
@@ -234,7 +248,7 @@ mod tests {
         let r = lire_reponse(&json!({"version": "0.34", "url": "https://drive.google.com/x", "notes": ["A", "B"]}), "0.33.0");
         assert_eq!(
             r,
-            Ok(Some(MiseAJour { version: "0.34".into(), url: Some("https://drive.google.com/x".into()), notes: Some("A · B".into()) }))
+            Ok(Some(MiseAJour { version: "0.34".into(), url: Some("https://drive.google.com/x".into()), notes: Some("A · B".into()), installable: false }))
         );
         // Lien non sécurisé ignoré, version identique ignorée.
         assert_eq!(lire_reponse(&json!({"version": "0.35", "url": "http://x"}), "0.33.0").unwrap().unwrap().url, None);
@@ -260,6 +274,7 @@ mod tests {
         assert_eq!(m.version, "0.34.0");
         assert_eq!(m.url.as_deref(), Some("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.34.0/Kompagnon-0.34-Windows.zip"));
         assert_eq!(m.notes.as_deref(), Some("Nouveautés · Almanax de la semaine · Sons de notification"));
+        assert!(m.installable, "zip joint à la release : installable");
         // Même version ou plus vieille : rien.
         assert_eq!(lire_reponse(&json!({"tag_name": "v0.33.0"}), "0.33.0"), Ok(None));
         assert_eq!(lire_reponse(&json!({"tag_name": "v0.32"}), "0.33.0"), Ok(None));
@@ -270,6 +285,7 @@ mod tests {
         let m = lire_reponse(&json!({"tag_name": "v0.35", "name": "Grosse MAJ", "body": "", "html_url": "https://github.com/a/b/releases/tag/v0.35", "assets": []}), "0.33.0").unwrap().unwrap();
         assert_eq!(m.url.as_deref(), Some("https://github.com/a/b/releases/tag/v0.35"));
         assert_eq!(m.notes.as_deref(), Some("Grosse MAJ"));
+        assert!(!m.installable, "page de la release : à télécharger à la main");
     }
 
     #[test]

@@ -56,7 +56,18 @@
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
       case "opacite_guide": config.opacite_guide = a.valeur; return null;
-      case "verifier_maj": return { version: "0.34", url: "https://drive.google.com/fichier", notes: "Test du bandeau" };
+      case "verifier_maj": return window.__majManuelle
+        ? { version: "0.36", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.36.0", notes: "Test du bandeau", installable: false }
+        : { version: "0.36", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.36.0/Kompagnon-0.36.0-Windows.zip", notes: "Test du bandeau", installable: true };
+      case "installer_maj":
+        declencher("maj-progression", { etape: "telechargement", recu: 0, total: 3145728 });
+        declencher("maj-progression", { etape: "telechargement", recu: 1572864, total: 3145728 });
+        window.__progressionVue = document.getElementById("maj-etat") && document.getElementById("maj-etat").textContent;
+        if (window.__majEchec) throw "Mise à jour impossible : téléchargement coupé";
+        declencher("maj-progression", { etape: "installation", recu: 0, total: null });
+        declencher("maj-progression", { etape: "redemarrage", recu: 0, total: null });
+        return null;
+      case "vient_d_etre_mis_a_jour": return !!window.__apresMaj;
       case "almanax": return { date: a.date, offrande: "Plume de Tofu", quantite: 7, bonus: "Plus de butin en combat", bonus_detail: "Butin", kamas: 12345, image: "" };
       case "lire_progression": return stockage.progression;
       case "ecrire_progression": stockage.progression = a.progression; return null;
