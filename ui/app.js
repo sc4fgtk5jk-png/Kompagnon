@@ -399,6 +399,11 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.41", [
+    "Minuteurs : nouvelle section dans la fenêtre principale. Enclos, craft, événement ou ton propre minuteur (« 12h », « 1h30 », « 45min »…), pour un perso si tu veux, avec option « recommencer tout seul ».",
+    "Ils continuent même si Kompagnon est caché ou fermé. À zéro, une petite alerte apparaît au-dessus du jeu (sans voler le clavier) avec un carillon : OK, +5 min ou relancer.",
+    "Carnet PL : chrono de run ! « ▶ Chrono » au début, « ■ Fin de run » à la fin. Kompagnon garde tes temps par PL : record, moyenne, temps par combat et si tu vas plus vite (onglet Historique).",
+  ]],
   ["0.40", [
     "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
     "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",

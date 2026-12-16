@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
+    verifier((await page.textContent("#version")) === "v0.41", "version affichée v0.41");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.41 installée"), "après une mise à jour : « version 0.41 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -394,6 +394,98 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Minuteurs (fenêtre principale) ----------
+  console.log("Minuteurs");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await page.waitForTimeout(500);
+    verifier((await page.textContent("#minu-liste")).includes("Aucun minuteur"), "liste vide au départ");
+    verifier((await page.textContent("#minu-modeles")).includes("Enclos · 12 h"), "modèle Enclos 12 h proposé");
+    const durees = await page.evaluate(() => ["12h", "1h30", "45min", "45", "1:30", "90s", "2j", "1.5h", "abc", "1:75"].map(Minuteurs.lireDuree));
+    verifier(JSON.stringify(durees.slice(0, 8)) === JSON.stringify([43200, 5400, 2700, 2700, 5400, 90, 172800, 5400]) && Number.isNaN(durees[8]) && Number.isNaN(durees[9]), "durées comprises (12h, 1h30, 45min, 45, 1:30, 90s, 2j, 1.5h) et refusées (abc, 1:75) : " + JSON.stringify(durees));
+    await page.click("#minu-modeles button:has-text('Enclos')");
+    verifier((await page.inputValue("#minu-nom")) === "Enclos" && (await page.inputValue("#minu-duree")) === "12h", "un modèle remplit le formulaire");
+    await page.fill("#minu-nom", "Enclos Cra");
+    await page.selectOption("#minu-perso", "Cra");
+    await page.check("#minu-repete");
+    await page.click("#minu-lancer");
+    await page.waitForTimeout(150);
+    const cree = (await appels(page, "creer_minuteur"))[0];
+    verifier(cree && cree.dureeS === 43200 && cree.perso === "Cra" && cree.repete === true && cree.son === true, "Lancer envoie nom, 12 h, perso, répétition, son");
+    const txt = await page.textContent("#minu-liste");
+    verifier(txt.includes("Enclos Cra · Cra") && /11 h 59|12 h 00/.test(txt), "minuteur affiché avec le temps restant (≈ 12 h)");
+    verifier((await page.textContent("#minu-resume")).includes("prochain : Enclos Cra"), "résumé du prochain minuteur");
+    await page.fill("#minu-nom", "Craft");
+    await page.fill("#minu-duree", "bientôt");
+    await page.press("#minu-duree", "Enter");
+    verifier((await page.textContent("#message")).includes("Durée non comprise") && (await appels(page, "creer_minuteur")).length === 1, "durée illisible refusée avec un message");
+    await page.fill("#minu-duree", "3s");
+    await page.press("#minu-duree", "Enter");
+    await page.waitForTimeout(150);
+    verifier((await page.$$(".minu")).length === 2, "deuxième minuteur (3 s) créé à l'Entrée");
+    await page.click('.minu:has-text("Enclos Cra") button[title="Pause"]');
+    await page.waitForTimeout(100);
+    verifier((await page.textContent('.minu:has-text("Enclos Cra") .reste')).startsWith("⏸"), "pause affichée");
+    await page.click('.minu:has-text("Enclos Cra") button[title="Reprendre"]');
+    await page.waitForTimeout(100);
+    const avant = await page.textContent('.minu:has-text("Craft") .reste');
+    await page.waitForTimeout(2100);
+    const apres = await page.textContent('.minu:has-text("Craft") .reste');
+    verifier(avant !== apres, "le temps restant avance chaque seconde (" + avant + " → " + apres + ")");
+    await page.evaluate(() => {
+      const m = window.__minuteurs.find((x) => x.nom === "Craft");
+      m.fini = true; m.fin_ms = null; m.fini_a = Date.now();
+      window.__declencher("minuteurs-maj", JSON.parse(JSON.stringify(window.__minuteurs)));
+      window.__declencher("minuteur-fini", [m]);
+    });
+    await page.waitForTimeout(100);
+    verifier((await page.textContent("#message")).includes("Fini : Craft"), "message « Fini : Craft »");
+    verifier((await page.textContent(".minu.fini")).includes("Fini ✓"), "ligne du minuteur fini mise en avant");
+    await page.screenshot({ path: CAPT + "/8-minuteurs.png", clip: await (await page.$("#section-minuteurs")).boundingBox() });
+    await page.click('.minu:has-text("Craft") button[title="Supprimer ce minuteur"]');
+    verifier((await page.$$(".minu")).length === 2, "un seul clic ne supprime pas");
+    await page.click('.minu:has-text("Craft") button[title="Supprimer ce minuteur"]');
+    await page.waitForTimeout(100);
+    verifier((await page.$$(".minu")).length === 1, "deuxième clic : supprimé");
+    verifier(erreurs.length === 0, "aucune erreur JS (minuteurs)" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Alerte de minuteur ----------
+  console.log("Alerte de minuteur");
+  {
+    const contexte = await navigateur.newContext({ viewport: { width: 320, height: 150 }, locale: "fr-FR" });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+    page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
+    // Un minuteur fini pendant que Kompagnon était fermé : affiché dès l'ouverture.
+    await page.addInitScript({ content: "window.__minuteursDepart = [{ id: 1, nom: 'Enclos Cra', duree_s: 43200, categorie: 'enclos', perso: 'Cra', repete: true, son: true, fin_ms: Date.now() + 43000000, reste_ms: null, fini: true, fini_a: Date.now() - 60000 }, { id: 2, nom: 'Craft', duree_s: 3600, categorie: 'craft', perso: '', repete: false, son: true, fin_ms: Date.now() + 999999, reste_ms: null, fini: false, fini_a: null }];" });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.goto("file://" + path.join(UI, "alerte.html"));
+    await page.waitForTimeout(400);
+    const txt = await page.textContent("#liste");
+    verifier(txt.includes("Enclos Cra · Cra") && txt.includes("reparti (12 h)") && !txt.includes("Craft"), "alerte : seul le minuteur fini est montré, avec « reparti »");
+    await page.screenshot({ path: CAPT + "/9-alerte.png" });
+    await page.evaluate(() => {
+      const m = window.__minuteurs.find((x) => x.id === 2);
+      m.fini = true; m.fin_ms = null; m.fini_a = Date.now();
+      window.__declencher("minuteur-fini", [m]);
+      window.__declencher("minuteurs-maj", JSON.parse(JSON.stringify(window.__minuteurs)));
+    });
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => window.__carillons || 0)) === 1, "un carillon quand un minuteur finit");
+    verifier((await page.$$(".fini")).length === 2, "les deux minuteurs finis sont listés");
+    await page.click('.fini:has-text("Craft") button:has-text("+5 min")');
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "action_minuteur")).some((a) => a.id === 2 && a.action === "rappel"), "+5 min envoie un rappel");
+    await page.click("#tout-ok");
+    await page.waitForTimeout(150);
+    verifier((await page.evaluate(() => window.__alerteCachee || 0)) >= 1, "Tout OK cache l'alerte");
+    verifier(erreurs.length === 0, "aucune erreur JS (alerte)" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Carnet PL ----------
   console.log("Carnet PL");
   {
@@ -446,6 +538,39 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click(".archive >> text=Reprendre");
     c = await dernier();
     verifier(c.suivis[0].termine === false, "un PL archivé peut être repris");
+    // Chrono de run : lancer, compter les combats, finir, record, historique par groupe.
+    await page.click("button.onglet:has-text('Je PL')");
+    verifier((await page.textContent(".chrono")).includes("Chronomètre tes runs"), "chrono proposé sous le bandeau du PL");
+    await page.click(".chrono button:has-text('Chrono')");
+    c = await dernier();
+    verifier(c.chrono && c.chrono.groupe === c.session.nom && c.chrono.combats0 === c.session.combats, "▶ Chrono : départ enregistré (survit à une fermeture)");
+    const t0 = await page.textContent("#chrono-temps");
+    await page.waitForTimeout(2100);
+    verifier(t0 !== (await page.textContent("#chrono-temps")), "le chrono avance chaque seconde (" + t0 + ")");
+    await page.click("#barre-bas .geant");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent(".chrono")).includes("1 combat"), "les combats de la run sont comptés");
+    // Run de 9 min 30.
+    await page.evaluate(() => { carnet.chrono.debut = Date.now() - 570000; });
+    await page.click(".chrono button:has-text('Fin de run')");
+    c = await dernier();
+    const runs1 = c.runs[c.session.nom];
+    verifier(!c.chrono && runs1.length === 1 && Math.abs(runs1[0].duree - 570000) < 3000 && runs1[0].combats === 1, "■ Fin de run : temps et combats gardés pour ce PL");
+    // Deuxième run plus rapide : record.
+    await page.click(".chrono button:has-text('Chrono')");
+    await page.evaluate(() => { carnet.chrono.debut = Date.now() - 480000; });
+    await page.click(".chrono button:has-text('Fin de run')");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#message")).includes("Nouveau record : 8:00"), "nouveau record annoncé");
+    verifier((await page.textContent(".chrono")).includes("record 8:00") && (await page.textContent(".chrono")).includes("2 runs"), "record et nombre de runs sous le bandeau");
+    // Un chrono lancé par erreur (moins de 5 s) n'est pas gardé.
+    await page.click(".chrono button:has-text('Chrono')");
+    await page.click(".chrono button:has-text('Fin de run')");
+    verifier((await dernier()).runs[c.session.nom].length === 2, "un chrono de moins de 5 s n'est pas gardé");
+    await page.click("button.onglet:has-text('Historique')");
+    const h = await page.textContent("#contenu");
+    verifier(h.includes("Temps des runs") && h.includes("record 8:00") && h.includes("moy. 8:45"), "historique : temps des runs par groupe (record, moyenne)");
+    await page.screenshot({ path: CAPT + "/16-pl-runs.png" });
     // Ctrl+Entrée dans la calculatrice ne compte rien.
     await page.click("button.onglet:has-text('Calcul')");
     const avant = (await dernier()).session.combats;

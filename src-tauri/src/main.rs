@@ -18,6 +18,7 @@ mod fenetres;
 mod guide;
 mod installation;
 mod maj;
+mod minuteurs;
 mod placement;
 mod voix;
 mod voix_drm;
@@ -151,6 +152,23 @@ fn montrer_principale(app: &AppHandle) {
         let _ = f.unminimize();
         let _ = f.show();
         let _ = f.set_focus();
+    }
+}
+
+/// Montre la petite fenêtre d'alerte des minuteurs (sans prendre le clavier au jeu).
+fn montrer_alerte(app: &AppHandle) {
+    if let Some(f) = app.get_webview_window("alerte") {
+        if !f.is_visible().unwrap_or(false) {
+            let _ = f.show();
+        }
+        let _ = f.set_always_on_top(true);
+    }
+}
+
+#[tauri::command]
+fn cacher_alerte(app: AppHandle) {
+    if let Some(f) = app.get_webview_window("alerte") {
+        let _ = f.hide();
     }
 }
 
@@ -820,6 +838,8 @@ fn demarrer(app: &AppHandle) {
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
+    app.manage(minuteurs::EtatMinuteurs::default());
+    minuteurs::charger(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -835,9 +855,9 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "alerte"] {
         if let Some(f) = app.get_webview_window(label) {
-            let avec_taille = label != "barre";
+            let avec_taille = label != "barre" && label != "alerte";
             if !placement::restaurer(app, &f, avec_taille) && label != "main" {
                 placement::placer_par_defaut(app, &f, decalage);
                 decalage += 36;
@@ -859,6 +879,7 @@ fn demarrer(app: &AppHandle) {
     });
 
     maj::surveiller(app.clone());
+    minuteurs::surveiller(app.clone(), montrer_alerte);
 }
 
 fn main() {
@@ -951,6 +972,10 @@ fn main() {
             chasse::oublier_indice,
             chasse::exporter_indices,
             chasse::importer_indices,
+            minuteurs::minuteurs,
+            minuteurs::creer_minuteur,
+            minuteurs::action_minuteur,
+            cacher_alerte,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Minuteur fini</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body { font: 12.5px/1.35 "Segoe UI", system-ui, sans-serif; color: #efe3c6; }
+    #cadre { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; align-items: center; gap: 6px; cursor: grab; user-select: none; }
+    header .titre { flex: 1; font-weight: 600; }
+    #liste { flex: 1; overflow-y: auto; padding: 4px 7px 6px; }
+    .fini { display: flex; align-items: center; gap: 6px; padding: 5px 6px; margin-top: 4px; border-radius: 5px;
+      background: rgba(230, 180, 80, 0.1); border: 1px solid rgba(230, 180, 80, 0.35); animation: pulse 1.6s ease-in-out 3; }
+    .fini .ico { font-size: 17px; flex: none; }
+    .fini .txt { flex: 1; min-width: 0; }
+    .fini .nom { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fini .sous { color: var(--texte-2, #a8977a); font-size: 11px; }
+    .fini button { flex: none; }
+    button { font: inherit; font-size: 11.5px; cursor: pointer; border-radius: 4px; padding: 2px 7px;
+      background: #2f261c; color: #efe3c6; border: 1px solid #4a3b28; }
+    button:hover { border-color: #e6b450; }
+    button.ok { background: linear-gradient(180deg, #f0c665, #c8923a); color: #2a1a06; border-color: #6e4d1a; font-weight: 600; }
+    @keyframes pulse { 50% { box-shadow: 0 0 10px rgba(230, 180, 80, 0.55); } }
+  </style>
+  <link rel="stylesheet" href="theme-dofus.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+<div id="cadre">
+  <header id="entete" title="Glisse pour déplacer">
+    <span class="titre">⏰ Minuteur fini</span>
+    <button id="tout-ok" class="ok" title="Tout est vu : cacher l'alerte">Tout OK</button>
+  </header>
+  <div id="liste"></div>
+</div>
+<script src="minuteurs-outils.js"></script>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const $ = (id) => document.getElementById(id);
+  let liste = [];
+
+  function el(tag, classe, texte) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+
+  async function agir(id, action) {
+    try { liste = await invoke("action_minuteur", { id, action }); } catch (_) {}
+    afficher();
+  }
+
+  function afficher() {
+    const finis = liste.filter((m) => m.fini);
+    const zone = $("liste");
+    zone.replaceChildren();
+    if (!finis.length) { invoke("cacher_alerte").catch(() => {}); return; }
+    for (const m of finis) {
+      const d = el("div", "fini");
+      d.append(el("span", "ico", Minuteurs.icone(m.categorie)));
+      const t = el("div", "txt");
+      t.append(el("div", "nom", m.nom + (m.perso ? " · " + m.perso : "")));
+      const heure = m.fini_a ? new Date(m.fini_a).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+      t.append(el("div", "sous", (heure ? "fini à " + heure : "fini") + (m.repete && m.fin_ms ? " · reparti (" + Minuteurs.formatDuree(m.duree_s) + ")" : "")));
+      d.append(t);
+      const plus = el("button", "", "+5 min"); plus.title = "Me le rappeler dans 5 minutes";
+      plus.addEventListener("click", () => agir(m.id, "rappel"));
+      d.append(plus);
+      if (!m.repete) {
+        const re = el("button", "", "↻"); re.title = "Relancer pour " + Minuteurs.formatDuree(m.duree_s);
+        re.addEventListener("click", () => agir(m.id, "demarrer"));
+        d.append(re);
+      }
+      const ok = el("button", "ok", "OK");
+      ok.addEventListener("click", () => agir(m.id, "vu"));
+      d.append(ok);
+      zone.append(d);
+    }
+  }
+
+  async function demarrer() {
+    $("entete").addEventListener("mousedown", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      window.__TAURI__.window.getCurrentWindow().startDragging().catch(() => {});
+    });
+    $("tout-ok").addEventListener("click", async () => {
+      for (const m of liste.filter((x) => x.fini)) {
+        try { liste = await invoke("action_minuteur", { id: m.id, action: "vu" }); } catch (_) {}
+      }
+      afficher();
+    });
+    await listen("minuteurs-maj", (e) => { liste = e.payload || []; afficher(); });
+    await listen("minuteur-fini", (e) => {
+      if ((e.payload || []).some((m) => m.son)) Minuteurs.carillon();
+    });
+    // Minuteurs finis pendant que Kompagnon était fermé : déjà dans la liste au démarrage.
+    try { liste = await invoke("minuteurs"); } catch (_) { liste = []; }
+    if (liste.some((m) => m.fini)) afficher();
+  }
+  demarrer();
+</script>
+</body>
+</html>

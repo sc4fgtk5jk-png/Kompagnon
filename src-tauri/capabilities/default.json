@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Droits des fenêtres de Kompagnon : appeler l'appli, déplacer et redimensionner les fenêtres flottantes",
-  "windows": ["main", "barre", "guide", "pl", "chasse"],
+  "windows": ["main", "barre", "guide", "pl", "chasse", "alerte"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

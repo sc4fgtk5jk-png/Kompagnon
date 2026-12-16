@@ -237,6 +237,22 @@
     .pied-discret { margin-top: 18px; text-align: center; }
     button.replier { width: 100%; margin-top: 14px; background: none; border: none; color: var(--texte-2); text-align: left; padding: 4px 2px; font: inherit; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
     button.replier:hover { color: var(--accent); }
+    /* Chrono de run (v0.41) */
+    .chrono { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 5px 8px; margin-bottom: 10px; border-radius: 8px;
+      background: var(--carte); border: 1px dashed var(--bord); font-size: 12px; }
+    .chrono.marche { border-style: solid; border-color: var(--accent); background: var(--accent-fond); }
+    .chrono .c-temps { font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 700; color: var(--accent); min-width: 54px; }
+    .chrono .c-info { flex: 1; min-width: 0; color: var(--texte-2); }
+    .chrono .c-info b { color: var(--texte); font-weight: 600; }
+    .runs { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 9px; margin-bottom: 7px; }
+    .runs-tete { display: flex; align-items: center; gap: 6px; }
+    .runs-tete b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .runs-chiffres { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; margin-top: 2px; }
+    .runs-liste { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .runs-liste span { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--carte-2); font-variant-numeric: tabular-nums; }
+    .runs-liste span.record { color: var(--ok); outline: 1px solid var(--ok); }
+    .tendance-ok { color: var(--ok); }
+    .tendance-ko { color: var(--erreur); }
   </style>
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
@@ -259,6 +275,7 @@
   <div class="poignee-taille" id="taille" title="Agrandir / réduire"></div>
 </div>
 
+<script src="minuteurs-outils.js"></script>
 <script>
   const { invoke } = window.__TAURI__.core;
   const $ = (id) => document.getElementById(id);
@@ -440,6 +457,129 @@
     return b;
   }
 
+  // ---------- Chrono de run ----------
+  // Un seul chrono à la fois : carnet.chrono = { debut, groupe, combats0 }.
+  // Les temps sont gardés par groupe (nom du PL ou PLeur) : carnet.runs = { groupe: [{ debut, duree, combats }] }.
+  const MAX_RUNS = 60;
+  function runsDe(groupe) { return ((carnet.runs || {})[groupe]) || []; }
+  function statsRuns(runs) {
+    if (!runs.length) return null;
+    const durees = runs.map((r) => r.duree);
+    const record = Math.min(...durees);
+    const moyenne = durees.reduce((a, b) => a + b, 0) / durees.length;
+    let tendance = 0;
+    if (runs.length >= 4) {
+      // Les 3 derniers runs comparés aux 3 d'avant : négatif = plus rapide.
+      const moy = (l) => l.reduce((a, r) => a + r.duree, 0) / l.length;
+      const recents = runs.slice(-3), avant = runs.slice(-6, -3);
+      tendance = (moy(recents) - moy(avant)) / moy(avant);
+    }
+    return { record, moyenne, dernier: runs[runs.length - 1].duree, nombre: runs.length, tendance };
+  }
+  function texteTendance(t) {
+    if (!t || Math.abs(t) < 0.03) return null;
+    const pct = Math.round(Math.abs(t) * 100) + " %";
+    return t < 0 ? ["↘ " + pct + " plus rapide", "tendance-ok"] : ["↗ " + pct + " plus lent", "tendance-ko"];
+  }
+  function barreChrono(groupe, combatsActuels) {
+    const c = carnet.chrono;
+    const zone = el("div", "chrono" + (c ? " marche" : ""));
+    const F = window.Minuteurs;
+    if (c && c.groupe === groupe) {
+      const t = el("span", "c-temps", F.formatChrono(Date.now() - c.debut));
+      t.id = "chrono-temps";
+      const n = Math.max(0, combatsActuels - (c.combats0 || 0));
+      const info = el("span", "c-info");
+      info.append("run en cours · ", el("b", "", pluriel(n, "combat")));
+      const st = statsRuns(runsDe(groupe));
+      if (st) info.append(" · record " + F.formatChrono(st.record));
+      zone.append(t, info,
+        bouton("■ Fin de run", "mini principal", () => finRun(combatsActuels), "Arrête le chrono et garde le temps"),
+        bouton("✕", "mini", annulerChrono, "Annuler ce chrono sans garder le temps"));
+    } else if (c) {
+      zone.append(el("span", "c-temps", F.formatChrono(Date.now() - c.debut)));
+      zone.lastChild.id = "chrono-temps";
+      zone.append(el("span", "c-info", "chrono en cours sur « " + c.groupe + " »"),
+        bouton("■ Arrêter", "mini", annulerChrono, "Arrêter ce chrono sans garder le temps"));
+    } else {
+      const st = statsRuns(runsDe(groupe));
+      const info = el("span", "c-info");
+      if (st) {
+        info.append("⏱ record ", el("b", "", F.formatChrono(st.record)), " · moy. " + F.formatChrono(st.moyenne) + " · " + pluriel(st.nombre, "run"));
+        const tt = texteTendance(st.tendance);
+        if (tt) { info.append(" · "); info.append(el("span", tt[1], tt[0])); }
+      } else info.append("⏱ Chronomètre tes runs pour voir ta progression.");
+      zone.append(info, bouton("▶ Chrono", "mini", () => lancerChrono(groupe, combatsActuels), "Lance le chrono au début de la run"));
+    }
+    return zone;
+  }
+  async function lancerChrono(groupe, combats) {
+    carnet.chrono = { debut: Date.now(), groupe, combats0: combats || 0 };
+    await sauver(); afficher();
+    message("Chrono lancé. Bonne run !");
+  }
+  async function annulerChrono() {
+    carnet.chrono = null;
+    await sauver(); afficher();
+    message("Chrono arrêté (temps non gardé).");
+  }
+  async function finRun(combatsActuels) {
+    const c = carnet.chrono;
+    if (!c) return;
+    const duree = Date.now() - c.debut;
+    if (duree < 5000) { await annulerChrono(); return; }
+    retenir();
+    carnet.runs = carnet.runs || {};
+    const runs = carnet.runs[c.groupe] = carnet.runs[c.groupe] || [];
+    const avant = statsRuns(runs);
+    runs.push({ debut: c.debut, duree, combats: Math.max(0, (combatsActuels || 0) - (c.combats0 || 0)) });
+    if (runs.length > MAX_RUNS) runs.splice(0, runs.length - MAX_RUNS);
+    carnet.chrono = null;
+    noter("Run chronométrée : " + Minuteurs.formatChrono(duree));
+    await sauver(); afficher();
+    const F = window.Minuteurs;
+    if (avant && duree < avant.record) message("🏆 Nouveau record : " + F.formatChrono(duree) + " (avant " + F.formatChrono(avant.record) + ") !");
+    else message("Run gardée : " + F.formatChrono(duree) + (avant ? " · record " + F.formatChrono(avant.record) : ""));
+  }
+  function vueRuns(zone) {
+    const groupes = Object.entries(carnet.runs || {}).filter(([, l]) => l && l.length)
+      .sort((a, b) => b[1][b[1].length - 1].debut - a[1][a[1].length - 1].debut);
+    if (!groupes.length) return;
+    const F = window.Minuteurs;
+    const titre = el("h2", "", "Temps des runs");
+    titre.style.marginTop = "14px";
+    zone.append(titre);
+    for (const [groupe, runs] of groupes) {
+      const st = statsRuns(runs);
+      const d = el("div", "runs");
+      const tete = el("div", "runs-tete");
+      tete.append(el("b", "", groupe));
+      tete.append(boutonSur("✕", "Sûr ?", "danger petit-sup", async () => {
+        retenir(); delete carnet.runs[groupe]; await sauver(); afficher(); message("Temps de « " + groupe + " » effacés. (↶ pour annuler)");
+      }, "Effacer les temps de ce groupe"));
+      d.append(tete);
+      const ch = el("div", "runs-chiffres");
+      ch.append(el("span", "", pluriel(st.nombre, "run")), el("span", "ok-t", "record " + F.formatChrono(st.record)),
+        el("span", "", "moy. " + F.formatChrono(st.moyenne)), el("span", "gris", "dernier " + F.formatChrono(st.dernier)));
+      const avecCombats = runs.filter((r) => r.combats > 0);
+      if (avecCombats.length) {
+        const parCombat = avecCombats.reduce((a, r) => a + r.duree / r.combats, 0) / avecCombats.length;
+        ch.append(el("span", "gris", "≈ " + F.formatChrono(parCombat) + " / combat"));
+      }
+      const tt = texteTendance(st.tendance);
+      if (tt) ch.append(el("span", tt[1], tt[0]));
+      d.append(ch);
+      const l = el("div", "runs-liste");
+      for (const r of runs.slice(-10).reverse()) {
+        const s = el("span", r.duree === st.record ? "record" : "", F.formatChrono(r.duree));
+        s.title = new Date(r.debut).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + (r.combats ? " · " + pluriel(r.combats, "combat") : "");
+        l.append(s);
+      }
+      d.append(l);
+      zone.append(d);
+    }
+  }
+
   // ---------- Onglet « Je PL » (je vends des combats) ----------
   function vueNouvelleSession(zone) {
     barreDuBas(null);
@@ -489,6 +629,7 @@
     }
     tete.append(l2);
     zone.append(tete);
+    zone.append(barreChrono(s.nom, s.combats || 0));
 
     // Liste des clients : en cours d'abord, puis finis.
     const clients = [...(s.clients || [])].sort((a, b) => (reste(a) === 0) - (reste(b) === 0));
@@ -779,6 +920,7 @@
       zone.append(el("p", "aide", "Quelqu'un te fait passer des combats ? Note ce qu'il t'a promis, puis appuie sur le gros bouton après chaque combat (ou Ctrl+Entrée). Tu vois tout de suite s'il en manque."));
     }
 
+    if (cible) zone.append(barreChrono(cible.pleur, cible.faits || 0));
     if (actifs.length) {
       zone.append(el("div", "liste-titre", "En cours (" + actifs.length + ")"));
       const liste = el("div", "liste");
@@ -1167,6 +1309,7 @@
       zone.append(d);
     }
     if (arch.length > 1) zone.append(el("p", "aide", "Total encaissé sur tous les PL : " + k(total)));
+    vueRuns(zone);
   }
 
   async function supprimerArchive(a, b) {
@@ -1236,8 +1379,14 @@
       const config = await invoke("lire_config");
       persosConnus = ((config && config.persos) || []).map((p) => (p.nom || "").trim()).filter(Boolean);
     } catch (_) { persosConnus = []; }
+    if (carnet.chrono === undefined) carnet.chrono = null;
     opacite(100);
     afficher();
+    // Le chrono avance chaque seconde (seulement le texte, pour ne pas gêner la saisie).
+    setInterval(() => {
+      const t = $("chrono-temps");
+      if (t && carnet.chrono) t.textContent = Minuteurs.formatChrono(Date.now() - carnet.chrono.debut);
+    }, 1000);
   }
   demarrer();
 </script>

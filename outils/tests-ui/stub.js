@@ -65,8 +65,35 @@
     prerequis: { niveau: 10, quetes: [103], au_choix: [[102, 104]] },
     objets: [[289, 3]],
   };
+  // Minuteurs : même logique que minuteurs.rs (en plus simple).
+  window.__minuteurs = window.__minuteursDepart || [];
+  function diffuserMinuteurs() { declencher("minuteurs-maj", JSON.parse(JSON.stringify(window.__minuteurs))); return JSON.parse(JSON.stringify(window.__minuteurs)); }
+  function actionMinuteur(id, action) {
+    const l = window.__minuteurs;
+    const i = l.findIndex((m) => m.id === id);
+    if (i < 0) throw "Ce minuteur n'existe plus.";
+    const m = l[i], t = Date.now();
+    if (action === "supprimer") window.__minuteurs = l.filter((x) => x.id !== id);
+    else if (action === "demarrer") { m.fin_ms = t + m.duree_s * 1000; m.reste_ms = null; m.fini = false; }
+    else if (action === "pause") { if (m.fin_ms) { m.reste_ms = Math.max(0, m.fin_ms - t); m.fin_ms = null; } }
+    else if (action === "reprendre") { if (m.reste_ms != null) { m.fin_ms = t + m.reste_ms; m.reste_ms = null; } }
+    else if (action === "arreter") { m.fin_ms = null; m.reste_ms = null; m.fini = false; }
+    else if (action === "vu") m.fini = false;
+    else if (action === "rappel") { m.fini = false; m.fin_ms = t + 300000; }
+    else if (action === "son") m.son = !m.son;
+    return diffuserMinuteurs();
+  }
   function repondre(cmd, a) {
     switch (cmd) {
+      case "minuteurs": return JSON.parse(JSON.stringify(window.__minuteurs));
+      case "creer_minuteur": {
+        if (!a.nom.trim()) throw "Donne un nom au minuteur (ex. Enclos Cra).";
+        const id = window.__minuteurs.reduce((x, m) => Math.max(x, m.id), 0) + 1;
+        window.__minuteurs.push({ id, nom: a.nom.trim(), duree_s: a.dureeS, categorie: a.categorie || "", perso: a.perso || "", repete: !!a.repete, son: a.son !== false, fin_ms: Date.now() + a.dureeS * 1000, reste_ms: null, fini: false, fini_a: null });
+        return diffuserMinuteurs();
+      }
+      case "action_minuteur": return actionMinuteur(a.id, a.action);
+      case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
       case "lister_fenetres": return [

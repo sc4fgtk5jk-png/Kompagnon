@@ -166,3 +166,28 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); border: 1px solid #5a3e14;
 }
+
+/* ---------- Minuteurs (v0.41) ---------- */
+.minu-resume { color: var(--texte-2); font-size: 12.5px; }
+.minu-liste { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.minu { display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 4px 10px; padding: 7px 10px;
+  background: linear-gradient(180deg, #33291e, #2a2219); border: 1px solid var(--bord); border-radius: 5px; }
+.minu .ico { font-size: 18px; text-align: center; }
+.minu .nom { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.minu .sous { color: var(--texte-2); font-size: 12px; }
+.minu .reste { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--or-clair); min-width: 72px; text-align: right; }
+.minu .actions { display: flex; gap: 4px; }
+.minu .actions button { padding: 3px 7px; min-width: 30px; }
+.minu .jauge { grid-column: 2 / 5; height: 3px; border-radius: 2px; background: #120e0a; overflow: hidden; }
+.minu .jauge span { display: block; height: 100%; background: linear-gradient(90deg, var(--or-sombre), var(--accent)); }
+.minu.pause .reste { color: var(--texte-2); }
+.minu.arrete .reste { color: var(--texte-2); font-size: 13px; font-weight: 400; }
+.minu.fini { border-color: var(--accent); box-shadow: 0 0 8px rgba(230, 180, 80, 0.3); }
+.minu.fini .reste { color: var(--ok); }
+.minu-modeles { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.minu-modele { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; }
+.minu-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.minu-form #minu-nom { flex: 2 1 160px; }
+.minu-form .minu-duree { flex: 1 1 110px; }
+.minu-options { display: flex; gap: 18px; margin-top: 8px; font-size: 13px; }
+button.confirme { color: var(--erreur); border-color: var(--erreur); }

@@ -34,7 +34,10 @@ conditions d'utilisation de Dofus :
 - **Assistant de chasse au trésor** (via l'API publique de [DofusDB](https://dofusdb.fr)).
 - **Narration des quêtes** avec des voix naturelles de Microsoft (service de lecture à voix
   haute d'Edge ; seul le texte de l'étape est envoyé), voix Windows sans Internet.
-- **Carnet PL** pour suivre ses sessions de montée en niveau.
+- **Carnet PL** pour suivre ses sessions de montée en niveau, avec un chrono de run (record,
+  moyenne, progression par groupe).
+- **Minuteurs** (enclos, craft, événements…) qui tournent même fenêtres cachées, avec une petite
+  alerte au-dessus du jeu qui ne prend pas le clavier.
 - **Mémoire de la place** de chaque fenêtre, icône près de l'horloge, mises à jour signalées
   par un bandeau (rien ne s'installe tout seul).
 
