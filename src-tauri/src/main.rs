@@ -235,6 +235,11 @@ fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
     if let Err(e) = sauver_et_diffuser(app, &copie) {
         config::journal(&e);
     }
+    // Un perso qui revient se range tout de suite à sa place dans l'ordre mémorisé.
+    let ordre = etat.combat.lock().unwrap().ordre.clone();
+    if let Some(ordre) = ordre {
+        ranger_si_auto(app, &ordre);
+    }
 }
 
 /// Passe au perso suivant (sens = 1) ou précédent (sens = -1) parmi les persos connectés
@@ -299,17 +304,63 @@ fn ranger_selon_combat(persos: &mut [Perso], ordre: &[String]) -> bool {
     change
 }
 
+/// Garde l'ordre appris dans ordre-initiative.json : il resservira au prochain lancement.
+fn memoriser_ordre(app: &AppHandle, ordre: &[String]) {
+    let m = combat::OrdreMemorise {
+        ordre: ordre.to_vec(),
+        appris_le: chrono::Local::now().format("%Y-%m-%d %H:%M").to_string(),
+    };
+    let r = serde_json::to_value(&m)
+        .map_err(|e| e.to_string())
+        .and_then(|v| config::ecrire_json(app, combat::FICHIER_ORDRE, &v));
+    if let Err(e) = r {
+        config::journal(&format!("Ordre de combat non enregistré : {e}"));
+    }
+}
+
+/// Au démarrage : reprend l'ordre appris lors d'une session précédente et, si le rangement
+/// automatique est coché, range la team avec (utile si des persos ont été ajoutés entre-temps).
+fn recharger_ordre(app: &AppHandle) {
+    let Some(ordre) = config::lire_json(app, combat::FICHIER_ORDRE).and_then(combat::OrdreMemorise::depuis_json)
+    else {
+        return;
+    };
+    config::journal(&format!("Ordre de combat mémorisé repris : {}", ordre.join(" → ")));
+    let etat = app.state::<Etat>();
+    *etat.combat.lock().unwrap() = combat::Combat::avec_ordre(Some(ordre.clone()));
+    ranger_si_auto(app, &ordre);
+}
+
+/// Range la team selon `ordre` si l'option « ranger dans l'ordre du combat » est cochée,
+/// puis enregistre et prévient la barre.
+fn ranger_si_auto(app: &AppHandle, ordre: &[String]) {
+    let etat = app.state::<Etat>();
+    let copie = {
+        let mut c = etat.config.lock().unwrap();
+        if c.ordre_auto && ranger_selon_combat(&mut c.persos, ordre) {
+            Some(c.clone())
+        } else {
+            None
+        }
+    };
+    if let Some(copie) = copie {
+        if let Err(e) = sauver_et_diffuser(app, &copie) {
+            config::journal(&e);
+        }
+    }
+}
+
 // ---------- Signaux de Windows ----------
 
 /// Une fenêtre clignote : en combat, c'est le début du tour de ce perso.
 fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
     let etat = app.state::<Etat>();
-    let (nom, actif, focus_auto, ordre_auto) = {
+    let (nom, actif, focus_auto) = {
         let c = etat.config.lock().unwrap();
         let Some(nom) = perso_de_la_fenetre(&c, &f) else { return };
         let actif = c.persos.iter().find(|p| p.nom == nom).map(|p| p.actif).unwrap_or(false);
-        (nom, actif, c.focus_auto, c.ordre_auto)
+        (nom, actif, c.focus_auto)
     };
     if !actif {
         return; // perso « de côté » : Kompagnon l'ignore
@@ -317,21 +368,8 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     let nouvel_ordre = etat.combat.lock().unwrap().noter_flash(&nom, Instant::now());
     if let Some(ordre) = nouvel_ordre {
         config::journal(&format!("Ordre de combat appris : {}", ordre.join(" → ")));
-        if ordre_auto {
-            let copie = {
-                let mut c = etat.config.lock().unwrap();
-                if ranger_selon_combat(&mut c.persos, &ordre) {
-                    Some(c.clone())
-                } else {
-                    None
-                }
-            };
-            if let Some(copie) = copie {
-                if let Err(e) = sauver_et_diffuser(app, &copie) {
-                    config::journal(&e);
-                }
-            }
-        }
+        memoriser_ordre(app, &ordre);
+        ranger_si_auto(app, &ordre);
     }
     if focus_auto {
         match fenetres::activer(hwnd) {
@@ -764,6 +802,7 @@ fn demarrer(app: &AppHandle) {
     config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
+    recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
         config::journal(&format!("Raccourcis non activés : {e}"));

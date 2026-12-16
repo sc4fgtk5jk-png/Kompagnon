@@ -383,6 +383,10 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.34", [
+    "Kompagnon se souvient de l'ordre de combat de ta team : plus besoin de refaire un combat après avoir relancé l'appli, la barre est tout de suite dans le bon ordre.",
+    "Un perso qui se reconnecte reprend directement sa place dans l'ordre.",
+  ]],
   ["0.33", [
     "Correction de la vérification des mises à jour : fonctionne même si le fichier de config existait avant la v0.32. Elle se refait toutes les 6 heures si l'appli reste ouverte.",
     "Chasse au trésor plus fiable : Kompagnon utilise la vraie base de chasse de DofusDB et donne la carte exacte dans la direction indiquée.",
