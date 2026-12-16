@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.41", "version affichée v0.41");
+    verifier((await page.textContent("#version")) === "v0.42", "version affichée v0.42");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -56,7 +56,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(200);
     const enr = await appels(page, "enregistrer_config");
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
-    // Cadres de couleur (v0.41).
+    // Cadres de couleur (v0.42).
     verifier(enr[0].config.cadres_visibles === true && enr[0].config.nom_cadres === "haut", "Enregistrer garde les cadres de couleur (activés, nom en haut)");
     verifier(await page.isChecked("#cadres"), "case « Cadre de couleur » cochée par défaut");
     const pastilles = await page.$$eval("#team input.couleur-cadre", (l) => l.map((i) => i.value));
@@ -128,7 +128,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.41 installée"), "après une mise à jour : « version 0.41 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.42 installée"), "après une mise à jour : « version 0.41 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

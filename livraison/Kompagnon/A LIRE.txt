@@ -1,7 +1,7 @@
-KOMPAGNON v0.41
+KOMPAGNON v0.42
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.41 :
+NOUVEAU dans la 0.42 :
 - Cadres de couleur : chaque fenêtre Dofus a un liseré fin de sa couleur, avec le nom
   du perso dans un petit onglet en haut. En grille 2x2, tu vois tout de suite qui est où.
 - Couleur au choix pour chaque perso : clique sur la pastille ronde à gauche de son nom

@@ -435,7 +435,7 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.41", [
+  ["0.42", [
     "Cadres de couleur : chaque fenêtre Dofus a maintenant un liseré fin de sa couleur, avec le nom du perso dans un petit onglet. En grille 2×2, tu vois tout de suite qui est où.",
     "Couleur au choix pour chaque perso : clique sur la pastille de couleur à gauche de son nom dans « Ma team ». Par défaut : bleu, vert, rouge, jaune…",
     "Le cadre suit la fenêtre quand tu la bouges ou la redimensionnes, disparaît quand elle est réduite, et les clics passent au travers : il ne gêne jamais le jeu.",
