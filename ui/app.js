@@ -1,0 +1,533 @@
+const { invoke: invoquer } = window.__TAURI__.core;
+
+// Chaque appel à l'appli a 5 secondes pour répondre, sinon on le dit clairement.
+function invoke(commande, args) {
+  return Promise.race([
+    invoquer(commande, args),
+    new Promise((_, rejeter) =>
+      setTimeout(() => rejeter(`L'appli ne répond pas (${commande}). Ferme-la et relance-la.`), 5000)
+    ),
+  ]);
+}
+const { listen } = window.__TAURI__.event;
+
+let config = { persos: [], raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: false };
+let fenetres = [];
+let persoActif = null;
+
+const $ = (id) => document.getElementById(id);
+
+function message(texte, type = "ok") {
+  const m = $("message");
+  m.textContent = texte;
+  m.className = type;
+  clearTimeout(message.minuteur);
+  // Les erreurs restent affichées ; les messages normaux s'effacent au bout de 6 secondes.
+  if (type !== "erreur") message.minuteur = setTimeout(() => (m.textContent = ""), 6000);
+}
+
+// Le titre d'une fenêtre Dofus commence par le nom du perso : « MonCra - Crâ - 3.x - Release ».
+function nomDepuisTitre(titre) {
+  return titre.split(" - ")[0].trim();
+}
+
+function fenetreDuPerso(nom) {
+  const n = nom.trim().toLowerCase();
+  if (!n) return null;
+  return fenetres.find((f) => {
+    const t = f.titre.trim().toLowerCase();
+    return t === n || t.startsWith(n + " - ");
+  }) || null;
+}
+
+function dejaDansLaTeam(nom) {
+  return config.persos.some((p) => p.nom.trim().toLowerCase() === nom.toLowerCase());
+}
+
+function bouton(texte, titre, action, classe = "icone") {
+  const b = document.createElement("button");
+  b.textContent = texte;
+  b.title = titre;
+  b.className = classe;
+  b.addEventListener("click", action);
+  return b;
+}
+
+function afficherFenetres() {
+  const zone = $("fenetres");
+  if (!zone) return; // la liste des fenêtres est désormais fusionnée avec la team
+  zone.innerHTML = "";
+  if (fenetres.length === 0) {
+    zone.innerHTML = '<div class="vide">Aucune fenêtre Dofus, Dofus Retro ou Wakfu détectée.</div>';
+    return;
+  }
+  for (const f of fenetres) {
+    const ligne = document.createElement("div");
+    ligne.className = "ligne";
+    ligne.innerHTML = `<span class="titre"></span><span class="jeu"></span>`;
+    ligne.querySelector(".titre").textContent = f.titre;
+    ligne.querySelector(".jeu").textContent = f.jeu;
+    const nom = nomDepuisTitre(f.titre);
+    if (dejaDansLaTeam(nom)) {
+      const etiquette = document.createElement("span");
+      etiquette.className = "etat ouvert";
+      etiquette.textContent = "dans la team";
+      ligne.appendChild(etiquette);
+    } else {
+      ligne.appendChild(
+        bouton("Ajouter", `Ajouter ${nom} à la team`, () => {
+          config.persos.push({ nom, raccourci: "" });
+          tout_afficher();
+        }, "")
+      );
+    }
+    zone.appendChild(ligne);
+  }
+}
+
+// Seuls les persos connectés sont affichés. Les réglages des autres (touche, initiative,
+// « De côté ») restent enregistrés et reviennent quand ils se reconnectent.
+function persosConnectes() {
+  return config.persos.map((p, i) => ({ p, i })).filter(({ p }) => fenetreDuPerso(p.nom));
+}
+
+function afficherTeam() {
+  const zone = $("team");
+  zone.innerHTML = "";
+  const visibles = persosConnectes();
+  if (visibles.length === 0) {
+    zone.innerHTML = '<div class="vide">Aucun perso connecté : connecte tes persos dans Dofus, ils apparaîtront ici tout seuls.</div>';
+    return;
+  }
+  visibles.forEach(({ p }, rangVisible) => {
+    const ligne = document.createElement("div");
+    const enJeu = p.actif !== false;
+    ligne.className = "ligne" + (persoActif && persoActif === p.nom ? " actif" : "") + (enJeu ? "" : " de-cote");
+
+    const rang = document.createElement("span");
+    rang.className = "rang";
+    rang.textContent = rangVisible + 1;
+
+    const nom = document.createElement("span");
+    nom.className = "titre nom-perso";
+    nom.textContent = p.nom;
+    nom.title = p.nom;
+
+    // Mettre un perso de côté : sa fenêtre reste ouverte, mais l'organiseur l'ignore.
+    const bascule = bouton(enJeu ? "Actif" : "De côté", enJeu ? "Cliquer pour mettre ce perso de côté (l'organiseur l'ignore)" : "Cliquer pour remettre ce perso dans le tour", async () => {
+      p.actif = !enJeu;
+      afficherTeam();
+      await enregistrer(); // enregistré tout de suite : l'actualisation automatique ne l'efface pas
+      message(p.actif ? `« ${p.nom} » est de retour dans le tour.` : `« ${p.nom} » est mis de côté.`);
+    });
+    bascule.className = "bascule " + (enJeu ? "oui" : "non");
+
+    const ini = document.createElement("input");
+    ini.type = "number";
+    ini.min = "0";
+    ini.className = "ini";
+    ini.title = "Initiative du perso (visible dans ses caractéristiques)";
+    ini.placeholder = "Ini";
+    ini.value = p.initiative ? p.initiative : "";
+    ini.addEventListener("change", () => (p.initiative = Math.max(0, parseInt(ini.value, 10) || 0)));
+
+    const raccourci = document.createElement("input");
+    raccourci.className = "raccourci";
+    raccourci.readOnly = true;
+    raccourci.title = "Raccourci pour aller directement sur ce perso";
+    brancherCaseRaccourci(raccourci, p.raccourci, (v) => attribuer(v, (x) => (p.raccourci = x)));
+
+    ligne.append(
+      rang, nom, ini, raccourci,
+      bascule,
+      bouton("➜", "Passer sur ce perso", () => aller(p.nom)),
+      bouton("↑", "Monter", () => deplacer(rangVisible, -1)),
+      bouton("↓", "Descendre", () => deplacer(rangVisible, 1))
+    );
+    zone.appendChild(ligne);
+  });
+}
+
+// Une touche ne sert qu'à une chose : si elle était déjà prise ailleurs, on l'y retire.
+function attribuer(valeur, appliquer) {
+  if (valeur) {
+    const libres = [];
+    if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
+    if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
+    for (const p of config.persos) {
+      if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
+    }
+    if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
+  }
+  appliquer(valeur);
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"]]) {
+    $(id).dataset.valeur = config[cle] || "";
+    if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
+  }
+  afficherTeam();
+}
+
+function deplacer(rangVisible, pas) {
+  // On échange avec le perso connecté voisin (les déconnectés gardent leur place).
+  const visibles = persosConnectes();
+  const autre = rangVisible + pas;
+  if (autre < 0 || autre >= visibles.length) return;
+  const a = visibles[rangVisible].i, b = visibles[autre].i;
+  [config.persos[a], config.persos[b]] = [config.persos[b], config.persos[a]];
+  tout_afficher();
+  enregistrer(); // nouvel ordre enregistré tout de suite
+}
+
+function tout_afficher() {
+  afficherFenetres();
+  afficherTeam();
+}
+
+// Les nouveaux persos sont ajoutés par l'appli : on récupère sa team à jour
+// (en gardant les réglages enregistrés, comme « De côté »).
+async function reprendreTeam() {
+  const c = await invoke("lire_config");
+  const empreinte = (liste) => JSON.stringify(liste.map((p) => [p.nom, p.actif !== false]));
+  if (empreinte(c.persos) !== empreinte(config.persos)) {
+    // On garde les modifications pas encore enregistrées des persos déjà affichés.
+    config.persos = c.persos.map((p) => config.persos.find((q) => q.nom === p.nom && (q.actif !== false) === (p.actif !== false)) || p);
+    return true;
+  }
+  return false;
+}
+
+async function actualiser(avecMessage = false) {
+  try {
+    fenetres = await invoke("lister_fenetres");
+    await reprendreTeam();
+    persoActif = await invoke("perso_devant");
+    tout_afficher();
+    if (avecMessage) {
+      const n = fenetres.length;
+      message(n === 0 ? "Aucune fenêtre de jeu trouvée : tes persos sont-ils connectés ?" : `${n} fenêtre${n > 1 ? "s" : ""} de jeu trouvée${n > 1 ? "s" : ""}.`);
+    }
+  } catch (e) {
+    message(e, "erreur");
+  }
+}
+
+async function aller(nom) {
+  try {
+    await invoke("aller_a", { nom });
+  } catch (e) {
+    message(e, "erreur");
+  }
+}
+
+// Range la team selon l'ordre de jeu appris pendant le dernier combat.
+async function classerSelonCombat() {
+  try {
+    const retour = await invoke("classer_selon_combat");
+    await actualiser();
+    message(retour);
+  } catch (e) {
+    message(e, "erreur");
+  }
+}
+
+// Plus forte initiative en premier ; à égalité, l'ordre actuel est gardé.
+async function rangerParInitiative() {
+  if (!config.persos.some((p) => p.initiative > 0)) {
+    message("Tape d'abord l'initiative de chaque perso.", "erreur");
+    return;
+  }
+  config.persos.sort((a, b) => (b.initiative || 0) - (a.initiative || 0));
+  await enregistrer();
+}
+
+async function enregistrer() {
+  config.barre_visible = $("barre").checked;
+  config.guide_visible = $("guide-visible").checked;
+  config.pl_visible = $("pl-visible").checked;
+  config.chasse_visible = $("chasse-visible").checked;
+  config.focus_auto = $("focus-auto").checked;
+  config.ordre_auto = $("ordre-auto").checked;
+  config.opacite_barre = parseInt($("opacite").value, 10) || 100;
+  config.persos = config.persos.filter((p) => p.nom.trim() !== "");
+  try {
+    await invoke("enregistrer_config", { config });
+    message("Enregistré : les raccourcis sont actifs.");
+    tout_afficher();
+  } catch (e) {
+    message(e, "erreur");
+  }
+}
+
+function brancherBoutons() {
+  $("actualiser").addEventListener("click", () => actualiser(true));
+  $("enregistrer").addEventListener("click", enregistrer);
+  $("ranger-ini").addEventListener("click", rangerParInitiative);
+  if ($("classer-combat")) $("classer-combat").addEventListener("click", classerSelonCombat);
+  if ($("ajouter-vide")) $("ajouter-vide").addEventListener("click", () => {
+    config.persos.push({ nom: "", raccourci: "", initiative: 0 });
+    tout_afficher();
+    const champs = document.querySelectorAll("#team input[type=text]");
+    if (champs.length) champs[champs.length - 1].focus();
+    message("Tape le nom du perso, exactement comme dans le jeu, puis enregistre.");
+  });
+  $("opacite").addEventListener("input", () => {
+    $("opacite-valeur").textContent = $("opacite").value + " %";
+    window.__TAURI__.event.emit("apercu-opacite", parseInt($("opacite").value, 10)).catch(() => {});
+  });
+}
+
+function etat(texte, ok) {
+  const e = $("etat-appli");
+  e.textContent = texte;
+  e.className = "etat-appli " + (ok ? "ok" : "erreur");
+}
+
+async function demarrer() {
+  brancherBoutons();
+  // Par sécurité, on réessaie quelques fois si l'appli n'est pas encore tout à fait prête.
+  let derniereErreur = null;
+  for (let essai = 0; essai < 10; essai++) {
+    try {
+      config = await invoke("lire_config");
+      derniereErreur = null;
+      break;
+    } catch (e) {
+      derniereErreur = e;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+  if (derniereErreur) {
+    etat("● Problème", false);
+    message(derniereErreur, "erreur");
+  } else {
+    etat("● Prêt", true);
+  }
+  $("barre").checked = config.barre_visible;
+  $("guide-visible").checked = !!config.guide_visible;
+  $("chasse-visible").checked = !!config.chasse_visible;
+  $("chasse-visible").addEventListener("change", () =>
+    invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
+  );
+  $("pl-visible").checked = !!config.pl_visible;
+  $("pl-visible").addEventListener("change", () =>
+    invoke("afficher_pl", { visible: $("pl-visible").checked }).catch((e) => message(e, "erreur"))
+  );
+  // Cocher / décocher le guide l'affiche tout de suite.
+  $("guide-visible").addEventListener("change", () =>
+    invoke("afficher_guide", { visible: $("guide-visible").checked }).catch((e) => message(e, "erreur"))
+  );
+  $("focus-auto").checked = config.focus_auto !== false;
+  $("ordre-auto").checked = config.ordre_auto !== false;
+  $("opacite").value = config.opacite_barre || 100;
+  $("opacite-valeur").textContent = $("opacite").value + " %";
+  brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
+  brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
+  tout_afficher();
+
+  try {
+    await listen("perso-actif", (e) => { persoActif = e.payload; afficherTeam(); });
+    await listen("erreur", (e) => message(e.payload, "erreur"));
+    // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
+    await listen("maj-disponible", () => verifierMaj());
+    // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
+    await listen("config-maj", (e) => {
+      const avant = config.persos.map((p) => p.nom).join();
+      config.persos = e.payload.persos;
+    config.barre_compacte = e.payload.barre_compacte;
+    config.barre_verticale = e.payload.barre_verticale;
+    config.guide_visible = e.payload.guide_visible;
+    config.opacite_guide = e.payload.opacite_guide;
+    $("guide-visible").checked = !!config.guide_visible;
+    config.pl_visible = e.payload.pl_visible;
+    $("pl-visible").checked = !!config.pl_visible;
+    config.chasse_visible = e.payload.chasse_visible;
+    $("chasse-visible").checked = !!config.chasse_visible;
+    config.barre_visible = e.payload.barre_visible;
+    $("barre").checked = !!config.barre_visible;
+      if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
+      afficherTeam();
+    });
+  } catch (e) {
+    message(e, "erreur");
+  }
+
+  const bQuoi = $("quoi-de-neuf");
+  if (bQuoi) bQuoi.addEventListener("click", afficherQuoiDeNeuf);
+  const bDossier = $("ouvrir-dossier");
+  if (bDossier) bDossier.addEventListener("click", () => invoke("ouvrir_dossier_config").catch((e) => message(e, "erreur")));
+
+  await actualiser();
+  chargerAlmanax();
+  verifierMaj();
+  // Si l'appli reste ouverte après minuit, l'almanax du jour se met à jour tout seul.
+  let jourCourant = dateLocale(0);
+  setInterval(() => {
+    const maintenant = dateLocale(0);
+    if (maintenant !== jourCourant) {
+      jourCourant = maintenant;
+      almaJour = 0;
+      chargerAlmanax();
+    }
+  }, 60000);
+  // Garde la liste à jour quand des comptes se connectent ou se déconnectent.
+  setInterval(async () => {
+    try {
+      fenetres = await invoke("lister_fenetres");
+      if (!document.activeElement || document.activeElement.tagName !== "INPUT") {
+        await reprendreTeam();
+        tout_afficher();
+      }
+    } catch (_) {}
+  }, 3000);
+}
+
+// Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
+const QUOI_DE_NEUF = [
+  ["0.33", [
+    "Correction de la vérification des mises à jour : fonctionne même si le fichier de config existait avant la v0.32. Elle se refait toutes les 6 heures si l'appli reste ouverte.",
+    "Chasse au trésor plus fiable : Kompagnon utilise la vraie base de chasse de DofusDB et donne la carte exacte dans la direction indiquée.",
+    "La barre, le guide, le carnet PL et la chasse reviennent à la place où tu les avais laissés.",
+    "La barre et le guide suivent tout de suite quand tu cliques toi-même sur une fenêtre Dofus.",
+    "Icône près de l'horloge : afficher / cacher la barre, et ouvrir le dossier de Kompagnon.",
+  ]],
+  ["0.32", ["Mises à jour automatiques ! Kompagnon vérifie tout seul s'il y a une nouvelle version au démarrage.", "Lien de téléchargement direct si une nouvelle version est disponible."]],
+  ["0.31", ["L'appli s'appelle désormais Kompagnon ! Nouveau logo original style fantasy.", "Renommage complet (titre, fenêtres, icône)."]],
+  ["0.30", ["Almanax : image de l'item affichée à côté de l'offrande.", "Carnet PL : onglet « Suivi » pour quand c'est toi le client — vérifie que le PLeur fait bien tous les combats."]],
+  ["0.29", ["Almanax : se met à jour tout seul au passage à minuit (si l'appli reste ouverte).", "Bouton pour ouvrir le dossier de Kompagnon (réglages et journal)."]],
+  ["0.28", ["Guide : accès rapide aux quêtes récemment ouvertes.", "Almanax du guide cliquable pour copier l'offrande."]],
+  ["0.27", ["Carnet PL : indicateur kamas/heure dans le résumé de la session."]],
+  ["0.26", ["Almanax : onglet Demain pour préparer l'offrande à l'avance, et offrande cliquable pour copier son nom.", "Almanax aussi affiché dans l'overlay du guide."]],
+  ["0.25", ["Almanax du jour : offrande à préparer, bonus et kamas, directement dans l'organiseur.", "Vérification de mise à jour (quand une adresse de mise à jour est configurée).", "Bouton « Quoi de neuf » avec l'historique des nouveautés."]],
+  ["0.24", ["Chasse au trésor : les indices sont trouvés automatiquement (base DofusDB).", "Carnet PL : suppression d'un PL archivé.", "Partage des positions de quêtes avec ta team."]],
+  ["0.22", ["Ordre des fenêtres appris tout seul pendant le combat.", "Carnet PL plus maniable (ajout de combats en un clic)."]],
+];
+
+function afficherQuoiDeNeuf() {
+  const z = $("panneau-neuf");
+  if (!z) return;
+  if (z.style.display !== "none") { z.style.display = "none"; return; }
+  z.innerHTML = "";
+  const titre = document.createElement("h3");
+  titre.textContent = "Nouveautés";
+  z.append(titre);
+  for (const [v, lignes] of QUOI_DE_NEUF) {
+    const bloc = document.createElement("div");
+    bloc.className = "neuf-version";
+    const t = document.createElement("div");
+    t.className = "neuf-num";
+    t.textContent = "Version " + v;
+    bloc.append(t);
+    const ul = document.createElement("ul");
+    for (const l of lignes) {
+      const li = document.createElement("li");
+      li.textContent = l;
+      ul.append(li);
+    }
+    bloc.append(ul);
+    z.append(bloc);
+  }
+  const fermer = document.createElement("button");
+  fermer.className = "lien";
+  fermer.textContent = "Fermer";
+  fermer.addEventListener("click", () => (z.style.display = "none"));
+  z.append(fermer);
+  z.style.display = "block";
+}
+
+// Vérifie s'il existe une version plus récente (si une adresse de mise à jour est configurée).
+async function verifierMaj() {
+  const z = $("banniere-maj");
+  if (!z) return;
+  try {
+    const maj = await invoke("verifier_maj");
+    if (!maj) return;
+    z.innerHTML = "";
+    const txt = document.createElement("span");
+    txt.textContent = "Nouvelle version " + maj.version + " disponible" + (maj.notes ? " — " + maj.notes : "") + ".";
+    z.append(txt);
+    if (maj.url) {
+      const b = document.createElement("button");
+      b.className = "principal";
+      b.textContent = "Télécharger";
+      b.addEventListener("click", () => invoke("ouvrir_lien", { url: maj.url }).catch((e) => message(e, "erreur")));
+      z.append(b);
+    }
+    z.style.display = "flex";
+  } catch (_) {
+    // Pas d'adresse configurée ou injoignable : on ne dit rien.
+  }
+}
+
+// Date locale (celle du PC) décalée de `offset` jours, au format AAAA-MM-JJ.
+function dateLocale(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+let almaJour = 0; // 0 = aujourd'hui, 1 = demain
+
+// Almanax : l'offrande vient de l'API du jeu ; on peut voir aujourd'hui ou demain.
+async function chargerAlmanax() {
+  const zone = $("almanax");
+  if (!zone) return;
+  zone.innerHTML = "";
+
+  const onglets = document.createElement("div");
+  onglets.className = "alma-onglets";
+  for (const [dec, nom] of [[0, "Aujourd'hui"], [1, "Demain"]]) {
+    const b = document.createElement("button");
+    b.className = "alma-onglet" + (almaJour === dec ? " actif" : "");
+    b.textContent = nom;
+    b.addEventListener("click", () => { almaJour = dec; chargerAlmanax(); });
+    onglets.append(b);
+  }
+  zone.append(onglets);
+
+  const corps = document.createElement("div");
+  corps.textContent = "Chargement…";
+  zone.append(corps);
+  try {
+    const a = await invoke("almanax", { date: dateLocale(almaJour) });
+    corps.innerHTML = "";
+    // Ligne offrande avec image de l'item
+    const ligneOff = document.createElement("div");
+    ligneOff.className = "alma-ligne-offrande";
+    if (a.image) {
+      const img = document.createElement("img");
+      img.src = a.image;
+      img.alt = a.offrande;
+      img.className = "alma-item-img";
+      img.width = 40;
+      img.height = 40;
+      img.onerror = () => img.style.display = "none";
+      ligneOff.append(img);
+    }
+    const off = document.createElement("button");
+    off.className = "alma-offrande";
+    off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
+    off.textContent = a.quantite + " × " + a.offrande;
+    off.addEventListener("click", async () => {
+      try { await invoke("copier", { texte: a.offrande }); message("Offrande copiée : « " + a.offrande + " »."); }
+      catch (e) { message(e, "erreur"); }
+    });
+    ligneOff.append(off);
+    corps.append(ligneOff);
+    if (a.bonus) {
+      const b = document.createElement("div");
+      b.className = "alma-bonus";
+      b.textContent = "Bonus : " + a.bonus;
+      corps.append(b);
+    }
+    if (a.kamas) {
+      const k = document.createElement("div");
+      k.className = "alma-kamas";
+      k.textContent = "Récompense : " + a.kamas.toLocaleString("fr-FR") + " kamas";
+      corps.append(k);
+    }
+  } catch (e) {
+    corps.textContent = "Almanax indisponible (vérifie ta connexion).";
+  }
+}
+
+demarrer();

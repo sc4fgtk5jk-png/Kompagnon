@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Gradient for the main shield -->
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1a4e"/>
+      <stop offset="50%" stop-color="#1a0f35"/>
+      <stop offset="100%" stop-color="#0d0820"/>
+    </linearGradient>
+    <!-- Gold gradient for border -->
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5d060"/>
+      <stop offset="30%" stop-color="#e8b830"/>
+      <stop offset="60%" stop-color="#f5d060"/>
+      <stop offset="100%" stop-color="#c89820"/>
+    </linearGradient>
+    <!-- Glow for the central orb -->
+    <radialGradient id="orbGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#7df0ff" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#40c8e8" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#2090c0" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#105080" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Inner glow -->
+    <radialGradient id="innerGlow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#3020a0" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#0d0820" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Drop shadow filter -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background circle (for icon contexts) -->
+  <circle cx="256" cy="256" r="248" fill="#0d0820"/>
+
+  <!-- Outer shield shape - hexagonal medallion -->
+  <path d="M256 28 L444 120 L444 312 L256 484 L68 312 L68 120 Z"
+        fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="6"
+        filter="url(#shadow)" stroke-linejoin="round"/>
+
+  <!-- Inner border -->
+  <path d="M256 52 L426 134 L426 302 L256 460 L86 302 L86 134 Z"
+        fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-opacity="0.5"
+        stroke-linejoin="round"/>
+
+  <!-- Inner glow overlay -->
+  <path d="M256 52 L426 134 L426 302 L256 460 L86 302 L86 134 Z"
+        fill="url(#innerGlow)"/>
+
+  <!-- Compass/star design - 4 pointed star -->
+  <g opacity="0.3" stroke="#f5d060" stroke-width="1.5" fill="none">
+    <!-- Horizontal line -->
+    <line x1="110" y1="218" x2="402" y2="218"/>
+    <!-- Vertical line -->
+    <line x1="256" y1="72" x2="256" y2="440"/>
+    <!-- Diagonal lines -->
+    <line x1="140" y1="110" x2="372" y2="326"/>
+    <line x1="372" y1="110" x2="140" y2="326"/>
+  </g>
+
+  <!-- Small rune circles at compass points -->
+  <g fill="none" stroke="#f5d060" stroke-width="1.5" opacity="0.6">
+    <circle cx="256" cy="90" r="8"/>
+    <circle cx="256" cy="420" r="8"/>
+    <circle cx="110" cy="218" r="8"/>
+    <circle cx="402" cy="218" r="8"/>
+  </g>
+  <!-- Rune dots -->
+  <g fill="#f5d060" opacity="0.7">
+    <circle cx="256" cy="90" r="3"/>
+    <circle cx="256" cy="420" r="3"/>
+    <circle cx="110" cy="218" r="3"/>
+    <circle cx="402" cy="218" r="3"/>
+  </g>
+
+  <!-- Central magical orb -->
+  <circle cx="256" cy="230" r="70" fill="url(#orbGlow)" filter="url(#glow)"/>
+  <circle cx="256" cy="230" r="50" fill="#40c8e8" opacity="0.3"/>
+  <circle cx="256" cy="230" r="30" fill="#7df0ff" opacity="0.5"/>
+  <!-- Orb highlight -->
+  <ellipse cx="244" cy="216" rx="16" ry="12" fill="#ffffff" opacity="0.4"/>
+
+  <!-- Stylized K letter -->
+  <g filter="url(#glow)">
+    <text x="256" y="260" text-anchor="middle" dominant-baseline="central"
+          font-family="Georgia, 'Times New Roman', serif" font-weight="bold"
+          font-size="90" fill="#ffffff" opacity="0.9"
+          style="text-shadow: 0 0 20px #7df0ff">K</text>
+  </g>
+
+  <!-- Decorative arc under the orb -->
+  <path d="M180 310 Q218 340 256 345 Q294 340 332 310"
+        fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Small decorative elements - magical sparks -->
+  <g fill="#f5d060" opacity="0.8">
+    <polygon points="168,155 172,148 176,155 172,152" />
+    <polygon points="338,155 342,148 346,155 342,152" />
+    <polygon points="168,290 172,283 176,290 172,287" />
+    <polygon points="338,290 342,283 346,290 342,287" />
+  </g>
+
+  <!-- Bottom banner area for text -->
+  <path d="M160 370 L352 370 L340 400 L172 400 Z" fill="url(#goldGrad)" opacity="0.9"/>
+  <text x="256" y="390" text-anchor="middle" dominant-baseline="central"
+        font-family="Georgia, 'Times New Roman', serif" font-weight="bold"
+        font-size="18" fill="#1a0f35" letter-spacing="3">KOMPAGNON</text>
+</svg>

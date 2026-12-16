@@ -1,0 +1,117 @@
+// Faux window.__TAURI__ : répond comme le cœur Rust de Kompagnon (mêmes formes de données).
+(({ dofus }) => {
+  const appels = [];
+  window.__appels = appels;
+  const ecouteurs = {};
+  const declencher = (nom, payload) => { for (const cb of ecouteurs[nom] || []) cb({ event: nom, payload }); };
+  window.__declencher = declencher;
+  let config = {
+    persos: [
+      { nom: "Cra", raccourci: "Alt+Digit1", initiative: 0, actif: true },
+      { nom: "Eni", raccourci: "", initiative: 0, actif: true },
+      { nom: "Enu", raccourci: "", initiative: 0, actif: false },
+    ],
+    raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
+    opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
+    pl_visible: false, chasse_visible: false, maj_url: "https://script.google.com/macros/s/x/exec",
+  };
+  const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
+  const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
+  const quetes = {
+    101: { id: 101, nom: "L'éveil du Tofu", niveau: 12 },
+    102: { id: 102, nom: "Le Tofu perdu", niveau: 8 },
+    103: { id: 103, nom: "Premiers pas", niveau: 1 },
+    104: { id: 104, nom: "Tofu ou pas Tofu", niveau: 15 },
+  };
+  const quete101 = {
+    id: 101, nom: "L'éveil du Tofu", niveau: 12,
+    etapes: [
+      { id: 1, nom: "Un drôle d'oiseau", description: "Un Tofu a besoin d'aide.", objectifs: [
+        { id: 11, texte: "Aller voir Bob le PNJ", x: 3, y: -5, origine: "jeu", positions: [], donjon: null, indice: null, quete_liee: null },
+        { id: 12, texte: "Vaincre x3 Tofu", x: null, y: null, origine: null, positions: [], donjon: null, indice: "Se trouve : Champs d'Astrub, Forêt d'Astrub", quete_liee: null },
+        { id: 13, texte: "Récupérer 2 paquetages", x: -1, y: 4, origine: "guide", positions: [[-1, 4], [0, 6]], donjon: null, indice: null, quete_liee: null },
+      ] },
+      { id: 2, nom: "Retour au calme", description: "", objectifs: [
+        { id: 21, texte: "Finir la quête Premiers pas", x: null, y: null, origine: null, positions: [], donjon: null, indice: null, quete_liee: 103 },
+        { id: 22, texte: "Rapporter 1 âme de Tofu Royal à Bob.", x: null, y: null, origine: null, positions: [], donjon: "Donjon des Tofus", indice: null, quete_liee: null },
+      ] },
+    ],
+    prerequis: { niveau: 10, quetes: [103], au_choix: [[102, 104]] },
+    objets: [[289, 3]],
+  };
+  function repondre(cmd, a) {
+    switch (cmd) {
+      case "lire_config": return JSON.parse(JSON.stringify(config));
+      case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
+      case "lister_fenetres": return [
+        { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },
+        { hwnd: 1002, titre: "Eni - Eniripsa - 3.4.1 - Release", jeu: "Dofus" },
+        { hwnd: 1003, titre: "Enu - Enutrof - 3.4.1 - Release", jeu: "Dofus" },
+      ];
+      case "perso_devant": return "Cra";
+      case "aller_a": declencher("perso-actif", a.nom); return null;
+      case "classer_selon_combat": return "Team classée selon le combat : Cra → Eni";
+      case "afficher_guide": config.guide_visible = a.visible; declencher("config-maj", config); return null;
+      case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
+      case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
+      case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
+      case "opacite_guide": config.opacite_guide = a.valeur; return null;
+      case "verifier_maj": return { version: "0.34", url: "https://drive.google.com/fichier", notes: "Test du bandeau" };
+      case "almanax": return { date: a.date, offrande: "Plume de Tofu", quantite: 7, bonus: "Plus de butin en combat", bonus_detail: "Butin", kamas: 12345, image: "" };
+      case "lire_progression": return stockage.progression;
+      case "ecrire_progression": stockage.progression = a.progression; return null;
+      case "lire_donnees": return stockage[a.nom] || {};
+      case "ecrire_donnees": stockage[a.nom] = a.valeur; return null;
+      case "lire_pl": return stockage.pl;
+      case "ecrire_pl": stockage.pl = a.carnet; return null;
+      case "lire_chasse": return stockage.chasse;
+      case "ecrire_chasse": stockage.chasse = a.carnet; return null;
+      case "chercher_quetes": return Object.values(quetes).filter((q) => q.nom.toLowerCase().includes(a.texte.toLowerCase().trim()));
+      case "charger_quete": return a.id === 101 ? quete101 : { ...quete101, ...quetes[a.id], etapes: [quete101.etapes[0]], prerequis: { niveau: null, quetes: [], au_choix: [] }, objets: [] };
+      case "resumes_quetes": return a.ids.map((id) => quetes[id] || { id, nom: "Quête " + id, niveau: 1 });
+      case "quetes_debloquees": return [quetes[104]];
+      case "parcours_quete": return [
+        { id: 103, nom: "Premiers pas", niveau: 1, au_choix_parmi: 0 },
+        { id: 102, nom: "Le Tofu perdu", niveau: 8, au_choix_parmi: 2 },
+        { id: 101, nom: "L'éveil du Tofu", niveau: 12, au_choix_parmi: 0 },
+      ];
+      case "categories_quetes": return [{ id: 1, nom: "Astrub", quetes: [101, 102] }, { id: 2, nom: "Incarnam", quetes: [103] }];
+      case "noms_objets": return a.ids.map((id) => [id, "Plume de Tofu"]);
+      case "verifier_positions":
+        declencher("verification-progres", [1, 2]); declencher("verification-progres", [2, 2]);
+        return { quetes: 4, objectifs: 9, avec_position: 6, monstres_avec_zone: 2, incompletes: [{ id: 101, nom: "L'éveil du Tofu", niveau: 12, objectifs: 5, sans_position: [21] }] };
+      case "liste_dofus": return dofus;
+      case "detail_dofus": return { succes_nom: "Succès du Dofus", succes_niveau: 100, succes_points: 20, donjon: { nom: "Antre du Kralamoure", niveau: 190, x: -50, y: 10 }, quetes: [quetes[101]] };
+      case "archimonstres": return [{ id: 1, nom: "Bouftou le Hargneux", niveau: 8, zones: "Plaine des Bouftous" }, { id: 2, nom: "Tofu le Rapide", niveau: 12, zones: "Champs d'Astrub, Forêt d'Astrub" }];
+      case "compte_indices": return [179, 3];
+      case "charger_indices_jeu": return 179;
+      case "resoudre_indice":
+        if (/zzz/.test(a.nom)) return { nom: null, trouve: null, autres: [], connues: 0 };
+        return { nom: "Théière à rayures", trouve: { x: a.x + 2, y: a.y, distance: 2 }, autres: [{ x: a.x + 5, y: a.y, distance: 5 }], connues: 2 };
+      case "noms_indices": return ["Théière à rayures", "Poupée koalak"];
+      case "noter_indice": return null;
+      case "oublier_indice": return null;
+      case "exporter_indices": return base;
+      case "importer_indices": return 2;
+      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre":
+      case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
+      default: return { __inconnue: cmd };
+    }
+  }
+  window.__TAURI__ = {
+    core: {
+      invoke: async (cmd, args = {}) => {
+        appels.push([cmd, JSON.parse(JSON.stringify(args))]);
+        await new Promise((r) => setTimeout(r, 3));
+        const r = repondre(cmd, args);
+        if (r && r.__inconnue) { console.error("COMMANDE INCONNUE " + cmd); throw "commande inconnue " + cmd; }
+        return r;
+      },
+    },
+    event: {
+      listen: async (nom, cb) => { (ecouteurs[nom] ||= []).push(cb); return () => {}; },
+      emit: async (nom, payload) => declencher(nom, payload),
+    },
+    window: { getCurrentWindow: () => ({ startResizeDragging: async () => {}, startDragging: async () => {} }) },
+  };
+})

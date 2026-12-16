@@ -1,0 +1,181 @@
+//! Vérification des mises à jour.
+//!
+//! L'adresse de mise à jour (un script Google Apps Script) renvoie un petit JSON :
+//! { "version": "0.34", "url": "https://drive.google.com/…", "notes": "…" }.
+//! Si la version annoncée est plus récente que celle de l'appli, un bandeau propose le
+//! téléchargement. Rien n'est installé tout seul : c'est l'utilisateur qui clique.
+
+use crate::config;
+use crate::Etat;
+use serde::Serialize;
+use serde_json::Value;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Emitter, Manager, State};
+
+/// On revérifie au bout de 6 heures si l'appli reste ouverte.
+pub const INTERVALLE: Duration = Duration::from_secs(6 * 3600);
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct MiseAJour {
+    pub version: String,
+    pub url: Option<String>,
+    pub notes: Option<String>,
+}
+
+#[derive(Default)]
+pub struct EtatMaj {
+    dernier: Mutex<Option<(Instant, Option<MiseAJour>)>>,
+    verrou: tokio::sync::Mutex<()>,
+}
+
+/// Morceaux numériques d'une version : « v0.33.1 » → [0, 33, 1].
+fn morceaux(v: &str) -> Vec<u64> {
+    v.trim()
+        .trim_start_matches(['v', 'V'])
+        .split(|c: char| !c.is_ascii_digit())
+        .filter(|s| !s.is_empty())
+        .map(|s| s.parse().unwrap_or(0))
+        .collect()
+}
+
+/// Vrai si `distante` est plus récente que `locale` (0.4 < 0.33, 0.33 = 0.33.0).
+pub fn plus_recente(distante: &str, locale: &str) -> bool {
+    let (mut a, mut b) = (morceaux(distante), morceaux(locale));
+    if a.is_empty() {
+        return false;
+    }
+    let n = a.len().max(b.len());
+    a.resize(n, 0);
+    b.resize(n, 0);
+    a > b
+}
+
+fn texte(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Value::Number(n) => Some(n.to_string()),
+        Value::Array(a) => {
+            let lignes: Vec<String> = a.iter().filter_map(texte).collect();
+            if lignes.is_empty() {
+                None
+            } else {
+                Some(lignes.join(" · "))
+            }
+        }
+        _ => None,
+    }
+}
+
+fn champ(v: &Value, noms: &[&str]) -> Option<String> {
+    noms.iter().find_map(|n| v.get(*n).and_then(texte))
+}
+
+/// Lit la réponse du script. None = rien de plus récent.
+pub fn lire_reponse(v: &Value, version_locale: &str) -> Result<Option<MiseAJour>, String> {
+    let version = champ(v, &["version", "derniere", "latest"]).ok_or("pas de numéro de version")?;
+    if !plus_recente(&version, version_locale) {
+        return Ok(None);
+    }
+    // Seuls les liens https sont gardés (le bouton « Télécharger » n'ouvre que ceux-là).
+    let url = champ(v, &["url", "lien", "telechargement", "download"]).filter(|u| u.starts_with("https://"));
+    let notes = champ(v, &["notes", "nouveautes", "changelog"]);
+    Ok(Some(MiseAJour { version, url, notes }))
+}
+
+/// Interroge l'adresse de mise à jour.
+async fn interroger(etat: &Etat) -> Result<Option<MiseAJour>, String> {
+    let adresse = etat.config.lock().unwrap().maj_url.trim().to_string();
+    if !adresse.starts_with("https://") {
+        return Ok(None);
+    }
+    let reponse = etat
+        .http
+        .get(&adresse)
+        .timeout(Duration::from_secs(20))
+        .send()
+        .await
+        .map_err(|e| format!("Vérification impossible : {e}"))?;
+    if !reponse.status().is_success() {
+        return Err(format!("Vérification impossible : le serveur a répondu {}", reponse.status().as_u16()));
+    }
+    let corps = reponse.text().await.map_err(|e| format!("Vérification impossible : {e}"))?;
+    let v: Value = serde_json::from_str(corps.trim()).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))?;
+    lire_reponse(&v, crate::VERSION).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))
+}
+
+/// Une seule vérification à la fois ; le résultat est gardé quelques heures.
+pub async fn verifier(etat: &Etat) -> Result<Option<MiseAJour>, String> {
+    let _un_a_la_fois = etat.maj.verrou.lock().await;
+    if let Some((quand, resultat)) = &*etat.maj.dernier.lock().unwrap() {
+        if quand.elapsed() < INTERVALLE {
+            return Ok(resultat.clone());
+        }
+    }
+    let resultat = interroger(etat).await;
+    match &resultat {
+        Ok(r) => {
+            *etat.maj.dernier.lock().unwrap() = Some((Instant::now(), r.clone()));
+            match r {
+                Some(m) => config::journal(&format!("Nouvelle version disponible : {}", m.version)),
+                None => config::journal("Mise à jour : Kompagnon est à jour."),
+            }
+        }
+        Err(e) => config::journal(e),
+    }
+    resultat
+}
+
+/// Vérifie au démarrage puis toutes les 6 heures ; prévient la fenêtre principale.
+pub fn surveiller(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            let etat = app.state::<Etat>();
+            if let Ok(Some(m)) = verifier(&etat).await {
+                let _ = app.emit("maj-disponible", m);
+            }
+            tokio::time::sleep(INTERVALLE).await;
+        }
+    });
+}
+
+/// Appelé par la fenêtre principale. Répond vite (la fenêtre n'attend que 5 secondes) :
+/// si la vérification traîne, elle continue en fond et l'événement « maj-disponible » suivra.
+#[tauri::command]
+pub async fn verifier_maj(etat: State<'_, Etat>) -> Result<Option<MiseAJour>, String> {
+    match tokio::time::timeout(Duration::from_millis(4500), verifier(&etat)).await {
+        Ok(r) => r,
+        Err(_) => Ok(None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn comparaison_des_versions() {
+        assert!(plus_recente("0.34", "0.33.0"));
+        assert!(plus_recente("0.33.1", "0.33.0"));
+        assert!(plus_recente("1.0", "0.33.0"));
+        assert!(!plus_recente("0.33", "0.33.0"));
+        assert!(!plus_recente("0.4", "0.33.0"), "0.4 est plus vieille que 0.33");
+        assert!(!plus_recente("0.32", "0.33.0"));
+        assert!(plus_recente("v0.40", "0.33.0"));
+        assert!(!plus_recente("", "0.33.0"));
+    }
+
+    #[test]
+    fn lecture_de_la_reponse() {
+        let r = lire_reponse(&json!({"version": "0.34", "url": "https://drive.google.com/x", "notes": ["A", "B"]}), "0.33.0");
+        assert_eq!(
+            r,
+            Ok(Some(MiseAJour { version: "0.34".into(), url: Some("https://drive.google.com/x".into()), notes: Some("A · B".into()) }))
+        );
+        // Lien non sécurisé ignoré, version identique ignorée.
+        assert_eq!(lire_reponse(&json!({"version": "0.35", "url": "http://x"}), "0.33.0").unwrap().unwrap().url, None);
+        assert_eq!(lire_reponse(&json!({"version": "0.33", "url": ""}), "0.33.0"), Ok(None));
+        assert!(lire_reponse(&json!({"erreur": "x"}), "0.33.0").is_err());
+    }
+}

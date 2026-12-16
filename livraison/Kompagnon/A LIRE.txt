@@ -1,0 +1,92 @@
+KOMPAGNON v0.33
+Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.33 :
+- Mises à jour : la vérification marche même si ton fichier de réglages date d'avant la 0.32.
+  Elle se refait toute seule toutes les 6 heures si Kompagnon reste ouvert.
+- Chasse au trésor plus fiable : Kompagnon utilise la vraie base de chasse de DofusDB et te
+  donne la carte exacte dans la direction indiquée.
+- La barre, le guide, le carnet PL et la chasse reviennent à la place où tu les avais laissés.
+- La barre et le guide suivent tout de suite quand tu cliques toi-même sur une fenêtre Dofus.
+- Icône près de l'horloge : afficher / cacher la barre, et ouvrir le dossier de Kompagnon.
+
+NOUVEAU dans la 0.32 :
+- Mises à jour automatiques : Kompagnon vérifie au démarrage s'il existe une nouvelle version,
+  avec un bouton "Télécharger" si c'est le cas.
+
+NOUVEAU dans la 0.31 :
+- L'appli s'appelle désormais Kompagnon ! Nouveau logo original style fantasy.
+
+1. Ferme l'ancien Kompagnon s'il tourne (clic droit sur son icône près de l'horloge >
+   "Quitter Kompagnon").
+2. Dézippe ce dossier où tu veux (par exemple sur le Bureau), ou remplace les fichiers de
+   l'ancienne version. Garde les deux fichiers ensemble : "Kompagnon.exe" et "WebView2Loader.dll".
+   Tes réglages, ta team, tes quêtes, ton carnet PL et tes indices sont gardés.
+3. Une seule fois, pour éviter l'alerte bleue de Windows ("Windows a protégé votre ordinateur") :
+   clic droit sur "Debloquer-Kompagnon.ps1" > "Exécuter avec PowerShell".
+   (Windows 11 : clic droit > "Afficher d'autres options" > "Exécuter avec PowerShell".)
+   Une fenêtre PowerShell s'ouvre, affiche "Débloqué" pour les deux fichiers, puis propose de
+   lancer Kompagnon. Le script retire juste la marque "fichier venu d'Internet" (comme la case
+   "Débloquer" des Propriétés), il ne touche à rien d'autre.
+4. Double-clique sur "Kompagnon.exe".
+   Si Windows le bloque quand même : clic droit sur Kompagnon.exe > Propriétés > coche
+   "Débloquer" > OK, puis relance-le.
+   Si tu le relances alors qu'il tourne déjà, il réaffiche simplement sa fenêtre.
+
+Utilisation :
+- Connecte tes persos dans Dofus : ils apparaissent tout seuls dans "Ma team", et disparaissent
+  quand tu les déconnectes (leurs réglages sont gardés).
+- Pas besoin de remplir l'initiative : pendant ton 1er combat, l'appli apprend l'ordre de jeu
+  réel (dès le 2e tour) et range la team toute seule.
+- Choisis tes touches (perso suivant, précédent, ou une par perso), puis "Enregistrer et activer".
+- Bouton "Actif" / "De côté" sur chaque perso : un perso mis de côté reste ouvert mais
+  Kompagnon l'ignore.
+- Barre flottante : elle s'adapte à la longueur des noms. Bouton "A" = initiales seulement,
+  bouton "⇅" = barre verticale.
+- La croix ou le bouton « réduire » rangent Kompagnon près de l'horloge (icône dans la barre
+  des tâches) : il continue de marcher. Clic sur l'icône = le rouvrir.
+  Clic droit sur l'icône : afficher / cacher la barre, le guide, le carnet PL, la chasse,
+  ouvrir le dossier de Kompagnon, ou "Quitter Kompagnon" pour le fermer.
+- Les fenêtres flottantes se déplacent en les attrapant par leur titre, et s'agrandissent par
+  le coin en bas à droite. Kompagnon retient leur place.
+
+Guide de quêtes :
+- Coche "Afficher le guide de quêtes" dans Kompagnon (ou bouton "G" de la barre, ou l'icône
+  près de l'horloge).
+- Cherche une quête par son nom : ses étapes et objectifs s'affichent, à cocher au fur et à mesure.
+- Clic sur une position [x,y] = la commande /travel est copiée : colle-la dans le chat du jeu
+  (Ctrl+V puis Entrée).
+- Chaque perso a sa propre quête et son étape : le guide suit le perso actif.
+- "Parcours complet" : toutes les quêtes à faire avant, dans l'ordre.
+- Onglet "Par zone" : toutes les quêtes d'une zone, triées par niveau.
+- Positions en pointillés fins = vérifiées et ajoutées par Kompagnon quand le jeu n'en donne pas.
+
+Guides des Dofus :
+- Dans le guide, onglet "Dofus" : la liste des Dofus, avec une étiquette (succès, quête, donjon,
+  archimonstres). Clic sur un Dofus : un résumé, le succès à valider, le donjon, les quêtes.
+- Dofus Ocre : bouton "Ouvrir l'Archidex". Tous les archimonstres avec leur niveau et leurs zones.
+
+Chasse au trésor :
+- Coche "Afficher l'assistant de chasse au trésor" (ou bouton "CT" de la barre).
+- Tape ta position de départ, clique la direction (flèche), puis tape l'indice : Kompagnon
+  cherche dans la base de chasse de DofusDB la première carte où il se trouve (10 cartes au
+  plus) et te donne la carte et le /travel. Si un indice manque, des boutons vers les sites de
+  chasse, puis un clic sur le nombre de cartes : il est retenu pour tes prochaines chasses.
+- Onglet "Mes indices" : ta base perso, que tu peux copier/partager.
+
+Carnet PL :
+- Coche "Afficher le carnet PL" (ou bouton "PL" de la barre).
+- Indique ton prix par combat, puis ajoute chaque client avec ses combats achetés.
+- "Combat terminé" retire un combat à chaque client dans le groupe. "↶" annule.
+- Onglet "Suivi" : quand c'est TOI qui te fais PL, note le nom du PLeur et les combats promis.
+  Compte les combats avec +/−, l'appli calcule le rythme et le temps restant estimé.
+
+En combat (à activer dans les options de Dofus : clignotement de la fenêtre au début du tour) :
+le perso dont c'est le tour passe devant tout seul.
+
+Si quelque chose ne marche pas :
+- En haut à droite : "● Prêt" en vert = tout va bien ; "● Problème" en rouge = lis le message.
+- Journal : %APPDATA%\fr.organiseurdofus.app\journal.txt
+
+Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche :
+il change seulement la fenêtre au premier plan, comme Alt+Tab.

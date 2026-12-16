@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Guide de quêtes</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #14161b; --carte: #1d2027; --carte-2: #252932; --bord: #323743;
+      --texte: #e9e6df; --texte-2: #9aa0ab; --accent: #e0a24a; --accent-fond: rgba(224, 162, 74, 0.14);
+      --ok: #6cc18c; --erreur: #e5735f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body { font: 12.5px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--texte); }
+
+    #cadre {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; overflow: hidden;
+      transition: opacity 0.15s;
+    }
+
+    /* En-tête : on le saisit pour déplacer la fenêtre. */
+    header {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      background: var(--carte); border-bottom: 1px solid var(--bord); cursor: grab; user-select: none;
+    }
+    header .titre { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    header .titre span { color: var(--accent); }
+    header input[type="range"] { width: 70px; accent-color: var(--accent); cursor: pointer; }
+    .petit-bouton {
+      background: none; border: 1px solid transparent; color: var(--texte-2); border-radius: 5px;
+      width: 22px; height: 22px; padding: 0; cursor: pointer; font: inherit;
+    }
+    .petit-bouton:hover { color: var(--accent); border-color: var(--bord); }
+
+    main { flex: 1; overflow-y: auto; padding: 10px; }
+    main::-webkit-scrollbar { width: 8px; }
+    main::-webkit-scrollbar-thumb { background: var(--bord); border-radius: 4px; }
+
+    .aide { color: var(--texte-2); font-size: 12px; margin: 0 0 8px; }
+    input[type="search"] {
+      width: 100%; background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord);
+      border-radius: 6px; padding: 7px 9px; font: inherit;
+    }
+    input[type="search"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .resultat {
+      display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
+      background: none; color: var(--texte); border: none; border-bottom: 1px solid var(--carte-2);
+      padding: 7px 4px; font: inherit; cursor: pointer;
+    }
+    .resultat:hover { background: var(--carte-2); }
+    .niveau { color: var(--texte-2); font-size: 11.5px; flex: none; }
+
+    .quete-nom { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+    .etape-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 10px 0 6px; }
+    .etape-nom { font-weight: 600; color: var(--accent); }
+    .compteur { color: var(--texte-2); font-size: 11.5px; flex: none; }
+
+    .objectif {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; margin-bottom: 5px;
+      background: var(--carte); border: 1px solid var(--bord); border-radius: 7px;
+    }
+    .objectif.fait { opacity: 0.45; }
+    .objectif.fait .texte { text-decoration: line-through; }
+    .objectif input { margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex: none; }
+    .objectif .texte { flex: 1; }
+    .pos {
+      flex: none; background: var(--accent-fond); color: var(--accent); border: 1px solid var(--accent);
+      border-radius: 5px; padding: 1px 6px; font: inherit; font-size: 11.5px; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .pos:hover { background: var(--accent); color: #1a1408; }
+
+    details { margin-top: 8px; color: var(--texte-2); font-size: 12px; }
+    summary { cursor: pointer; }
+    .bandeau { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: rgba(108, 193, 140, 0.12); color: var(--ok); font-weight: 600; }
+
+    footer {
+      display: flex; gap: 6px; padding: 7px 8px; border-top: 1px solid var(--bord); background: var(--carte);
+    }
+    footer button {
+      flex: 1; background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord);
+      border-radius: 6px; padding: 6px 4px; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    footer button:hover:not(:disabled) { border-color: var(--accent); }
+    footer button:disabled { opacity: 0.35; cursor: default; }
+    footer button.principal { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; }
+
+    #message { position: absolute; left: 10px; right: 10px; bottom: 50px; padding: 6px 9px; border-radius: 6px; font-size: 12px; display: none; }
+    #message.ok { display: block; background: #1f3a2a; color: var(--ok); }
+    #message.erreur { display: block; background: #3a1f1f; color: var(--erreur); }
+    .chargement { color: var(--texte-2); font-style: italic; padding: 6px 2px; }
+
+    .section { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--carte-2); }
+    .section h3 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--texte-2); }
+    .lien {
+      display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: none;
+      color: var(--texte); padding: 3px 2px; font: inherit; cursor: pointer; border-radius: 4px;
+    }
+    .lien:hover { background: var(--carte-2); color: var(--accent); }
+    .lien .niveau { margin-left: auto; }
+    .ok-mark { color: var(--ok); width: 14px; flex: none; text-align: center; }
+    .ko-mark { color: var(--texte-2); width: 14px; flex: none; text-align: center; }
+    .note { color: var(--texte-2); font-size: 11.5px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .actions button, .bouton-texte {
+      background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px;
+      padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    .actions button:hover, .bouton-texte:hover { border-color: var(--accent); }
+    .actions button.termine { color: var(--ok); border-color: rgba(108, 193, 140, 0.5); }
+    .ligne-parcours { display: flex; align-items: center; gap: 7px; padding: 4px 2px; border-bottom: 1px solid var(--carte-2); }
+    .ligne-parcours.fait { opacity: 0.45; }
+    .ligne-parcours input { accent-color: var(--accent); flex: none; cursor: pointer; }
+    .ligne-parcours .lien { padding: 0; }
+    .barre-progres { height: 5px; background: var(--carte-2); border-radius: 3px; overflow: hidden; margin: 6px 0 10px; }
+    .barre-progres div { height: 100%; background: var(--accent); }
+
+    .pos.guide { border-style: dotted; }
+    .pos.perso { background: none; border-style: dashed; }
+    .pos.perso:hover { background: var(--accent-fond); color: var(--accent); }
+    .pos.vide { background: none; color: var(--texte-2); border: 1px dashed var(--bord); }
+    .pos.vide:hover { color: var(--accent); border-color: var(--accent); background: none; }
+    .saisie-pos { display: flex; gap: 4px; margin: -1px 0 6px 26px; }
+    .saisie-pos input { width: 52px; background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 5px; padding: 3px 5px; font: inherit; font-size: 12px; }
+    .saisie-pos input.note { flex: 1; width: auto; }
+    .saisie-pos button { font-size: 11.5px; padding: 2px 7px; }
+    .note-pos { color: var(--texte-2); font-size: 11.5px; font-style: italic; }
+    .indice { color: var(--texte-2); font-size: 11.5px; margin: -2px 0 6px 26px; }
+    .lien-texte { background: none; border: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
+    .verif-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+    .verif-chiffres div { background: var(--carte); border: 1px solid var(--bord); border-radius: 7px; padding: 6px 8px; }
+    .verif-chiffres b { display: block; font-size: 15px; }
+    .verif-chiffres span { color: var(--texte-2); font-size: 11px; }
+    .indice.donjon { color: var(--accent); }
+    .autres-pos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+    .solutions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; padding-top: 7px; border-top: 1px dashed var(--bord); }
+    .dofus-ligne { display: flex; align-items: center; gap: 7px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--carte-2); color: var(--texte); padding: 6px 2px; font: inherit; cursor: pointer; text-align: left; }
+    .dofus-ligne:hover { background: var(--carte-2); color: var(--accent); }
+    .dofus-ligne .niv { color: var(--texte-2); font-size: 11px; min-width: 34px; }
+    .dofus-ligne .nom { flex: 1; }
+    .etiquette { font-size: 10px; text-transform: uppercase; letter-spacing: .3px; border: 1px solid var(--bord); border-radius: 4px; padding: 1px 5px; color: var(--texte-2); white-space: nowrap; }
+    .etiquette.archi { color: var(--accent); border-color: var(--accent); }
+    .dofus-resume { background: var(--carte); border: 1px solid var(--bord); border-radius: 7px; padding: 7px 9px; margin: 6px 0; line-height: 1.45; }
+    .archi-ligne { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--carte-2); padding: 4px 2px; }
+    .archi-ligne .nom { flex: 1; }
+    .archi-ligne .zone { color: var(--texte-2); font-size: 11px; flex: 1.2; }
+    .archi-ligne.fait .nom, .archi-ligne.fait .zone { opacity: .45; text-decoration: line-through; }
+    .modes { display: flex; gap: 4px; margin-bottom: 8px; }
+    .modes button { flex: 1; background: var(--carte-2); color: var(--texte-2); border: 1px solid var(--bord); border-radius: 6px; padding: 5px; font: inherit; font-size: 12px; cursor: pointer; }
+    .modes button.actif { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
+    .zone-ligne { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--carte-2); color: var(--texte); padding: 6px 2px; font: inherit; cursor: pointer; text-align: left; }
+    .zone-ligne:hover { background: var(--carte-2); color: var(--accent); }
+    .zone-ligne .compte { margin-left: auto; color: var(--texte-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .filtre { display: flex; align-items: center; gap: 6px; color: var(--texte-2); font-size: 12px; margin: 4px 0 6px; }
+    .filtre input { accent-color: var(--accent); }
+
+    .poignee-taille { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+    .alma-guide { display: flex; align-items: center; gap: 8px; background: var(--accent-fond); color: var(--accent); border-bottom: 1px solid var(--bord); padding: 5px 10px; font-size: 12px; font-weight: 600; }
+    .alma-guide img { width: 28px; height: 28px; border-radius: 4px; flex-shrink: 0; image-rendering: pixelated; }
+    .recents { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .puce-recente { background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 12px; padding: 3px 10px; font: inherit; font-size: 11.5px; cursor: pointer; }
+    .puce-recente:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+<div id="cadre">
+  <header data-tauri-drag-region>
+    <span class="titre" data-tauri-drag-region>Guide — <span id="perso">aucun perso</span></span>
+    <input type="range" id="opacite" min="20" max="100" step="5" title="Opacité du guide">
+    <button class="petit-bouton" id="fermer" title="Cacher le guide (il revient depuis Kompagnon ou l'icône près de l'horloge)">✕</button>
+  </header>
+  <div id="alma-guide" class="alma-guide" style="display:none"></div>
+  <main id="contenu"></main>
+  <footer id="pied"></footer>
+  <div id="message"></div>
+  <div class="poignee-taille" id="taille" title="Agrandir / réduire"></div>
+</div>
+
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const $ = (id) => document.getElementById(id);
+
+  let perso = null;            // perso suivi (le perso actif dans le jeu)
+  let progression = {};        // { perso: { quete: {id, nom}, etape, faits: [ids] } }
+  const quetes = {};           // cache des quêtes déjà chargées
+  let rechercheEnCours = 0;
+  let positionsPerso = {};     // positions ajoutées par le joueur : { idObjectif: {x, y, note} }
+  let modeRecherche = "nom";   // « nom », « zones » ou « dofus »
+
+  function message(texte, type = "ok") {
+    const m = $("message");
+    m.textContent = texte;
+    m.className = type;
+    clearTimeout(message.minuteur);
+    message.minuteur = setTimeout(() => (m.className = ""), type === "erreur" ? 6000 : 2500);
+  }
+
+  function cle() { return perso || "Sans perso"; }
+  function suivi() { return progression[cle()] || null; }
+
+  async function sauver() {
+    try { await invoke("ecrire_progression", { progression }); } catch (e) { message(e, "erreur"); }
+  }
+
+  function el(tag, classe, texte) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+
+  // Les textes du jeu contiennent parfois des balises : on ne garde que le texte.
+  function propre(t) {
+    const d = document.createElement("div");
+    d.innerHTML = t || "";
+    return (d.textContent || "").trim();
+  }
+
+  // ---------- Recherche ----------
+  function afficherRecherche(texteInitial = "") {
+    $("perso").textContent = perso || "aucun perso";
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    const modes = el("div", "modes");
+    const parNom = el("button", modeRecherche === "nom" ? "actif" : "", "Rechercher");
+    const parZone = el("button", modeRecherche === "zones" ? "actif" : "", "Par zone");
+    const parDofus = el("button", modeRecherche === "dofus" ? "actif" : "", "Dofus");
+    parNom.addEventListener("click", () => { modeRecherche = "nom"; afficherRecherche(); });
+    parZone.addEventListener("click", () => { modeRecherche = "zones"; afficherRecherche(); });
+    parDofus.addEventListener("click", () => { modeRecherche = "dofus"; afficherRecherche(); });
+    modes.append(parNom, parZone, parDofus);
+    zone.append(modes);
+    piedRetour();
+    if (modeRecherche === "zones") { afficherZones(zone); return; }
+    if (modeRecherche === "dofus") { afficherDofus(zone); return; }
+    zone.append(el("p", "aide", "Cherche une quête par son nom. Elle sera suivie pour ce perso. Pour un Dofus obtenu par quête, ouvre sa quête finale puis « Parcours complet »."));
+    const champ = el("input");
+    champ.type = "search";
+    champ.placeholder = "Nom de la quête…";
+    champ.value = texteInitial;
+    const resultats = el("div");
+    const raccourciDofus = el("button", "bouton-texte", "Guides des Dofus");
+    raccourciDofus.style.marginTop = "6px";
+    raccourciDofus.addEventListener("click", () => { modeRecherche = "dofus"; afficherRecherche(); });
+    const controle = el("button", "bouton-texte", "Contrôler les positions");
+    controle.style.margin = "6px 0 0 6px";
+    controle.title = "Passe en revue toutes les quêtes et liste celles où il manque des positions";
+    controle.addEventListener("click", afficherControle);
+    zone.append(champ, raccourciDofus, controle, resultats);
+
+    // Accès rapide aux dernières quêtes ouvertes.
+    const recents = recentes();
+    if (recents.length && !texteInitial) {
+      const bloc = el("div", "recents");
+      bloc.append(el("div", "aide", "Récentes :"));
+      for (const q of recents) {
+        const b = el("button", "puce-recente", q.nom);
+        b.addEventListener("click", () => choisirQuete(q));
+        bloc.append(b);
+      }
+      resultats.before(bloc);
+    }
+
+    let minuteur;
+    champ.addEventListener("input", () => {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => chercher(champ.value, resultats), 350);
+    });
+    champ.focus();
+    if (texteInitial) chercher(texteInitial, resultats);
+  }
+
+  function piedRetour() {
+    const pied = $("pied");
+    pied.innerHTML = "";
+    const s = suivi();
+    if (s && s.quete) {
+      const retour = el("button", "", "← Revenir à « " + s.quete.nom + " »");
+      retour.addEventListener("click", afficher);
+      pied.append(retour);
+    }
+  }
+
+  // ---------- Guides des Dofus ----------
+  let listeDofus = null;
+  let listeArchis = null;
+
+  function suiviDofus() {
+    const s = suiviComplet();
+    if (!s.archis) s.archis = [];
+    return s;
+  }
+
+  async function afficherDofus(zone) {
+    zone.append(el("p", "aide", "Chaque Dofus : comment il s'obtient, les quêtes à faire (cliquables) et, pour l'Ocre, la liste des archimonstres à capturer."));
+    const liste = el("div");
+    zone.append(liste, el("p", "aide chargement", "Chargement…"));
+    if (!listeDofus) {
+      try { listeDofus = await invoke("liste_dofus"); }
+      catch (e) { zone.querySelector(".chargement")?.remove(); message(e, "erreur"); return; }
+    }
+    zone.querySelector(".chargement")?.remove();
+    if (!liste.isConnected) return;
+    const etiquettes = { succes: "succès", quete: "quête", donjon: "donjon", archimonstres: "archimonstres", evenement: "événement" };
+    for (const f of listeDofus) {
+      const ligne = el("button", "dofus-ligne");
+      ligne.append(el("span", "niv", "niv " + f.niveau), el("span", "nom", f.nom));
+      ligne.append(el("span", "etiquette" + (f.obtention === "archimonstres" ? " archi" : ""), etiquettes[f.obtention] || f.obtention));
+      ligne.addEventListener("click", () => afficherUnDofus(f));
+      liste.append(ligne);
+    }
+  }
+
+  function teteVue(titre, retour) {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    const tete = el("div", "etape-tete");
+    const b = el("button", "bouton-texte", "← Retour");
+    b.addEventListener("click", retour);
+    tete.append(el("span", "quete-nom", titre), b);
+    zone.append(tete);
+    return zone;
+  }
+
+  async function afficherUnDofus(f) {
+    const zone = teteVue(f.nom, () => { modeRecherche = "dofus"; afficherRecherche(); });
+    zone.append(el("div", "dofus-resume", f.resume));
+    zone.append(el("p", "aide", "Niveau de l'objet : " + f.niveau + " · Zone : " + f.zone));
+    const corps = el("div");
+    zone.append(corps, el("p", "aide chargement", "Chargement des quêtes…"));
+    let d;
+    try { d = await invoke("detail_dofus", { item: f.item }); }
+    catch (e) { zone.querySelector(".chargement")?.remove(); message(e, "erreur"); return; }
+    zone.querySelector(".chargement")?.remove();
+    if (!corps.isConnected) return;
+
+    if (d.succes_nom) {
+      const sec = el("div", "section");
+      sec.append(el("h3", "", "Succès à valider"));
+      sec.append(el("p", "aide", "« " + d.succes_nom + " »" + (d.succes_niveau ? " — niveau " + d.succes_niveau : "") + (d.succes_points ? ", " + d.succes_points + " points" : "")));
+      corps.append(sec);
+    }
+    if (d.donjon) {
+      const sec = el("div", "section");
+      sec.append(el("h3", "", "Donjon à faire"));
+      const ligne = el("div", "objectif");
+      ligne.append(el("span", "texte", d.donjon.nom + (d.donjon.niveau ? " (niveau conseillé " + d.donjon.niveau + ")" : "")));
+      if (d.donjon.x !== null && d.donjon.y !== null) ligne.append(boutonPosition(d.donjon.x, d.donjon.y, ""));
+      sec.append(ligne);
+      corps.append(sec);
+    }
+    if (d.quetes.length) {
+      const sec = el("div", "section");
+      sec.append(el("h3", "", d.quetes.length > 1 ? "Les " + d.quetes.length + " quêtes, du plus bas niveau au plus haut" : "La quête"));
+      for (const q of d.quetes) sec.append(lienQuete(q));
+      corps.append(sec);
+      const bParcours = el("button", "", "Parcours complet de la dernière quête");
+      bParcours.title = "Toutes les quêtes à faire avant, dans l'ordre";
+      bParcours.addEventListener("click", () => {
+        const derniere = d.quetes[d.quetes.length - 1];
+        afficherParcours({ id: derniere.id, nom: derniere.nom });
+      });
+      const actions = el("div", "actions");
+      actions.append(bParcours);
+      sec.append(actions);
+    } else if (!d.donjon) {
+      corps.append(el("p", "aide", "Les données du jeu ne rattachent pas ce Dofus à une chaîne de quêtes précise : regarde le résumé ci-dessus."));
+    }
+    if (f.archimonstres) {
+      const sec = el("div", "section");
+      sec.append(el("h3", "", "Archimonstres"));
+      sec.append(el("p", "aide", "Il faut capturer l'âme de chaque archimonstre. Ils remplacent au hasard un monstre de leur zone : l'Archidex te donne la liste, le niveau (donc la pierre d'âme à prendre) et où chercher."));
+      const b = el("button", "", "Ouvrir l'Archidex");
+      b.title = "La liste des archimonstres, leur niveau et leurs zones ; coche ceux que tu as capturés";
+      b.addEventListener("click", () => afficherArchidex(f));
+      const actions = el("div", "actions");
+      actions.append(b);
+      sec.append(actions);
+      corps.append(sec);
+    }
+  }
+
+  async function afficherArchidex(f) {
+    const zone = teteVue("Archidex", () => afficherUnDofus(f));
+    zone.append(el("p", "aide", "Les archimonstres apparaissent à la place d'un monstre normal dans leurs zones. Coche ceux que " + (perso || "ce perso") + " a capturés."));
+    const champ = el("input");
+    champ.type = "search";
+    champ.placeholder = "Filtrer par nom ou par zone…";
+    const compte = el("p", "aide");
+    const liste = el("div");
+    zone.append(champ, compte, liste, el("p", "aide chargement", "Chargement de la liste (quelques secondes la première fois)…"));
+    if (!listeArchis) {
+      try { listeArchis = await invoke("archimonstres", {}); }
+      catch (e) { zone.querySelector(".chargement")?.remove(); message(e, "erreur"); return; }
+    }
+    zone.querySelector(".chargement")?.remove();
+    if (!liste.isConnected) return;
+
+    function dessiner() {
+      const filtre = champ.value.trim().toLowerCase();
+      const s = suiviDofus();
+      const pris = new Set(s.archis);
+      liste.innerHTML = "";
+      const vus = listeArchis.filter((a) => !filtre || a.nom.toLowerCase().includes(filtre) || (a.zones || "").toLowerCase().includes(filtre));
+      compte.textContent = pris.size + " capturé(s) sur " + listeArchis.length + (filtre ? " · " + vus.length + " affiché(s)" : "");
+      for (const a of vus.slice(0, 400)) {
+        const ligne = el("div", "archi-ligne" + (pris.has(a.id) ? " fait" : ""));
+        const case_ = el("input");
+        case_.type = "checkbox";
+        case_.checked = pris.has(a.id);
+        case_.addEventListener("change", async () => {
+          const s2 = suiviDofus();
+          s2.archis = case_.checked ? [...new Set([...s2.archis, a.id])] : s2.archis.filter((i) => i !== a.id);
+          await sauver();
+          dessiner();
+        });
+        ligne.append(case_, el("span", "niv", "niv " + a.niveau), el("span", "nom", a.nom), el("span", "zone", a.zones || "zone inconnue"));
+        liste.append(ligne);
+      }
+      if (vus.length > 400) liste.append(el("p", "aide", "Affine le filtre : " + (vus.length - 400) + " archimonstres ne sont pas affichés."));
+    }
+    champ.addEventListener("input", dessiner);
+    dessiner();
+  }
+
+  // ---------- Contrôle de toutes les quêtes ----------
+  let bilan = null;
+  async function afficherControle() {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    const tete = el("div", "etape-tete");
+    const retour = el("button", "bouton-texte", "← Retour");
+    retour.addEventListener("click", () => afficherRecherche());
+    tete.append(el("span", "quete-nom", "Contrôle des positions"), retour);
+    zone.append(tete);
+    if (!bilan) {
+      zone.append(el("p", "aide", "Toutes les quêtes du jeu sont passées en revue (environ 1 minute)."));
+      const barre = el("div", "barre-progres");
+      const plein = el("div");
+      plein.style.width = "0%";
+      barre.append(plein);
+      const etat = el("div", "chargement", "Démarrage…");
+      zone.append(barre, etat);
+      const arret = await window.__TAURI__.event.listen("verification-progres", (e) => {
+        const [fait, total] = e.payload;
+        plein.style.width = (100 * fait) / total + "%";
+        etat.textContent = "Page " + fait + " / " + total;
+      });
+      try {
+        bilan = await invoke("verifier_positions");
+      } catch (e) {
+        etat.textContent = "Le contrôle n'a pas pu aller au bout.";
+        message(e, "erreur");
+        arret();
+        return;
+      }
+      arret();
+      if (!zone.isConnected) return;
+    }
+    dessinerBilan(zone);
+  }
+
+  function dessinerBilan(zone) {
+    zone.querySelectorAll(".chargement, .barre-progres, .aide").forEach((e) => e.remove());
+    const b = bilan;
+    // Les positions que tu as ajoutées comptent aussi.
+    const incompletes = b.incompletes
+      .map((q) => ({ ...q, restants: q.sans_position.filter((id) => !positionsPerso[id]) }))
+      .filter((q) => q.restants.length > 0);
+    const sansPos = incompletes.reduce((a, q) => a + q.restants.length, 0);
+    const pct = b.objectifs ? Math.round((100 * (b.objectifs - sansPos)) / b.objectifs) : 0;
+    const chiffres = el("div", "verif-chiffres");
+    const case_ = (v, l) => { const d = el("div"); d.append(el("b", "", v), el("span", "", l)); return d; };
+    chiffres.append(
+      case_(b.quetes.toLocaleString("fr-FR"), "quêtes contrôlées"),
+      case_(pct + " %", "des objectifs ont une aide pour s'y rendre"),
+      case_(b.monstres_avec_zone.toLocaleString("fr-FR"), "monstres sans carte : zone indiquée"),
+      case_(sansPos.toLocaleString("fr-FR"), "objectifs encore sans position")
+    );
+    zone.append(chiffres);
+    zone.append(el("p", "aide", incompletes.length + " quêtes concernées, par niveau. Ouvre-en une pour ajouter les positions manquantes avec « + position »."));
+    const liste = el("div");
+    for (const q of incompletes) {
+      const l = lienQuete(q);
+      l.append(el("span", "note", q.restants.length + "/" + q.objectifs));
+      liste.append(l);
+    }
+    zone.append(liste);
+    const refaire = el("button", "bouton-texte", "Refaire le contrôle");
+    refaire.style.marginTop = "8px";
+    refaire.addEventListener("click", () => { bilan = null; afficherControle(); });
+    zone.append(refaire);
+
+    // Partage des positions ajoutées : à mettre en commun avec la team.
+    const combien = Object.keys(positionsPerso).length;
+    const partage = el("div", "solutions");
+    partage.append(el("span", "aide", "Tes positions ajoutées (" + combien + ") valent pour tous tes persos. Mets-les en commun :"));
+    const copier = el("button", "bouton-texte", "Copier mes positions");
+    copier.addEventListener("click", async () => {
+      if (!combien) { message("Tu n'as pas encore ajouté de position.", "erreur"); return; }
+      try { await invoke("copier", { texte: JSON.stringify(positionsPerso) }); message("Positions copiées : colle-les à ta team."); }
+      catch (e) { message(e, "erreur"); }
+    });
+    const ajouter = el("button", "bouton-texte", "Ajouter des positions reçues");
+    ajouter.addEventListener("click", () => {
+      if (zone.querySelector(".import-pos")) return;
+      const bloc = el("div", "import-pos");
+      const t = document.createElement("textarea");
+      t.placeholder = "Colle ici les positions reçues (Ctrl+V)";
+      t.style.cssText = "width:100%;height:70px;background:var(--carte-2);color:var(--texte);border:1px solid var(--bord);border-radius:6px;padding:6px;font:inherit;margin-top:6px;";
+      const ok = el("button", "bouton-texte", "Ajouter");
+      ok.addEventListener("click", async () => {
+        let recu;
+        try { recu = JSON.parse(t.value); } catch (_) { message("Ce ne sont pas des positions valides.", "erreur"); return; }
+        let n = 0;
+        for (const [id, pos] of Object.entries(recu)) {
+          if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) && !positionsPerso[id]) { positionsPerso[id] = pos; n++; }
+        }
+        try { await invoke("ecrire_donnees", { nom: "positions", valeur: positionsPerso }); }
+        catch (e) { message(e, "erreur"); return; }
+        message(n + " position(s) ajoutée(s).");
+        bloc.remove();
+        bilan = null; afficherControle();
+      });
+      bloc.append(t, ok);
+      ajouter.after(bloc);
+      t.focus();
+    });
+    partage.append(copier, ajouter);
+    zone.append(partage);
+  }
+
+  // ---------- Quêtes par zone / thème ----------
+  let categories = null;
+  async function afficherZones(zone) {
+    const liste = el("div");
+    zone.append(liste);
+    if (!categories) {
+      liste.append(el("div", "chargement", "Chargement des zones…"));
+      try { categories = await invoke("categories_quetes"); } catch (e) { liste.innerHTML = ""; message(e, "erreur"); return; }
+      if (modeRecherche !== "zones" || !liste.isConnected) return;
+      liste.innerHTML = "";
+    }
+    for (const c of categories) {
+      const b = el("button", "zone-ligne");
+      const faites = c.quetes.filter((id) => estTerminee(id)).length;
+      b.append(el("span", "", c.nom), el("span", "compte", (faites ? faites + " / " : "") + c.quetes.length + " quêtes"));
+      b.addEventListener("click", () => afficherZone(c));
+      liste.append(b);
+    }
+  }
+
+  let masquerFaites = false;
+  async function afficherZone(c) {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    const tete = el("div", "etape-tete");
+    const retour = el("button", "bouton-texte", "← Zones");
+    retour.addEventListener("click", () => afficherRecherche());
+    tete.append(el("span", "quete-nom", c.nom), retour);
+    zone.append(tete);
+    const chargement = el("div", "chargement", "Chargement des " + c.quetes.length + " quêtes…");
+    zone.append(chargement);
+    let quetes;
+    try { quetes = await invoke("resumes_quetes", { ids: c.quetes }); } catch (e) { chargement.remove(); message(e, "erreur"); return; }
+    if (!zone.isConnected) return;
+    chargement.remove();
+    quetes.sort((a, b) => (a.niveau || 0) - (b.niveau || 0) || a.nom.localeCompare(b.nom));
+    const faites = quetes.filter((q) => estTerminee(q.id)).length;
+    zone.append(el("p", "aide", faites + " / " + quetes.length + " faites par ce perso · triées par niveau"));
+    const filtre = el("label", "filtre");
+    const coche = el("input"); coche.type = "checkbox"; coche.checked = masquerFaites;
+    coche.addEventListener("change", () => { masquerFaites = coche.checked; dessiner(); });
+    filtre.append(coche, el("span", "", "Masquer les quêtes déjà faites"));
+    zone.append(filtre);
+    const liste = el("div");
+    zone.append(liste);
+    function dessiner() {
+      liste.innerHTML = "";
+      for (const q of quetes) if (!(masquerFaites && estTerminee(q.id))) liste.append(lienQuete(q));
+    }
+    dessiner();
+  }
+
+  async function chercher(texte, zone) {
+    const numero = ++rechercheEnCours;
+    if (texte.trim().length < 2) { zone.innerHTML = ""; return; }
+    zone.innerHTML = '<div class="chargement">Recherche…</div>';
+    try {
+      const liste = await invoke("chercher_quetes", { texte });
+      if (numero !== rechercheEnCours) return; // une recherche plus récente a été lancée
+      zone.innerHTML = "";
+      if (liste.length === 0) {
+        zone.append(el("div", "chargement", "Aucune quête trouvée."));
+        return;
+      }
+      for (const q of liste) {
+        const b = el("button", "resultat");
+        b.append(el("span", "", q.nom), el("span", "niveau", "niv. " + q.niveau));
+        b.addEventListener("click", () => choisirQuete(q));
+        zone.append(b);
+      }
+    } catch (e) {
+      if (numero === rechercheEnCours) zone.innerHTML = "";
+      message(e, "erreur");
+    }
+  }
+
+  // Suivi d'un perso : quête en cours, étape, objectifs cochés, quêtes terminées, historique.
+  function suiviComplet() {
+    const s = progression[cle()] || (progression[cle()] = {});
+    s.faits = s.faits || [];
+    s.terminees = s.terminees || [];
+    s.historique = s.historique || [];
+    return s;
+  }
+  function estTerminee(id) { return (suiviComplet().terminees || []).includes(id); }
+  async function marquerTerminee(id, oui) {
+    const s = suiviComplet();
+    s.terminees = s.terminees.filter((x) => x !== id);
+    if (oui) s.terminees.push(id);
+    await sauver();
+  }
+
+  // Ouvre une quête ; « garderRetour » permet de revenir à la précédente.
+  async function choisirQuete(q, garderRetour = false) {
+    const s = suiviComplet();
+    if (garderRetour && s.quete && s.quete.id !== q.id) {
+      s.historique.push({ quete: s.quete, etape: s.etape || 0 });
+      s.historique = s.historique.slice(-20);
+    }
+    s.quete = { id: q.id, nom: q.nom };
+    s.etape = 0;
+    noterRecente(q);
+    await sauver();
+    afficher();
+  }
+
+  // Mémorise les dernières quêtes ouvertes (accès rapide depuis la recherche).
+  function recentes() {
+    try { return JSON.parse(localStorage.getItem("quetes_recentes") || "[]"); } catch (_) { return []; }
+  }
+  function noterRecente(q) {
+    try {
+      let liste = recentes().filter((x) => x.id !== q.id);
+      liste.unshift({ id: q.id, nom: q.nom });
+      localStorage.setItem("quetes_recentes", JSON.stringify(liste.slice(0, 6)));
+    } catch (_) {}
+  }
+
+  async function revenir() {
+    const s = suiviComplet();
+    const precedent = s.historique.pop();
+    if (!precedent) return;
+    s.quete = precedent.quete;
+    s.etape = precedent.etape;
+    await sauver();
+    afficher();
+  }
+
+  // ---------- Quête suivie ----------
+  async function chargerQuete(id) {
+    if (!quetes[id]) quetes[id] = await invoke("charger_quete", { id });
+    return quetes[id];
+  }
+
+  async function afficher() {
+    $("perso").textContent = perso || "aucun perso";
+    const s = suivi();
+    if (!s || !s.quete) { afficherRecherche(); return; }
+
+    const zone = $("contenu");
+    if (!quetes[s.quete.id]) zone.innerHTML = '<div class="chargement">Chargement de « ' + s.quete.nom.replace(/</g, "&lt;") + ' »…</div>';
+    let q;
+    try {
+      q = await chargerQuete(s.quete.id);
+    } catch (e) {
+      zone.innerHTML = "";
+      zone.append(el("div", "chargement", "La quête n'a pas pu être chargée."));
+      message(e, "erreur");
+      afficherPied(null, s);
+      return;
+    }
+    if (suivi() !== s) return; // le perso a changé pendant le chargement
+
+    const n = q.etapes.length;
+    s.etape = Math.min(Math.max(0, s.etape || 0), Math.max(0, n - 1));
+    const etape = q.etapes[s.etape];
+
+    zone.innerHTML = "";
+    zone.append(el("p", "quete-nom", q.nom), el("p", "aide", "Niveau " + q.niveau + " · " + n + " étape" + (n > 1 ? "s" : "")));
+
+    if (!etape) {
+      zone.append(el("div", "chargement", "Cette quête n'a pas d'étape détaillée."));
+      afficherPied(q, s);
+      return;
+    }
+
+    const tete = el("div", "etape-tete");
+    tete.append(el("span", "etape-nom", propre(etape.nom) || "Étape " + (s.etape + 1)), el("span", "compteur", "Étape " + (s.etape + 1) + " / " + n));
+    zone.append(tete);
+
+    const faits = new Set(s.faits || []);
+    for (const o of etape.objectifs) {
+      const ligne = el("div", "objectif" + (faits.has(o.id) ? " fait" : ""));
+      const coche = el("input");
+      coche.type = "checkbox";
+      coche.checked = faits.has(o.id);
+      coche.title = "Objectif fait";
+      coche.addEventListener("change", async () => {
+        if (coche.checked) faits.add(o.id); else faits.delete(o.id);
+        s.faits = [...faits];
+        await sauver();
+        afficher();
+      });
+      if (o.quete_liee) {
+        // « Finir la quête … » : le nom ouvre cette quête.
+        const lien = el("button", "lien-texte texte", propre(o.texte));
+        lien.title = "Ouvrir cette quête";
+        lien.addEventListener("click", () => choisirQuete({ id: o.quete_liee, nom: propre(o.texte).replace(/^Finir la quête /, "") }, true));
+        ligne.append(coche, lien);
+      } else {
+        ligne.append(coche, el("span", "texte", propre(o.texte) || "Objectif"));
+      }
+      const aPosition = o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined;
+      const perso_ = positionsPerso[o.id];
+      if (aPosition) {
+        const p = boutonPosition(o.x, o.y, o.origine === "guide" ? "guide" : "");
+        if (o.origine === "guide") p.title += "\nPosition vérifiée ajoutée par Kompagnon (le jeu ne la donne pas)";
+        ligne.append(p);
+      } else if (perso_) {
+        // Position ajoutée par le joueur (le jeu n'en donne pas).
+        const p = boutonPosition(perso_.x, perso_.y, "perso");
+        p.title += "\nPosition ajoutée par toi — clic droit pour la modifier";
+        p.addEventListener("contextmenu", (e) => { e.preventDefault(); saisirPosition(ligne, o, perso_); });
+        ligne.append(p);
+      } else if (!o.quete_liee) {
+        const ajouter = el("button", "pos vide", "+ position");
+        ajouter.title = "Le jeu ne donne pas de position pour cet objectif : ajoute la tienne (elle restera enregistrée)";
+        ajouter.addEventListener("click", () => saisirPosition(ligne, o, null));
+        ligne.append(ajouter);
+      }
+      zone.append(ligne);
+      if (!aPosition && perso_ && perso_.note) zone.append(el("div", "note-pos saisie-pos", perso_.note));
+      // Où trouver le monstre : utile même quand l'objectif a une position (celle du PNJ à qui rendre l'âme).
+      // Plusieurs cartes vérifiées pour un même objectif (ex. « Récupérer 4 paquetages »).
+      if (o.positions && o.positions.length > 1) {
+        const autres = el("div", "autres-pos");
+        autres.append(el("span", "aide", "Les " + o.positions.length + " cartes :"));
+        for (const p of o.positions) autres.append(boutonPosition(p[0], p[1], "guide"));
+        zone.append(autres);
+      }
+      if (o.donjon) zone.append(el("div", "indice donjon", /^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon));
+      else if (o.indice) zone.append(el("div", "indice", o.indice));
+    }
+
+    const tousFaits = etape.objectifs.length > 0 && etape.objectifs.every((o) => faits.has(o.id));
+    if (tousFaits) zone.append(el("div", "bandeau", s.etape + 1 < n ? "Étape terminée : passe à la suivante ▸" : "Quête terminée ✔"));
+    // Dernière étape finie : la quête compte comme terminée pour ce perso.
+    if (tousFaits && s.etape + 1 >= n && !estTerminee(q.id)) await marquerTerminee(q.id, true);
+
+    const description = propre(etape.description);
+    if (description) {
+      const d = el("details");
+      d.append(el("summary", "", "Texte de la quête dans le jeu"), el("p", "", description));
+      zone.append(d);
+    }
+
+    // Il manque une position sur cette étape : on propose d'ouvrir la solution du site.
+    if (etape.objectifs.some((o) => o.x === null || o.y === null)) zone.append(boutonsSolution(q.nom));
+
+    // Actions sur la quête.
+    const actions = el("div", "actions");
+    const fini = estTerminee(q.id);
+    const bTerminee = el("button", fini ? "termine" : "", fini ? "✔ Quête terminée" : "Marquer comme terminée");
+    bTerminee.title = fini ? "Cliquer pour annuler" : "Pour ce perso";
+    bTerminee.addEventListener("click", async () => { await marquerTerminee(q.id, !fini); afficher(); });
+    const bParcours = el("button", "", "Parcours complet");
+    bParcours.title = "Toutes les quêtes à faire avant celle-ci, dans l'ordre";
+    bParcours.addEventListener("click", () => afficherParcours(q));
+    actions.append(bTerminee, bParcours);
+    if ((s.historique || []).length) {
+      const bRetour = el("button", "", "← Quête précédente");
+      bRetour.addEventListener("click", revenir);
+      actions.append(bRetour);
+    }
+    zone.append(actions);
+
+    afficherPied(q, s);
+    // Prérequis et suite : chargés après coup pour ne pas ralentir l'affichage.
+    afficherAvantApres(q, zone, s);
+  }
+
+  // Adresses des solutions de la quête sur les sites communautaires, construites depuis son nom.
+  function sansAccents(t) {
+    return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+  }
+  function lienSolution(site, nom) {
+    const nu = sansAccents(nom).toLowerCase();
+    if (site === "dpln") {
+      // Dofus pour les Noobs garde le nom de l'entité HTML de chaque lettre accentuée.
+      const entites = { "à": "agrave", "â": "acirc", "ä": "auml", "é": "eacute", "è": "egrave", "ê": "ecirc", "ë": "euml",
+        "î": "icirc", "ï": "iuml", "ô": "ocirc", "ö": "ouml", "û": "ucirc", "ù": "ugrave", "ü": "uuml", "ç": "ccedil", "œ": "oelig" };
+      let t = "";
+      for (const c of nom.toLowerCase().replace(/['\u2019]/g, "")) t += entites[c] !== undefined ? entites[c] : c;
+      return "https://www.dofuspourlesnoobs.com/" + t.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
+    }
+    const slug = nu.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (site === "portals") return "https://dofus-portals.fr/quetes/" + slug + "/";
+    return "https://guidedofus.com/v2/" + slug;
+  }
+
+  function boutonsSolution(nom) {
+    const bloc = el("div", "solutions");
+    bloc.append(el("span", "aide", "Position manquante ? Voir la solution sur :"));
+    for (const [site, titre] of [["dpln", "Dofus pour les Noobs"], ["portals", "Dofus-Portals"], ["guidedofus", "GuideDofus"]]) {
+      const b = el("button", "bouton-texte", titre);
+      b.title = "Ouvre la solution de cette quête dans ton navigateur";
+      b.addEventListener("click", async () => {
+        try { await invoke("ouvrir_lien", { url: lienSolution(site, nom) }); }
+        catch (e) { message(e, "erreur"); }
+      });
+      bloc.append(b);
+    }
+    return bloc;
+  }
+
+  function boutonPosition(x, y, classe) {
+    const pos = el("button", "pos " + classe, "[" + x + "," + y + "]");
+    pos.title = "Copier « /travel " + x + "," + y + " » : colle-le dans le chat du jeu (Ctrl+V puis Entrée)";
+    pos.addEventListener("click", async () => {
+      try {
+        await invoke("copier", { texte: "/travel " + x + "," + y });
+        message("Copié : /travel " + x + "," + y + " — colle-le dans le chat du jeu.");
+      } catch (e) { message(e, "erreur"); }
+    });
+    return pos;
+  }
+
+  // Petite saisie sous l'objectif : x, y et une note facultative.
+  function saisirPosition(ligne, o, actuelle) {
+    const suivant = ligne.nextElementSibling;
+    if (suivant && suivant.classList.contains("saisie-pos") && suivant.querySelector("input")) return;
+    const bloc = el("div", "saisie-pos");
+    const x = el("input"); x.placeholder = "x"; x.value = actuelle ? actuelle.x : "";
+    const y = el("input"); y.placeholder = "y"; y.value = actuelle ? actuelle.y : "";
+    const note = el("input", "note"); note.placeholder = "Note (facultatif)"; note.value = actuelle ? actuelle.note || "" : "";
+    const ok = el("button", "bouton-texte", "OK");
+    const enregistrer = async () => {
+      const vx = parseInt(x.value, 10), vy = parseInt(y.value, 10);
+      if (!Number.isFinite(vx) || !Number.isFinite(vy)) { message("Indique x et y, par exemple 4 et -18.", "erreur"); return; }
+      positionsPerso[o.id] = { x: vx, y: vy, note: note.value.trim() };
+      try { await invoke("ecrire_donnees", { nom: "positions", valeur: positionsPerso }); } catch (e) { message(e, "erreur"); }
+      afficher();
+    };
+    ok.addEventListener("click", enregistrer);
+    [x, y, note].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") enregistrer(); if (e.key === "Escape") bloc.remove(); }));
+    bloc.append(x, y, note, ok);
+    if (actuelle) {
+      const suppr = el("button", "bouton-texte", "✕");
+      suppr.title = "Supprimer ta position";
+      suppr.addEventListener("click", async () => {
+        delete positionsPerso[o.id];
+        try { await invoke("ecrire_donnees", { nom: "positions", valeur: positionsPerso }); } catch (e) { message(e, "erreur"); }
+        afficher();
+      });
+      bloc.append(suppr);
+    }
+    ligne.after(bloc);
+    x.focus();
+  }
+
+  function lienQuete(r, avecEtat = true) {
+    const b = el("button", "lien");
+    if (avecEtat) b.append(el("span", estTerminee(r.id) ? "ok-mark" : "ko-mark", estTerminee(r.id) ? "✔" : "·"));
+    b.append(el("span", "", r.nom || "Quête " + r.id));
+    if (r.niveau) b.append(el("span", "niveau", "niv. " + r.niveau));
+    b.title = "Ouvrir cette quête";
+    b.addEventListener("click", () => choisirQuete(r, true));
+    return b;
+  }
+
+  async function afficherAvantApres(q, zone, s) {
+    const p = q.prerequis || {};
+    const avant = el("div", "section");
+    const rien = !p.niveau && !(p.quetes || []).length && !(p.au_choix || []).length && !(q.objets || []).length;
+    avant.append(el("h3", "", "Avant cette quête"));
+    if (rien) avant.append(el("div", "note", "Aucune condition particulière."));
+    if (p.niveau) avant.append(el("div", "", "Niveau " + p.niveau + " minimum"));
+    zone.append(avant);
+
+    const apres = el("div", "section");
+    apres.append(el("h3", "", "Elle débloque ensuite"), el("div", "chargement", "Chargement…"));
+    zone.append(apres);
+
+    try {
+      const ids = [...(p.quetes || []), ...(p.au_choix || []).flat()];
+      const infos = ids.length ? await invoke("resumes_quetes", { ids }) : [];
+      if (suivi() !== s || !zone.isConnected) return;
+      const par = Object.fromEntries(infos.map((r) => [r.id, r]));
+      for (const id of p.quetes || []) avant.append(lienQuete(par[id] || { id, nom: "Quête " + id }));
+      for (const groupe of p.au_choix || []) {
+        const bloc = el("div", "");
+        bloc.append(el("div", "note", "Une seule au choix parmi :"));
+        const tries = groupe.map((id) => par[id] || { id, nom: "Quête " + id }).sort((a, b) => (a.niveau || 0) - (b.niveau || 0));
+        const visibles = tries.slice(0, 6);
+        visibles.forEach((r) => bloc.append(lienQuete(r)));
+        if (tries.length > visibles.length) bloc.append(el("div", "note", "… et " + (tries.length - visibles.length) + " autres."));
+        avant.append(bloc);
+      }
+      if ((q.objets || []).length) {
+        const noms = await invoke("noms_objets", { ids: q.objets.map((o) => o[0]) });
+        const nomDe = Object.fromEntries(noms);
+        avant.append(el("div", "note", "Objets à avoir sur toi :"));
+        for (const [id, qte] of q.objets) avant.append(el("div", "", "• " + qte + " × " + (nomDe[id] || "objet " + id)));
+      }
+    } catch (e) {
+      avant.append(el("div", "note", "Prérequis indisponibles pour l'instant."));
+    }
+
+    try {
+      const suite = await invoke("quetes_debloquees", { id: q.id });
+      if (suivi() !== s || !zone.isConnected) return;
+      apres.innerHTML = "";
+      apres.append(el("h3", "", "Elle débloque ensuite"));
+      if (suite.length === 0) apres.append(el("div", "note", "Aucune quête ne dépend directement de celle-ci."));
+      suite.forEach((r) => apres.append(lienQuete(r)));
+    } catch (e) {
+      apres.innerHTML = "";
+      apres.append(el("h3", "", "Elle débloque ensuite"), el("div", "note", "Indisponible pour l'instant."));
+    }
+  }
+
+  // ---------- Parcours complet (ex. pour un Dofus obtenu par quête) ----------
+  async function afficherParcours(q) {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    zone.append(el("p", "quete-nom", "Parcours vers « " + q.nom + " »"), el("div", "chargement", "Calcul du parcours… (peut prendre quelques secondes)"));
+    const pied = $("pied");
+    pied.innerHTML = "";
+    const retour = el("button", "", "← Revenir à la quête");
+    retour.addEventListener("click", afficher);
+    pied.append(retour);
+
+    let liste;
+    try {
+      liste = await invoke("parcours_quete", { id: q.id });
+    } catch (e) {
+      zone.innerHTML = "";
+      zone.append(el("div", "chargement", "Le parcours n'a pas pu être calculé."));
+      message(e, "erreur");
+      return;
+    }
+    dessinerParcours(q, liste);
+  }
+
+  function dessinerParcours(q, liste) {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    const faites = liste.filter((r) => estTerminee(r.id)).length;
+    zone.append(el("p", "quete-nom", "Parcours vers « " + q.nom + " »"));
+    zone.append(el("p", "aide", faites + " / " + liste.length + " quêtes faites · dans l'ordre où les faire"));
+    const barre = el("div", "barre-progres");
+    const plein = el("div");
+    plein.style.width = (liste.length ? (100 * faites) / liste.length : 0) + "%";
+    barre.append(plein);
+    zone.append(barre);
+
+    let premiereAFaire = null;
+    for (const r of liste) {
+      const fait = estTerminee(r.id);
+      const ligne = el("div", "ligne-parcours" + (fait ? " fait" : ""));
+      const coche = el("input");
+      coche.type = "checkbox";
+      coche.checked = fait;
+      coche.title = "Quête faite";
+      coche.addEventListener("change", async () => { await marquerTerminee(r.id, coche.checked); dessinerParcours(q, liste); });
+      const lien = lienQuete(r, false);
+      ligne.append(coche, lien);
+      if (r.au_choix_parmi > 1) ligne.append(el("span", "note", "au choix (" + r.au_choix_parmi + ")"));
+      zone.append(ligne);
+      if (!fait && !premiereAFaire) premiereAFaire = ligne;
+    }
+    if (premiereAFaire) premiereAFaire.scrollIntoView({ block: "center" });
+  }
+
+  function afficherPied(q, s) {
+    const pied = $("pied");
+    pied.innerHTML = "";
+    const n = q ? q.etapes.length : 0;
+    const prec = el("button", "", "◂ Précédente");
+    prec.disabled = !q || s.etape <= 0;
+    prec.addEventListener("click", () => changerEtape(-1));
+    const changer = el("button", "", "Changer de quête");
+    changer.addEventListener("click", () => afficherRecherche());
+    const suiv = el("button", "principal", "Suivante ▸");
+    suiv.disabled = !q || s.etape >= n - 1;
+    suiv.addEventListener("click", () => changerEtape(1));
+    pied.append(prec, changer, suiv);
+  }
+
+  async function changerEtape(pas) {
+    const s = suivi();
+    if (!s) return;
+    s.etape = Math.max(0, (s.etape || 0) + pas);
+    await sauver();
+    afficher();
+  }
+
+  // ---------- Démarrage ----------
+  function opacite(v) {
+    const valeur = Math.min(100, Math.max(20, v || 100));
+    $("cadre").style.opacity = valeur / 100;
+    $("opacite").value = valeur;
+  }
+
+  async function demarrer() {
+    $("fermer").addEventListener("click", () => invoke("afficher_guide", { visible: false }).catch(() => {}));
+    $("opacite").addEventListener("input", () => opacite(parseInt($("opacite").value, 10)));
+    $("opacite").addEventListener("change", () => invoke("opacite_guide", { valeur: parseInt($("opacite").value, 10) }).catch(() => {}));
+    $("taille").addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      window.__TAURI__.window.getCurrentWindow().startResizeDragging("SouthEast").catch(() => {});
+    });
+
+    let config = {};
+    for (let essai = 0; essai < 10; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    }
+    opacite(config.opacite_guide);
+    try { progression = await invoke("lire_progression"); } catch (_) {}
+    try { positionsPerso = await invoke("lire_donnees", { nom: "positions" }); } catch (_) {}
+    try { perso = await invoke("perso_devant"); } catch (_) {}
+    afficher();
+    chargerAlmaGuide();
+    // L'almanax du guide se met à jour tout seul au passage à minuit.
+    let jourAlma = new Date().toDateString();
+    setInterval(() => {
+      const j = new Date().toDateString();
+      if (j !== jourAlma) { jourAlma = j; chargerAlmaGuide(); }
+    }, 60000);
+
+    // Le guide suit le perso actif : chaque perso a sa propre quête et son étape.
+    listen("perso-actif", (e) => {
+      if (e.payload && e.payload !== perso) {
+        perso = e.payload;
+        afficher();
+      }
+    }).catch(() => {});
+    listen("config-maj", (e) => opacite(e.payload.opacite_guide)).catch(() => {});
+    // Si tu cliques toi-même sur une fenêtre Dofus, le guide suit aussi.
+    setInterval(async () => {
+      try {
+        const devant = await invoke("perso_devant");
+        if (devant && devant !== perso) { perso = devant; afficher(); }
+      } catch (_) {}
+    }, 1500);
+  }
+  // Ligne almanax compacte dans l'overlay : l'offrande du jour à préparer.
+  async function chargerAlmaGuide() {
+    const z = $("alma-guide");
+    if (!z) return;
+    const d = new Date();
+    const date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    try {
+      const a = await invoke("almanax", { date });
+      z.innerHTML = "";
+      if (a.image) {
+        const img = document.createElement("img");
+        img.src = a.image;
+        img.alt = a.offrande;
+        img.onerror = () => img.style.display = "none";
+        z.append(img);
+      }
+      const txt = document.createElement("span");
+      txt.textContent = a.quantite + " × " + a.offrande;
+      z.append(txt);
+      z.title = (a.bonus ? "Bonus : " + a.bonus + " · " : "") + "Clic pour copier le nom de l'offrande";
+      z.style.cursor = "pointer";
+      z.onclick = async () => {
+        try { await invoke("copier", { texte: a.offrande }); message("Offrande copiée : « " + a.offrande + " »."); }
+        catch (e) { message(e, "erreur"); }
+      };
+      z.style.display = "flex";
+    } catch (_) {
+      z.style.display = "none";
+    }
+  }
+
+  demarrer();
+</script>
+</body>
+</html>

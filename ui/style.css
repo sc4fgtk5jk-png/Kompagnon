@@ -1,0 +1,122 @@
+:root {
+  --fond: #14161b;
+  --carte: #1d2027;
+  --carte-2: #252932;
+  --bord: #323743;
+  --texte: #e9e6df;
+  --texte-2: #9aa0ab;
+  --accent: #e0a24a;
+  --accent-fond: rgba(224, 162, 74, 0.14);
+  --ok: #6cc18c;
+  --erreur: #e5735f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 20px 20px 40px; }
+
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; letter-spacing: 0.2px; }
+h1 span { color: var(--accent); }
+.sous-titre { color: var(--texte-2); font-size: 12.5px; }
+
+section { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+section h2 { font-size: 14px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--texte-2); }
+section .aide { color: var(--texte-2); font-size: 12.5px; margin: 0 0 12px; }
+
+.ligne { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--carte-2); margin-bottom: 6px; }
+.ligne.actif { outline: 2px solid var(--accent); background: var(--accent-fond); }
+.ligne .rang { width: 22px; text-align: center; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.ligne .titre { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne .jeu { color: var(--texte-2); font-size: 12px; }
+.ligne .etat { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; }
+.etat.ouvert { color: var(--ok); background: rgba(108, 193, 140, 0.12); }
+.etat.ferme { color: var(--texte-2); background: rgba(154, 160, 171, 0.12); }
+.vide { color: var(--texte-2); font-style: italic; padding: 6px 2px; }
+
+input[type="text"], .raccourci {
+  background: var(--fond); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px;
+  padding: 6px 8px; font: inherit;
+}
+input[type="text"] { flex: 1; min-width: 0; }
+input[type="number"] { background: var(--fond); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: 6px 4px; font: inherit; }
+.raccourci { width: 112px; cursor: pointer; text-align: center; }
+.raccourci:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.raccourci.capture { color: var(--accent); }
+
+button {
+  background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px;
+  padding: 6px 10px; font: inherit; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.icone { width: 32px; padding: 6px 0; }
+button.principal { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; padding: 9px 18px; }
+button.principal:hover { filter: brightness(1.08); }
+
+.reglages { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; }
+.case { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+.pied { display: flex; align-items: center; gap: 14px; }
+#message { font-size: 13px; }
+#message.ok { color: var(--ok); }
+#message.erreur { color: var(--erreur); }
+
+.boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+.ini { width: 74px; flex: none; text-align: center; }
+.ini::-webkit-inner-spin-button { opacity: 0.4; }
+.encart { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-fond); border-radius: 6px; color: var(--texte); }
+
+.garantie { color: var(--texte-2); font-size: 12px; margin-top: 18px; text-align: center; }
+
+input[type="range"] { accent-color: var(--accent); width: 200px; }
+
+/* Le bouton Enregistrer et ses messages restent toujours visibles en bas. */
+.pied { position: sticky; bottom: 0; z-index: 5; background: var(--fond); padding: 12px 0; border-top: 1px solid var(--bord); }
+#message { flex: 1; }
+.etat-appli { margin-right: 8px; font-weight: 600; }
+.etat-appli.ok { color: var(--ok); }
+.etat-appli.erreur { color: var(--erreur); }
+
+.entete-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entete-section h2 { margin: 0; }
+
+.ligne.de-cote { opacity: 0.55; }
+.bascule { width: 78px; flex: none; font-size: 12.5px; }
+.bascule.oui { color: var(--ok); border-color: rgba(108, 193, 140, 0.45); }
+.bascule.non { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
+
+.nom-perso { font-weight: 600; min-width: 0; }
+
+/* Almanax du jour */
+.almanax { font-size: 13.5px; line-height: 1.6; }
+.alma-ligne-offrande { display: flex; align-items: center; gap: 10px; }
+.alma-item-img { border-radius: 6px; background: var(--carte-2); flex-shrink: 0; image-rendering: pixelated; }
+.alma-offrande { font-weight: 600; color: var(--accent); background: none; border: none; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline dotted; }
+.alma-bonus { color: var(--texte); }
+.alma-kamas { color: var(--texte-2); font-size: 12.5px; }
+
+/* Mise à jour et nouveautés */
+.lien { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12.5px; padding: 0; text-decoration: underline; }
+.banniere-maj { background: var(--accent-fond); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 10px; }
+.banniere-maj:not([hidden]) { display: flex; }
+.panneau-neuf { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.panneau-neuf h3 { margin: 0 0 8px; }
+.neuf-version { margin-bottom: 8px; }
+.neuf-num { color: var(--accent); font-weight: 600; font-size: 13px; }
+.panneau-neuf ul { margin: 4px 0 0; padding-left: 18px; }
+.panneau-neuf li { margin: 2px 0; font-size: 13px; }
+
+[hidden] { display: none !important; }
+
+/* Almanax : onglets jour */
+.alma-onglets { display: flex; gap: 6px; margin-bottom: 8px; }
+.alma-onglet { background: var(--carte-2); color: var(--texte-2); border: 1px solid var(--bord); border-radius: 7px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.alma-onglet.actif { background: var(--accent-fond); border-color: var(--accent); color: var(--accent); }

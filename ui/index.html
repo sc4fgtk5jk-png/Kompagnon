@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kompagnon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kompagnon</h1>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.33</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button></div>
+  </header>
+
+  <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
+  <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
+
+  <section>
+    <div class="entete-section">
+      <h2>Ma team</h2>
+      <button id="actualiser">Actualiser</button>
+    </div>
+    <p class="aide">Tes persos connectés apparaissent ici tout seuls. Pas besoin de remplir l'initiative : pendant ton 1er combat, l'appli apprend l'ordre de jeu réel (dès le 2e tour) et range la team toute seule. Tu peux aussi la ranger à la main avec les flèches. Tout s'enregistre en cliquant sur « Enregistrer et activer ».</p>
+    <div id="team"></div>
+    <div class="boutons">
+      <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
+      <button id="ranger-ini" title="Range la team de la plus forte à la plus faible initiative">⟳ Ranger par initiative</button>
+    </div>
+  </section>
+
+  <section id="section-almanax">
+    <div class="entete-section"><h2>Almanax du jour</h2></div>
+    <div id="almanax" class="almanax">Chargement…</div>
+  </section>
+
+  <section>
+    <h2>Raccourcis et affichage</h2>
+    <div class="reglages">
+      <label>Perso suivant</label>
+      <input class="raccourci" id="r-suivant" readonly>
+      <label>Perso précédent</label>
+      <input class="raccourci" id="r-precedent" readonly>
+      <label class="case"><input type="checkbox" id="barre"> Afficher la barre flottante au-dessus du jeu</label>
+      <span></span>
+      <label class="case"><input type="checkbox" id="guide-visible"> Afficher le guide de quêtes au-dessus du jeu</label>
+      <span></span>
+      <label class="case"><input type="checkbox" id="pl-visible"> Afficher le carnet PL (comptes, combats, calculatrice)</label>
+      <span></span>
+      <label class="case"><input type="checkbox" id="chasse-visible"> Afficher l'assistant de chasse au trésor</label>
+      <span></span>
+      <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
+      <input type="range" id="opacite" min="20" max="100" step="5">
+
+      <label class="case"><input type="checkbox" id="focus-auto"> En combat, passer tout seul sur le perso dont c'est le tour</label>
+      <span></span>
+      <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
+      <span></span>
+    </div>
+    <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
+    <div class="boutons">
+      <button id="ouvrir-dossier" class="lien" title="Ouvre le dossier des réglages et du journal (utile si un souci survient)">Ouvrir le dossier de Kompagnon</button>
+    </div>
+  </section>
+
+  <div class="pied">
+    <button class="principal" id="enregistrer">Enregistrer et activer</button>
+    <span id="message"></span>
+  </div>
+
+  <p class="garantie">Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche : il change seulement la fenêtre au premier plan, comme Alt+Tab.</p>
+</main>
+<script>
+  // Toute erreur de l'interface s'affiche en bas de la page (et part dans le journal).
+  function signalerErreur(texte) {
+    const m = document.getElementById("message");
+    if (m) { m.textContent = "Erreur : " + texte; m.className = "erreur"; }
+    try { window.__TAURI__.core.invoke("journal", { texte: String(texte) }); } catch (_) {}
+  }
+  window.addEventListener("error", (e) => signalerErreur(e.message));
+  window.addEventListener("unhandledrejection", (e) => signalerErreur(e.reason && e.reason.message ? e.reason.message : e.reason));
+</script>
+<script src="raccourcis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

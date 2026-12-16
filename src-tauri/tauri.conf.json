@@ -1,0 +1,106 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kompagnon",
+  "version": "0.33.0",
+  "identifier": "fr.organiseurdofus.app",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Kompagnon",
+        "url": "index.html",
+        "width": 800,
+        "height": 740,
+        "minWidth": 560,
+        "minHeight": 480,
+        "center": true
+      },
+      {
+        "label": "barre",
+        "title": "Barre de la team",
+        "url": "barre.html",
+        "width": 460,
+        "height": 56,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "guide",
+        "title": "Guide de quêtes",
+        "url": "guide.html",
+        "width": 400,
+        "height": 600,
+        "minWidth": 300,
+        "minHeight": 240,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "pl",
+        "title": "Carnet PL",
+        "url": "pl.html",
+        "width": 380,
+        "height": 560,
+        "minWidth": 300,
+        "minHeight": 240,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "chasse",
+        "title": "Chasse au trésor",
+        "url": "chasse.html",
+        "width": 380,
+        "height": 580,
+        "minWidth": 300,
+        "minHeight": 240,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Kompagnon",
+    "shortDescription": "Kompagnon, ton compagnon multi-comptes pour Dofus",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}

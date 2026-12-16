@@ -1,0 +1,953 @@
+//! Kompagnon : ton compagnon multi-comptes pour Dofus.
+//!
+//! Règles du projet, à ne jamais enfreindre :
+//! - jamais de lecture de la mémoire ou du réseau du jeu ;
+//! - jamais de clic ni de frappe envoyés au jeu : Kompagnon choisit seulement quelle fenêtre
+//!   passe devant (comme Alt+Tab), et les commandes /travel sont copiées dans le
+//!   presse-papier (c'est le joueur qui fait Entrée).
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod almanax;
+mod chasse;
+mod combat;
+mod config;
+mod dofus;
+mod dofusdb;
+mod fenetres;
+mod guide;
+mod maj;
+mod placement;
+
+use config::{Config, Perso};
+use fenetres::FenetreDofus;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, State, WindowEvent};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutEvent, ShortcutState};
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[derive(Clone, Debug, PartialEq)]
+enum Action {
+    Suivant,
+    Precedent,
+    Perso(String),
+}
+
+/// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
+pub struct Etat {
+    pub config: Mutex<Config>,
+    /// Raccourcis actifs : (touche, action, texte de la touche).
+    raccourcis: Mutex<Vec<(Shortcut, Action, String)>>,
+    /// Une case « raccourci » attend une touche : les raccourcis lui sont renvoyés.
+    capture: AtomicBool,
+    combat: Mutex<combat::Combat>,
+    /// Dernier perso passé devant.
+    actif: Mutex<Option<String>>,
+    /// Persos vus à la dernière recherche de fenêtres (pour ne pas remplir le journal).
+    noms_vus: Mutex<Option<Vec<String>>>,
+    pub http: reqwest::Client,
+    pub dofusdb: dofusdb::Caches,
+    pub almanax: Mutex<HashMap<String, almanax::Almanax>>,
+    pub chasse: chasse::EtatChasse,
+    pub maj: maj::EtatMaj,
+}
+
+impl Etat {
+    fn new(config: Config) -> Self {
+        let http = reqwest::Client::builder()
+            .user_agent(format!("Kompagnon/{VERSION}"))
+            .connect_timeout(Duration::from_secs(8))
+            .timeout(Duration::from_secs(20))
+            .build()
+            .unwrap_or_default();
+        Etat {
+            config: Mutex::new(config),
+            raccourcis: Mutex::new(Vec::new()),
+            capture: AtomicBool::new(false),
+            combat: Mutex::new(combat::Combat::default()),
+            actif: Mutex::new(None),
+            noms_vus: Mutex::new(None),
+            http,
+            dofusdb: dofusdb::Caches::default(),
+            almanax: Mutex::new(HashMap::new()),
+            chasse: chasse::EtatChasse::default(),
+            maj: maj::EtatMaj::default(),
+        }
+    }
+}
+
+// ---------- Petits outils ----------
+
+fn meme_nom(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+/// La fenêtre de jeu d'un perso : son titre commence par « Nom - ».
+fn fenetre_du_perso<'a>(fenetres: &'a [FenetreDofus], nom: &str) -> Option<&'a FenetreDofus> {
+    let n = nom.trim().to_lowercase();
+    if n.is_empty() {
+        return None;
+    }
+    let debut = format!("{n} - ");
+    fenetres.iter().find(|f| {
+        let t = f.titre.trim().to_lowercase();
+        t == n || t.starts_with(&debut)
+    })
+}
+
+/// Nom du perso (écrit comme dans la team) d'une fenêtre de jeu.
+fn perso_de_la_fenetre(config: &Config, f: &FenetreDofus) -> Option<String> {
+    let nom = fenetres::nom_depuis_titre(&f.titre)?;
+    config.persos.iter().find(|p| meme_nom(&p.nom, &nom)).map(|p| p.nom.clone())
+}
+
+/// Perso de la team dont la fenêtre est au premier plan.
+fn perso_au_premier_plan(config: &Config, fenetres: &[FenetreDofus]) -> Option<String> {
+    let h = fenetres::fenetre_devant()?;
+    let f = fenetres.iter().find(|f| f.hwnd == h)?;
+    perso_de_la_fenetre(config, f)
+}
+
+fn mode_test() -> bool {
+    std::env::var("ORGANISEUR_FENETRES_TEST").is_ok()
+}
+
+/// Enregistre les réglages et prévient toutes les fenêtres (barre, guide…).
+fn sauver_et_diffuser(app: &AppHandle, config: &Config) -> Result<(), String> {
+    let r = config::sauver(app, config);
+    let _ = app.emit("config-maj", config);
+    r
+}
+
+/// Modifie les réglages, les enregistre et prévient toutes les fenêtres.
+fn modifier_config(app: &AppHandle, modifier: impl FnOnce(&mut Config)) -> Result<Config, String> {
+    let etat = app.state::<Etat>();
+    let copie = {
+        let mut c = etat.config.lock().unwrap();
+        modifier(&mut c);
+        c.clone()
+    };
+    sauver_et_diffuser(app, &copie)?;
+    Ok(copie)
+}
+
+fn marquer_actif(app: &AppHandle, nom: &str) {
+    *app.state::<Etat>().actif.lock().unwrap() = Some(nom.to_string());
+    let _ = app.emit("perso-actif", nom);
+}
+
+fn montrer_principale(app: &AppHandle) {
+    if let Some(f) = app.get_webview_window("main") {
+        let _ = f.unminimize();
+        let _ = f.show();
+        let _ = f.set_focus();
+    }
+}
+
+/// Affiche ou cache une fenêtre flottante.
+fn montrer(app: &AppHandle, label: &str, visible: bool) {
+    let Some(f) = app.get_webview_window(label) else { return };
+    let deja = f.is_visible().unwrap_or(false);
+    if visible && !deja {
+        let _ = f.show();
+    } else if !visible && deja {
+        let _ = f.hide();
+    }
+}
+
+fn appliquer_overlays(app: &AppHandle, c: &Config) {
+    for (label, visible) in
+        [("barre", c.barre_visible), ("guide", c.guide_visible), ("pl", c.pl_visible), ("chasse", c.chasse_visible)]
+    {
+        montrer(app, label, visible);
+    }
+}
+
+fn overlay_visible(c: &Config, label: &str) -> bool {
+    match label {
+        "barre" => c.barre_visible,
+        "guide" => c.guide_visible,
+        "pl" => c.pl_visible,
+        "chasse" => c.chasse_visible,
+        _ => false,
+    }
+}
+
+/// Affiche ou cache une fenêtre flottante et retient le choix.
+fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
+    montrer(app, label, visible);
+    modifier_config(app, |c| match label {
+        "barre" => c.barre_visible = visible,
+        "guide" => c.guide_visible = visible,
+        "pl" => c.pl_visible = visible,
+        "chasse" => c.chasse_visible = visible,
+        _ => {}
+    })
+    .map(|_| ())
+}
+
+// ---------- Team et fenêtres ----------
+
+/// Ajoute à la team les persos connectés qui n'y sont pas encore.
+fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
+    let etat = app.state::<Etat>();
+    let mut noms: Vec<String> = Vec::new();
+    for f in fenetres {
+        if let Some(n) = fenetres::nom_depuis_titre(&f.titre) {
+            if !noms.iter().any(|x| meme_nom(x, &n)) {
+                noms.push(n);
+            }
+        }
+    }
+    {
+        let mut vus = etat.noms_vus.lock().unwrap();
+        if vus.as_ref() != Some(&noms) {
+            config::journal(&if noms.is_empty() {
+                "Fenêtres de jeu détectées : aucune".to_string()
+            } else {
+                format!("Fenêtres de jeu détectées : {}", noms.join(", "))
+            });
+            *vus = Some(noms.clone());
+        }
+    }
+    let mut ajoutes: Vec<String> = Vec::new();
+    let copie = {
+        let mut c = etat.config.lock().unwrap();
+        for n in &noms {
+            if !c.persos.iter().any(|p| meme_nom(&p.nom, n)) {
+                c.persos.push(Perso::nouveau(n));
+                ajoutes.push(n.clone());
+            }
+        }
+        if ajoutes.is_empty() {
+            return;
+        }
+        c.clone()
+    };
+    config::journal(&format!("Ajouté(s) à la team : {}", ajoutes.join(", ")));
+    if let Err(e) = sauver_et_diffuser(app, &copie) {
+        config::journal(&e);
+    }
+}
+
+/// Passe au perso suivant (sens = 1) ou précédent (sens = -1) parmi les persos connectés
+/// et actifs, dans l'ordre de la team.
+fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
+    let fenetres = fenetres::lister();
+    ajouter_nouveaux(app, &fenetres);
+    let etat = app.state::<Etat>();
+    let (connectes, actuel) = {
+        let c = etat.config.lock().unwrap();
+        let connectes: Vec<(String, isize)> = c
+            .persos
+            .iter()
+            .filter(|p| p.actif)
+            .filter_map(|p| fenetre_du_perso(&fenetres, &p.nom).map(|f| (p.nom.clone(), f.hwnd)))
+            .collect();
+        let actuel = perso_au_premier_plan(&c, &fenetres).or_else(|| etat.actif.lock().unwrap().clone());
+        (connectes, actuel)
+    };
+    if connectes.is_empty() {
+        return Err("Aucune fenêtre Dofus ouverte".into());
+    }
+    let n = connectes.len() as i32;
+    let i = match actuel.and_then(|a| connectes.iter().position(|(nom, _)| meme_nom(nom, &a))) {
+        Some(i) => (i as i32 + sens).rem_euclid(n) as usize,
+        None if sens > 0 => 0,
+        None => (n - 1) as usize,
+    };
+    let (nom, hwnd) = &connectes[i];
+    fenetres::activer(*hwnd)?;
+    marquer_actif(app, nom);
+    Ok(())
+}
+
+fn aller_vers(app: &AppHandle, nom: &str) -> Result<(), String> {
+    let fenetres = fenetres::lister();
+    let f = fenetre_du_perso(&fenetres, nom)
+        .ok_or_else(|| format!("Fenêtre de « {} » introuvable : le perso est-il connecté ?", nom.trim()))?;
+    fenetres::activer(f.hwnd)?;
+    marquer_actif(app, nom);
+    Ok(())
+}
+
+/// Range la team selon l'ordre appris en combat : les persos du combat reprennent leurs
+/// places dans le bon ordre, les autres ne bougent pas. Renvoie true si l'ordre a changé.
+fn ranger_selon_combat(persos: &mut [Perso], ordre: &[String]) -> bool {
+    let actuel: Vec<String> = persos.iter().map(|p| p.nom.clone()).collect();
+    let aligne = combat::aligner(ordre, &actuel);
+    let places: Vec<usize> = (0..persos.len()).filter(|&i| aligne.iter().any(|o| meme_nom(o, &persos[i].nom))).collect();
+    let dans_l_ordre: Vec<Perso> =
+        aligne.iter().filter_map(|o| persos.iter().find(|p| meme_nom(&p.nom, o)).cloned()).collect();
+    if places.len() != dans_l_ordre.len() {
+        return false;
+    }
+    let mut change = false;
+    for (place, p) in places.into_iter().zip(dans_l_ordre) {
+        if persos[place].nom != p.nom {
+            change = true;
+        }
+        persos[place] = p;
+    }
+    change
+}
+
+// ---------- Signaux de Windows ----------
+
+/// Une fenêtre clignote : en combat, c'est le début du tour de ce perso.
+fn sur_clignotement(app: &AppHandle, hwnd: isize) {
+    let Some(f) = fenetres::decrire(hwnd) else { return };
+    let etat = app.state::<Etat>();
+    let (nom, actif, focus_auto, ordre_auto) = {
+        let c = etat.config.lock().unwrap();
+        let Some(nom) = perso_de_la_fenetre(&c, &f) else { return };
+        let actif = c.persos.iter().find(|p| p.nom == nom).map(|p| p.actif).unwrap_or(false);
+        (nom, actif, c.focus_auto, c.ordre_auto)
+    };
+    if !actif {
+        return; // perso « de côté » : Kompagnon l'ignore
+    }
+    let nouvel_ordre = etat.combat.lock().unwrap().noter_flash(&nom, Instant::now());
+    if let Some(ordre) = nouvel_ordre {
+        config::journal(&format!("Ordre de combat appris : {}", ordre.join(" → ")));
+        if ordre_auto {
+            let copie = {
+                let mut c = etat.config.lock().unwrap();
+                if ranger_selon_combat(&mut c.persos, &ordre) {
+                    Some(c.clone())
+                } else {
+                    None
+                }
+            };
+            if let Some(copie) = copie {
+                if let Err(e) = sauver_et_diffuser(app, &copie) {
+                    config::journal(&e);
+                }
+            }
+        }
+    }
+    if focus_auto {
+        match fenetres::activer(hwnd) {
+            Ok(()) => marquer_actif(app, &nom),
+            Err(e) => config::journal(&format!("Passage automatique sur {nom} impossible : {e}")),
+        }
+    }
+}
+
+/// Une fenêtre passe au premier plan (clic, Alt+Tab…) : la barre et le guide suivent.
+fn sur_activation(app: &AppHandle, hwnd: isize) {
+    let Some(f) = fenetres::decrire(hwnd) else { return };
+    let etat = app.state::<Etat>();
+    let Some(nom) = perso_de_la_fenetre(&etat.config.lock().unwrap(), &f) else { return };
+    let change = {
+        let mut a = etat.actif.lock().unwrap();
+        if a.as_deref() == Some(nom.as_str()) {
+            false
+        } else {
+            *a = Some(nom.clone());
+            true
+        }
+    };
+    if change {
+        let _ = app.emit("perso-actif", nom);
+    }
+}
+
+// ---------- Raccourcis ----------
+
+/// « Ctrl+KeyA » → « Ctrl + A », comme dans la fenêtre principale.
+fn joli(raccourci: &str) -> String {
+    raccourci
+        .split('+')
+        .map(|p| {
+            let p = p.trim();
+            if let Some(r) = p.strip_prefix("Key") {
+                r.to_string()
+            } else if let Some(r) = p.strip_prefix("Digit") {
+                r.to_string()
+            } else if let Some(r) = p.strip_prefix("Numpad") {
+                format!("Pavé {r}")
+            } else {
+                p.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+/// Raccourcis demandés par les réglages : (touche, action, à quoi elle sert).
+fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
+    let mut v = Vec::new();
+    if !c.raccourci_suivant.trim().is_empty() {
+        v.push((c.raccourci_suivant.trim().to_string(), Action::Suivant, "perso suivant".to_string()));
+    }
+    if !c.raccourci_precedent.trim().is_empty() {
+        v.push((c.raccourci_precedent.trim().to_string(), Action::Precedent, "perso précédent".to_string()));
+    }
+    for p in c.persos.iter().filter(|p| p.actif && !p.raccourci.trim().is_empty()) {
+        v.push((p.raccourci.trim().to_string(), Action::Perso(p.nom.clone()), p.nom.clone()));
+    }
+    v
+}
+
+/// Active les raccourcis des réglages. Ceux qui marchent restent actifs même si d'autres
+/// échouent ; l'erreur explique lesquels posent problème.
+fn appliquer_raccourcis(app: &AppHandle, c: &Config) -> Result<(), String> {
+    let gs = app.global_shortcut();
+    let _ = gs.unregister_all();
+    let mut actifs: Vec<(Shortcut, Action, String)> = Vec::new();
+    let mut problemes: Vec<String> = Vec::new();
+    let mut refuses: Vec<String> = Vec::new();
+    for (texte, action, pour) in raccourcis_voulus(c) {
+        let raccourci: Shortcut = match texte.parse() {
+            Ok(r) => r,
+            Err(_) => {
+                problemes.push(format!("Le raccourci « {} » ({pour}) n'est pas reconnu", joli(&texte)));
+                continue;
+            }
+        };
+        if actifs.iter().any(|(r, _, _)| *r == raccourci) {
+            problemes.push(format!("La même touche est utilisée deux fois ({})", joli(&texte)));
+            continue;
+        }
+        match gs.register(raccourci) {
+            Ok(()) => actifs.push((raccourci, action, texte)),
+            Err(e) => {
+                config::journal(&format!("Raccourci {texte} refusé par Windows : {e}"));
+                refuses.push(joli(&texte));
+            }
+        }
+    }
+    *app.state::<Etat>().raccourcis.lock().unwrap() = actifs;
+    if !refuses.is_empty() {
+        problemes.push(format!(
+            "Windows refuse ces touches, déjà prises par une autre appli : {}. Les autres marchent.",
+            refuses.join(", ")
+        ));
+    }
+    if problemes.is_empty() {
+        Ok(())
+    } else {
+        Err(problemes.join(" · "))
+    }
+}
+
+fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent) {
+    if !matches!(evenement.state(), ShortcutState::Pressed) {
+        return;
+    }
+    let etat = app.state::<Etat>();
+    let trouve = etat
+        .raccourcis
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|(r, _, _)| r == raccourci)
+        .map(|(_, a, t)| (a.clone(), t.clone()));
+    let Some((action, texte)) = trouve else { return };
+    if etat.capture.load(Ordering::SeqCst) {
+        // Une case attend une touche : on lui donne celle-ci au lieu de changer de perso.
+        let _ = app.emit("touche-capturee", texte);
+        return;
+    }
+    let resultat = match action {
+        Action::Suivant => changer(app, 1),
+        Action::Precedent => changer(app, -1),
+        Action::Perso(nom) => aller_vers(app, &nom),
+    };
+    if let Err(e) = resultat {
+        let _ = app.emit("erreur", e);
+    }
+}
+
+// ---------- Commandes de l'interface ----------
+
+#[tauri::command]
+fn lister_fenetres(app: AppHandle) -> Vec<FenetreDofus> {
+    let fenetres = fenetres::lister();
+    ajouter_nouveaux(&app, &fenetres);
+    fenetres
+}
+
+#[tauri::command]
+fn lire_config(etat: State<'_, Etat>) -> Config {
+    etat.config.lock().unwrap().clone()
+}
+
+#[tauri::command]
+fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> Result<(), String> {
+    let mut nouvelle = config;
+    {
+        // Réglages que la fenêtre principale ne modifie pas : ceux de l'appli font foi.
+        let actuelle = etat.config.lock().unwrap();
+        nouvelle.barre_compacte = actuelle.barre_compacte;
+        nouvelle.barre_verticale = actuelle.barre_verticale;
+        nouvelle.opacite_guide = actuelle.opacite_guide;
+        if nouvelle.maj_url.trim().is_empty() {
+            nouvelle.maj_url = actuelle.maj_url.clone();
+        }
+    }
+    nouvelle.reparer();
+    let raccourcis = appliquer_raccourcis(&app, &nouvelle);
+    *etat.config.lock().unwrap() = nouvelle.clone();
+    let enregistre = sauver_et_diffuser(&app, &nouvelle);
+    appliquer_overlays(&app, &nouvelle);
+    enregistre?;
+    raccourcis
+}
+
+#[tauri::command]
+fn aller_a(app: AppHandle, nom: String) -> Result<(), String> {
+    aller_vers(&app, &nom)
+}
+
+/// Perso au premier plan ; sinon le dernier perso passé devant, s'il est toujours connecté.
+#[tauri::command]
+fn perso_devant(etat: State<'_, Etat>) -> Option<String> {
+    let fenetres = fenetres::lister();
+    let c = etat.config.lock().unwrap();
+    if let Some(n) = perso_au_premier_plan(&c, &fenetres) {
+        return Some(n);
+    }
+    let dernier = etat.actif.lock().unwrap().clone()?;
+    fenetre_du_perso(&fenetres, &dernier).map(|_| dernier)
+}
+
+#[tauri::command]
+fn classer_selon_combat(app: AppHandle, etat: State<'_, Etat>) -> Result<String, String> {
+    let ordre = etat.combat.lock().unwrap().ordre.clone().ok_or_else(|| {
+        "Aucun combat observé pour l'instant. Fais un combat (laisse passer 2 tours) et l'ordre s'apprendra tout seul."
+            .to_string()
+    })?;
+    let copie = {
+        let mut c = etat.config.lock().unwrap();
+        ranger_selon_combat(&mut c.persos, &ordre);
+        c.clone()
+    };
+    sauver_et_diffuser(&app, &copie)?;
+    let noms: Vec<String> =
+        copie.persos.iter().filter(|p| ordre.iter().any(|o| meme_nom(o, &p.nom))).map(|p| p.nom.clone()).collect();
+    Ok(format!("Team classée selon le combat : {}", noms.join(" → ")))
+}
+
+#[tauri::command]
+fn suspendre_raccourcis(etat: State<'_, Etat>) {
+    etat.capture.store(true, Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn reprendre_raccourcis(etat: State<'_, Etat>) {
+    etat.capture.store(false, Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn journal(texte: String) {
+    let texte: String = texte.chars().take(2000).collect();
+    config::journal(&format!("[interface] {texte}"));
+}
+
+/// La barre prend la taille de son contenu (mesurée par la page, en pixels CSS).
+#[tauri::command]
+fn ajuster_barre(app: AppHandle, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let barre = app.get_webview_window("barre").ok_or("Barre introuvable")?;
+    let (l, h) = (largeur.clamp(40.0, 4000.0), hauteur.clamp(20.0, 3000.0));
+    barre.set_size(LogicalSize::new(l, h)).map_err(|e| e.to_string())?;
+    if mode_test() {
+        let obtenue = barre
+            .inner_size()
+            .ok()
+            .zip(barre.scale_factor().ok())
+            .map(|(t, e)| format!("{:.0}x{:.0}", t.width as f64 / e, t.height as f64 / e))
+            .unwrap_or_default();
+        config::journal(&format!("[test] barre demandée {l:.0}x{h:.0}, obtenue {obtenue}"));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn reglage_barre(app: AppHandle, compacte: bool, verticale: bool) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.barre_compacte = compacte;
+        c.barre_verticale = verticale;
+    })
+    .map(|_| ())
+}
+
+#[tauri::command]
+fn afficher_guide(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "guide", visible)
+}
+
+#[tauri::command]
+fn afficher_pl(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "pl", visible)
+}
+
+#[tauri::command]
+fn afficher_chasse(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "chasse", visible)
+}
+
+#[tauri::command]
+fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
+    let v = (valeur.round() as i64).clamp(20, 100) as u32;
+    modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
+}
+
+#[tauri::command]
+fn copier(texte: String) -> Result<(), String> {
+    fenetres::copier_texte(&texte)
+}
+
+#[tauri::command]
+fn ouvrir_lien(url: String) -> Result<(), String> {
+    let url = url.trim();
+    if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c == '"') {
+        return Err("Lien refusé.".into());
+    }
+    fenetres::ouvrir(url).map_err(|e| format!("Navigateur non ouvert : {e}"))
+}
+
+#[tauri::command]
+fn ouvrir_dossier_config(app: AppHandle) -> Result<(), String> {
+    let dossier = config::dossier(&app).map_err(|_| "Dossier introuvable".to_string())?;
+    fenetres::ouvrir(&dossier.to_string_lossy()).map_err(|e| format!("Impossible d'ouvrir le dossier : {e}"))
+}
+
+#[tauri::command]
+fn version_actuelle() -> &'static str {
+    VERSION
+}
+
+// ---------- Fichiers de données (guide, carnet PL, chasse) ----------
+
+/// Lit un fichier de données. S'il est abîmé, une copie est gardée de côté (nom.abime)
+/// avant de repartir de zéro : rien n'est perdu.
+fn lire_fichier(app: &AppHandle, nom: &str, defaut: Value) -> Value {
+    if let Some(v) = config::lire_json(app, nom) {
+        return v;
+    }
+    if let Ok(d) = config::dossier(app) {
+        let chemin = d.join(nom);
+        let abime = d.join(format!("{nom}.abime"));
+        if chemin.exists() && !abime.exists() {
+            let _ = std::fs::copy(&chemin, &abime);
+            config::journal(&format!("{nom} illisible : copie gardée dans {nom}.abime"));
+        }
+    }
+    defaut
+}
+
+fn ecrire_fichier(app: &AppHandle, nom: &str, valeur: &Value) -> Result<(), String> {
+    config::ecrire_json(app, nom, valeur).map_err(|e| format!("Non enregistré : {e}"))
+}
+
+#[tauri::command]
+fn lire_progression(app: AppHandle) -> Value {
+    lire_fichier(&app, "progression.json", json!({}))
+}
+
+#[tauri::command]
+fn ecrire_progression(app: AppHandle, progression: Value) -> Result<(), String> {
+    config::ecrire_json(&app, "progression.json", &progression).map_err(|e| format!("Progression non enregistrée : {e}"))
+}
+
+#[tauri::command]
+fn lire_pl(app: AppHandle) -> Value {
+    let mut carnet = lire_fichier(&app, "pl.json", json!({}));
+    if !carnet.is_object() {
+        carnet = json!({});
+    }
+    let o = carnet.as_object_mut().expect("objet");
+    o.entry("session").or_insert(Value::Null);
+    o.entry("archives").or_insert_with(|| json!([]));
+    o.entry("suivis").or_insert_with(|| json!([]));
+    carnet
+}
+
+#[tauri::command]
+fn ecrire_pl(app: AppHandle, carnet: Value) -> Result<(), String> {
+    config::ecrire_json(&app, "pl.json", &carnet).map_err(|e| format!("Carnet non enregistré : {e}"))
+}
+
+#[tauri::command]
+fn lire_chasse(app: AppHandle) -> Value {
+    lire_fichier(&app, "chasse.json", json!({}))
+}
+
+#[tauri::command]
+fn ecrire_chasse(app: AppHandle, carnet: Value) -> Result<(), String> {
+    config::ecrire_json(&app, "chasse.json", &carnet).map_err(|e| format!("Chasse non enregistrée : {e}"))
+}
+
+/// Données partagées du guide (positions notées par la team).
+fn fichier_de_donnees(nom: &str) -> Result<&'static str, String> {
+    match nom {
+        "positions" => Ok("positions.json"),
+        _ => Err("Fichier inconnu".into()),
+    }
+}
+
+#[tauri::command]
+fn lire_donnees(app: AppHandle, nom: String) -> Result<Value, String> {
+    Ok(lire_fichier(&app, fichier_de_donnees(&nom)?, json!({})))
+}
+
+#[tauri::command]
+fn ecrire_donnees(app: AppHandle, nom: String, valeur: Value) -> Result<(), String> {
+    ecrire_fichier(&app, fichier_de_donnees(&nom)?, &valeur)
+}
+
+// ---------- Icône près de l'horloge ----------
+
+fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
+    let afficher = MenuItem::with_id(app, "afficher", "Afficher Kompagnon", true, None::<&str>)?;
+    let barre = MenuItem::with_id(app, "barre", "Afficher / cacher la barre de la team", true, None::<&str>)?;
+    let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
+    let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
+    let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
+    let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
+    let separateur1 = PredefinedMenuItem::separator(app)?;
+    let separateur2 = PredefinedMenuItem::separator(app)?;
+    let menu = Menu::with_items(
+        app,
+        &[&afficher, &separateur1, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+    )?;
+    let mut icone = TrayIconBuilder::with_id("kompagnon")
+        .tooltip(format!("Kompagnon {VERSION}"))
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, evenement| match evenement.id().as_ref() {
+            "afficher" => montrer_principale(app),
+            "dossier" => {
+                if let Err(e) = ouvrir_dossier_config(app.clone()) {
+                    config::journal(&e);
+                }
+            }
+            "quitter" => {
+                placement::sauver_maintenant(app);
+                config::journal("Fermeture de Kompagnon");
+                app.exit(0);
+            }
+            label @ ("barre" | "guide" | "pl" | "chasse") => {
+                let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
+                if let Err(e) = basculer(app, label, visible) {
+                    config::journal(&e);
+                }
+            }
+            _ => {}
+        })
+        .on_tray_icon_event(|icone, evenement| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = evenement {
+                montrer_principale(icone.app_handle());
+            }
+        });
+    if let Some(image) = app.default_window_icon() {
+        icone = icone.icon(image.clone());
+    }
+    icone.build(app)?;
+    Ok(())
+}
+
+// ---------- Démarrage ----------
+
+fn demarrer(app: &AppHandle) {
+    let config = config::charger(app);
+    config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
+    app.manage(Etat::new(config.clone()));
+    app.manage(placement::Placements::default());
+
+    if let Err(e) = appliquer_raccourcis(app, &config) {
+        config::journal(&format!("Raccourcis non activés : {e}"));
+        // La fenêtre principale n'écoute pas encore : on le lui dira dans 4 secondes.
+        let app2 = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(4));
+            let _ = app2.emit("erreur", e);
+        });
+    }
+
+    // Chaque fenêtre revient à sa place (ou prend une place par défaut).
+    placement::charger(app);
+    let mut decalage = 0;
+    for label in ["main", "barre", "guide", "pl", "chasse"] {
+        if let Some(f) = app.get_webview_window(label) {
+            let avec_taille = label != "barre";
+            if !placement::restaurer(app, &f, avec_taille) && label != "main" {
+                placement::placer_par_defaut(app, &f, decalage);
+                decalage += 36;
+            }
+        }
+    }
+    placement::sauver_regulierement(app.clone());
+    appliquer_overlays(app, &config);
+
+    if let Err(e) = creer_icone(app) {
+        config::journal(&format!("Icône près de l'horloge impossible : {e}"));
+    }
+
+    let (a1, a2, a3) = (app.clone(), app.clone(), app.clone());
+    fenetres::ecouter(fenetres::Rappels {
+        flash: Box::new(move |hwnd| sur_clignotement(&a1, hwnd)),
+        activation: Box::new(move |hwnd| sur_activation(&a2, hwnd)),
+        reveil: Box::new(move || montrer_principale(&a3)),
+    });
+
+    maj::surveiller(app.clone());
+}
+
+fn main() {
+    // Kompagnon tourne déjà : on le montre au lieu d'en lancer un deuxième.
+    if fenetres::autre_instance_reveillee() {
+        return;
+    }
+    tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(sur_raccourci).build())
+        .setup(|app| {
+            demarrer(app.handle());
+            Ok(())
+        })
+        .on_window_event(|fenetre, evenement| match evenement {
+            WindowEvent::CloseRequested { api, .. } => {
+                // Rien ne se ferme vraiment : Kompagnon reste près de l'horloge (les raccourcis
+                // continuent de marcher). Pour quitter : clic droit sur l'icône → Quitter.
+                api.prevent_close();
+                let app = fenetre.app_handle();
+                if fenetre.label() == "main" {
+                    let _ = fenetre.hide();
+                } else if let Err(e) = basculer(app, fenetre.label(), false) {
+                    config::journal(&e);
+                }
+            }
+            WindowEvent::Resized(_) if fenetre.label() == "main" && fenetre.is_minimized().unwrap_or(false) => {
+                // Réduire range aussi Kompagnon près de l'horloge.
+                let _ = fenetre.hide();
+            }
+            WindowEvent::Moved(_) | WindowEvent::Resized(_) => placement::noter(fenetre.app_handle(), fenetre),
+            _ => {}
+        })
+        .invoke_handler(tauri::generate_handler![
+            lister_fenetres,
+            lire_config,
+            enregistrer_config,
+            aller_a,
+            perso_devant,
+            classer_selon_combat,
+            suspendre_raccourcis,
+            reprendre_raccourcis,
+            journal,
+            ajuster_barre,
+            reglage_barre,
+            afficher_guide,
+            afficher_pl,
+            afficher_chasse,
+            opacite_guide,
+            copier,
+            ouvrir_lien,
+            ouvrir_dossier_config,
+            version_actuelle,
+            lire_progression,
+            ecrire_progression,
+            lire_pl,
+            ecrire_pl,
+            lire_chasse,
+            ecrire_chasse,
+            lire_donnees,
+            ecrire_donnees,
+            maj::verifier_maj,
+            almanax::almanax,
+            guide::chercher_quetes,
+            guide::charger_quete,
+            guide::resumes_quetes,
+            guide::quetes_debloquees,
+            guide::parcours_quete,
+            guide::categories_quetes,
+            guide::noms_objets,
+            guide::verifier_positions,
+            dofus::liste_dofus,
+            dofus::detail_dofus,
+            dofus::archimonstres,
+            chasse::compte_indices,
+            chasse::charger_indices_jeu,
+            chasse::resoudre_indice,
+            chasse::noms_indices,
+            chasse::noter_indice,
+            chasse::oublier_indice,
+            chasse::exporter_indices,
+            chasse::importer_indices,
+        ])
+        .build(tauri::generate_context!())
+        .expect("Erreur au lancement de Kompagnon")
+        .run(|app, evenement| {
+            if let tauri::RunEvent::Exit = evenement {
+                placement::sauver_maintenant(app);
+            }
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn team(noms: &[&str]) -> Vec<Perso> {
+        noms.iter().map(|n| Perso::nouveau(n)).collect()
+    }
+
+    fn noms(persos: &[Perso]) -> Vec<&str> {
+        persos.iter().map(|p| p.nom.as_str()).collect()
+    }
+
+    fn v(noms: &[&str]) -> Vec<String> {
+        noms.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn comprend_les_raccourcis_de_l_interface() {
+        for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
+            assert!(texte.parse::<Shortcut>().is_ok(), "{texte} refusé");
+        }
+        assert!("Ctrl+".parse::<Shortcut>().is_err());
+        assert_eq!(joli("Ctrl+Alt+KeyA"), "Ctrl + Alt + A");
+        assert_eq!(joli("Shift+Numpad3"), "Shift + Pavé 3");
+    }
+
+    #[test]
+    fn raccourcis_des_persos_de_cote_ignores() {
+        let mut c = Config::default();
+        c.persos = team(&["Cra", "Eni"]);
+        c.persos[0].raccourci = "Alt+Digit1".into();
+        c.persos[1].raccourci = "Alt+Digit2".into();
+        c.persos[1].actif = false;
+        let voulus = raccourcis_voulus(&c);
+        assert_eq!(voulus.len(), 3, "F2, F1 et Alt+1");
+        assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
+    }
+
+    #[test]
+    fn team_rangee_selon_le_combat() {
+        // X n'a pas combattu : il garde sa place.
+        let mut persos = team(&["A", "X", "B", "C"]);
+        assert!(!ranger_selon_combat(&mut persos, &v(&["C", "A", "B"])), "même ordre circulaire");
+        assert_eq!(noms(&persos), ["A", "X", "B", "C"]);
+        assert!(ranger_selon_combat(&mut persos, &v(&["B", "A", "C"])));
+        assert_eq!(noms(&persos), ["A", "X", "C", "B"]);
+    }
+
+    #[test]
+    fn fenetre_trouvee_par_le_debut_du_titre() {
+        let f = |t: &str, h| FenetreDofus { hwnd: h, titre: t.into(), jeu: "Dofus".into() };
+        let fenetres = vec![f("Cra-Tor - Crâ - 3.4.1 - Release", 1), f("Eni - Eniripsa - 3.4.1 - Release", 2)];
+        assert_eq!(fenetre_du_perso(&fenetres, "eni").map(|f| f.hwnd), Some(2));
+        assert_eq!(fenetre_du_perso(&fenetres, "Cra-Tor").map(|f| f.hwnd), Some(1));
+        assert!(fenetre_du_perso(&fenetres, "Cra").is_none());
+        assert!(fenetre_du_perso(&fenetres, " ").is_none());
+    }
+}

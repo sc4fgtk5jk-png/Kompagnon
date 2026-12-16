@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Chasse au trésor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #14161b; --carte: #1d2027; --carte-2: #252932; --bord: #323743;
+      --texte: #e9e6df; --texte-2: #9aa0ab; --accent: #e0a24a; --accent-fond: rgba(224, 162, 74, 0.14);
+      --ok: #6cc18c; --ok-fond: rgba(108, 193, 140, 0.13); --erreur: #e5735f; --erreur-fond: rgba(229, 115, 95, 0.13);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--texte); }
+    #cadre {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; overflow: hidden;
+      transition: opacity 0.15s;
+    }
+    header {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: var(--carte); border-bottom: 1px solid var(--bord); cursor: grab; user-select: none;
+    }
+    header .titre { font-weight: 600; margin-right: 4px; }
+    .onglet {
+      background: none; border: 1px solid transparent; color: var(--texte-2); border-radius: 6px;
+      padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    .onglet.actif { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
+    .espace { flex: 1; }
+    header input[type="range"] { width: 56px; accent-color: var(--accent); cursor: pointer; }
+    .petit { background: none; border: 1px solid transparent; color: var(--texte-2); border-radius: 5px; width: 22px; height: 22px; padding: 0; cursor: pointer; font: inherit; }
+    .petit:hover { color: var(--accent); border-color: var(--bord); }
+
+    main { flex: 1; overflow-y: auto; padding: 10px; }
+    main::-webkit-scrollbar { width: 8px; }
+    main::-webkit-scrollbar-thumb { background: var(--bord); border-radius: 4px; }
+
+    h2 { font-size: 14.5px; margin: 0 0 2px; }
+    .aide { color: var(--texte-2); font-size: 12px; margin: 0 0 8px; }
+    label.champ { display: block; font-size: 12px; color: var(--texte-2); margin: 8px 0 3px; }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord);
+      border-radius: 6px; padding: 6px 8px; font: inherit;
+    }
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button.b {
+      background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px;
+      padding: 6px 10px; font: inherit; font-size: 12.5px; cursor: pointer;
+    }
+    button.b:hover:not(:disabled) { border-color: var(--accent); }
+    button.b:disabled { opacity: 0.4; cursor: default; }
+    button.principal { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; }
+    button.danger:hover { border-color: var(--erreur); color: var(--erreur); }
+
+    .chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0; }
+    .chiffre { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 8px; }
+    .chiffre .v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .chiffre .l { font-size: 11px; color: var(--texte-2); }
+    .chiffre.du .v { color: var(--erreur); }
+    .chiffre.encaisse .v { color: var(--ok); }
+
+    .combat { display: flex; gap: 6px; margin: 6px 0 10px; }
+    .combat .principal { flex: 1; font-size: 14px; padding: 9px; }
+
+    .ajout { display: grid; grid-template-columns: 1fr 62px auto; gap: 6px; align-items: center; }
+    .ajout .case { grid-column: 1 / -1; font-size: 12px; color: var(--texte-2); display: flex; gap: 6px; align-items: center; }
+    .ajout .case input { accent-color: var(--accent); }
+
+    .client { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 8px; margin-top: 6px; }
+    .client.absent { opacity: 0.6; }
+    .client.fini { border-color: rgba(108, 193, 140, 0.45); }
+    .client .haut { display: flex; align-items: center; gap: 6px; }
+    .client .nom { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .client .compte { font-variant-numeric: tabular-nums; color: var(--texte-2); font-size: 12px; }
+    .presence { border-radius: 99px; padding: 1px 8px; font-size: 11px; cursor: pointer; border: 1px solid var(--bord); background: none; color: var(--texte-2); font-family: inherit; }
+    .presence.oui { color: var(--ok); border-color: rgba(108, 193, 140, 0.5); background: var(--ok-fond); }
+    .jauge { height: 5px; background: var(--carte-2); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+    .jauge div { height: 100%; background: var(--accent); }
+    .client.fini .jauge div { background: var(--ok); }
+    .client .bas { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; }
+    .client .bas .info { flex: 1; color: var(--texte-2); }
+    .client .bas .info.doit { color: var(--erreur); }
+    .client .bas button { padding: 2px 7px; font-size: 11.5px; }
+    .paiement { display: flex; gap: 5px; margin-top: 6px; }
+    .paiement input { flex: 1; }
+
+    #message { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 9px; border-radius: 6px; font-size: 12px; display: none; z-index: 5; }
+    #message.ok { display: block; background: #1f3a2a; color: var(--ok); }
+    #message.erreur { display: block; background: #3a1f1f; color: var(--erreur); }
+
+    /* Calculatrice */
+    .ecran { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .ecran input { background: none; border: none; font-size: 16px; padding: 2px 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .ecran input:focus { outline: none; }
+    .ecran .resultat { text-align: right; font-size: 20px; font-weight: 600; color: var(--accent); min-height: 28px; font-variant-numeric: tabular-nums; }
+    .touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .touches button { padding: 9px 0; font-size: 14px; }
+    .touches .op { color: var(--accent); }
+    .touches .egal { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 700; }
+    .ligne-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .hist { margin-top: 10px; font-size: 12px; color: var(--texte-2); }
+    .hist div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--carte-2); padding: 3px 0; cursor: pointer; }
+    .hist div:hover { color: var(--texte); }
+
+    .journal div { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--carte-2); font-size: 12px; }
+    .journal .heure { color: var(--texte-2); flex: none; font-variant-numeric: tabular-nums; }
+    .archive { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 8px; margin-top: 6px; font-size: 12px; }
+    .archive b { font-size: 13px; }
+    .poignee-taille { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+
+    /* --- Chasse au trésor --- */
+    .rangee { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .rangee input[type="text"] { flex: 1; min-width: 70px; }
+    .ou { background: var(--carte); border: 1px solid var(--bord); border-radius: 9px; padding: 9px 10px; margin-bottom: 9px; }
+    .ou .l { font-size: 11px; color: var(--texte-2); }
+    .ou .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .fleches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; }
+    .fleche {
+      background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px;
+      padding: 10px 0; font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+    }
+    .fleche .mot { display: block; font-size: 10px; color: var(--texte-2); margin-top: 3px; }
+    .fleche:hover { border-color: var(--accent); }
+    .fleche.actif { background: var(--accent-fond); border-color: var(--accent); color: var(--accent); }
+    .fleche.actif .mot { color: var(--accent); }
+    .reponse { border-radius: 9px; padding: 10px; margin: 9px 0; border: 1px solid var(--bord); background: var(--carte); }
+    .reponse.trouvee { border-color: var(--ok); background: var(--ok-fond); }
+    .reponse .gros { font-size: 22px; font-weight: 600; }
+    .reponse .gros .carte { color: var(--accent); }
+    .distances { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; }
+    .distances button { padding: 8px 0; font-size: 14px; }
+    .etapes { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; }
+    .etapes li { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--carte-2); color: var(--texte-2); }
+    .etapes li .n { color: var(--accent); min-width: 16px; }
+    .essais { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--texte-2); }
+    .jetons { letter-spacing: 2px; font-size: 15px; }
+    .suggestions { border: 1px solid var(--bord); border-radius: 6px; margin-top: 4px; max-height: 120px; overflow-y: auto; }
+    .suggestions button { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--texte); font: inherit; padding: 5px 8px; cursor: pointer; }
+    .suggestions button:hover { background: var(--carte-2); color: var(--accent); }
+  </style>
+</head>
+<body>
+<div id="cadre">
+  <header data-tauri-drag-region>
+    <span class="titre" data-tauri-drag-region>Chasse</span>
+    <button class="onglet actif" data-onglet="chasse">Chasse</button>
+    <button class="onglet" data-onglet="base">Mes indices</button>
+    <span class="espace" data-tauri-drag-region></span>
+    <input type="range" id="opacite" min="20" max="100" step="5" title="Opacité">
+    <button class="petit" id="fermer" title="Cacher la chasse (rien n'est perdu)">✕</button>
+  </header>
+  <main id="contenu"></main>
+  <div id="message"></div>
+  <div class="poignee-taille" id="taille" title="Agrandir / réduire"></div>
+</div>
+
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const $ = (id) => document.getElementById(id);
+
+  let suivi = { depart: null, position: null, direction: null, etapes: [], essais: 4, parties: 0, reussies: 0 };
+  let onglet = "chasse";
+  let derniereReponse = null;   // résultat de la dernière recherche d'indice
+  let indiceTape = "";
+
+  function message(texte, type = "ok") {
+    const z = $("message");
+    z.textContent = typeof texte === "string" ? texte : JSON.stringify(texte);
+    z.className = "visible " + type;
+    clearTimeout(message.t);
+    message.t = setTimeout(() => { z.className = ""; }, 4000);
+  }
+
+  async function sauver() {
+    try { await invoke("ecrire_chasse", { carnet: suivi }); } catch (e) { message(e, "erreur"); }
+  }
+
+  function el(balise, classe, texte) {
+    const n = document.createElement(balise);
+    if (classe) n.className = classe;
+    if (texte !== undefined) n.textContent = texte;
+    return n;
+  }
+
+  function carte(p) { return "[" + p[0] + "," + p[1] + "]"; }
+
+  async function copier(texte, quoi) {
+    try { await invoke("copier", { texte }); message(quoi + " copié : colle-le dans le chat du jeu."); }
+    catch (e) { message(e, "erreur"); }
+  }
+
+  function boutonTravel(p) {
+    const b = el("button", "b", "Copier /travel " + carte(p));
+    b.addEventListener("click", () => copier("/travel " + p[0] + " " + p[1], "Le voyage"));
+    return b;
+  }
+
+  // ---------- Vue principale ----------
+  function afficher() {
+    const zone = $("contenu");
+    zone.innerHTML = "";
+    document.querySelectorAll(".onglet").forEach((b) => b.classList.toggle("actif", b.dataset.onglet === onglet));
+    if (onglet === "base") return afficherBase(zone);
+    if (!suivi.position) return afficherDepart(zone);
+    return afficherEnCours(zone);
+  }
+
+  function afficherDepart(zone) {
+    zone.append(el("h2", "", "Nouvelle chasse"));
+    zone.append(el("p", "aide", "Lance ta chasse en jeu, puis recopie ici la case de départ qu'elle t'indique."));
+    const l = el("label", "champ", "Carte de départ");
+    zone.append(l);
+    const rangee = el("div", "rangee");
+    const cx = el("input"); cx.type = "text"; cx.id = "dx"; cx.placeholder = "x (ex. -25)"; cx.inputMode = "numeric";
+    const cy = el("input"); cy.type = "text"; cy.id = "dy"; cy.placeholder = "y (ex. -36)"; cy.inputMode = "numeric";
+    rangee.append(cx, cy);
+    zone.append(rangee);
+    const b = el("button", "b principal", "Commencer");
+    b.style.marginTop = "10px";
+    const lancer = async () => {
+      const x = parseInt(cx.value.trim(), 10), y = parseInt(cy.value.trim(), 10);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) { message("Recopie les deux nombres de la case de départ.", "erreur"); cx.focus(); return; }
+      suivi.depart = [x, y]; suivi.position = [x, y]; suivi.etapes = []; suivi.essais = 4; suivi.direction = null;
+      derniereReponse = null; indiceTape = "";
+      await sauver();
+      afficher();
+    };
+    b.addEventListener("click", lancer);
+    cy.addEventListener("keydown", (e) => { if (e.key === "Enter") lancer(); });
+    zone.append(b);
+
+    const info = el("p", "aide", "Chargement de la base d'indices du jeu…");
+    zone.append(info);
+    invoke("compte_indices").then(([jeu, cartes]) => {
+      info.textContent = jeu
+        ? jeu + " indices du jeu chargés" + (cartes ? " · " + cartes + " carte(s) ajoutée(s) par toi" : "") + "."
+        : "Base du jeu en cours de chargement (quelques secondes la première fois)…";
+      if (suivi.parties) zone.append(el("p", "aide", "Chasses terminées : " + suivi.reussies + " réussie(s) sur " + suivi.parties + "."));
+    }).catch(() => {});
+  }
+
+  function afficherEnCours(zone) {
+    const ou = el("div", "ou");
+    ou.append(el("div", "l", suivi.etapes.length ? "Tu es sur le dernier indice trouvé" : "Départ de la chasse"));
+    ou.append(el("div", "v", carte(suivi.position)));
+    ou.append(boutonTravel(suivi.position));
+    zone.append(ou);
+
+    zone.append(el("p", "aide", "1. Clique la direction que la chasse t'indique. 2. Tape l'indice."));
+    const fleches = el("div", "fleches");
+    for (const [code, signe, mot] of [["gauche", "←", "gauche"], ["haut", "↑", "haut"], ["bas", "↓", "bas"], ["droite", "→", "droite"]]) {
+      const b = el("button", "fleche" + (suivi.direction === code ? " actif" : ""), signe);
+      b.append(el("span", "mot", mot));
+      b.addEventListener("click", async () => {
+        suivi.direction = code;
+        derniereReponse = null;
+        await sauver();
+        afficher();
+        $("indice") && $("indice").focus();
+      });
+      fleches.append(b);
+    }
+    zone.append(fleches);
+
+    if (!suivi.direction) {
+      zone.append(el("p", "aide", "Choisis d'abord la direction."));
+      return ajouterPied(zone);
+    }
+
+    zone.append(el("label", "champ", "Indice à trouver"));
+    const champ = el("input");
+    champ.type = "text"; champ.id = "indice"; champ.placeholder = "recopie l'indice affiché en jeu"; champ.value = indiceTape;
+    champ.autocomplete = "off";
+    zone.append(champ);
+    const sugg = el("div"); sugg.id = "sugg";
+    zone.append(sugg);
+    const rep = el("div"); rep.id = "rep";
+    zone.append(rep);
+
+    let minuteur = null;
+    champ.addEventListener("input", () => {
+      indiceTape = champ.value;
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => chercher(champ.value), 220);
+    });
+    champ.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(minuteur); chercher(champ.value); } });
+    if (indiceTape.trim()) chercher(indiceTape);
+    setTimeout(() => champ.focus(), 30);
+    ajouterPied(zone);
+  }
+
+  async function chercher(nom) {
+    const rep = $("rep"), sugg = $("sugg");
+    if (!rep) return;
+    rep.innerHTML = ""; if (sugg) sugg.innerHTML = "";
+    if (!nom.trim()) return;
+    let r;
+    try { r = await invoke("resoudre_indice", { nom, x: suivi.position[0], y: suivi.position[1], direction: suivi.direction }); }
+    catch (e) { message(e, "erreur"); return; }
+    derniereReponse = r;
+
+    if (r.trouve) {
+      const bloc = el("div", "reponse trouvee");
+      const gros = el("div", "gros");
+      gros.append(document.createTextNode(r.trouve.distance + (r.trouve.distance > 1 ? " cartes " : " carte ")));
+      gros.append(el("span", "carte", carte([r.trouve.x, r.trouve.y])));
+      bloc.append(gros);
+      bloc.append(el("div", "aide", "« " + r.nom + " » — " + r.connues + " emplacement(s) connu(s) pour cet indice."));
+      const actions = el("div", "rangee");
+      actions.append(boutonTravel([r.trouve.x, r.trouve.y]));
+      const ok = el("button", "b principal", "C'est bon, indice suivant");
+      ok.addEventListener("click", () => validerIndice(r.nom, [r.trouve.x, r.trouve.y], r.trouve.distance));
+      actions.append(ok);
+      bloc.append(actions);
+      if (r.autres.length) {
+        const autres = r.autres.map((a) => carte([a.x, a.y]) + " à " + a.distance).join(" · ");
+        const p = el("p", "aide", "Aussi possible dans cette direction : " + autres);
+        p.style.margin = "6px 0 0";
+        bloc.append(p);
+        for (const a of r.autres) {
+          const b = el("button", "b", "Plutôt " + carte([a.x, a.y]));
+          b.addEventListener("click", () => validerIndice(r.nom, [a.x, a.y], a.distance));
+          bloc.append(b);
+        }
+      }
+      rep.append(bloc);
+      return;
+    }
+
+    const bloc = el("div", "reponse");
+    bloc.append(el("div", "", r.nom ? "« " + r.nom + " » est connu, mais pas dans cette direction." : "Cet indice n'est pas encore dans ta base."));
+    bloc.append(el("p", "aide", "Demande-le à un site de chasse, ou trouve-le en jeu. Puis clique le nombre de cartes : je le retiens pour toutes tes prochaines chasses, dans toutes les directions."));
+    bloc.append(sitesDeChasse(nom));
+    const grille = el("div", "distances");
+    for (let d = 1; d <= 10; d++) {
+      const b = el("button", "b", String(d));
+      b.title = "Trouvé à " + d + " carte(s)";
+      b.addEventListener("click", () => noterPuisValider(nom, d));
+      grille.append(b);
+    }
+    bloc.append(grille);
+    rep.append(bloc);
+
+    if (!r.nom) {
+      try {
+        const proches = await invoke("noms_indices", { prefixe: nom });
+        if (proches.length && sugg) {
+          const liste = el("div", "suggestions");
+          for (const p of proches.slice(0, 8)) {
+            const b = el("button", "", p);
+            b.addEventListener("click", () => { indiceTape = p; $("indice").value = p; chercher(p); });
+            liste.append(b);
+          }
+          sugg.append(el("p", "aide", "Déjà dans ta base :"), liste);
+        }
+      } catch (_) {}
+    }
+  }
+
+  // Les sites communautaires qui tiennent une base d'indices. On copie l'indice et on ouvre
+  // le site : la base reste la leur, la réponse revient dans la tienne.
+  const SITES = [
+    ["Dofus pour les Noobs", "https://www.dofuspourlesnoobs.com/resolution-de-chasse-aux-tresors.html"],
+    ["DofusDB", "https://dofusdb.fr/fr/tool/treasure-hunt"],
+    ["Dofus-Map", "https://dofus-map.com/hunt"],
+  ];
+
+  function sitesDeChasse(nom) {
+    const bloc = el("div");
+    bloc.append(el("p", "aide", "Chercher « " + nom.trim() + " » sur :"));
+    const rangee = el("div", "rangee");
+    for (const [titre, lien] of SITES) {
+      const b = el("button", "b", titre);
+      b.title = "Copie l'indice et ouvre le site dans ton navigateur";
+      b.addEventListener("click", async () => {
+        try { await invoke("copier", { texte: nom.trim() }); } catch (_) {}
+        try {
+          await invoke("ouvrir_lien", { url: lien });
+          message("Indice copié et site ouvert. Pense à y mettre ta position " + carte(suivi.position) + " et la direction « " + suivi.direction + " ».");
+        } catch (e) { message(e, "erreur"); }
+      });
+      rangee.append(b);
+    }
+    bloc.append(rangee);
+    return bloc;
+  }
+
+  function avancer(dir, distance) {
+    const [x, y] = suivi.position;
+    if (dir === "gauche") return [x - distance, y];
+    if (dir === "droite") return [x + distance, y];
+    if (dir === "haut") return [x, y - distance];
+    return [x, y + distance];
+  }
+
+  async function noterPuisValider(nom, distance) {
+    const cible = avancer(suivi.direction, distance);
+    try { await invoke("noter_indice", { nom: nom.trim(), x: cible[0], y: cible[1] }); }
+    catch (e) { message(e, "erreur"); return; }
+    message("Indice noté en " + carte(cible) + " : la prochaine fois je te le donnerai tout de suite.");
+    validerIndice(nom.trim(), cible, distance);
+  }
+
+  async function validerIndice(nom, cible, distance) {
+    suivi.etapes.push({ indice: nom, direction: suivi.direction, de: suivi.position, vers: cible, distance });
+    suivi.position = cible;
+    suivi.direction = null;
+    derniereReponse = null;
+    indiceTape = "";
+    await sauver();
+    afficher();
+  }
+
+  function ajouterPied(zone) {
+    if (suivi.etapes.length) {
+      const liste = el("ul", "etapes");
+      suivi.etapes.forEach((e, i) => {
+        const li = el("li");
+        li.append(el("span", "n", String(i + 1)));
+        li.append(el("span", "", e.indice + " · " + e.distance + " vers le " + e.direction + " · " + carte(e.vers)));
+        liste.append(li);
+      });
+      zone.append(el("p", "aide", "Indices posés :"));
+      zone.append(liste);
+      const annuler = el("button", "b", "↶ Annuler le dernier indice");
+      annuler.style.marginTop = "6px";
+      annuler.addEventListener("click", async () => {
+        const dernier = suivi.etapes.pop();
+        if (dernier) { suivi.position = dernier.de; suivi.direction = dernier.direction; indiceTape = dernier.indice; }
+        await sauver();
+        afficher();
+      });
+      zone.append(annuler);
+    }
+
+    const essais = el("div", "essais");
+    essais.append(el("span", "", "Essais restants :"));
+    essais.append(el("span", "jetons", "●".repeat(Math.max(0, suivi.essais)) + "○".repeat(Math.max(0, 4 - suivi.essais))));
+    const rate = el("button", "b danger", "J'ai raté");
+    rate.title = "Une erreur de jalon : il te reste un essai de moins";
+    rate.addEventListener("click", async () => {
+      suivi.essais = Math.max(0, suivi.essais - 1);
+      await sauver();
+      message(suivi.essais ? "Il te reste " + suivi.essais + " essai(s)." : "Plus d'essai : la chasse est perdue.", suivi.essais ? "ok" : "erreur");
+      afficher();
+    });
+    essais.append(rate);
+    zone.append(essais);
+
+    const fin = el("div", "rangee");
+    fin.style.marginTop = "10px";
+    const gagne = el("button", "b", "Chasse réussie");
+    gagne.addEventListener("click", () => terminer(true));
+    const perdu = el("button", "b", "Abandonner");
+    perdu.addEventListener("click", () => terminer(false));
+    fin.append(gagne, perdu);
+    zone.append(fin);
+  }
+
+  async function terminer(reussie) {
+    suivi.parties = (suivi.parties || 0) + 1;
+    if (reussie) suivi.reussies = (suivi.reussies || 0) + 1;
+    suivi.depart = null; suivi.position = null; suivi.direction = null; suivi.etapes = []; suivi.essais = 4;
+    derniereReponse = null; indiceTape = "";
+    await sauver();
+    message(reussie ? "Chasse comptée comme réussie. Les indices notés sont gardés." : "Chasse abandonnée. Les indices notés sont gardés.");
+    afficher();
+  }
+
+  // ---------- Mes indices ----------
+  async function afficherBase(zone) {
+    zone.append(el("h2", "", "Mes indices"));
+    zone.append(el("p", "aide", "Chaque indice est un décor posé à un endroit fixe : une fois noté, il te sert pour toutes tes chasses, dans n'importe quelle direction."));
+    const champ = el("input");
+    champ.type = "search"; champ.placeholder = "Filtrer…";
+    zone.append(champ);
+    const liste = el("div");
+    zone.append(liste);
+
+    async function dessiner() {
+      liste.innerHTML = "";
+      let base;
+      try { base = await invoke("exporter_indices"); } catch (e) { message(e, "erreur"); return; }
+      const filtre = champ.value.trim().toLowerCase();
+      const noms = Object.keys(base.indices || {}).filter((n) => !filtre || n.toLowerCase().includes(filtre)).sort();
+      if (!noms.length) {
+        liste.append(el("p", "aide", filtre ? "Aucun indice ne correspond." : "Ta base est vide : elle se remplit toute seule à mesure que tu notes les indices pendant tes chasses."));
+      }
+      for (const n of noms) {
+        const bloc = el("div", "chiffre");
+        bloc.style.marginBottom = "6px";
+        bloc.append(el("div", "v", n));
+        const cartes = base.indices[n];
+        bloc.append(el("div", "l", cartes.map(carte).join(" · ")));
+        const actions = el("div", "rangee");
+        for (const c of cartes) {
+          const b = el("button", "b danger", "Oublier " + carte(c));
+          b.addEventListener("click", async () => {
+            try { await invoke("oublier_indice", { nom: n, carte: c }); message("Carte oubliée."); dessiner(); }
+            catch (e) { message(e, "erreur"); }
+          });
+          actions.append(b);
+        }
+        bloc.append(actions);
+        liste.append(bloc);
+      }
+    }
+    champ.addEventListener("input", dessiner);
+    await dessiner();
+
+    const partage = el("div", "rangee");
+    partage.style.marginTop = "12px";
+    const exp = el("button", "b", "Copier ma base");
+    exp.title = "Copie toute ta base pour la donner à un ami";
+    exp.addEventListener("click", async () => {
+      try {
+        const base = await invoke("exporter_indices");
+        await invoke("copier", { texte: JSON.stringify(base) });
+        message("Base copiée : colle-la à ton ami, il pourra l'ajouter à la sienne.");
+      } catch (e) { message(e, "erreur"); }
+    });
+    const imp = el("button", "b", "Ajouter une base reçue");
+    imp.addEventListener("click", () => {
+      const z = el("div");
+      const t = document.createElement("textarea");
+      t.placeholder = "Colle ici la base reçue (Ctrl+V)";
+      t.style.cssText = "width:100%;height:80px;background:var(--carte-2);color:var(--texte);border:1px solid var(--bord);border-radius:6px;padding:6px;font:inherit;";
+      const ok = el("button", "b principal", "Ajouter");
+      ok.addEventListener("click", async () => {
+        let base;
+        try { base = JSON.parse(t.value); } catch (_) { message("Ce n'est pas une base valide.", "erreur"); return; }
+        try {
+          const ajouts = await invoke("importer_indices", { base });
+          message(ajouts + " carte(s) ajoutée(s) à ta base.");
+          z.remove();
+          dessiner();
+        } catch (e) { message(e, "erreur"); }
+      });
+      z.append(t, ok);
+      partage.after(z);
+    });
+    partage.append(exp, imp);
+    zone.append(partage);
+  }
+
+  // ---------- Fenêtre ----------
+  function opacite(v) {
+    const valeur = Math.min(100, Math.max(20, v || 100));
+    $("cadre").style.opacity = valeur / 100;
+    $("opacite").value = valeur;
+  }
+
+  async function demarrer() {
+    document.querySelectorAll(".onglet").forEach((b) => b.addEventListener("click", () => { onglet = b.dataset.onglet; $("contenu").scrollTop = 0; afficher(); }));
+    $("fermer").addEventListener("click", () => invoke("afficher_chasse", { visible: false }).catch(() => {}));
+    $("opacite").addEventListener("input", () => opacite(parseInt($("opacite").value, 10)));
+    $("taille").addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      window.__TAURI__.window.getCurrentWindow().startResizeDragging("SouthEast").catch(() => {});
+    });
+    for (let essai = 0; essai < 10; essai++) {
+      try {
+        const lu = await invoke("lire_chasse");
+        if (lu && typeof lu === "object") suivi = Object.assign(suivi, lu);
+        break;
+      } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    }
+    suivi.etapes = suivi.etapes || [];
+    if (typeof suivi.essais !== "number") suivi.essais = 4;
+    opacite(100);
+    afficher();
+    // On charge la base d'indices du jeu en tâche de fond (instantané ensuite).
+    invoke("charger_indices_jeu", {}).then((n) => { if (n && onglet === "chasse" && !suivi.position) afficher(); }).catch(() => {});
+  }
+  demarrer();
+</script>
+</body>
+</html>

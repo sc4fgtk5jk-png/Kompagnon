@@ -1,0 +1,35 @@
+# Compilation
+target/
+build/
+build-win/
+src-tauri/target/
+src-tauri/gen/
+*.exe
+*.dll
+*.pdb
+*.zip
+node_modules/
+
+# Données et réglages des joueurs (ne jamais publier)
+config.json
+fenetres.json
+progression.json
+positions.json
+pl.json
+chasse.json
+indices_chasse.json
+indices_jeu.json
+archimonstres.json
+journal.txt
+*.abime
+.env
+.env.*
+
+# Tests d'interface
+outils/tests-ui/captures/
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+*.ps1

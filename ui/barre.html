@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Barre de la team</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: transparent; overflow: hidden; }
+    body { font: 12px "Segoe UI", system-ui, sans-serif; color: #e9e6df; }
+
+    /* Le cadre prend exactement la taille de son contenu ; la fenêtre s'ajuste dessus. */
+    #cadre {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px;
+      background: #14161b; border: 1px solid #323743; border-radius: 10px;
+      transition: opacity 0.15s;
+    }
+    #persos { display: flex; gap: 4px; }
+    .verticale #cadre { flex-direction: column; align-items: stretch; }
+    .verticale #persos { flex-direction: column; }
+
+    .poignee, .outil {
+      flex: none; color: #6b7180; display: flex; align-items: center; justify-content: center;
+      user-select: none; border-radius: 6px;
+    }
+    .poignee { width: 12px; height: 24px; cursor: grab; }
+    .verticale .poignee { width: auto; height: 12px; }
+    .outil { min-width: 22px; height: 22px; font-size: 11px; background: none; border: 1px solid transparent; padding: 0; cursor: pointer; font: inherit; }
+    .outil:hover { color: #e0a24a; border-color: #323743; }
+    .verticale .outils { display: flex; justify-content: flex-end; gap: 4px; }
+    .outils { display: flex; gap: 2px; }
+
+    button.perso {
+      display: flex; align-items: center; gap: 5px; background: #252932; color: #e9e6df;
+      border: 1px solid #323743; border-radius: 6px; padding: 3px 8px 3px 3px; font: inherit; cursor: pointer;
+      white-space: nowrap;
+    }
+    .compacte button.perso { padding: 3px; }
+    .compacte .nom { display: none; }
+    button.perso:hover { border-color: #e0a24a; }
+    button.perso.actif { border-color: #e0a24a; background: rgba(224, 162, 74, 0.18); }
+    button.perso.absent { opacity: 0.4; }
+    .pastille { width: 18px; height: 18px; border-radius: 4px; font-size: 11px; background: #323743; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+    button.perso.actif .pastille { background: #e0a24a; color: #1a1408; }
+    .vide { color: #9aa0ab; font-style: italic; padding: 0 6px; }
+  </style>
+</head>
+<body>
+  <div id="cadre">
+    <div class="poignee" data-tauri-drag-region title="Déplacer la barre">⋮⋮</div>
+    <div id="persos"></div>
+    <div class="outils">
+      <button class="outil" id="b-noms" title="Afficher ou masquer les noms">Aa</button>
+      <button class="outil" id="b-sens" title="Barre horizontale ou verticale">⇅</button>
+      <button class="outil" id="b-guide" title="Afficher / cacher le guide de quêtes">G</button>
+      <button class="outil" id="b-pl" title="Afficher / cacher le carnet PL">PL</button>
+      <button class="outil" id="b-chasse" title="Afficher / cacher la chasse au trésor">CT</button>
+    </div>
+  </div>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  let config = { persos: [] };
+  let fenetres = [];
+  let actif = null;
+  let derniereTaille = "";
+
+  function ouvert(nom) {
+    const n = nom.trim().toLowerCase();
+    return fenetres.some((f) => {
+      const t = f.titre.trim().toLowerCase();
+      return t === n || t.startsWith(n + " - ");
+    });
+  }
+
+  // La fenêtre de la barre prend la taille de son contenu : aucun perso n'est coupé.
+  function ajusterTaille() {
+    const r = document.getElementById("cadre").getBoundingClientRect();
+    const largeur = Math.ceil(r.width) + 2;
+    const hauteur = Math.ceil(r.height) + 2;
+    const cle = largeur + "x" + hauteur;
+    if (cle !== derniereTaille) {
+      derniereTaille = cle;
+      invoke("ajuster_barre", { largeur, hauteur }).catch(() => {});
+    }
+  }
+
+  function afficher() {
+    document.body.classList.toggle("compacte", !!config.barre_compacte);
+    document.body.classList.toggle("verticale", !!config.barre_verticale);
+    document.getElementById("b-noms").textContent = config.barre_compacte ? "Aa" : "A";
+    document.getElementById("b-sens").textContent = config.barre_verticale ? "⇆" : "⇅";
+
+    const zone = document.getElementById("persos");
+    zone.innerHTML = "";
+    // Seuls les persos connectés et actifs apparaissent dans la barre.
+    const persos = config.persos.filter((x) => x.actif !== false && ouvert(x.nom));
+    if (persos.length === 0) {
+      zone.innerHTML = '<span class="vide">Aucun perso</span>';
+    }
+    for (const p of persos) {
+      const b = document.createElement("button");
+      b.className = "perso" + (p.nom === actif ? " actif" : "") + (ouvert(p.nom) ? "" : " absent");
+      b.title = p.nom;
+      b.innerHTML = '<span class="pastille"></span><span class="nom"></span>';
+      b.querySelector(".pastille").textContent = (p.nom[0] || "?").toUpperCase();
+      b.querySelector(".nom").textContent = p.nom;
+      b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));
+      zone.appendChild(b);
+    }
+    requestAnimationFrame(ajusterTaille);
+  }
+
+  // Opacité réglable : la barre gêne moins la vue sur le jeu.
+  function opacite(valeur) {
+    const v = Math.min(100, Math.max(20, valeur || 100));
+    document.getElementById("cadre").style.opacity = v / 100;
+  }
+
+  async function changerAffichage(compacte, verticale) {
+    config.barre_compacte = compacte;
+    config.barre_verticale = verticale;
+    afficher();
+    try { await invoke("reglage_barre", { compacte, verticale }); } catch (_) {}
+  }
+
+  async function demarrer() {
+    document.getElementById("b-noms").addEventListener("click", () => changerAffichage(!config.barre_compacte, !!config.barre_verticale));
+    document.getElementById("b-sens").addEventListener("click", () => changerAffichage(!!config.barre_compacte, !config.barre_verticale));
+    document.getElementById("b-guide").addEventListener("click", () => invoke("afficher_guide", { visible: !config.guide_visible }).catch(() => {}));
+    document.getElementById("b-pl").addEventListener("click", () => invoke("afficher_pl", { visible: !config.pl_visible }).catch(() => {}));
+    document.getElementById("b-chasse").addEventListener("click", () => invoke("afficher_chasse", { visible: !config.chasse_visible }).catch(() => {}));
+    for (let essai = 0; essai < 10; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    }
+    opacite(config.opacite_barre);
+    afficher();
+    try {
+      await listen("apercu-opacite", (e) => opacite(e.payload));
+      await listen("config-maj", (e) => { config = e.payload; opacite(config.opacite_barre); afficher(); });
+      await listen("perso-actif", (e) => { actif = e.payload; afficher(); });
+      fenetres = await invoke("lister_fenetres");
+      actif = await invoke("perso_devant");
+    } catch (_) {}
+    afficher();
+    setInterval(async () => {
+      try {
+        fenetres = await invoke("lister_fenetres");
+        config = await invoke("lire_config");
+        afficher();
+      } catch (_) {}
+    }, 3000);
+  }
+  demarrer();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "_source": "Positions vérifiées à la main pour les objectifs auxquels le jeu ne donne aucune carte. Clé = identifiant de l'objectif. Valeur = [x, y], ou une liste de cartes quand l'objectif en demande plusieurs. Chaque position est recoupée sur au moins deux sites avant d'être ajoutée.",
+  "_1501_pompe_a_fric": "Morceaux de Koffrefor (Enutrosor) : 10 morceaux sur 9 cartes, la carte [-5,-3] en contient deux. Recoupé sur dofuspourlesnoobs.com, guidedofus.com, dofus-portals.fr et millenium.org, et confirmé en jeu. Corrigé le 2026-12-15 : jeuxonline (article de 2020) doublait [-2,-3] à tort.",
+  "_1502_dephorrestation": "Les 4 paquetages de la carrière aurifère. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (mêmes cartes, même ordre).",
+  "_1479_l_art_triste": "Les six matériaux d'Edgar Naque. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (coordonnées identiques). Cordages et ustensiles sont sur la même carte.",
+  "_1568_qui_dit_baume": "Les 3 déchets toxiques. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (guidedofus écrit [-83,61] au lieu de [-83,-61] : coquille évidente, les deux autres cartes sont identiques).",
+  "_1569_grand_corps_malade": "Herbe Usse et Plante Ureuse : ce sont les entrées des deux serres des Jardins d'Hiver, la plante étant à l'intérieur. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (mêmes cartes).",
+  "_1845_ne_tirez_pas_sur_le_messager": "Les quatre éléments de la peluche de bouftou. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (mêmes cartes ; la « fausse tête de bouftou » est le bonnet de cancre pris chez Gobisou).",
+  "_1320_moteur_a_explosion": "Caisse d'outils et caisse d'explosifs. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (mêmes cartes).",
+  "_1282_tir_au_but": "Les 3 sacs pour sculpteur d'arcs. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (mêmes cartes).",
+  "_1912_une_voix_de_crystal": "Les 7 partitions de concerto. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (coordonnées identiques).",
+  "_1906_examen_de_passage": "Les poussières d'âme. Recoupé sur dofuspourlesnoobs.com et guidedofus.com : 11 cartes identiques. Le guerrier pandawa diffère (dofuspourlesnoobs donne le Nocher de Grobe en [27,-27], guidedofus le temple en [29,-46]) : on garde le Nocher, c'est par là qu'on passe. Le masque mortuaire n'est pas ajouté, les deux sites ne donnent pas les mêmes tours.",
+  "_1872_allumer_le_feu": "Les 6 os. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (coordonnées identiques).",
+  "_1508_un_coeur_d_or": "Taupinambourg et les 3 excréments de la carrière aurifère. Recoupé sur jeuxonline (article des quêtes d'Enutrosor) et dofuspourlesnoobs.com (coordonnées identiques).",
+  "_enutrosor_divers": "Orichomania (caporal Gobdon), On ne prête qu'à Richard, Le phormidiable au corps, Maudite générosité : recoupés sur jeuxonline (article des quêtes d'Enutrosor) et dofuspourlesnoobs.com. Prise d'otages (le démineur) et Remède miracle (le jus d'esclave) n'ont pas de carte fixe : ils reçoivent une indication écrite.",
+  "_1516_laisse_en_plan": "Morceaux d'anciens Koffrefor et gemmes enchantées. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (listes identiques).",
+  "objectifs": {
+    "8438": [-5, -2],
+    "8538": [-5, -3],
+    "8539": [-6, -2],
+    "8540": [-4, -2],
+    "8541": [-4, -1],
+    "8542": [-1, -2],
+    "8543": [-2, -3],
+    "8544": [-5, -3],
+    "8545": [-3, -3],
+    "8546": [-3, -4],
+
+    "8445": [[3, -4], [1, -3], [2, -4], [1, -5]],
+
+    "8288": [-5, -54],
+    "8289": [-4, -52],
+    "8290": [4, -53],
+    "8291": [-3, -52],
+    "8292": [-4, -52],
+    "8293": [3, -55],
+    "8294": [-2, -57],
+
+    "9053": [-84, -58],
+    "9054": [-83, -59],
+    "9055": [-83, -61],
+
+    "8593": [[-3, -1], [-4, -2], [-2, -4], [1, -5], [2, -3]],
+    "8594": [[-2, -1], [-5, -3], [0, -3], [1, -4], [2, -5]],
+
+    "9076": [-58, -72],
+    "9077": [-60, -69],
+
+    "12251": [-63, 28],
+    "12252": [-64, 28],
+    "12253": [-63, 29],
+    "12254": [-64, 29],
+
+    "7292": [-49, -82],
+    "7293": [-54, -86],
+
+    "7119": [[-69, -36], [-65, -55], [-59, -62]],
+
+    "13130": [0, -3],
+    "13131": [4, -6],
+    "13132": [15, -57],
+    "13133": [-6, -15],
+    "13134": [3, 17],
+    "13135": [6, -21],
+    "13136": [2, -1],
+
+    "13033": [21, -13],
+    "13034": [27, -27],
+    "13035": [11, -77],
+    "13036": [-10, 35],
+    "13037": [-20, -61],
+    "13038": [29, 7],
+    "13039": [-1, -4],
+    "13040": [-23, 21],
+    "13041": [-2, 33],
+    "13042": [-64, -55],
+    "13043": [-54, 14],
+    "13044": [25, 28],
+
+    "12519": [-21, -7],
+    "12520": [-25, -3],
+    "12521": [-24, -9],
+    "12522": [-28, -2],
+    "12523": [-23, -2],
+    "12524": [-23, 0],
+
+    "8505": [1, -4],
+    "8509": [[1, -3], [0, -5], [0, -4]],
+
+    "8359": [-5, -1],
+    "8392": [-9, -6],
+    "8431": [2, -4],
+    "8519": [1, -4],
+    "8520": [2, -4],
+
+    "8281": { "note": "Pas de carte fixe : parle à n'importe quel esclave de la carrière et remplis la fiole sur lui." },
+    "8565": {
+      "cartes": [[-7, -5], [-7, -4], [-8, -6], [-9, -4], [-9, -5], [-10, -6]],
+      "note": "L'Orpailleur clandestin n'est pas toujours au même endroit : il apparaît sur l'une de ces six cartes (d'après JeuxOnline, à confirmer en jeu)."
+    }
+  }
+}
