@@ -1,5 +1,11 @@
-KOMPAGNON v0.33
+KOMPAGNON v0.34
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.34 :
+- Kompagnon se souvient de l'ordre de combat de ta team : après avoir relancé l'appli,
+  la barre est tout de suite dans le bon ordre, plus besoin de refaire un combat.
+- Un perso qui se reconnecte reprend directement sa place dans l'ordre.
+- Mises à jour : Kompagnon regarde maintenant sur GitHub s'il existe une nouvelle version.
 
 NOUVEAU dans la 0.33 :
 - Mises à jour : la vérification marche même si ton fichier de réglages date d'avant la 0.32.
