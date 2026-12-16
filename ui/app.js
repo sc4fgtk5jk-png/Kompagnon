@@ -386,6 +386,10 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.39", [
+    "Narration : la vraie voix naturelle d'Ariane, enfin ! Avant, le guide retombait sur une voix Windows robotique. Maintenant Kompagnon demande la voix directement au service de Microsoft (le même que la lecture à voix haute d'Edge).",
+    "Choix de 8 voix naturelles françaises (Ariane, Denise, Vivienne, Éloïse, Henri, Rémy, et des voix belge et québécoise). Il faut Internet ; sans Internet, une voix Windows prend le relais et le choix de voix passe en orange.",
+  ]],
   ["0.38", [
     "Carnet PL refait : deux onglets clairs, « Je PL » (tu vends des combats) et « On me PL » (quelqu'un te fait passer des combats).",
     "Une ligne par personne : coche, pseudo, combats faits / achetés et ce qu'il doit. Un clic sur la ligne ouvre sa fiche : acheter, encaisser, message, et ✎ Modifier pour tout corriger (pseudo, combats, montant payé, note).",

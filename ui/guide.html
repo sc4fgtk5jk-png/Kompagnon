@@ -178,7 +178,7 @@
   </header>
   <div id="barre-voix" class="barre-voix" style="display:none">
     <span>Voix :</span>
-    <select id="choix-voix" title="Voix de la narration (Ariane Natural conseillée)"></select>
+    <select id="choix-voix" title="Voix de la narration (Ariane naturelle conseillée)"></select>
     <button class="petit-bouton" id="relire" title="Relire l'étape">↻</button>
     <button class="petit-bouton" id="taire" title="Arrêter la lecture">■</button>
   </div>
@@ -202,40 +202,61 @@
   let modeRecherche = "nom";   // « nom », « zones » ou « dofus »
 
   // ---------- Narration (voix) ----------
-  // Lecture à voix haute des étapes avec la synthèse vocale de Windows/Edge (speechSynthesis).
+  // Lecture à voix haute des étapes. Par défaut : voix naturelle Ariane, demandée par Kompagnon
+  // au service de lecture à voix haute de Microsoft (le même que celui d'Edge), car WebView2
+  // ne propose que les voix Windows, robotiques. Sans Internet : repli sur les voix Windows.
   // Désactivée par défaut ; le réglage est gardé dans config.json (voix_guide, voix_nom).
+  // voix_nom : "" = automatique (Ariane naturelle), "naturelle:<id>" = voix naturelle,
+  // autre chose = nom d'une voix Windows.
   const synthese = window.speechSynthesis || null;
+  const NATURELLES = [
+    { id: "fr-CH-ArianeNeural", nom: "Ariane" },
+    { id: "fr-FR-DeniseNeural", nom: "Denise" },
+    { id: "fr-FR-VivienneMultilingualNeural", nom: "Vivienne" },
+    { id: "fr-FR-EloiseNeural", nom: "Éloïse" },
+    { id: "fr-BE-CharlineNeural", nom: "Charline (belge)" },
+    { id: "fr-CA-SylvieNeural", nom: "Sylvie (québécoise)" },
+    { id: "fr-FR-HenriNeural", nom: "Henri" },
+    { id: "fr-FR-RemyMultilingualNeural", nom: "Rémy" },
+  ];
   let voixActive = false;
-  let voixNom = "";            // voix choisie à la main ; vide = automatique (Ariane Natural)
+  let voixNom = "";            // voix choisie à la main ; vide = automatique (Ariane naturelle)
   let aLire = null;            // « quete » ou « etape » : ce qu'il faut annoncer au prochain affichage
   let dernierTexte = "";
+  let lecture = 0;             // numéro de la lecture en cours (une nouvelle lecture annule la précédente)
+  let sonEnCours = null;       // lecteur audio de la voix naturelle
+  let naturelleEnPanne = "";   // raison du dernier échec de la voix naturelle (vide = tout va bien)
 
-  function voixFrancaises() {
+  // Ancien réglage (v0.36/0.37) : « Microsoft Ariane Online (Natural) - … » → voix naturelle équivalente.
+  function normaliserNom(nom) {
+    if (!nom || nom.startsWith("naturelle:")) return nom || "";
+    if (/natural|online/i.test(nom)) {
+      const n = NATURELLES.find((v) => new RegExp("\\b" + v.id.split("-")[2].replace(/(Multilingual)?Neural$/, "") + "\\b", "i").test(nom));
+      return "naturelle:" + (n ? n.id : NATURELLES[0].id);
+    }
+    return nom;
+  }
+  function naturelleChoisie() {
+    if (!voixNom) return NATURELLES[0];
+    if (!voixNom.startsWith("naturelle:")) return null;
+    const id = voixNom.slice("naturelle:".length);
+    return NATURELLES.find((v) => v.id === id) || { id, nom: id };
+  }
+  // Voix Windows (hors ligne) : on écarte les « Online (Natural) » qui ne marchent pas dans WebView2.
+  function voixWindows() {
     if (!synthese) return [];
-    return synthese.getVoices().filter((v) => (v.lang || "").toLowerCase().startsWith("fr"));
+    return synthese.getVoices().filter((v) => (v.lang || "").toLowerCase().startsWith("fr") && !/natural|online/i.test(v.name || ""));
   }
-  function noteVoix(v) {
-    const nom = v.name || "";
-    let n = 0;
-    if (/natural|online/i.test(nom)) n += 50;
-    if (/ariane/i.test(nom)) n += 30;
-    if ((v.lang || "").toLowerCase() === "fr-fr") n += 5;
-    return n;
-  }
-  function voixAuto() {
-    const fr = voixFrancaises().sort((a, b) => noteVoix(b) - noteVoix(a));
-    return fr[0] || null;
-  }
-  function voixUtilisee() {
-    if (voixNom) {
-      const v = voixFrancaises().find((x) => x.name === voixNom);
+  function voixWindowsUtilisee() {
+    const fr = voixWindows();
+    if (voixNom && !voixNom.startsWith("naturelle:")) {
+      const v = fr.find((x) => x.name === voixNom);
       if (v) return v;
     }
-    return voixAuto();
+    return fr.find((v) => (v.lang || "").toLowerCase() === "fr-fr") || fr[0] || null;
   }
   function nomCourt(v) {
-    return (v.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s*Online\b/i, "").trim() +
-      (/natural|online/i.test(v.name) ? " (naturelle)" : "");
+    return (v.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/\s*\(.*?\)\s*/g, " ").trim();
   }
 
   function dessinerVoix() {
@@ -246,41 +267,81 @@
     $("barre-voix").style.display = voixActive ? "" : "none";
     if (!voixActive) return;
     const choix = $("choix-voix");
-    const fr = voixFrancaises().sort((a, b) => noteVoix(b) - noteVoix(a));
     choix.innerHTML = "";
-    const auto = voixAuto();
-    const o = el("option", "", "Automatique" + (auto ? " — " + nomCourt(auto) : ""));
+    const o = el("option", "", "Automatique — Ariane (naturelle)");
     o.value = "";
     choix.append(o);
-    for (const v of fr) {
-      const x = el("option", "", nomCourt(v));
-      x.value = v.name;
-      x.title = v.name;
-      choix.append(x);
+    const g1 = document.createElement("optgroup");
+    g1.label = "Voix naturelles (Internet)";
+    for (const v of NATURELLES) {
+      const x = el("option", "", v.nom);
+      x.value = "naturelle:" + v.id;
+      g1.append(x);
     }
-    choix.value = fr.some((v) => v.name === voixNom) ? voixNom : "";
-    const u = voixUtilisee();
-    choix.classList.toggle("alerte", !u || !/natural|online/i.test(u.name));
-    choix.title = u
-      ? (/natural|online/i.test(u.name) ? "Voix utilisée : " + u.name : "Voix utilisée : " + u.name + "\nAucune voix « naturelle » trouvée : vérifie qu'Internet est connecté.")
-      : "Aucune voix française trouvée sur ce PC.";
+    choix.append(g1);
+    const win = voixWindows();
+    if (win.length) {
+      const g2 = document.createElement("optgroup");
+      g2.label = "Voix Windows (hors ligne, robotiques)";
+      for (const v of win) {
+        const x = el("option", "", nomCourt(v));
+        x.value = v.name;
+        x.title = v.name;
+        g2.append(x);
+      }
+      choix.append(g2);
+    }
+    const valeurs = [...choix.querySelectorAll("option")].map((x) => x.value);
+    choix.value = valeurs.includes(voixNom) ? voixNom : "";
+    const n = naturelleChoisie();
+    const alerte = !n || !!naturelleEnPanne;
+    choix.classList.toggle("alerte", alerte);
+    if (n && !naturelleEnPanne) choix.title = "Voix naturelle : " + n.nom + " (il faut Internet)";
+    else if (n) choix.title = "La voix naturelle ne répond pas (" + naturelleEnPanne + ").\nVoix Windows utilisée en attendant. Vérifie qu'Internet est connecté.";
+    else choix.title = "Voix Windows : " + (voixWindowsUtilisee() ? voixWindowsUtilisee().name : "aucune") + "\nChoisis une voix naturelle pour un son plus agréable.";
   }
 
   // Les positions se lisent « en 4, moins 18 » plutôt que « 4 tiret 18 ».
   function nombreParle(v) { return v < 0 ? "moins " + Math.abs(v) : String(v); }
 
-  function parler(texte) {
-    if (!voixActive || !synthese || !texte) return;
-    dernierTexte = texte;
+  function parlerWindows(texte) {
+    if (!synthese) return;
     synthese.cancel();
     const u = new SpeechSynthesisUtterance(texte);
-    const v = voixUtilisee();
+    const v = voixWindowsUtilisee();
     if (v) u.voice = v;
     u.lang = v ? v.lang : "fr-FR";
     u.rate = 1;
     synthese.speak(u);
   }
-  function taire() { if (synthese) synthese.cancel(); }
+  async function parler(texte) {
+    if (!voixActive || !texte) return;
+    dernierTexte = texte;
+    taire();
+    const numero = lecture;
+    const n = naturelleChoisie();
+    if (!n) { parlerWindows(texte); return; }
+    try {
+      const mp3 = await invoke("lire_voix_naturelle", { texte, voix: n.id });
+      if (numero !== lecture || !voixActive) return;   // entre-temps : autre étape ou voix coupée
+      if (naturelleEnPanne) { naturelleEnPanne = ""; dessinerVoix(); }
+      sonEnCours = new Audio("data:audio/mpeg;base64," + mp3);
+      await sonEnCours.play();
+    } catch (e) {
+      if (numero !== lecture || !voixActive) return;
+      const raison = String(e && e.message ? e.message : e).slice(0, 120) || "erreur";
+      const premiereFois = !naturelleEnPanne;
+      naturelleEnPanne = raison;
+      dessinerVoix();
+      if (premiereFois) message("Voix naturelle indisponible (" + raison + ") : voix Windows en attendant.", "erreur");
+      parlerWindows(texte);
+    }
+  }
+  function taire() {
+    lecture++;
+    if (sonEnCours) { try { sonEnCours.pause(); } catch (_) {} sonEnCours = null; }
+    if (synthese) synthese.cancel();
+  }
 
   // Texte lu pour une étape : nom de la quête (si nouvelle), étape, puis les objectifs.
   function texteEtape(q, s, etape, avecQuete) {
@@ -305,11 +366,6 @@
 
   async function basculerVoix() {
     voixActive = !voixActive;
-    if (!synthese && voixActive) {
-      voixActive = false;
-      message("La synthèse vocale n'est pas disponible sur ce PC.", "erreur");
-      return;
-    }
     dessinerVoix();
     if (voixActive) { aLire = "quete"; afficher(); } else taire();
     try { await invoke("reglage_voix", { active: voixActive, nom: voixNom }); } catch (e) { message(e, "erreur"); }
@@ -1163,8 +1219,8 @@
       try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
     }
     opacite(config.opacite_guide);
-    voixActive = !!config.voix_guide && !!synthese;
-    voixNom = config.voix_nom || "";
+    voixActive = !!config.voix_guide;
+    voixNom = normaliserNom(config.voix_nom || "");
     $("voix").addEventListener("click", basculerVoix);
     $("taire").addEventListener("click", taire);
     $("relire").addEventListener("click", () => {
@@ -1177,7 +1233,7 @@
       parler("Bonjour ! Je lirai les étapes de tes quêtes.");
       try { await invoke("reglage_voix", { active: voixActive, nom: voixNom }); } catch (e) { message(e, "erreur"); }
     });
-    // Les voix (surtout les voix « naturelles » en ligne) arrivent un peu après le démarrage.
+    // Les voix Windows arrivent un peu après le démarrage.
     if (synthese) synthese.addEventListener("voiceschanged", dessinerVoix);
     dessinerVoix();
     try { progression = await invoke("lire_progression"); } catch (_) {}
@@ -1201,10 +1257,11 @@
     }).catch(() => {});
     listen("config-maj", (e) => {
       opacite(e.payload.opacite_guide);
-      const active = !!e.payload.voix_guide && !!synthese;
-      if (active !== voixActive || (e.payload.voix_nom || "") !== voixNom) {
+      const active = !!e.payload.voix_guide;
+      const nom = normaliserNom(e.payload.voix_nom || "");
+      if (active !== voixActive || nom !== voixNom) {
         voixActive = active;
-        voixNom = e.payload.voix_nom || "";
+        voixNom = nom;
         if (!voixActive) taire();
         dessinerVoix();
       }

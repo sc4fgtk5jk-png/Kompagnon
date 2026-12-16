@@ -1,6 +1,6 @@
 [package]
 name = "organiseur-dofus"
-version = "0.38.0"
+version = "0.39.0"
 description = "Kompagnon — ton compagnon multi-comptes pour Dofus : change de fenêtre en une touche, sans rien envoyer au jeu"
 edition = "2021"
 
@@ -18,6 +18,11 @@ tokio = { version = "1", features = ["time", "sync", "macros"] }
 # Décompression du zip de mise à jour.
 zip = { version = "2", default-features = false, features = ["deflate"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# Voix naturelles (service de lecture à voix haute d'Edge) : WebSocket + TLS (ring, pas d'OpenSSL).
+tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
