@@ -70,12 +70,13 @@ cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-pro
 L'exe sort dans `target/x86_64-pc-windows-gnu/release/organiseur-dofus.exe`, à renommer
 `Kompagnon.exe` et à livrer avec `WebView2Loader.dll`.
 
-### Mises à jour (facultatif)
+### Mises à jour
 
-Pour que l'appli vérifie les nouvelles versions, donner l'adresse de son propre serveur au
-moment de compiler : `KOMPAGNON_MAJ_URL="https://…" cargo build …`. Cette adresse doit
-renvoyer un JSON `{ "version": "0.34", "url": "https://…", "notes": "…" }`.
-Sans cette variable, Kompagnon ne fait aucune vérification.
+Kompagnon vérifie tout seul les nouvelles versions via les
+[Releases GitHub](https://github.com/sc4fgtk5jk-png/Kompagnon/releases) de ce dépôt
+(API publique, aucun jeton, aucune donnée envoyée à part l'adresse IP et la version de l'appli).
+Une nouvelle release publiée avec un tag `v0.xx.0` et le zip Windows joint fait apparaître un
+bandeau « Télécharger ». Rien ne s'installe tout seul.
 
 Plus de détails (architecture, tests, mode sans le jeu) : [LISEZ-MOI.md](LISEZ-MOI.md).
 

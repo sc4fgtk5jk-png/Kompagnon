@@ -71,8 +71,65 @@ fn champ(v: &Value, noms: &[&str]) -> Option<String> {
     noms.iter().find_map(|n| v.get(*n).and_then(texte))
 }
 
-/// Lit la réponse du script. None = rien de plus récent.
+/// Notes lisibles dans le bandeau à partir du texte (Markdown) d'une release GitHub :
+/// les premières lignes, sans titres ni puces, coupées à 220 caractères.
+fn notes_release(corps: &str) -> Option<String> {
+    let lignes: Vec<String> = corps
+        .lines()
+        .map(|l| l.trim().trim_start_matches(['#', '-', '*', '>', ' ']).trim().replace("**", ""))
+        .filter(|l| !l.is_empty())
+        .take(6)
+        .collect();
+    if lignes.is_empty() {
+        return None;
+    }
+    let tout = lignes.join(" · ");
+    if tout.chars().count() > 220 {
+        Some(tout.chars().take(219).collect::<String>().trim_end().to_string() + "…")
+    } else {
+        Some(tout)
+    }
+}
+
+/// Lien de téléchargement d'une release GitHub : le zip joint (de préférence celui qui
+/// parle de Windows), sinon la page de la release. Liens https seulement.
+fn lien_release(v: &Value) -> Option<String> {
+    let https = |u: &str| u.starts_with("https://");
+    let zips: Vec<(String, String)> = v
+        .get("assets")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| {
+                    let nom = x.get("name")?.as_str()?.to_string();
+                    let url = x.get("browser_download_url")?.as_str()?.to_string();
+                    (nom.to_lowercase().ends_with(".zip") && https(&url)).then_some((nom, url))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    zips.iter()
+        .find(|(nom, _)| nom.to_lowercase().contains("windows"))
+        .or(zips.first())
+        .map(|(_, u)| u.clone())
+        .or_else(|| champ(v, &["html_url"]).filter(|u| https(u)))
+}
+
+/// Lit la réponse (release GitHub ou ancien version.json). None = rien de plus récent.
 pub fn lire_reponse(v: &Value, version_locale: &str) -> Result<Option<MiseAJour>, String> {
+    // Format GitHub Releases.
+    if let Some(tag) = champ(v, &["tag_name"]) {
+        if v.get("draft").and_then(Value::as_bool) == Some(true)
+            || v.get("prerelease").and_then(Value::as_bool) == Some(true)
+            || !plus_recente(&tag, version_locale)
+        {
+            return Ok(None);
+        }
+        let version = tag.trim_start_matches(['v', 'V']).to_string();
+        let notes = v.get("body").and_then(Value::as_str).and_then(notes_release).or_else(|| champ(v, &["name"]));
+        return Ok(Some(MiseAJour { version, url: lien_release(v), notes }));
+    }
+    // Ancien format version.json.
     let version = champ(v, &["version", "derniere", "latest"]).ok_or("pas de numéro de version")?;
     if !plus_recente(&version, version_locale) {
         return Ok(None);
@@ -92,10 +149,16 @@ async fn interroger(etat: &Etat) -> Result<Option<MiseAJour>, String> {
     let reponse = etat
         .http
         .get(&adresse)
+        .header("Accept", "application/vnd.github+json")
+        .header("X-GitHub-Api-Version", "2022-11-28")
         .timeout(Duration::from_secs(20))
         .send()
         .await
         .map_err(|e| format!("Vérification impossible : {e}"))?;
+    // GitHub répond 404 tant qu'aucune release n'est publiée : rien à proposer.
+    if reponse.status().as_u16() == 404 && adresse.starts_with("https://api.github.com/") {
+        return Ok(None);
+    }
     if !reponse.status().is_success() {
         return Err(format!("Vérification impossible : le serveur a répondu {}", reponse.status().as_u16()));
     }
@@ -177,5 +240,42 @@ mod tests {
         assert_eq!(lire_reponse(&json!({"version": "0.35", "url": "http://x"}), "0.33.0").unwrap().unwrap().url, None);
         assert_eq!(lire_reponse(&json!({"version": "0.33", "url": ""}), "0.33.0"), Ok(None));
         assert!(lire_reponse(&json!({"erreur": "x"}), "0.33.0").is_err());
+    }
+
+    #[test]
+    fn lecture_release_github() {
+        let release = json!({
+            "tag_name": "v0.34.0",
+            "name": "Kompagnon 0.34",
+            "html_url": "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.34.0",
+            "draft": false,
+            "prerelease": false,
+            "body": "## Nouveautés\r\n- Almanax de la semaine\r\n- **Sons** de notification\r\n",
+            "assets": [
+                {"name": "sources.tar.gz", "browser_download_url": "https://github.com/x/sources.tar.gz"},
+                {"name": "Kompagnon-0.34-Windows.zip", "browser_download_url": "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.34.0/Kompagnon-0.34-Windows.zip"}
+            ]
+        });
+        let m = lire_reponse(&release, "0.33.0").unwrap().unwrap();
+        assert_eq!(m.version, "0.34.0");
+        assert_eq!(m.url.as_deref(), Some("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.34.0/Kompagnon-0.34-Windows.zip"));
+        assert_eq!(m.notes.as_deref(), Some("Nouveautés · Almanax de la semaine · Sons de notification"));
+        // Même version ou plus vieille : rien.
+        assert_eq!(lire_reponse(&json!({"tag_name": "v0.33.0"}), "0.33.0"), Ok(None));
+        assert_eq!(lire_reponse(&json!({"tag_name": "v0.32"}), "0.33.0"), Ok(None));
+        // Pré-version ou brouillon : rien.
+        assert_eq!(lire_reponse(&json!({"tag_name": "v0.40", "prerelease": true}), "0.33.0"), Ok(None));
+        assert_eq!(lire_reponse(&json!({"tag_name": "v0.40", "draft": true}), "0.33.0"), Ok(None));
+        // Sans zip joint : la page de la release ; sans texte : le titre.
+        let m = lire_reponse(&json!({"tag_name": "v0.35", "name": "Grosse MAJ", "body": "", "html_url": "https://github.com/a/b/releases/tag/v0.35", "assets": []}), "0.33.0").unwrap().unwrap();
+        assert_eq!(m.url.as_deref(), Some("https://github.com/a/b/releases/tag/v0.35"));
+        assert_eq!(m.notes.as_deref(), Some("Grosse MAJ"));
+    }
+
+    #[test]
+    fn notes_longues_coupees() {
+        let n = notes_release(&"mot ".repeat(200)).unwrap();
+        assert!(n.chars().count() <= 220 && n.ends_with('…'));
+        assert_eq!(notes_release("\n\n## \n"), None);
     }
 }

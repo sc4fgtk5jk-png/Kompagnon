@@ -60,7 +60,6 @@ Puis, dans `src-tauri/` :
 
 ```
 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
-KOMPAGNON_MAJ_URL="https://script.google.com/macros/s/<ton-id>/exec" \
 CARGO_TARGET_DIR=../build-win \
 cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
 ```
@@ -82,16 +81,18 @@ Sous Windows, `cargo tauri build` marche aussi (Build Tools C++, Rust et tauri-c
 
 ## Mises à jour automatiques
 
-Au démarrage puis toutes les 6 heures, Kompagnon interroge l'adresse `maj_url` des réglages
-(par défaut celle donnée au moment de compiler avec `KOMPAGNON_MAJ_URL` ; sans elle, aucune vérification). Le script doit
-renvoyer un JSON de cette forme :
+Au démarrage puis toutes les 6 heures, Kompagnon demande à GitHub la dernière release publiée :
+`https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest` (API publique, sans jeton).
+Si son `tag_name` (ex. `v0.34.0`) est plus récent que la version de l'appli, un bandeau propose
+« Télécharger » : le zip joint à la release (celui dont le nom contient « Windows » de préférence),
+sinon la page de la release. Le texte de la release sert de notes. Rien ne s'installe tout seul.
 
-```json
-{ "version": "0.34", "url": "https://drive.google.com/…", "notes": "Ce qui change" }
-```
+Pour publier une mise à jour : créer une release avec un tag `v0.xx.0`, y joindre
+`Kompagnon-0.xx-Windows.zip`, et la **publier** (un brouillon ou une pré-version n'est pas vu).
 
-Si `version` est plus récente que celle de l'appli, un bandeau propose « Télécharger »
-(lien https uniquement). Rien ne s'installe tout seul.
+Une autre adresse peut être mise dans `config.json` (champ `maj_url`) ; elle peut renvoyer une
+release GitHub ou l'ancien format `{ "version": "0.34", "url": "https://…", "notes": "…" }`.
+Les anciennes adresses Google Apps Script sont remplacées automatiquement par l'adresse GitHub.
 
 ## Changer de version
 

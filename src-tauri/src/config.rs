@@ -13,14 +13,17 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
-/// Adresse de vérification des mises à jour (Google Apps Script qui sert version.json).
-/// Elle n'est pas écrite dans le code public : on la donne au moment de compiler avec la
-/// variable d'environnement KOMPAGNON_MAJ_URL. Sans elle, l'appli ne vérifie rien (aucune
-/// requête), et chacun peut mettre sa propre adresse dans config.json (champ maj_url).
-pub const MAJ_URL_PAR_DEFAUT: &str = match option_env!("KOMPAGNON_MAJ_URL") {
-    Some(u) => u,
-    None => "",
-};
+/// Adresse de vérification des mises à jour : la dernière version publiée sur les
+/// GitHub Releases du dépôt public de Kompagnon (API publique, sans jeton).
+/// Chacun peut mettre une autre adresse dans config.json (champ maj_url).
+pub const MAJ_URL_PAR_DEFAUT: &str = "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest";
+
+/// Vrai pour une adresse d'avant le passage aux GitHub Releases (vide ou ancien script
+/// Google Apps Script) : elle est remplacée par l'adresse GitHub.
+fn adresse_perimee(url: &str) -> bool {
+    let u = url.trim();
+    u.is_empty() || u.contains("script.google.com") || u.contains("script.googleusercontent.com")
+}
 
 fn vrai() -> bool {
     true
@@ -120,7 +123,7 @@ impl Config {
     /// Remet d'aplomb un fichier venu d'une ancienne version (correctif 0.33 : un config.json
     /// d'avant la 0.32 n'avait pas d'adresse de mise à jour, ou une adresse vide).
     pub fn reparer(&mut self) {
-        if self.maj_url.trim().is_empty() {
+        if adresse_perimee(&self.maj_url) {
             self.maj_url = maj_url_par_defaut();
         }
         self.opacite_barre = self.opacite_barre.clamp(20, 100);
@@ -233,6 +236,15 @@ mod tests {
         let mut c2: Config = serde_json::from_str(r#"{"maj_url":""}"#).unwrap();
         c2.reparer();
         assert_eq!(c2.maj_url, MAJ_URL_PAR_DEFAUT);
+        // Ancienne adresse Google Apps Script (avant les GitHub Releases) : remplacée.
+        let mut c3: Config = serde_json::from_str(r#"{"maj_url":"https://script.google.com/macros/s/abc/exec"}"#).unwrap();
+        c3.reparer();
+        assert_eq!(c3.maj_url, MAJ_URL_PAR_DEFAUT);
+        assert!(MAJ_URL_PAR_DEFAUT.starts_with("https://api.github.com/repos/"));
+        // Une adresse personnelle est gardée.
+        let mut c4: Config = serde_json::from_str(r#"{"maj_url":"https://exemple.fr/version.json"}"#).unwrap();
+        c4.reparer();
+        assert_eq!(c4.maj_url, "https://exemple.fr/version.json");
     }
 
     #[test]

@@ -13,7 +13,7 @@
     ],
     raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
-    pl_visible: false, chasse_visible: false, maj_url: "https://script.google.com/macros/s/x/exec",
+    pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
   const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
