@@ -384,6 +384,10 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.36", [
+    "Narration des quêtes : clique sur le haut-parleur 🔇 en haut du guide et une voix (Ariane, voix naturelle de Microsoft) te lit chaque étape et ses positions quand tu avances dans la quête.",
+    "La voix est coupée par défaut et ton choix est gardé. Tu peux changer de voix, relire l'étape (↻) ou arrêter la lecture (■).",
+  ]],
   ["0.35", [
     "Mise à jour en un clic : quand une nouvelle version sort, clique sur « Installer maintenant ». Kompagnon la télécharge (avec la progression), se remplace et redémarre tout seul. Plus besoin de dézipper !",
     "Tes réglages, ta team et ton ordre de combat sont gardés. Si quelque chose coince, tout est remis comme avant et tu peux toujours télécharger à la main.",

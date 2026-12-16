@@ -39,12 +39,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.35", "version affichée v0.35");
+    verifier((await page.textContent("#version")) === "v0.36", "version affichée v0.36");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
-    verifier((await page.textContent("#banniere-maj")).includes("0.36"), "bandeau annonce la 0.36");
+    verifier((await page.textContent("#banniere-maj")).includes("0.37"), "bandeau annonce la 0.37");
     verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "bouton « Installer maintenant »");
     verifier((await appels(page, "vient_d_etre_mis_a_jour")).length === 1, "demande au démarrage si on sort d'une mise à jour");
     await page.click("#quoi-de-neuf");
@@ -63,14 +63,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(!(await page.isChecked("#barre")), "case barre décochée après config-maj (icône près de l'horloge)");
     await page.evaluate(() => window.__declencher("erreur", "Aucune fenêtre Dofus ouverte"));
     verifier((await page.textContent("#message")).includes("Aucune fenêtre Dofus ouverte"), "les erreurs de l'appli s'affichent");
-    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.36" }));
+    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.37" }));
     await page.waitForTimeout(100);
     verifier((await appels(page, "verifier_maj")).length >= 2, "maj-disponible relance la vérification");
     await page.screenshot({ path: CAPT + "/2-principale.png", fullPage: true });
 
     // Installation de la mise à jour : confirmation, puis progression.
     await page.click("#banniere-maj button:has-text('Installer maintenant')");
-    verifier((await page.textContent("#banniere-maj")).includes("Installer la version 0.36 maintenant ?"), "confirmation avant d'installer");
+    verifier((await page.textContent("#banniere-maj")).includes("Installer la version 0.37 maintenant ?"), "confirmation avant d'installer");
     verifier((await appels(page, "installer_maj")).length === 0, "rien n'est installé avant la confirmation");
     await page.screenshot({ path: CAPT + "/2b-maj-confirmation.png" });
     await page.click("#banniere-maj button:has-text('Pas maintenant')");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.35 installée"), "après une mise à jour : « version 0.35 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.36 installée"), "après une mise à jour : « version 0.36 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -156,6 +156,39 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const vue = await page.textContent("#contenu");
     verifier(vue.includes("Aller voir Bob le PNJ"), "quête ouverte : objectifs affichés");
     await page.screenshot({ path: CAPT + "/5-guide-quete.png", fullPage: true });
+    // Narration : désactivée par défaut, rien n'est lu.
+    verifier((await page.textContent("#voix")) === "🔇", "voix désactivée par défaut (🔇)");
+    verifier(!(await page.isVisible("#barre-voix")), "barre de voix cachée quand la voix est coupée");
+    verifier((await page.evaluate(() => window.__paroles.filter((p) => p.texte).length)) === 0, "rien n'est lu tant que la voix est coupée");
+    await page.click("#voix");
+    await page.waitForTimeout(300);
+    verifier((await page.textContent("#voix")) === "🔊", "clic → voix activée (🔊)");
+    const rv = await appels(page, "reglage_voix");
+    verifier(rv.length === 1 && rv[0].active === true, "réglage voix envoyé (sauvé dans config.json)");
+    let dits = await page.evaluate(() => window.__paroles.filter((p) => p.texte));
+    const premier = dits[dits.length - 1] || {};
+    verifier((premier.texte || "").includes("L'éveil du Tofu") && premier.texte.includes("Étape 1 sur 2"), "lit la quête et l'étape → " + premier.texte);
+    verifier((premier.texte || "").includes("en 3, moins 5"), "lit la position « en 3, moins 5 »");
+    verifier((premier.voix || "").includes("Ariane") && premier.voix.includes("Natural"), "voix Ariane Natural choisie → " + premier.voix);
+    verifier((await page.textContent("#choix-voix")).includes("Ariane"), "liste des voix françaises affichée");
+    verifier(!(await page.textContent("#choix-voix")).includes("Zira"), "voix non françaises écartées");
+    await page.screenshot({ path: CAPT + "/5b-guide-voix.png" });
+    await page.click("#pied button:has-text('Suivante')");
+    await page.waitForTimeout(300);
+    dits = await page.evaluate(() => window.__paroles.filter((p) => p.texte));
+    verifier((dits[dits.length - 1].texte || "").startsWith("Étape 2 sur 2"), "Suivante → lit l'étape 2 → " + dits[dits.length - 1].texte);
+    const avantCoche = dits.length;
+    await page.evaluate(() => window.__declencher("perso-actif", "Cra"));
+    await page.waitForTimeout(200);
+    verifier((await page.evaluate(() => window.__paroles.filter((p) => p.texte).length)) === avantCoche, "pas relu sur un simple réaffichage");
+    await page.click("#pied button:has-text('Précédente')");
+    await page.waitForTimeout(300);
+    await page.click("#voix");
+    await page.waitForTimeout(200);
+    verifier((await page.textContent("#voix")) === "🔇", "re-clic → voix coupée");
+    const rv2 = await appels(page, "reglage_voix");
+    verifier(rv2.length === 2 && rv2[1].active === false, "voix coupée sauvée");
+    verifier(await page.evaluate(() => window.__paroles[window.__paroles.length - 1].coupe === true), "la lecture en cours est arrêtée");
     const boutonPos = await page.$("button:has-text('3,-5'), button:has-text('[3,-5]')");
     verifier(!!boutonPos, "bouton de position [3,-5]");
     if (boutonPos) {

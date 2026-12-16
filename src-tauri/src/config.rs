@@ -89,6 +89,12 @@ pub struct Config {
     pub guide_visible: bool,
     #[serde(default = "cent")]
     pub opacite_guide: u32,
+    /// Narration : le guide lit les étapes à voix haute (désactivée par défaut).
+    #[serde(default)]
+    pub voix_guide: bool,
+    /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
+    #[serde(default)]
+    pub voix_nom: String,
     #[serde(default)]
     pub pl_visible: bool,
     #[serde(default)]
@@ -112,6 +118,8 @@ impl Default for Config {
             barre_verticale: false,
             guide_visible: false,
             opacite_guide: 100,
+            voix_guide: false,
+            voix_nom: String::new(),
             pl_visible: false,
             chasse_visible: false,
             maj_url: maj_url_par_defaut(),
