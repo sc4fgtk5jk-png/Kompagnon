@@ -1,5 +1,12 @@
-KOMPAGNON v0.36
+KOMPAGNON v0.37
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.37 :
+- Si tu laisses Kompagnon ouvert, il regarde tout seul toutes les 6 heures s'il existe
+  une nouvelle version (même après une mise en veille du PC).
+- Bandeau de mise à jour : nouveau bouton "Plus tard". Kompagnon ne te redemande plus pour
+  cette version, même après un redémarrage. Un petit lien "⬆ 0.xx disponible" reste en haut
+  pour l'installer quand tu veux. Une version encore plus récente fait revenir le bandeau.
 
 NOUVEAU dans la 0.36 :
 - Narration des quêtes : clique sur le haut-parleur (🔇) en haut du guide. Une voix

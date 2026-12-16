@@ -386,6 +386,10 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.37", [
+    "Kompagnon surveille les nouvelles versions en arrière-plan : si tu le laisses ouvert, il regarde toutes les 6 heures s'il y a une mise à jour (même après une mise en veille du PC).",
+    "Bandeau de mise à jour : nouveau bouton « Plus tard ». Il ne te redemande plus pour cette version, même après un redémarrage ; un petit lien « ⬆ 0.xx disponible » reste en haut pour l'installer quand tu veux.",
+  ]],
   ["0.36", [
     "Narration des quêtes : clique sur le haut-parleur 🔇 en haut du guide et une voix (Ariane, voix naturelle de Microsoft) te lit chaque étape et ses positions quand tu avances dans la quête.",
     "La voix est coupée par défaut et ton choix est gardé. Tu peux changer de voix, relire l'étape (↻) ou arrêter la lecture (■).",
