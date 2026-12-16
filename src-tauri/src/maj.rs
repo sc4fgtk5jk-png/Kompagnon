@@ -10,11 +10,15 @@ use crate::Etat;
 use serde::Serialize;
 use serde_json::Value;
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::{Duration, SystemTime};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 /// On revérifie au bout de 6 heures si l'appli reste ouverte.
 pub const INTERVALLE: Duration = Duration::from_secs(6 * 3600);
+/// La surveillance en fond se réveille toutes les 30 minutes : elle n'interroge GitHub
+/// que si la dernière vérification réussie date de plus de 6 heures (ou a échoué).
+/// Comptée à l'heure de l'horloge, pour que la mise en veille du PC ne décale rien.
+pub const TIC: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct MiseAJour {
@@ -34,7 +38,7 @@ impl MiseAJour {
 
 #[derive(Default)]
 pub struct EtatMaj {
-    dernier: Mutex<Option<(Instant, Option<MiseAJour>)>>,
+    dernier: Mutex<Option<(SystemTime, Option<MiseAJour>)>>,
     verrou: tokio::sync::Mutex<()>,
 }
 
@@ -185,14 +189,14 @@ pub fn derniere(etat: &Etat) -> Option<MiseAJour> {
 pub async fn verifier(etat: &Etat) -> Result<Option<MiseAJour>, String> {
     let _un_a_la_fois = etat.maj.verrou.lock().await;
     if let Some((quand, resultat)) = &*etat.maj.dernier.lock().unwrap() {
-        if quand.elapsed() < INTERVALLE {
+        if encore_frais(*quand, SystemTime::now()) {
             return Ok(resultat.clone());
         }
     }
     let resultat = interroger(etat).await;
     match &resultat {
         Ok(r) => {
-            *etat.maj.dernier.lock().unwrap() = Some((Instant::now(), r.clone()));
+            *etat.maj.dernier.lock().unwrap() = Some((SystemTime::now(), r.clone()));
             match r {
                 Some(m) => config::journal(&format!("Nouvelle version disponible : {}", m.version)),
                 None => config::journal("Mise à jour : Kompagnon est à jour."),
@@ -203,15 +207,34 @@ pub async fn verifier(etat: &Etat) -> Result<Option<MiseAJour>, String> {
     resultat
 }
 
-/// Vérifie au démarrage puis toutes les 6 heures ; prévient la fenêtre principale.
+/// Vrai si une vérification faite à `quand` compte encore à l'instant `maintenant`.
+/// Horloge reculée (changement d'heure manuel) : on revérifie.
+fn encore_frais(quand: SystemTime, maintenant: SystemTime) -> bool {
+    maintenant.duration_since(quand).is_ok_and(|d| d < INTERVALLE)
+}
+
+/// Faut-il prévenir la fenêtre ? Seulement pour une version pas encore annoncée
+/// (la même version retrouvée 6 heures plus tard ne refait pas apparaître le bandeau).
+fn a_annoncer(trouvee: Option<&MiseAJour>, deja: &Option<String>) -> bool {
+    trouvee.is_some_and(|m| deja.as_deref() != Some(m.version.as_str()))
+}
+
+/// Vérifie au démarrage puis toutes les 6 heures tant que l'appli reste ouverte
+/// (nouvel essai 30 minutes après un échec, ex. pas d'internet) ; prévient la fenêtre
+/// principale quand une version pas encore annoncée apparaît.
 pub fn surveiller(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
+        let mut annoncee: Option<String> = None;
         loop {
             let etat = app.state::<Etat>();
-            if let Ok(Some(m)) = verifier(&etat).await {
-                let _ = app.emit("maj-disponible", m);
+            if let Ok(trouvee) = verifier(&etat).await {
+                if a_annoncer(trouvee.as_ref(), &annoncee) {
+                    let m = trouvee.unwrap();
+                    annoncee = Some(m.version.clone());
+                    let _ = app.emit("maj-disponible", m);
+                }
             }
-            tokio::time::sleep(INTERVALLE).await;
+            tokio::time::sleep(TIC).await;
         }
     });
 }
@@ -286,6 +309,25 @@ mod tests {
         assert_eq!(m.url.as_deref(), Some("https://github.com/a/b/releases/tag/v0.35"));
         assert_eq!(m.notes.as_deref(), Some("Grosse MAJ"));
         assert!(!m.installable, "page de la release : à télécharger à la main");
+    }
+
+    #[test]
+    fn rythme_de_verification() {
+        let t0 = SystemTime::UNIX_EPOCH + Duration::from_secs(1_800_000_000);
+        assert!(encore_frais(t0, t0 + Duration::from_secs(5 * 3600)), "5 h après : pas de nouvel appel");
+        assert!(!encore_frais(t0, t0 + INTERVALLE), "6 h après : on revérifie");
+        assert!(!encore_frais(t0, t0 + Duration::from_secs(30 * 3600)), "après une nuit en veille : on revérifie");
+        assert!(!encore_frais(t0, t0 - Duration::from_secs(60)), "horloge reculée : on revérifie");
+        assert!(TIC < INTERVALLE);
+    }
+
+    #[test]
+    fn pas_de_double_annonce() {
+        let m = |v: &str| MiseAJour { version: v.into(), url: None, notes: None, installable: false };
+        assert!(a_annoncer(Some(&m("0.37.0")), &None), "1re fois : annoncée");
+        assert!(!a_annoncer(Some(&m("0.37.0")), &Some("0.37.0".into())), "même version 6 h plus tard : rien");
+        assert!(a_annoncer(Some(&m("0.38.0")), &Some("0.37.0".into())), "version encore plus récente : annoncée");
+        assert!(!a_annoncer(None, &Some("0.37.0".into())), "rien de neuf : rien");
     }
 
     #[test]
