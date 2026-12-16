@@ -34,6 +34,13 @@ fn cent() -> u32 {
 fn trois() -> u32 {
     3
 }
+
+fn disposition_par_defaut() -> String {
+    "grille".into()
+}
+fn raccourci_disposition_par_defaut() -> String {
+    "Ctrl+Shift+KeyD".into()
+}
 fn maj_url_par_defaut() -> String {
     MAJ_URL_PAR_DEFAUT.to_string()
 }
@@ -153,6 +160,12 @@ pub struct Config {
     /// Épaisseur du cadre en pixels (1 à 12, à 100 % d'échelle Windows).
     #[serde(default = "trois")]
     pub epaisseur_cadres: u32,
+    /// Disposition des fenêtres de jeu : grille, principale, ligne ou plein-ecran.
+    #[serde(default = "disposition_par_defaut")]
+    pub disposition: String,
+    /// Raccourci qui fait défiler les dispositions. Vide = aucun.
+    #[serde(default = "raccourci_disposition_par_defaut")]
+    pub raccourci_disposition: String,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -182,6 +195,8 @@ impl Default for Config {
             couleurs_cadres: couleurs_par_defaut(),
             nom_cadres: haut(),
             epaisseur_cadres: 3,
+            disposition: disposition_par_defaut(),
+            raccourci_disposition: raccourci_disposition_par_defaut(),
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -193,6 +208,9 @@ impl Config {
     pub fn reparer(&mut self) {
         if adresse_perimee(&self.maj_url) {
             self.maj_url = maj_url_par_defaut();
+        }
+        if !crate::disposition::disposition_valable(&self.disposition) {
+            self.disposition = disposition_par_defaut();
         }
         self.opacite_barre = self.opacite_barre.clamp(20, 100);
         self.opacite_guide = self.opacite_guide.clamp(20, 100);
@@ -329,6 +347,12 @@ mod tests {
         assert!(!Config::default().annonce_tour);
         assert_eq!(c.opacite_barre, 100);
         assert!(c.persos[0].actif, "un perso sans « actif » est actif");
+        assert_eq!(c.disposition, "grille");
+        assert_eq!(c.raccourci_disposition, "Ctrl+Shift+KeyD", "raccourci de disposition proposé d'office");
+        let mut c5: Config = serde_json::from_str(r#"{"disposition":"bizarre","raccourci_disposition":""}"#).unwrap();
+        c5.reparer();
+        assert_eq!(c5.disposition, "grille");
+        assert_eq!(c5.raccourci_disposition, "", "un raccourci retiré reste retiré");
         // Adresse vide (bug corrigé en 0.33).
         let mut c2: Config = serde_json::from_str(r#"{"maj_url":""}"#).unwrap();
         c2.reparer();

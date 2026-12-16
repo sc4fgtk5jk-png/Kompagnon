@@ -1,3 +1,15 @@
+KOMPAGNON v0.46
+Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.46 :
+- Disposition des fenêtres en un clic (fenêtre principale, cadre "Disposition des fenêtres") :
+  Grille 2×2, 1 grande + 3 petites (le perso actif en grand), En ligne, ou Plein écran.
+  Les fenêtres Dofus se rangent sur l'écran du perso actif, sans passer sous la barre des tâches.
+- Ctrl + Maj + D fait défiler les 4 dispositions, même en jeu (touche modifiable).
+- "↶ Annuler" remet les fenêtres exactement là où elles étaient.
+- Kompagnon déplace seulement les fenêtres, comme Win+Flèche : rien n'est envoyé au jeu.
+- Astuce : dans Dofus, mets l'affichage en mode fenêtré (pas plein écran) pour que la
+  disposition marche.
 KOMPAGNON v0.45
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 

@@ -169,13 +169,15 @@ function attribuer(valeur, appliquer) {
     const libres = [];
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
+    if (config.raccourci_disposition === valeur) { config.raccourci_disposition = ""; libres.push("changer de disposition"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"]]) {
+    if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
   }
@@ -307,6 +309,42 @@ function brancherBoutons() {
   }
 }
 
+// ---------- Disposition des fenêtres ----------
+
+function afficherDisposition() {
+  for (const b of document.querySelectorAll("#dispositions .dispo")) {
+    b.classList.toggle("choisie", b.dataset.disposition === (config.disposition || "grille"));
+  }
+}
+
+async function disposer(disposition, bouton) {
+  if (bouton) bouton.classList.add("en-cours");
+  try {
+    const texte = await invoke("disposer_fenetres", { disposition });
+    config.disposition = disposition;
+    message(texte);
+  } catch (e) {
+    // Le choix est quand même retenu (il servira quand les fenêtres seront ouvertes).
+    config.disposition = disposition;
+    message(e, "erreur");
+  } finally {
+    if (bouton) bouton.classList.remove("en-cours");
+    afficherDisposition();
+  }
+}
+
+function brancherDisposition() {
+  if (!$("dispositions")) return;
+  for (const b of document.querySelectorAll("#dispositions .dispo")) {
+    b.addEventListener("click", () => disposer(b.dataset.disposition, b));
+  }
+  $("annuler-disposition").addEventListener("click", async () => {
+    try { message(await invoke("annuler_disposition")); } catch (e) { message(e, "erreur"); }
+  });
+  brancherCaseRaccourci($("r-disposition"), config.raccourci_disposition, (v) => attribuer(v, (x) => (config.raccourci_disposition = x)));
+  afficherDisposition();
+}
+
 function etat(texte, ok) {
   const e = $("etat-appli");
   e.textContent = texte;
@@ -388,6 +426,7 @@ async function demarrer() {
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
+  brancherDisposition();
   tout_afficher();
 
   try {
@@ -395,6 +434,8 @@ async function demarrer() {
     // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
     await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
+    // Le raccourci a changé la disposition.
+    await listen("disposition-faite", (e) => message(e.payload));
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
@@ -422,6 +463,7 @@ async function demarrer() {
     if (e.payload.voix_nom !== undefined) config.voix_nom = e.payload.voix_nom;
     config.annonce_tour = !!e.payload.annonce_tour;
     $("annonce-tour").checked = config.annonce_tour;
+    if (e.payload.disposition) { config.disposition = e.payload.disposition; afficherDisposition(); }
       if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
       afficherTeam();
     });
@@ -539,6 +581,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.46", [
+    "Disposition des fenêtres en un clic : Grille 2×2, 1 grande + 3 petites (le perso actif en grand), En ligne ou Plein écran. Tes fenêtres Dofus se rangent sur l'écran du perso actif, sans passer sous la barre des tâches.",
+    "Ctrl + Maj + D fait défiler les 4 dispositions, même en plein jeu (touche modifiable dans le cadre « Disposition des fenêtres »).",
+    "« ↶ Annuler » remet les fenêtres exactement là où elles étaient. Kompagnon déplace seulement les fenêtres, comme Win+Flèche : rien n'est envoyé au jeu.",
+  ]],
   ["0.45", [
     "Almanax de la semaine : nouvel onglet « 7 jours » avec, pour chaque jour, l'offrande à préparer et le bonus.",
     "Bouton pour copier d'un coup la liste des offrandes de la semaine (pratique pour faire ses courses en HDV).",
