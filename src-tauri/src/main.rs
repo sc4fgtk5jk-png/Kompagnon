@@ -932,6 +932,7 @@ fn main() {
             installation::installer_maj,
             installation::vient_d_etre_mis_a_jour,
             almanax::almanax,
+            almanax::almanax_semaine,
             guide::chercher_quetes,
             guide::charger_quete,
             guide::resumes_quetes,

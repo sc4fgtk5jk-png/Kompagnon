@@ -99,6 +99,15 @@
         declencher("maj-progression", { etape: "redemarrage", recu: 0, total: null });
         return null;
       case "vient_d_etre_mis_a_jour": return !!window.__apresMaj;
+      case "almanax_semaine": {
+        const noms = ["Plume de Tofu", "Laine de Bouftou", "Bave de Bouftou", "Patte d'Arakne", "Poils de Milimulou", "Cuir de Larve", "Graine de Sésame"];
+        const [y, m, d] = a.debut.split("-").map(Number);
+        return noms.map((nom, i) => {
+          const j = new Date(y, m - 1, d + i);
+          const iso = j.getFullYear() + "-" + String(j.getMonth() + 1).padStart(2, "0") + "-" + String(j.getDate()).padStart(2, "0");
+          return { date: iso, offrande: nom, quantite: i + 2, bonus: "Bonus du jour n°" + (i + 1) + " : un très long texte de bonus pour vérifier que la ligne reste compacte sans déborder", bonus_detail: "Butin", kamas: 1000 * (i + 1), image: "" };
+        });
+      }
       case "almanax": return { date: a.date, offrande: "Plume de Tofu", quantite: 7, bonus: "Plus de butin en combat", bonus_detail: "Butin", kamas: 12345, image: "" };
       case "lire_progression": return stockage.progression;
       case "ecrire_progression": stockage.progression = a.progression; return null;
