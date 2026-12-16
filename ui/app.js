@@ -274,6 +274,19 @@ function brancherBoutons() {
     $("opacite-valeur").textContent = $("opacite").value + " %";
     window.__TAURI__.event.emit("apercu-opacite", parseInt($("opacite").value, 10)).catch(() => {});
   });
+  // Taille des fenêtres en jeu : appliquée tout de suite, gardée sur ce PC.
+  if ($("taille-jeu")) {
+    let t = "1";
+    try { t = localStorage.getItem("taille-jeu") || "1"; } catch (_) {}
+    if (![...$("taille-jeu").options].some((o) => o.value === t)) t = "1";
+    $("taille-jeu").value = t;
+    $("taille-jeu").addEventListener("change", () => {
+      const v = $("taille-jeu").value;
+      try { localStorage.setItem("taille-jeu", v); } catch (_) {}
+      try { window.__TAURI__.event.emit("taille-jeu", parseFloat(v)).catch(() => {}); } catch (_) {}
+      message("Taille des fenêtres en jeu : " + $("taille-jeu").selectedOptions[0].textContent + ".", "ok");
+    });
+  }
 }
 
 function etat(texte, ok) {
@@ -386,6 +399,11 @@ async function demarrer() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.40", [
+    "Nouveau look façon Dofus pour toutes les fenêtres en jeu : bois sombre, liserés dorés, texte parchemin, boutons dorés et barre de team en médaillons.",
+    "Plus compact et plus discret au-dessus du jeu : textes et boutons un cran plus petits, en-têtes plus fins.",
+    "Nouveau réglage « Taille des fenêtres en jeu » (Petite 80 %, Compacte 90 %, Normale, Grande 115 %) : ça s'applique tout de suite à la barre, au guide, au carnet PL et à la chasse.",
+  ]],
   ["0.39", [
     "Narration : la vraie voix naturelle d'Ariane, enfin ! Avant, le guide retombait sur une voix Windows robotique. Maintenant Kompagnon demande la voix directement au service de Microsoft (le même que la lecture à voix haute d'Edge).",
     "Choix de 8 voix naturelles françaises (Ariane, Denise, Vivienne, Éloïse, Henri, Rémy, et des voix belge et québécoise). Il faut Internet ; sans Internet, une voix Windows prend le relais et le choix de voix passe en orange.",

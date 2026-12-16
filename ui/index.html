@@ -10,7 +10,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.39</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.40</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -51,6 +51,13 @@
       <span></span>
       <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
       <input type="range" id="opacite" min="20" max="100" step="5">
+      <label for="taille-jeu">Taille des fenêtres en jeu (barre, guide, PL, chasse)</label>
+      <select id="taille-jeu" title="S'applique tout de suite, sans enregistrer">
+        <option value="0.8">Petite (80 %)</option>
+        <option value="0.9">Compacte (90 %)</option>
+        <option value="1">Normale (100 %)</option>
+        <option value="1.15">Grande (115 %)</option>
+      </select>
 
       <label class="case"><input type="checkbox" id="focus-auto"> En combat, passer tout seul sur le perso dont c'est le tour</label>
       <span></span>

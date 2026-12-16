@@ -1,14 +1,18 @@
 :root {
-  --fond: #14161b;
-  --carte: #1d2027;
-  --carte-2: #252932;
-  --bord: #323743;
-  --texte: #e9e6df;
-  --texte-2: #9aa0ab;
-  --accent: #e0a24a;
-  --accent-fond: rgba(224, 162, 74, 0.14);
-  --ok: #6cc18c;
-  --erreur: #e5735f;
+  /* Thème « Krosmoz » : bois sombre, liserés dorés, texte parchemin (v0.40). */
+  --fond: #1a1510;
+  --carte: #241d16;
+  --carte-2: #2f261c;
+  --bord: #4a3b28;
+  --texte: #efe3c6;
+  --texte-2: #a8977a;
+  --accent: #e6b450;
+  --or-clair: #f6d88a;
+  --or-sombre: #8c6a32;
+  --accent-fond: rgba(230, 180, 80, 0.13);
+  --ok: #a3c95a;
+  --erreur: #e2714f;
+  --titre-police: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   color-scheme: dark;
 }
 
@@ -124,3 +128,41 @@ input[type="range"] { accent-color: var(--accent); width: 200px; }
 .alma-onglets { display: flex; gap: 6px; margin-bottom: 8px; }
 .alma-onglet { background: var(--carte-2); color: var(--texte-2); border: 1px solid var(--bord); border-radius: 7px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
 .alma-onglet.actif { background: var(--accent-fond); border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Thème « Krosmoz » ---------- */
+body { background: radial-gradient(90% 50% at 50% 0%, #2a2117 0%, var(--fond) 70%) fixed, var(--fond); }
+h1 { font-family: var(--titre-police); color: var(--or-clair); font-size: 22px; text-shadow: 0 1px 0 #000; }
+h1::before { content: "◆"; color: var(--accent); font-size: 11px; margin-right: 7px; vertical-align: 3px; }
+section {
+  background: linear-gradient(180deg, #2a2219, var(--carte));
+  border: 1px solid var(--or-sombre); border-radius: 7px; position: relative;
+  box-shadow: inset 0 0 0 1px #0b0806, inset 0 0 0 2px rgba(230, 180, 80, 0.1);
+}
+section h2 { font-family: var(--titre-police); color: var(--accent); letter-spacing: 0.9px; display: flex; align-items: center; gap: 8px; }
+section h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--or-sombre), transparent); }
+.entete-section h2 { flex: 1; }
+.ligne { background: linear-gradient(180deg, #33291e, #2a2219); border: 1px solid var(--bord); border-radius: 5px; padding: 6px 9px; }
+.ligne.actif { outline: 1px solid var(--accent); box-shadow: 0 0 8px rgba(230, 180, 80, 0.25); }
+button { background: linear-gradient(180deg, #3a2f22, #2a2219); border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.07); }
+button:hover { color: var(--or-clair); }
+button.principal {
+  background: linear-gradient(180deg, #f3cd73 0%, #d9a03e 55%, #b97f27 100%); border-color: #6e4d1a; color: #2a1a06;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45); box-shadow: inset 0 1px 0 rgba(255, 245, 210, 0.55);
+}
+button.principal:hover { color: #2a1a06; }
+.lien, .alma-offrande { box-shadow: none; background: none; }
+input[type="text"], input[type="number"], .raccourci, select {
+  background: #120e0a; border-color: var(--bord); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+select { color: var(--texte); border: 1px solid var(--bord); border-radius: 5px; padding: 5px 8px; font: inherit; }
+input[type="checkbox"] { accent-color: var(--accent); }
+.pied { background: linear-gradient(180deg, rgba(26, 21, 16, 0.9), var(--fond)); border-top: 1px solid var(--or-sombre); }
+.banniere-maj { border-color: var(--or-sombre); }
+.panneau-neuf { border-color: var(--or-sombre); border-radius: 7px; }
+.alma-offrande { color: var(--or-clair); }
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 16px; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--or-sombre), #3a2f22); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); border: 1px solid #5a3e14;
+}

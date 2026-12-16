@@ -1,5 +1,12 @@
-KOMPAGNON v0.39
+KOMPAGNON v0.40
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.40 :
+- Nouveau look façon Dofus pour les fenêtres en jeu (barre, guide, carnet PL, chasse) :
+  bois sombre, liserés dorés, texte parchemin, boutons dorés, barre de team en médaillons.
+- Plus compact et plus discret au-dessus du jeu.
+- Nouveau réglage dans la fenêtre principale : "Taille des fenêtres en jeu"
+  (Petite 80 %, Compacte 90 %, Normale, Grande 115 %). Ça s'applique tout de suite.
 
 NOUVEAU dans la 0.39 :
 - Narration : la vraie voix naturelle d'Ariane ! Avant, le guide retombait sur une voix

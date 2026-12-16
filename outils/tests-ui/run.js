@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.39", "version affichée v0.39");
+    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.39 installée"), "après une mise à jour : « version 0.39 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -171,6 +171,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#b-guide");
     verifier(JSON.stringify((await appels(page, "afficher_guide"))[0]) === JSON.stringify({ visible: false }), "bouton G → cache le guide (il était visible)");
     await page.screenshot({ path: CAPT + "/3-barre-compacte.png" });
+    // Taille des fenêtres en jeu : la barre rétrécit et redemande sa taille.
+    const avant = (await appels(page, "ajuster_barre")).slice(-1)[0];
+    await page.evaluate(() => window.__declencher("taille-jeu", 0.8));
+    await page.waitForTimeout(150);
+    const apres = (await appels(page, "ajuster_barre")).slice(-1)[0];
+    verifier(apres && avant && apres.largeur < avant.largeur, "taille 80 % → la barre rétrécit (" + (avant && avant.largeur) + " → " + (apres && apres.largeur) + " px)");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -181,6 +187,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "guide.html", { width: 400, height: 640 });
     await page.waitForTimeout(400);
     verifier((await page.textContent("#perso")) === "Cra", "le guide suit le perso devant (Cra)");
+    await page.evaluate(() => { localStorage.setItem("taille-jeu", "0.8"); window.__declencher("taille-jeu", 0.8); });
+    await page.waitForTimeout(100);
+    const r = await page.evaluate(() => { const b = document.getElementById("cadre").getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), document.getElementById("cadre").style.zoom]; });
+    verifier(r[2] === "0.8" && r[0] >= 398 && r[1] >= 638, "taille 80 % : le guide reste plein cadre " + JSON.stringify(r));
+    await page.screenshot({ path: CAPT + "/4b-guide-taille-80.png" });
+    await page.evaluate(() => { localStorage.removeItem("taille-jeu"); window.__declencher("taille-jeu", 1); });
     verifier(await page.isVisible("#alma-guide"), "almanax dans le guide");
     await page.fill("input[type=search]", "tofu");
     await page.waitForTimeout(700);
