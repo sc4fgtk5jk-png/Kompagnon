@@ -353,6 +353,8 @@ async function demarrer() {
 
   const bQuoi = $("quoi-de-neuf");
   if (bQuoi) bQuoi.addEventListener("click", afficherQuoiDeNeuf);
+  const bRappel = $("maj-rappel");
+  if (bRappel) bRappel.addEventListener("click", () => { if (majProposee) bandeauMaj(majProposee); });
   const bDossier = $("ouvrir-dossier");
   if (bDossier) bDossier.addEventListener("click", () => invoke("ouvrir_dossier_config").catch((e) => message(e, "erreur")));
 
@@ -448,17 +450,45 @@ function afficherQuoiDeNeuf() {
 }
 
 // Vérifie s'il existe une version plus récente ; si oui, le bandeau propose de l'installer.
+// Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 6 h).
 let majEnCours = false;
+let majProposee = null;
+// Version pour laquelle on a cliqué « Plus tard » : son bandeau ne revient plus tout seul
+// (même après un redémarrage), seulement un petit lien en haut. Une version plus récente, si.
+function majIgnoree() {
+  try { return localStorage.getItem("maj-ignoree") || ""; } catch (_) { return ""; }
+}
 async function verifierMaj() {
   const z = $("banniere-maj");
   if (!z || majEnCours) return;
   try {
     const maj = await invoke("verifier_maj");
     if (!maj || majEnCours) return;
+    majProposee = maj;
+    if (maj.version === majIgnoree()) { rappelMaj(maj); return; }
+    // Bandeau déjà là pour cette version (ou confirmation en cours) : on n'y touche pas.
+    if (z.style.display !== "none" && z.dataset.version === maj.version) return;
     bandeauMaj(maj);
   } catch (_) {
     // Pas d'adresse configurée ou injoignable : on ne dit rien.
   }
+}
+
+// Petit lien discret « ⬆ 0.37 disponible » à côté de « Quoi de neuf ».
+function rappelMaj(maj) {
+  const zone = $("maj-discret"), b = $("maj-rappel");
+  if (!zone || !b) return;
+  if (!maj) { zone.style.display = "none"; return; }
+  b.textContent = "⬆ " + maj.version + " disponible";
+  zone.style.display = "";
+}
+
+function plusTardMaj(maj) {
+  try { localStorage.setItem("maj-ignoree", maj.version); } catch (_) {}
+  const z = $("banniere-maj");
+  z.style.display = "none";
+  z.innerHTML = "";
+  rappelMaj(maj);
 }
 
 function boutonMaj(texte, classe, action) {
@@ -478,6 +508,8 @@ function telechargerALaMain(maj) {
 function bandeauMaj(maj, erreur) {
   const z = $("banniere-maj");
   z.innerHTML = "";
+  z.dataset.version = maj.version;
+  rappelMaj(null);
   const txt = document.createElement("span");
   txt.className = "maj-texte";
   txt.textContent = erreur
@@ -488,6 +520,7 @@ function bandeauMaj(maj, erreur) {
   actions.className = "maj-actions";
   if (maj.installable) actions.append(boutonMaj(erreur ? "Réessayer" : "Installer maintenant", "principal", () => confirmerMaj(maj)));
   if (maj.url) actions.append(telechargerALaMain(maj));
+  actions.append(boutonMaj("Plus tard", "lien", () => plusTardMaj(maj)));
   z.append(actions);
   z.style.display = "flex";
 }

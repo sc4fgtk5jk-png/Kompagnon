@@ -77,7 +77,7 @@
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "verifier_maj": return window.__majManuelle
         ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }
-        : { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.37.0/Kompagnon-0.37.0-Windows.zip", notes: "Test du bandeau", installable: true };
+        : { version: window.__majVersion || "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.37.0/Kompagnon-0.37.0-Windows.zip", notes: "Test du bandeau", installable: true };
       case "installer_maj":
         declencher("maj-progression", { etape: "telechargement", recu: 0, total: 3145728 });
         declencher("maj-progression", { etape: "telechargement", recu: 1572864, total: 3145728 });

@@ -115,6 +115,42 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Mise à jour vue en fond : pas de re-notification ----------
+  console.log("Mise à jour trouvée en fond (toutes les 6 h)");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await page.waitForTimeout(600);
+    // Confirmation en cours : une nouvelle vérification en fond ne l'efface pas.
+    await page.click("#banniere-maj button:has-text('Installer maintenant')");
+    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.37" }));
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#banniere-maj")).includes("Installer la version 0.37 maintenant ?"), "la vérification en fond n'efface pas la confirmation en cours");
+    await page.click("#banniere-maj button:has-text('Pas maintenant')");
+    // « Plus tard » : le bandeau part, un petit lien reste en haut.
+    await page.click("#banniere-maj button:has-text('Plus tard')");
+    verifier(!(await page.isVisible("#banniere-maj")), "« Plus tard » ferme le bandeau");
+    verifier(await page.isVisible("#maj-rappel") && (await page.textContent("#maj-rappel")).includes("0.37"), "petit lien « ⬆ 0.37 disponible » en haut");
+    await page.screenshot({ path: CAPT + "/2f-maj-plus-tard.png" });
+    await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.37" }));
+    await page.waitForTimeout(150);
+    verifier(!(await page.isVisible("#banniere-maj")), "même version retrouvée 6 h plus tard : pas de nouveau bandeau");
+    // Redémarrage de l'appli : toujours pas de bandeau pour la 0.37.
+    await page.reload();
+    await page.waitForTimeout(900);
+    verifier(!(await page.isVisible("#banniere-maj")) && await page.isVisible("#maj-rappel"), "après redémarrage : pas de bandeau pour la 0.37, juste le lien");
+    // Le lien rouvre le bandeau.
+    await page.click("#maj-rappel");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "le lien réaffiche le bandeau");
+    verifier(!(await page.isVisible("#maj-rappel")), "le lien disparaît quand le bandeau est là");
+    await page.click("#banniere-maj button:has-text('Plus tard')");
+    // Une version encore plus récente sort : le bandeau revient.
+    await page.evaluate(() => { window.__majVersion = "0.38"; window.__declencher("maj-disponible", { version: "0.38" }); });
+    await page.waitForTimeout(150);
+    verifier(await page.isVisible("#banniere-maj") && (await page.textContent("#banniere-maj")).includes("0.38"), "nouvelle version 0.38 : le bandeau revient");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Barre ----------
   console.log("Barre de la team");
   {
