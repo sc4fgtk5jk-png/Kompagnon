@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuration d'artefact SignPath pour Kompagnon (à copier dans le projet SignPath :
+  Project > Artifact configurations). Le workflow .github/workflows/release.yml envoie un
+  zip qui contient seulement Kompagnon.exe ; SignPath signe l'exe (Authenticode) après
+  vérification du nom et de la version du produit inscrits dans l'exe.
+  WebView2Loader.dll (Microsoft) n'est pas envoyée : elle reste telle quelle.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Kompagnon.exe" product-name="Kompagnon" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

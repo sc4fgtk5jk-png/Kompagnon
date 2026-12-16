@@ -38,9 +38,19 @@ conditions d'utilisation de Dofus :
 
 ## Installer
 
-Télécharger le zip de la dernière version, le dézipper, puis lancer `Kompagnon.exe`
+Télécharger le zip de la dernière version dans les
+[Releases](https://github.com/sc4fgtk5jk-png/Kompagnon/releases), le dézipper, puis lancer `Kompagnon.exe`
 (garder `WebView2Loader.dll` dans le même dossier). Le fichier `A LIRE.txt` du zip explique
 les premiers pas. WebView2 est déjà présent sur Windows 10 et 11 à jour.
+
+## Politique de signature du code
+
+Les versions Windows sont signées gratuitement grâce à [SignPath.io](https://about.signpath.io/),
+avec un certificat de la [SignPath Foundation](https://signpath.org/). Rôles de l'équipe, ce qui
+est signé et vie privée : [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation
+([code signing policy](CODE_SIGNING_POLICY.md)).
 
 ## Compiler
 

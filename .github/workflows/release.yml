@@ -1,0 +1,140 @@
+# Compile Kompagnon.exe pour Windows sur les serveurs de GitHub, le fait signer par
+# SignPath (si c'est configuré) et prépare le zip de la version.
+#
+# Lancement :
+#   - automatiquement quand on pousse une étiquette de version (ex. v0.34) ;
+#   - à la main : onglet Actions > Release > Run workflow (le zip est alors dans
+#     les « Artifacts » du lancement, sans créer de version GitHub).
+#
+# Réglages du dépôt (Settings > Secrets and variables > Actions) :
+#   Secrets   : SIGNPATH_API_TOKEN   jeton API SignPath (sans lui : exe non signé)
+#               KOMPAGNON_MAJ_URL    facultatif, adresse de vérification des mises à jour
+#   Variables : SIGNPATH_ORGANIZATION_ID      identifiant de l'organisation SignPath
+#               SIGNPATH_PROJECT_SLUG         facultatif, « Kompagnon » par défaut
+#               SIGNPATH_SIGNING_POLICY_SLUG  facultatif, « release-signing » par défaut
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # créer la version GitHub (brouillon)
+  actions: read     # SignPath vient lire l'exe envoyé par upload-artifact
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    env:
+      SIGNPATH_ACTIF: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Outils de compilation (Rust + MinGW)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mingw-w64-x86-64
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> ../build-win
+          key: windows-gnu
+
+      - name: Numéro de version
+        id: version
+        run: |
+          v=$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d'"' -f2)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "court=${v%.0}" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "${v%.0}" ] && [ "${GITHUB_REF_NAME#v}" != "$v" ]; then
+            echo "::error::L'étiquette ${GITHUB_REF_NAME} ne correspond pas à la version $v de Cargo.toml"
+            exit 1
+          fi
+
+      - name: Compiler Kompagnon.exe
+        working-directory: src-tauri
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
+          CARGO_TARGET_DIR: ../build-win
+          KOMPAGNON_MAJ_URL: ${{ secrets.KOMPAGNON_MAJ_URL }}
+        run: cargo build --release --locked --target x86_64-pc-windows-gnu --features tauri/custom-protocol
+
+      - name: Ranger l'exe
+        run: |
+          mkdir -p dist/non-signe
+          cp build-win/x86_64-pc-windows-gnu/release/organiseur-dofus.exe dist/non-signe/Kompagnon.exe
+          sha256sum dist/non-signe/Kompagnon.exe
+
+      - name: Envoyer l'exe non signé
+        id: exe-non-signe
+        uses: actions/upload-artifact@v5
+        with:
+          name: Kompagnon-non-signe
+          path: dist/non-signe/Kompagnon.exe
+          if-no-files-found: error
+
+      - name: Signature SignPath (à approuver sur app.signpath.io)
+        if: env.SIGNPATH_ACTIF == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Kompagnon' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.exe-non-signe.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+          wait-for-completion: true
+          # Chaque signature doit être approuvée à la main : on laisse 2 h pour le faire.
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: dist/signe
+
+      - name: Préparer le zip
+        id: zip
+        run: |
+          nom="Kompagnon-${{ steps.version.outputs.court }}-Windows"
+          mkdir -p "dist/$nom"
+          if [ -f dist/signe/Kompagnon.exe ]; then
+            cp dist/signe/Kompagnon.exe "dist/$nom/"
+            echo "Exe signé par SignPath"
+          else
+            cp dist/non-signe/Kompagnon.exe "dist/$nom/"
+            echo "::warning::Exe NON signé (SignPath pas encore configuré)"
+          fi
+          cp build-win/x86_64-pc-windows-gnu/release/WebView2Loader.dll "dist/$nom/"
+          cp livraison/Kompagnon/* "dist/$nom/"
+          (cd "dist/$nom" && zip -q -9 -r "../$nom.zip" .)
+          (cd dist && sha256sum "$nom.zip" "$nom/Kompagnon.exe" | tee "$nom.sha256.txt")
+          echo "nom=$nom" >> "$GITHUB_OUTPUT"
+
+      - name: Garder le zip dans le lancement
+        uses: actions/upload-artifact@v5
+        with:
+          name: ${{ steps.zip.outputs.nom }}
+          path: |
+            dist/${{ steps.zip.outputs.nom }}.zip
+            dist/${{ steps.zip.outputs.nom }}.sha256.txt
+
+      - name: Version GitHub en brouillon
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: Kompagnon ${{ steps.version.outputs.court }}
+          files: |
+            dist/${{ steps.zip.outputs.nom }}.zip
+            dist/${{ steps.zip.outputs.nom }}.sha256.txt
+          body: |
+            Télécharger **${{ steps.zip.outputs.nom }}.zip**, le dézipper, puis lancer `Kompagnon.exe`
+            (garder `WebView2Loader.dll` dans le même dossier). Le fichier `A LIRE.txt` explique les premiers pas.
+
+            Politique de signature du code : voir [CODE_SIGNING_POLICY.md](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md).
