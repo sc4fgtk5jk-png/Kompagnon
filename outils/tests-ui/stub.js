@@ -38,7 +38,7 @@
   window.__sons = [];
   window.Audio = function (src) {
     this.src = src;
-    this.play = () => { window.__sons.push(src); return Promise.resolve(); };
+    this.play = () => { window.__sons.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); };
     this.pause = () => window.__sons.push("pause");
   };
   const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };

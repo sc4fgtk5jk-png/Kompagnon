@@ -314,6 +314,23 @@
     u.rate = 1;
     synthese.speak(u);
   }
+  // Découpe en phrases : la 1re phrase part tout de suite (son plus rapide), les suivantes
+  // sont demandées en même temps et jouées à la suite.
+  function phrases(texte) {
+    const p = texte.split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
+    while (p.length > 8) { const fin = p.pop(); p[p.length - 1] += " " + fin; }
+    return p;
+  }
+  function jouer(mp3, numero) {
+    return new Promise((ok, ko) => {
+      if (numero !== lecture) return ok();
+      const son = new Audio("data:audio/mpeg;base64," + mp3);
+      sonEnCours = son;
+      son.onended = () => ok();
+      son.onerror = () => ok();
+      son.play().catch(ko);
+    });
+  }
   async function parler(texte) {
     if (!voixActive || !texte) return;
     dernierTexte = texte;
@@ -321,12 +338,18 @@
     const numero = lecture;
     const n = naturelleChoisie();
     if (!n) { parlerWindows(texte); return; }
+    const morceaux = phrases(texte);
+    const demandes = morceaux.map((m) => invoke("lire_voix_naturelle", { texte: m, voix: n.id }));
+    demandes.forEach((d) => d.catch(() => {}));
+    let i = 0;
     try {
-      const mp3 = await invoke("lire_voix_naturelle", { texte, voix: n.id });
-      if (numero !== lecture || !voixActive) return;   // entre-temps : autre étape ou voix coupée
-      if (naturelleEnPanne) { naturelleEnPanne = ""; dessinerVoix(); }
-      sonEnCours = new Audio("data:audio/mpeg;base64," + mp3);
-      await sonEnCours.play();
+      for (; i < morceaux.length; i++) {
+        const mp3 = await demandes[i];
+        if (numero !== lecture || !voixActive) return;   // entre-temps : autre étape ou voix coupée
+        if (naturelleEnPanne) { naturelleEnPanne = ""; dessinerVoix(); }
+        await jouer(mp3, numero);
+        if (numero !== lecture || !voixActive) return;
+      }
     } catch (e) {
       if (numero !== lecture || !voixActive) return;
       const raison = String(e && e.message ? e.message : e).slice(0, 120) || "erreur";
@@ -334,7 +357,7 @@
       naturelleEnPanne = raison;
       dessinerVoix();
       if (premiereFois) message("Voix naturelle indisponible (" + raison + ") : voix Windows en attendant.", "erreur");
-      parlerWindows(texte);
+      parlerWindows(morceaux.slice(i).join(" "));
     }
   }
   function taire() {

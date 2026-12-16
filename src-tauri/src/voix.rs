@@ -121,6 +121,8 @@ enum Echec {
 }
 
 fn une_tentative(texte: &str, voix: &str) -> Result<Vec<u8>, Echec> {
+    let t0 = Instant::now();
+    let note = |quoi: &str| journal(format!("{:>6} ms  {quoi}", t0.elapsed().as_millis()));
     let url = format!("{URL_WSS}&ConnectionId={}&Sec-MS-GEC={}&Sec-MS-GEC-Version={VERSION_GEC}", hasard_hex().to_lowercase(), jeton());
     let mut req = url.into_client_request().map_err(|e| Echec::Autre(e.to_string()))?;
     let h = req.headers_mut();
@@ -133,12 +135,22 @@ fn une_tentative(texte: &str, voix: &str) -> Result<Vec<u8>, Echec> {
         h.insert(COOKIE, v);
     }
 
-    let adresse = (HOTE, 443)
+    let mut adresses: Vec<_> = (HOTE, 443)
         .to_socket_addrs()
         .map_err(|e| Echec::Autre(format!("adresse introuvable ({e})")))?
-        .next()
-        .ok_or_else(|| Echec::Autre("adresse introuvable".into()))?;
-    let tcp = TcpStream::connect_timeout(&adresse, Duration::from_secs(8)).map_err(|e| Echec::Autre(format!("connexion impossible ({e})")))?;
+        .collect();
+    // IPv4 d'abord : certaines box ont un IPv6 lent ou cassé.
+    adresses.sort_by_key(|a| a.is_ipv6());
+    note(&format!("DNS : {} adresse(s)", adresses.len()));
+    let mut tcp = None;
+    let mut derniere = String::from("adresse introuvable");
+    for a in adresses.iter().take(4) {
+        match TcpStream::connect_timeout(a, Duration::from_secs(5)) {
+            Ok(t) => { note(&format!("TCP {a}")); tcp = Some(t); break; }
+            Err(e) => { note(&format!("TCP {a} raté : {e}")); derniere = format!("connexion impossible ({e})"); }
+        }
+    }
+    let tcp = tcp.ok_or(Echec::Autre(derniere))?;
     let _ = tcp.set_nodelay(true);
     let _ = tcp.set_read_timeout(Some(ATTENTE));
     let _ = tcp.set_write_timeout(Some(ATTENTE));
@@ -162,6 +174,7 @@ fn une_tentative(texte: &str, voix: &str) -> Result<Vec<u8>, Echec> {
         }
         Err(e) => return Err(Echec::Autre(e.to_string())),
     };
+    note("TLS + WebSocket ouverts");
 
     let config = format!(
         "X-Timestamp:{}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{}\r\n",
@@ -181,13 +194,19 @@ fn une_tentative(texte: &str, voix: &str) -> Result<Vec<u8>, Echec> {
     ws.send(Message::Text(demande.into())).map_err(|e| Echec::Autre(e.to_string()))?;
 
     let debut = Instant::now();
+    note("demande envoyée");
     let mut audio = Vec::new();
     loop {
         if debut.elapsed() > Duration::from_secs(30) {
             return Err(Echec::Autre("le service met trop de temps".into()));
         }
         match ws.read() {
-            Ok(Message::Binary(b)) => audio.extend_from_slice(extraire_audio(&b)),
+            Ok(Message::Binary(b)) => {
+                if audio.is_empty() && !extraire_audio(&b).is_empty() {
+                    note("premier son reçu");
+                }
+                audio.extend_from_slice(extraire_audio(&b))
+            }
             Ok(Message::Text(t)) => {
                 if t.contains("Path:turn.end") {
                     break;
@@ -198,11 +217,21 @@ fn une_tentative(texte: &str, voix: &str) -> Result<Vec<u8>, Echec> {
             Err(e) => return Err(Echec::Autre(e.to_string())),
         }
     }
+    note(&format!("fin : {} octets", audio.len()));
     let _ = ws.close(None);
     if audio.is_empty() {
         return Err(Echec::Autre("aucun son reçu".into()));
     }
     Ok(audio)
+}
+
+static JOURNAL: Mutex<Vec<String>> = Mutex::new(Vec::new());
+fn journal(ligne: String) {
+    if let Ok(mut j) = JOURNAL.lock() {
+        if j.len() < 200 {
+            j.push(ligne);
+        }
+    }
 }
 
 /// Morceau binaire : 2 octets = longueur de l'en-tête, puis l'en-tête (« Path:audio »…), puis le son.
@@ -274,6 +303,8 @@ pub fn test_en_ligne_de_commande() {
         }
         Err(e) => format!("ECHEC : {e}"),
     };
+    let detail = JOURNAL.lock().map(|j| j.join("\r\n")).unwrap_or_default();
+    let rapport = format!("{rapport}\r\n\r\nDétail :\r\n{detail}\r\n");
     let _ = std::fs::write(dossier.join("test-voix.txt"), rapport);
 }
 

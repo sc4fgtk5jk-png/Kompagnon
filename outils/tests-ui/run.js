@@ -202,11 +202,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const rv = await appels(page, "reglage_voix");
     verifier(rv.length === 1 && rv[0].active === true, "réglage voix envoyé (sauvé dans config.json)");
     let dits = await page.evaluate(() => window.__naturelles);
-    const premier = dits[dits.length - 1] || {};
+    const premier = { texte: dits.map((d) => d.texte).join(" "), voix: (dits[0] || {}).voix };
+    verifier(dits.length >= 3 && dits[0].texte === "L'éveil du Tofu.", "découpé en phrases, la 1re (nom de la quête) part seule → " + dits.length + " morceaux");
     verifier((premier.texte || "").includes("L'éveil du Tofu") && premier.texte.includes("Étape 1 sur 2"), "lit la quête et l'étape → " + premier.texte);
     verifier((premier.texte || "").includes("en 3, moins 5"), "lit la position « en 3, moins 5 »");
     verifier(premier.voix === "fr-CH-ArianeNeural", "voix naturelle Ariane demandée au Rust → " + premier.voix);
-    verifier((await page.evaluate(() => window.__sons.filter((s) => s.startsWith("data:audio/mpeg;base64,")).length)) === 1, "le MP3 de la voix naturelle est joué");
+    verifier((await page.evaluate(() => window.__sons.filter((s) => s.startsWith("data:audio/mpeg;base64,")).length)) === dits.length, "chaque morceau de MP3 est joué, dans l'ordre");
     verifier((await page.evaluate(() => window.__paroles.filter((p) => p.texte).length)) === 0, "voix Windows (robotique) pas utilisée");
     const liste = await page.textContent("#choix-voix");
     verifier(liste.includes("Ariane") && liste.includes("Denise") && liste.includes("Hortense"), "liste : voix naturelles + voix Windows");
@@ -214,10 +215,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(!(await page.evaluate(() => [...document.querySelectorAll("#choix-voix option")].some((o) => /Online/.test(o.value)))), "voix « Online » de WebView2 (qui ne marchent pas) écartées");
     verifier(!(await page.$eval("#choix-voix", (e) => e.classList.contains("alerte"))), "pas d'alerte orange quand la voix naturelle marche");
     await page.screenshot({ path: CAPT + "/5b-guide-voix.png" });
+    const avantSuivante = dits.length;
     await page.click("#pied button:has-text('Suivante')");
     await page.waitForTimeout(300);
     dits = await page.evaluate(() => window.__naturelles);
-    verifier((dits[dits.length - 1].texte || "").startsWith("Étape 2 sur 2"), "Suivante → lit l'étape 2 → " + dits[dits.length - 1].texte);
+    verifier((dits[avantSuivante] || {}).texte.startsWith("Étape 2 sur 2"), "Suivante → lit l'étape 2 → " + (dits[avantSuivante] || {}).texte);
     const avantCoche = dits.length;
     await page.evaluate(() => window.__declencher("perso-actif", "Cra"));
     await page.waitForTimeout(200);
