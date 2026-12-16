@@ -33,6 +33,14 @@
   };
   Object.defineProperty(window, "speechSynthesis", { value: fausseSynthese, configurable: true });
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  // Voix naturelles : le Rust renvoie un MP3 en base64 ; ici on note la demande et le son joué.
+  window.__naturelles = [];
+  window.__sons = [];
+  window.Audio = function (src) {
+    this.src = src;
+    this.play = () => { window.__sons.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); };
+    this.pause = () => window.__sons.push("pause");
+  };
   const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
   const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
   const quetes = {
@@ -74,6 +82,10 @@
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
       case "opacite_guide": config.opacite_guide = a.valeur; return null;
+      case "lire_voix_naturelle":
+        if (window.__naturellePanne) throw "connexion impossible";
+        window.__naturelles.push({ texte: a.texte, voix: a.voix });
+        return "SUQz";
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "verifier_maj": return window.__majManuelle
         ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }

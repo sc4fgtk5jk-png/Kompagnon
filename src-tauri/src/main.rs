@@ -19,6 +19,8 @@ mod guide;
 mod installation;
 mod maj;
 mod placement;
+mod voix;
+mod voix_drm;
 
 use config::{Config, Perso};
 use fenetres::FenetreDofus;
@@ -860,6 +862,11 @@ fn demarrer(app: &AppHandle) {
 }
 
 fn main() {
+    // Diagnostic : « Kompagnon.exe --test-voix » écrit test-voix.mp3 et test-voix.txt à côté de l'exe.
+    if std::env::args().any(|a| a == "--test-voix") {
+        voix::test_en_ligne_de_commande();
+        return;
+    }
     // Kompagnon tourne déjà : on le montre au lieu d'en lancer un deuxième.
     // Lancé par une mise à jour : on attend d'abord que l'ancien Kompagnon soit fermé.
     let apres_maj = installation::au_lancement();
@@ -908,6 +915,7 @@ fn main() {
             afficher_chasse,
             opacite_guide,
             reglage_voix,
+            voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
             ouvrir_dossier_config,

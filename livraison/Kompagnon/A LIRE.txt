@@ -1,5 +1,12 @@
-KOMPAGNON v0.38
+KOMPAGNON v0.39
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.39 :
+- Narration : la vraie voix naturelle d'Ariane ! Avant, le guide retombait sur une voix
+  Windows robotique. Maintenant Kompagnon demande la voix directement au service de
+  Microsoft (le même que la lecture à voix haute d'Edge). Seul le texte de l'étape est envoyé.
+- 8 voix naturelles au choix (Ariane, Denise, Vivienne, Éloïse, Henri, Rémy, Charline, Sylvie).
+  Il faut Internet. Sans Internet, une voix Windows prend le relais (choix de voix en orange).
 
 NOUVEAU dans la 0.38 :
 - Carnet PL refait de A à Z. Deux onglets : "Je PL" (tu vends des combats à des clients)

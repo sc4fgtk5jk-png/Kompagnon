@@ -36,6 +36,7 @@ un cœur en Rust (`src-tauri/`) et une interface en HTML/JS (`ui/`), embarquée 
 | `src-tauri/src/dofus.rs`, `dofus_connus.json` | Guides des Dofus et Archidex |
 | `src-tauri/src/almanax.rs` | Almanax (api.dofusdu.de) |
 | `src-tauri/src/chasse.rs` | Chasse au trésor (DofusDB `/treasure-hunt` et `/point-of-interest`, plus « Mes indices ») |
+| `src-tauri/src/voix.rs`, `voix_drm.rs` | Voix naturelles de la narration : service de lecture à voix haute d'Edge (WebSocket, MP3), jeton Sec-MS-GEC repris de msedge-tts (MIT) |
 | `src-tauri/src/maj.rs` | Vérification des mises à jour |
 | `livraison/Kompagnon/` | Ce qui part dans le zip : `A LIRE.txt`, logos (`WebView2Loader.dll` est produite par la compilation) |
 | `outils/recuperation-exe/` | Scripts qui ont permis de récupérer l'interface depuis l'exe v0.33 |
