@@ -13,6 +13,7 @@ mod chasse;
 mod combat;
 mod config;
 mod dofus;
+mod disposition;
 mod dofusdb;
 mod fenetres;
 mod guide;
@@ -41,6 +42,7 @@ enum Action {
     Suivant,
     Precedent,
     Perso(String),
+    Disposition,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -435,6 +437,9 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     for p in c.persos.iter().filter(|p| p.actif && !p.raccourci.trim().is_empty()) {
         v.push((p.raccourci.trim().to_string(), Action::Perso(p.nom.clone()), p.nom.clone()));
     }
+    if !c.raccourci_disposition.trim().is_empty() {
+        v.push((c.raccourci_disposition.trim().to_string(), Action::Disposition, "changer de disposition".to_string()));
+    }
     v
 }
 
@@ -502,6 +507,10 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Suivant => changer(app, 1),
         Action::Precedent => changer(app, -1),
         Action::Perso(nom) => aller_vers(app, &nom),
+        Action::Disposition => {
+            disposition::disposition_suivante(app);
+            Ok(())
+        }
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
@@ -533,6 +542,8 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.opacite_guide = actuelle.opacite_guide;
         nouvelle.voix_guide = actuelle.voix_guide;
         nouvelle.voix_nom = actuelle.voix_nom.clone();
+        // Choisie par les boutons de disposition ou le raccourci, pas par « Enregistrer ».
+        nouvelle.disposition = actuelle.disposition.clone();
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -920,6 +931,8 @@ fn main() {
             ouvrir_lien,
             ouvrir_dossier_config,
             version_actuelle,
+            disposition::disposer_fenetres,
+            disposition::annuler_disposition,
             lire_progression,
             ecrire_progression,
             lire_pl,
@@ -979,7 +992,7 @@ mod tests {
 
     #[test]
     fn comprend_les_raccourcis_de_l_interface() {
-        for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
+        for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Ctrl+Shift+KeyD", "Backquote", "Quote", "NumpadAdd"] {
             assert!(texte.parse::<Shortcut>().is_ok(), "{texte} refusé");
         }
         assert!("Ctrl+".parse::<Shortcut>().is_err());
@@ -995,7 +1008,8 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 3, "F2, F1 et Alt+1");
+        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Shift+D");
+        assert_eq!(voulus[3].1, Action::Disposition);
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

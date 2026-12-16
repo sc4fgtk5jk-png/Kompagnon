@@ -166,3 +166,17 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); border: 1px solid #5a3e14;
 }
+
+/* ---------- Disposition des fenêtres ---------- */
+.dispositions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.dispo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; font-size: 12.5px; }
+.dispo.choisie { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.dispo.en-cours { opacity: 0.6; pointer-events: none; }
+.schema { display: grid; width: 64px; height: 36px; gap: 2px; padding: 2px; border: 1px solid var(--bord); border-radius: 3px; background: rgba(0, 0, 0, 0.25); }
+.schema i { display: block; background: var(--texte-2); opacity: 0.55; border-radius: 1px; }
+.dispo.choisie .schema i, .dispo:hover .schema i { background: var(--accent); opacity: 0.85; }
+.schema-grille { grid-template: 1fr 1fr / 1fr 1fr; }
+.schema-ligne { grid-template-columns: repeat(4, 1fr); }
+.schema-principale { grid-template: repeat(3, 1fr) / 2fr 1fr; }
+.schema-principale i:first-child { grid-row: 1 / 4; }
+.schema-plein { grid-template: 1fr / 1fr; }

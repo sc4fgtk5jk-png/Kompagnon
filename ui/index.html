@@ -10,7 +10,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.40</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.46</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -26,6 +26,32 @@
     <div class="boutons">
       <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
       <button id="ranger-ini" title="Range la team de la plus forte à la plus faible initiative">⟳ Ranger par initiative</button>
+    </div>
+  </section>
+
+  <section id="section-disposition">
+    <div class="entete-section">
+      <h2>Disposition des fenêtres</h2>
+      <button id="annuler-disposition" title="Remet les fenêtres Dofus là où elles étaient avant">↶ Annuler</button>
+    </div>
+    <p class="aide">Un clic range tes fenêtres Dofus sur l'écran du perso actif, sans toucher à la barre des tâches. Kompagnon déplace seulement les fenêtres, comme Win+Flèche.</p>
+    <div class="dispositions" id="dispositions">
+      <button class="dispo" data-disposition="grille" title="4 fenêtres de même taille">
+        <span class="schema schema-grille"><i></i><i></i><i></i><i></i></span><span>Grille 2×2</span>
+      </button>
+      <button class="dispo" data-disposition="principale" title="Le perso actif en grand à gauche, les autres empilés à droite">
+        <span class="schema schema-principale"><i></i><i></i><i></i><i></i></span><span>1 grande + 3</span>
+      </button>
+      <button class="dispo" data-disposition="ligne" title="Toutes les fenêtres côte à côte">
+        <span class="schema schema-ligne"><i></i><i></i><i></i><i></i></span><span>En ligne</span>
+      </button>
+      <button class="dispo" data-disposition="plein-ecran" title="La fenêtre du perso actif prend tout l'écran">
+        <span class="schema schema-plein"><i></i></span><span>Plein écran</span>
+      </button>
+    </div>
+    <div class="reglages">
+      <label for="r-disposition">Changer de disposition (fait défiler les 4)</label>
+      <input class="raccourci" id="r-disposition" readonly>
     </div>
   </section>
 

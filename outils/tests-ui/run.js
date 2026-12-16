@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
+    verifier((await page.textContent("#version")) === "v0.46", "version affichée v0.46");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -96,6 +96,50 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Disposition des fenêtres ----------
+  console.log("Disposition des fenêtres");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await page.waitForTimeout(500);
+    verifier((await page.$$("#dispositions .dispo")).length === 4, "4 dispositions proposées");
+    verifier(await page.getAttribute("#dispositions .dispo.choisie", "data-disposition") === "grille", "la disposition enregistrée (grille) est en surbrillance");
+    verifier((await page.inputValue("#r-disposition")) === "Ctrl + Shift + D", "raccourci Ctrl+Shift+D affiché");
+    await page.click(".dispo[data-disposition='principale']");
+    await page.waitForTimeout(150);
+    const d = await appels(page, "disposer_fenetres");
+    verifier(d.length === 1 && d[0].disposition === "principale", "clic → disposer_fenetres(principale)");
+    verifier((await page.textContent("#message")).includes("1 principale"), "compte rendu affiché");
+    verifier(await page.getAttribute("#dispositions .dispo.choisie", "data-disposition") === "principale", "la nouvelle disposition passe en surbrillance");
+    await page.locator("#section-disposition").screenshot({ path: CAPT + "/17-disposition.png" });
+    await page.click("#annuler-disposition");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "annuler_disposition")).length === 1 && (await page.textContent("#message")).includes("comme avant"), "« Annuler » remet comme avant");
+    // Le raccourci (côté Rust) a changé la disposition : la surbrillance suit.
+    await page.evaluate(() => window.__declencher("config-maj", Object.assign({}, { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }], disposition: "ligne" })));
+    await page.evaluate(() => window.__declencher("disposition-faite", "3 fenêtres disposées : en ligne."));
+    await page.waitForTimeout(100);
+    verifier(await page.getAttribute("#dispositions .dispo.choisie", "data-disposition") === "ligne", "raccourci : la surbrillance suit (en ligne)");
+    verifier((await page.textContent("#message")).includes("en ligne"), "raccourci : message affiché");
+    // Pas de fenêtre : erreur claire, le choix reste retenu.
+    await page.evaluate(() => (window.__dispoEchec = true));
+    await page.click(".dispo[data-disposition='plein-ecran']");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#message")).includes("Aucune fenêtre Dofus"), "sans fenêtre : message clair");
+    verifier(await page.getAttribute("#dispositions .dispo.choisie", "data-disposition") === "plein-ecran", "sans fenêtre : le choix est quand même retenu");
+    // Le raccourci de disposition libère une touche déjà prise ailleurs.
+    await page.focus("#r-disposition");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("F2");
+    await page.waitForTimeout(100);
+    await page.click("#enregistrer");
+    await page.waitForTimeout(150);
+    const enr = await appels(page, "enregistrer_config");
+    const derniere = enr[enr.length - 1].config;
+    verifier(derniere.raccourci_disposition === "F2" && derniere.raccourci_suivant === "", "F2 donné à la disposition : retiré de « perso suivant »");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Mise à jour : version non installable, et premier lancement après une mise à jour ----------
   console.log("Mise à jour (cas particuliers)");
   {
@@ -108,7 +152,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.46 installée"), "après une mise à jour : « version 0.46 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
