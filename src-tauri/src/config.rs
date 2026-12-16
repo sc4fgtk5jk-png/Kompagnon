@@ -132,6 +132,10 @@ pub struct Config {
     /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
     #[serde(default = "vrai")]
     pub son_perso_actif: bool,
+    /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
+    /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
+    #[serde(default)]
+    pub annonce_tour: bool,
     #[serde(default)]
     pub pl_visible: bool,
     #[serde(default)]
@@ -171,6 +175,7 @@ impl Default for Config {
             voix_guide: false,
             voix_nom: String::new(),
             son_perso_actif: true,
+            annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
             cadres_visibles: true,
@@ -320,6 +325,8 @@ mod tests {
         c.reparer();
         assert_eq!(c.maj_url, MAJ_URL_PAR_DEFAUT);
         assert!(c.focus_auto && c.ordre_auto);
+        assert!(!c.annonce_tour, "annonce du tour coupée par défaut");
+        assert!(!Config::default().annonce_tour);
         assert_eq!(c.opacite_barre, 100);
         assert!(c.persos[0].actif, "un perso sans « actif » est actif");
         // Adresse vide (bug corrigé en 0.33).

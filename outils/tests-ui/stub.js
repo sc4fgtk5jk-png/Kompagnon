@@ -15,6 +15,7 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "",
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
+    voix_guide: false, voix_nom: "", annonce_tour: false,
     pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
@@ -118,6 +119,7 @@
         return "SUQz";
       case "reglage_son": config.son_perso_actif = a.actif; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
+      case "reglage_annonce_tour": config.annonce_tour = a.active; declencher("config-maj", config); return null;
       case "verifier_maj": return window.__majManuelle
         ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }
         : { version: window.__majVersion || "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.37.0/Kompagnon-0.37.0-Windows.zip", notes: "Test du bandeau", installable: true };

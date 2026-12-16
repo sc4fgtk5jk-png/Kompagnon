@@ -54,6 +54,7 @@ pub struct Etat {
     /// Une case « raccourci » attend une touche : les raccourcis lui sont renvoyés.
     capture: AtomicBool,
     combat: Mutex<combat::Combat>,
+    annonce: Mutex<combat::AnnonceTour>,
     /// Dernier perso passé devant.
     actif: Mutex<Option<String>>,
     /// Persos vus à la dernière recherche de fenêtres (pour ne pas remplir le journal).
@@ -78,6 +79,7 @@ impl Etat {
             raccourcis: Mutex::new(Vec::new()),
             capture: AtomicBool::new(false),
             combat: Mutex::new(combat::Combat::default()),
+            annonce: Mutex::new(combat::AnnonceTour::default()),
             actif: Mutex::new(None),
             noms_vus: Mutex::new(None),
             http,
@@ -383,14 +385,21 @@ fn ranger_si_auto(app: &AppHandle, ordre: &[String]) {
 fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
     let etat = app.state::<Etat>();
-    let (nom, actif, focus_auto) = {
+    let (nom, actif, focus_auto, annonce_tour) = {
         let c = etat.config.lock().unwrap();
         let Some(nom) = perso_de_la_fenetre(&c, &f) else { return };
         let actif = c.persos.iter().find(|p| p.nom == nom).map(|p| p.actif).unwrap_or(false);
-        (nom, actif, c.focus_auto)
+        (nom, actif, c.focus_auto, c.annonce_tour)
     };
     if !actif {
         return; // perso « de côté » : Kompagnon l'ignore
+    }
+    // Annonce parlée, décidée AVANT le passage automatique (après, le perso serait devant).
+    let devant = fenetres::fenetre_devant() == Some(hwnd);
+    let annoncer = etat.annonce.lock().unwrap().noter(&nom, devant, Instant::now());
+    if annonce_tour && annoncer {
+        // La fenêtre principale (toujours chargée, même cachée) joue la voix.
+        let _ = app.emit_to("main", "annonce-tour", combat::phrase_tour(&nom));
     }
     let nouvel_ordre = etat.combat.lock().unwrap().noter_flash(&nom, Instant::now());
     if let Some(ordre) = nouvel_ordre {
@@ -561,6 +570,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.opacite_guide = actuelle.opacite_guide;
         nouvelle.voix_guide = actuelle.voix_guide;
         nouvelle.voix_nom = actuelle.voix_nom.clone();
+        nouvelle.annonce_tour = actuelle.annonce_tour;
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -717,6 +727,12 @@ fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.son_perso_actif = actif)?;
     son::regler(actif);
     Ok(())
+}
+
+/// Annonce parlée du tour en combat (case de la fenêtre principale, appliquée tout de suite).
+#[tauri::command]
+fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
 }
 
 #[tauri::command]
@@ -991,6 +1007,7 @@ fn main() {
             reglage_cadres,
             couleur_perso,
             reglage_son,
+            reglage_annonce_tour,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,

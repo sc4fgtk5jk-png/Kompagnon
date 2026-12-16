@@ -373,6 +373,17 @@ async function demarrer() {
       message(e, "erreur");
     }
   });
+  $("annonce-tour").checked = !!config.annonce_tour;
+  $("annonce-tour").addEventListener("change", async () => {
+    const active = $("annonce-tour").checked;
+    config.annonce_tour = active;
+    try {
+      await invoke("reglage_annonce_tour", { active });
+      message(active ? "Annonce du tour activée : « Tour de … » au début du tour de chaque perso." : "Annonce du tour coupée.");
+      if (active) { prechargerAnnonces(); essayerAnnonce(); }
+    } catch (e) { message(e, "erreur"); }
+  });
+  $("essai-annonce").addEventListener("click", essayerAnnonce);
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
@@ -381,6 +392,8 @@ async function demarrer() {
 
   try {
     await listen("perso-actif", (e) => { persoActif = e.payload; afficherTeam(); });
+    // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
+    await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
@@ -406,6 +419,9 @@ async function demarrer() {
       $("nom-cadres").value = config.nom_cadres || "haut";
       $("nom-cadres").disabled = !$("cadres").checked;
     }
+    if (e.payload.voix_nom !== undefined) config.voix_nom = e.payload.voix_nom;
+    config.annonce_tour = !!e.payload.annonce_tour;
+    $("annonce-tour").checked = config.annonce_tour;
       if (config.persos.map((p) => p.nom).join() !== avant) message("Team rangée dans l'ordre du combat.");
       afficherTeam();
     });
@@ -421,6 +437,7 @@ async function demarrer() {
   if (bDossier) bDossier.addEventListener("click", () => invoke("ouvrir_dossier_config").catch((e) => message(e, "erreur")));
 
   await actualiser();
+  if (config.annonce_tour) prechargerAnnonces();
   chargerAlmanax();
   annoncerMiseAJour();
   verifierMaj();
@@ -446,8 +463,86 @@ async function demarrer() {
   }, 3000);
 }
 
+// ---------- Annonce parlée du tour ----------
+// En combat, Kompagnon dit « Tour de Cra » quand un perso qui n'est pas devant doit jouer.
+// Même voix que la narration du guide (voix_nom) : voix naturelle demandée au service de
+// Microsoft, sinon voix Windows. Rien n'est lu ni envoyé au jeu.
+const VOIX_ANNONCE_DEFAUT = "fr-CH-ArianeNeural";
+let sonAnnonce = null;
+let numeroAnnonce = 0;
+
+// voix_nom : "" = Ariane naturelle, "naturelle:<id>" = autre voix naturelle, sinon voix Windows.
+function voixAnnonce() {
+  let n = (config.voix_nom || "").trim();
+  if (/Online \(Natural\)/i.test(n)) n = "";   // ancien réglage (v0.36/0.37)
+  if (!n) return { naturelle: VOIX_ANNONCE_DEFAUT };
+  if (n.startsWith("naturelle:")) return { naturelle: n.slice("naturelle:".length) || VOIX_ANNONCE_DEFAUT };
+  return { windows: n };
+}
+
+function direAvecWindows(texte, nomVoix) {
+  const s = window.speechSynthesis;
+  if (!s || typeof SpeechSynthesisUtterance === "undefined") return;
+  const u = new SpeechSynthesisUtterance(texte);
+  const voix = s.getVoices();
+  const v = (nomVoix && voix.find((x) => x.name === nomVoix)) || voix.find((x) => /^fr/i.test(x.lang));
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "fr-FR";
+  u.rate = 1.1;
+  s.cancel();
+  s.speak(u);
+}
+
+function mp3Annonce(texte, voix) {
+  // La première fois, le service peut mettre quelques secondes ; ensuite c'est en cache.
+  return Promise.race([
+    invoquer("lire_voix_naturelle", { texte, voix }),
+    new Promise((_, rejeter) => setTimeout(() => rejeter("délai dépassé"), 6000)),
+  ]);
+}
+
+async function direAnnonce(texte) {
+  if (!texte) return;
+  const numero = ++numeroAnnonce;
+  const debut = Date.now();
+  if (sonAnnonce) { try { sonAnnonce.pause(); } catch (_) {} sonAnnonce = null; }
+  const v = voixAnnonce();
+  if (v.naturelle) {
+    try {
+      const mp3 = await mp3Annonce(texte, v.naturelle);
+      if (numero !== numeroAnnonce) return;            // un autre tour a commencé entre-temps
+      if (Date.now() - debut > 4000) return;           // trop tard : l'annonce ne servirait plus
+      const son = new Audio("data:audio/mpeg;base64," + mp3);
+      sonAnnonce = son;
+      await son.play();
+      return;
+    } catch (e) {
+      if (numero !== numeroAnnonce) return;
+      try { window.__TAURI__.core.invoke("journal", { texte: "Annonce du tour : voix naturelle indisponible (" + e + "), voix Windows." }); } catch (_) {}
+    }
+  }
+  direAvecWindows(texte, v.windows);
+}
+
+// Prépare « Tour de … » pour chaque perso : au combat, l'annonce part sans attendre.
+async function prechargerAnnonces() {
+  const v = voixAnnonce();
+  if (!v.naturelle) return;
+  for (const p of config.persos.filter((p) => p.actif !== false && p.nom.trim())) {
+    try { await mp3Annonce("Tour de " + p.nom.trim(), v.naturelle); } catch (_) { return; }
+  }
+}
+
+function essayerAnnonce() {
+  const p = config.persos.find((p) => p.actif !== false && p.nom.trim());
+  direAnnonce("Tour de " + (p ? p.nom.trim() : "Kompagnon"));
+}
+
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.44", [
+    "Nouveau : l'annonce du tour. En combat, Kompagnon dit « Tour de Cra » (avec le nom de ton perso) au début du tour de chaque perso qui n'est pas devant toi. Rien n'est dit pour le perso que tu as déjà sous les yeux.",
+    "Même voix que la narration du guide (Ariane naturelle par défaut). À cocher dans « Raccourcis et affichage » : c'est coupé par défaut, et le bouton « ▶ Écouter » te fait entendre le résultat.",
+  ]],
   ["0.43", [
     "Minuteurs : nouvelle section dans la fenêtre principale. Enclos, craft, événement ou ton propre minuteur (« 12h », « 1h30 », « 45min »…), pour un perso si tu veux, avec option « recommencer tout seul ».",
     "Ils continuent même si Kompagnon est caché ou fermé. À zéro, une petite alerte apparaît au-dessus du jeu (sans voler le clavier) avec un carillon : OK, +5 min ou relancer.",

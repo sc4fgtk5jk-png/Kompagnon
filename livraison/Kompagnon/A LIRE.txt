@@ -1,3 +1,13 @@
+KOMPAGNON v0.44
+Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.44 :
+- Annonce du tour : en combat, Kompagnon dit "Tour de Cra" (avec le nom de ton perso) au
+  début du tour de chaque perso qui n'est pas devant toi. Rien pour le perso déjà devant.
+- Même voix que la narration du guide (Ariane naturelle par défaut, voix Windows sans Internet).
+- Coupé par défaut : coche "En combat, dire « Tour de [perso] » à voix haute" dans
+  "Raccourcis et affichage". Le bouton "▶ Écouter" te fait entendre le résultat.
+- Comme l'ordre de combat, ça marche avec l'option Dofus "fenêtre qui clignote au début du tour".
 KOMPAGNON v0.43
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
