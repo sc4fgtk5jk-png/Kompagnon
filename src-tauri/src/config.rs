@@ -95,6 +95,10 @@ pub struct Config {
     /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
     #[serde(default)]
     pub voix_nom: String,
+    /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
+    /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
+    #[serde(default)]
+    pub annonce_tour: bool,
     #[serde(default)]
     pub pl_visible: bool,
     #[serde(default)]
@@ -120,6 +124,7 @@ impl Default for Config {
             opacite_guide: 100,
             voix_guide: false,
             voix_nom: String::new(),
+            annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
             maj_url: maj_url_par_defaut(),
@@ -238,6 +243,8 @@ mod tests {
         c.reparer();
         assert_eq!(c.maj_url, MAJ_URL_PAR_DEFAUT);
         assert!(c.focus_auto && c.ordre_auto);
+        assert!(!c.annonce_tour, "annonce du tour coupée par défaut");
+        assert!(!Config::default().annonce_tour);
         assert_eq!(c.opacite_barre, 100);
         assert!(c.persos[0].actif, "un perso sans « actif » est actif");
         // Adresse vide (bug corrigé en 0.33).

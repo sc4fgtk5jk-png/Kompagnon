@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
+    verifier((await page.textContent("#version")) === "v0.44", "version affichée v0.44");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -96,6 +96,47 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Annonce parlée du tour ----------
+  console.log("Annonce du tour");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await page.waitForTimeout(600);
+    verifier(!(await page.isChecked("#annonce-tour")), "annonce du tour coupée par défaut");
+    verifier((await page.evaluate(() => window.__naturelles.length)) === 0, "rien n'est préchargé tant que c'est coupé");
+    // Un tour arrive alors que c'est coupé : le Rust n'émet rien, mais l'interface sait jouer.
+    await page.check("#annonce-tour");
+    await page.waitForTimeout(200);
+    const reg = await appels(page, "reglage_annonce_tour");
+    verifier(reg.length === 1 && reg[0].active === true, "cocher → reglage_annonce_tour(true) tout de suite");
+    const demandes = await page.evaluate(() => window.__naturelles.map((n) => n.texte + "|" + n.voix));
+    verifier(demandes.includes("Tour de Cra|fr-CH-ArianeNeural") && demandes.includes("Tour de Eni|fr-CH-ArianeNeural"), "phrases préchargées avec Ariane → " + JSON.stringify(demandes));
+    verifier(!demandes.some((d) => d.startsWith("Tour de Enu")), "pas de préchargement pour le perso de côté");
+    verifier((await page.evaluate(() => window.__sons.filter((s) => s !== "pause").length)) >= 1, "cocher fait entendre un essai");
+    // Début du tour de l'Eni (événement envoyé par le Rust).
+    await page.evaluate(() => { window.__naturelles.length = 0; window.__sons.length = 0; window.__declencher("annonce-tour", "Tour de Eni"); });
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => window.__naturelles.map((n) => n.texte))).join() === "Tour de Eni", "annonce-tour demande « Tour de Eni »");
+    verifier((await page.evaluate(() => window.__sons.filter((s) => s.startsWith("data:audio/mpeg")).length)) === 1, "le MP3 de la voix naturelle est joué");
+    // Voix naturelle en panne : voix Windows française.
+    await page.evaluate(() => { window.__naturellePanne = true; window.__paroles.length = 0; window.__declencher("annonce-tour", "Tour de Cra"); });
+    await page.waitForTimeout(100);
+    const p1 = await page.evaluate(() => window.__paroles.filter((p) => p.texte));
+    verifier(p1.length === 1 && p1[0].texte === "Tour de Cra" && /French/.test(p1[0].voix || ""), "sans Internet : voix Windows française → " + JSON.stringify(p1));
+    // Voix Windows choisie dans le guide : utilisée directement.
+    await page.evaluate(() => { window.__naturellePanne = false; window.__naturelles.length = 0; window.__paroles.length = 0; });
+    await page.evaluate(() => window.__declencher("config-maj", Object.assign(JSON.parse(JSON.stringify(window.__dernierConfig || {})), { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }], voix_nom: "Microsoft Hortense - French (France)", annonce_tour: true })));
+    await page.evaluate(() => window.__declencher("annonce-tour", "Tour de Eni"));
+    await page.waitForTimeout(100);
+    const p2 = await page.evaluate(() => window.__paroles.filter((p) => p.texte));
+    verifier(p2.length === 1 && p2[0].voix === "Microsoft Hortense - French (France)" && (await page.evaluate(() => window.__naturelles.length)) === 0, "voix Windows choisie : Hortense, sans appel au service");
+    verifier(await page.isChecked("#annonce-tour"), "la case suit config-maj");
+    await page.click("#enregistrer");
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: CAPT + "/2f-annonce-tour.png", fullPage: true });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Mise à jour : version non installable, et premier lancement après une mise à jour ----------
   console.log("Mise à jour (cas particuliers)");
   {
@@ -108,7 +149,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.44 installée"), "après une mise à jour : « version 0.44 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
