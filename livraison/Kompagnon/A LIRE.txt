@@ -1,3 +1,17 @@
+KOMPAGNON v0.49
+Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.49 :
+- Vignettes live : un petit panneau montre en direct une miniature de chaque fenêtre Dofus,
+  avec le nom du perso dessous. Clic sur une vignette = tu passes sur ce perso.
+- Pour l'afficher : coche "Afficher les vignettes live" dans la fenêtre principale
+  (ou clic droit sur l'icône près de l'horloge > Afficher / cacher les vignettes live).
+- Dans le panneau : - et + pour la taille, ⇅ ligne ou colonne, ◐ cache la vignette du perso
+  que tu joues déjà, ✕ cache le panneau. Glisse le titre pour le déplacer.
+- C'est Windows qui dessine les miniatures (comme les aperçus de la barre des tâches) :
+  aucune capture d'écran, rien n'est lu dans le jeu, rien n'est envoyé au jeu.
+- Astuce : si Dofus est réduit dans la barre des tâches, sa vignette reste vide jusqu'à ce
+  que tu le rouvres (Windows ne dessine pas les fenêtres réduites).
 KOMPAGNON v0.47
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 

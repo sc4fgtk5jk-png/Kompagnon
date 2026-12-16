@@ -38,6 +38,23 @@
         "focus": false
       },
       {
+        "label": "vignettes",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
+        "title": "Vignettes live",
+        "url": "vignettes.html",
+        "width": 480,
+        "height": 180,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      },
+      {
         "label": "guide",
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Guide de quêtes",

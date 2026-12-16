@@ -91,6 +91,10 @@ pub fn placer_par_defaut(app: &AppHandle, fenetre: &WebviewWindow, decalage: i32
     } else if fenetre.label() == "alerte" {
         // Sous la barre, en haut au centre.
         (ex + (el - l) / 2, ey + (70.0 * ecran.scale_factor()) as i32)
+    } else if fenetre.label() == "vignettes" {
+        // En haut à gauche, sous la barre : loin du guide et du carnet (à droite).
+        let marge = (24.0 * ecran.scale_factor()) as i32;
+        (ex + marge, ey + (70.0 * ecran.scale_factor()) as i32)
     } else {
         let marge = (24.0 * ecran.scale_factor()) as i32;
         (ex + el - l - marge - decalage, (ey + (eh - h) / 3).max(ey) + decalage)

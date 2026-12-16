@@ -106,6 +106,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#cadres");
     await page.waitForTimeout(100);
     await page.screenshot({ path: CAPT + "/1b-principale-cadres.png", fullPage: true });
+    verifier(enr[0].config.vignettes_visible === true, "Enregistrer envoie la case « vignettes live »");
     // La barre coche la chasse : la case de la fenêtre principale suit.
     await page.evaluate(() => window.__declencher("config-maj", Object.assign({}, window.__dernier || {}, { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }, { nom: "Enu", actif: false }], chasse_visible: true, barre_visible: false, pl_visible: true, guide_visible: false, opacite_guide: 80 })));
     await page.waitForTimeout(100);
@@ -310,6 +311,62 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(150);
     const apres = (await appels(page, "ajuster_barre")).slice(-1)[0];
     verifier(apres && avant && apres.largeur < avant.largeur, "taille 80 % → la barre rétrécit (" + (avant && avant.largeur) + " → " + (apres && apres.largeur) + " px)");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Vignettes live ----------
+  console.log("Vignettes live");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "vignettes.html", { width: 600, height: 240 });
+    await page.waitForTimeout(400);
+    const noms = await page.$$eval(".vignette .nom", (l) => l.map((n) => n.textContent));
+    verifier(JSON.stringify(noms) === JSON.stringify(["Cra", "Eni"]), "vignettes : Cra et Eni (Enu est de côté) → " + JSON.stringify(noms));
+    verifier((await page.getAttribute(".vignette:first-child", "class")).includes("actif"), "Cra en surbrillance (perso devant)");
+    let places = await appels(page, "placer_vignettes");
+    let dernier = places.slice(-1)[0];
+    verifier(dernier && JSON.stringify(dernier.cases.map((c) => c.hwnd)) === "[1001,1002]", "une vignette par fenêtre Dofus (hwnd 1001, 1002)");
+    const c0 = dernier.cases[0], c1 = dernier.cases[1];
+    verifier(c0.largeur === 216 && c1.x > c0.x + c0.largeur && c1.y === c0.y, "cases en ligne, 216 px utiles (220 - liseré) : " + JSON.stringify(dernier.cases));
+    // Proportions apprises : la 1re fenêtre est en 16/9 → écran 220 × 124, soit 216 × 120 dans le liseré.
+    verifier(c0.hauteur === Math.round(220 * 900 / 1600) - 4, "hauteur adaptée aux proportions de la fenêtre Dofus (" + c0.hauteur + " px)");
+    const ecran = await page.$eval(".vignette .ecran", (e) => e.getBoundingClientRect());
+    verifier(Math.round(ecran.left) + 2 === c0.x && Math.round(ecran.top) + 2 === c0.y, "la case envoyée correspond à l'écran dessiné (dans le liseré)");
+    verifier((await appels(page, "ajuster_vignettes")).length >= 1, "le panneau demande sa taille");
+    await page.screenshot({ path: CAPT + "/18-vignettes.png" });
+    await page.click(".vignette:nth-child(2)");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify(await appels(page, "aller_a")) === JSON.stringify([{ nom: "Eni" }]), "clic sur la vignette d'Eni → aller_a(Eni)");
+    verifier((await page.getAttribute(".vignette:nth-child(2)", "class")).includes("actif"), "Eni passe en surbrillance");
+    // Taille + : vignettes plus grandes, réglage retenu.
+    await page.click("#b-plus");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reglage_vignettes")).slice(-1)[0]) === JSON.stringify({ verticale: false, taille: 260, cacherActif: false }), "bouton + → 260 px, retenu");
+    dernier = (await appels(page, "placer_vignettes")).slice(-1)[0];
+    verifier(dernier.cases[0].largeur === 256, "les cases suivent la nouvelle taille (" + dernier.cases[0].largeur + " px)");
+    // En colonne.
+    await page.click("#b-sens");
+    await page.waitForTimeout(150);
+    dernier = (await appels(page, "placer_vignettes")).slice(-1)[0];
+    verifier(dernier.cases[1].x === dernier.cases[0].x && dernier.cases[1].y > dernier.cases[0].y + dernier.cases[0].hauteur, "bouton ⇅ → vignettes en colonne");
+    await page.screenshot({ path: CAPT + "/18-vignettes-colonne.png" });
+    // Cacher le perso actif (Eni) : seule la vignette de Cra reste.
+    await page.click("#b-actif");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify(await page.$$eval(".vignette .nom", (l) => l.map((n) => n.textContent))) === '["Cra"]', "bouton ◐ → la vignette du perso joué (Eni) disparaît");
+    dernier = (await appels(page, "placer_vignettes")).slice(-1)[0];
+    verifier(JSON.stringify(dernier.cases.map((c) => c.hwnd)) === "[1001]", "Windows ne projette plus que Cra");
+    await page.evaluate(() => window.__declencher("perso-actif", "Cra"));
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify(await page.$$eval(".vignette .nom", (l) => l.map((n) => n.textContent))) === '["Eni"]', "on passe sur Cra → c'est Eni qui s'affiche");
+    // ✕ : panneau caché, plus aucune demande de placement.
+    await page.click("#b-fermer");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "afficher_vignettes"))[0]) === JSON.stringify({ visible: false }), "bouton ✕ → cache le panneau");
+    const nb = (await appels(page, "placer_vignettes")).length;
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "placer_vignettes")).length === nb, "panneau caché : plus rien n'est envoyé à Windows");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
