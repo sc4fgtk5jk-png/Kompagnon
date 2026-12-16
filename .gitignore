@@ -2,6 +2,7 @@
 target/
 build/
 build-win/
+build-linux/
 src-tauri/target/
 src-tauri/gen/
 *.exe

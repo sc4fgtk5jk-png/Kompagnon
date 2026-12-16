@@ -20,6 +20,7 @@ mod guide;
 mod installation;
 mod maj;
 mod placement;
+mod son;
 mod voix;
 mod voix_drm;
 
@@ -276,6 +277,7 @@ fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
     };
     let (nom, hwnd) = &connectes[i];
     fenetres::activer(*hwnd)?;
+    son::fenetre_devant(*hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -285,6 +287,7 @@ fn aller_vers(app: &AppHandle, nom: &str) -> Result<(), String> {
     let f = fenetre_du_perso(&fenetres, nom)
         .ok_or_else(|| format!("Fenêtre de « {} » introuvable : le perso est-il connecté ?", nom.trim()))?;
     fenetres::activer(f.hwnd)?;
+    son::fenetre_devant(f.hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
@@ -379,7 +382,10 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     }
     if focus_auto {
         match fenetres::activer(hwnd) {
-            Ok(()) => marquer_actif(app, &nom),
+            Ok(()) => {
+                son::fenetre_devant(hwnd);
+                marquer_actif(app, &nom)
+            }
             Err(e) => config::journal(&format!("Passage automatique sur {nom} impossible : {e}")),
         }
     }
@@ -388,6 +394,7 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
 /// Une fenêtre passe au premier plan (clic, Alt+Tab…) : la barre et le guide suivent.
 fn sur_activation(app: &AppHandle, hwnd: isize) {
     let Some(f) = fenetres::decrire(hwnd) else { return };
+    son::fenetre_devant(hwnd);
     let etat = app.state::<Etat>();
     let Some(nom) = perso_de_la_fenetre(&etat.config.lock().unwrap(), &f) else { return };
     let change = {
@@ -543,6 +550,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
     nouvelle.reparer();
     let raccourcis = appliquer_raccourcis(&app, &nouvelle);
     *etat.config.lock().unwrap() = nouvelle.clone();
+    son::regler(nouvelle.son_perso_actif);
     let enregistre = sauver_et_diffuser(&app, &nouvelle);
     appliquer_overlays(&app, &nouvelle);
     enregistre?;
@@ -683,6 +691,14 @@ fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(),
         }
     })
     .map(|_| ())
+}
+
+/// « Son seulement sur le perso actif » : s'applique tout de suite (sauvé dans config.json).
+#[tauri::command]
+fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.son_perso_actif = actif)?;
+    son::regler(actif);
+    Ok(())
 }
 
 #[tauri::command]
@@ -882,6 +898,11 @@ fn demarrer(app: &AppHandle) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
     }
 
+    son::demarrer(config.son_perso_actif);
+    if let Some(h) = fenetres::fenetre_devant() {
+        son::fenetre_devant(h);
+    }
+
     let (a1, a2, a3) = (app.clone(), app.clone(), app.clone());
     fenetres::ecouter(fenetres::Rappels {
         flash: Box::new(move |hwnd| sur_clignotement(&a1, hwnd)),
@@ -948,6 +969,7 @@ fn main() {
             reglage_voix,
             reglage_cadres,
             couleur_perso,
+            reglage_son,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
@@ -990,6 +1012,7 @@ fn main() {
         .run(|app, evenement| {
             if let tauri::RunEvent::Exit = evenement {
                 placement::sauver_maintenant(app);
+                son::arreter();
             }
         });
 }
