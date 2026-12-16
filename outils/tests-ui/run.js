@@ -39,7 +39,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.40", "version affichée v0.40");
+    verifier((await page.textContent("#version")) === "v0.48", "version affichée v0.48");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -108,7 +108,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.40 installée"), "après une mise à jour : « version 0.40 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.48 installée"), "après une mise à jour : « version 0.48 installée ✓ »");
     verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -451,6 +451,61 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const avant = (await dernier()).session.combats;
     await page.keyboard.press("Control+Enter");
     verifier((await dernier()).session.combats === avant, "Ctrl+Entrée ne compte pas de combat depuis la calculatrice");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Checklist du jour ----------
+  console.log("Checklist du jour");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await page.waitForTimeout(600);
+    const dernier = async () => { const l = await appels(page, "ecrire_donnees"); const c = l.filter((a) => a.nom === "checklist"); return c.length ? c[c.length - 1].valeur : null; };
+    const entetes = await page.$$eval(".ck-nom", (e) => e.map((x) => x.textContent));
+    verifier(entetes.join(",") === "Cra,Eni,Enu", "une colonne par perso de la team (Cra, Eni, Enu)");
+    const lignes = await page.$$eval(".ck-tache", (e) => e.map((x) => x.textContent));
+    verifier(lignes.length === 4 && lignes[0].includes("Almanax") && lignes[1].includes("Kolizéum") && lignes[2].includes("Quêtes répétables"), "tâches de base : Almanax, Kolizéum, quêtes répétables, chasse");
+    verifier(lignes[0].includes("7 × Plume de Tofu"), "l'offrande de l'almanax s'affiche à côté de la tâche");
+    let c = await dernier();
+    verifier(c && /^\d{4}-\d{2}-\d{2}$/.test(c.jour), "checklist.json créé avec le jour courant");
+    await page.click("button[aria-label='Almanax pour Cra']");
+    c = await dernier();
+    verifier(c.fait.Cra.includes("almanax"), "un clic coche l'Almanax de Cra (enregistré)");
+    verifier((await page.textContent(".ck-perso:nth-child(2) .ck-prog")) === "1/4", "Cra : 1/4");
+    await page.click("button[aria-label='Kolizéum pour Enu']", { button: "right" });
+    c = await dernier();
+    verifier(c.taches.find((t) => t.id === "koli").exclus.includes("Enu"), "clic droit : Kolizéum « pas pour Enu »");
+    verifier((await page.textContent(".ck-perso:nth-child(4) .ck-prog")) === "0/3", "Enu : la tâche exclue ne compte plus (0/3)");
+    await page.click(".ck-perso:nth-child(4) .ck-entete");
+    c = await dernier();
+    verifier(c.fait.Enu.length === 3 && !c.fait.Enu.includes("koli"), "clic sur le nom : toute la colonne d'Enu cochée");
+    verifier((await page.textContent(".ck-perso:nth-child(4) .ck-prog")).includes("fini"), "Enu affiché « ✓ fini »");
+    verifier((await page.textContent("#message")).includes("Enu a bouclé sa journée"), "message « a bouclé sa journée »");
+    // Gérer les tâches : ajout, masquage.
+    await page.click("#checklist-gerer");
+    await page.fill("#checklist-nouvelle", "Donjon du jour");
+    await page.press("#checklist-nouvelle", "Enter");
+    c = await dernier();
+    verifier(c.taches.some((t) => t.nom === "Donjon du jour" && !t.base), "tâche perso ajoutée");
+    verifier((await page.$$(".ck-tache")).length === 5, "la nouvelle tâche apparaît dans le tableau");
+    await page.uncheck(".ck-ligne-gestion:has-text('Chasse au trésor') input");
+    c = await dernier();
+    verifier(c.taches.find((t) => t.id === "chasse").active === false && (await page.$$(".ck-tache")).length === 4, "tâche de base masquée");
+    verifier((await page.$$(".ck-ligne-gestion:has-text('Almanax') button[title='Supprimer cette tâche']")).length === 0, "les tâches de base ne se suppriment pas");
+    await page.screenshot({ path: CAPT + "/18-checklist-gestion.png", fullPage: true });
+    await page.selectOption("#checklist-remise", "paris");
+    c = await dernier();
+    verifier(c.remise === "paris" && c.fait.Cra.includes("almanax"), "remise heure de Paris : les cases du jour sont gardées");
+    await page.click("#checklist-gerer");
+    await page.locator("#section-checklist").screenshot({ path: CAPT + "/18-checklist.png" });
+    // Lendemain : tout se décoche, hier part dans l'historique, la série d'Enu continue.
+    const jour = c.jour;
+    await page.evaluate(() => { const d = new Date(); window.__maintenant = () => new Date(d.getTime() + 26 * 3600 * 1000); });
+    verifier(await page.evaluate(() => window.__checklist.remiseAZeroSiBesoin()), "nouveau jour détecté");
+    c = await dernier();
+    verifier(c.jour !== jour && Object.keys(c.fait).length === 0, "le lendemain tout est décoché");
+    verifier(c.historique[jour] && c.historique[jour].Enu[0] === c.historique[jour].Enu[1] - 1, "le bilan d'hier est gardé dans l'historique");
+    verifier(await page.evaluate(() => !window.__checklist.remiseAZeroSiBesoin()), "pas de 2e remise à zéro le même jour");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
