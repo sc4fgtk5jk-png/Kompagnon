@@ -28,6 +28,7 @@ async function ouvrir(navigateur, page_, taille) {
   await page.waitForTimeout(400);
   return { page, erreurs, contexte };
 }
+const onglet = (page, nom) => page.click(`.onglet[data-onglet="${nom}"]`);
 const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) => a[0] === c).map((a) => a[1]), cmd);
 
 (async () => {
@@ -39,10 +40,18 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.50", "version affichée v0.50");
+    verifier((await page.textContent("#version")) === "v0.51", "version affichée v0.51");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
+    // Onglets (v0.51) : Team par défaut, un seul panneau visible à la fois.
+    verifier((await page.locator(".onglet").count()) === 5, "5 onglets en haut");
+    verifier(await page.isVisible("#team") && !(await page.isVisible("#section-almanax")) && !(await page.isVisible("#section-minuteurs")), "onglet Team ouvert par défaut, le reste caché");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-team.png" });
+    await onglet(page, "journee");
+    verifier(await page.isVisible("#section-almanax") && await page.isVisible("#section-checklist") && !(await page.isVisible("#team")), "onglet Journée : Almanax + checklist");
+    verifier(await page.evaluate(() => localStorage.getItem("onglet-principal")) === "journee", "onglet choisi retenu");
+    verifier(await page.getAttribute('.onglet[data-onglet="journee"]', "aria-selected") === "true", "onglet actif marqué");
     // Almanax de la semaine : un seul appel, 7 lignes, copie de la liste.
     await page.click(".alma-onglet:has-text('7 jours')");
     await page.waitForTimeout(150);
@@ -65,15 +74,37 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click(".alma-onglet:has-text('Aujourd')");
     await page.waitForTimeout(100);
     verifier((await page.textContent("#titre-almanax")) === "Almanax du jour", "retour à l'almanax du jour");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-journee.png" });
+    await page.keyboard.press("Control+2");
+    verifier(await page.isVisible("#focus-auto") && await page.isVisible("#annonce-tour") && !(await page.isVisible("#section-almanax")), "Ctrl+2 → onglet Combat");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-combat.png" });
+    await page.keyboard.press("Control+4");
+    verifier(await page.isVisible("#section-minuteurs") && await page.isVisible("#guide-visible") && await page.isVisible("#r-recherche"), "Ctrl+4 → onglet Outils (minuteurs, fenêtres en jeu, recherche)");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-outils.png" });
+    await onglet(page, "reglages");
+    verifier(await page.isVisible("#r-suivant") && await page.isVisible("#taille-jeu") && await page.isVisible("#ouvrir-dossier"), "onglet Réglages : raccourcis, taille, dossier");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-reglages.png" });
+    verifier(await page.isVisible("#enregistrer"), "« Enregistrer et activer » visible sur tous les onglets");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
     verifier((await page.textContent("#banniere-maj")).includes("0.37"), "bandeau annonce la 0.37");
     verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "bouton « Installer maintenant »");
     verifier((await appels(page, "vient_d_etre_mis_a_jour")).length === 1, "demande au démarrage si on sort d'une mise à jour");
+    verifier(!(await page.isVisible("#banniere-maj .maj-notes")), "bandeau compact : les notes restent repliées");
+    verifier(await page.isVisible("#quoi-de-neuf .neuf-point"), "point doré sur « Quoi de neuf » tant que pas vu");
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.51')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
+    verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
+    verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
     await page.screenshot({ path: CAPT + "/1-principale-quoi-de-neuf.png" });
+    await page.click("h1");
+    verifier(!(await page.isVisible("#panneau-neuf")), "clic à côté : « Quoi de neuf » se ferme");
+    await page.click("#quoi-de-neuf");
     await page.click("#panneau-neuf button.lien");
+    verifier(!(await page.isVisible("#panneau-neuf")), "« Fermer » referme le panneau");
+    await onglet(page, "team");
     verifier(await page.isChecked("#son-actif"), "« Son seulement sur le perso actif » coché par défaut");
     await page.click("#son-actif");
     await page.waitForTimeout(100);
@@ -151,6 +182,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   console.log("Annonce du tour");
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await onglet(page, "combat");
     await page.waitForTimeout(600);
     verifier(!(await page.isChecked("#annonce-tour")), "annonce du tour coupée par défaut");
     verifier((await page.evaluate(() => window.__naturelles.length)) === 0, "rien n'est préchargé tant que c'est coupé");
@@ -244,8 +276,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.50 installée"), "après une mise à jour : « version 0.50 installée ✓ »");
-    verifier((await page.textContent("#panneau-neuf")).includes("Mise à jour en un clic"), "après une mise à jour : « Quoi de neuf » ouvert");
+    verifier((await page.textContent("#message")).includes("version 0.51 installée"), "après une mise à jour : « version 0.51 installée ✓ »");
+    verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
@@ -590,6 +622,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   console.log("Minuteurs");
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await onglet(page, "outils");
     await page.waitForTimeout(500);
     verifier((await page.textContent("#minu-liste")).includes("Aucun minuteur"), "liste vide au départ");
     verifier((await page.textContent("#minu-modeles")).includes("Enclos · 12 h"), "modèle Enclos 12 h proposé");
@@ -776,6 +809,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   console.log("Checklist du jour");
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await onglet(page, "journee");
     await page.waitForTimeout(600);
     const dernier = async () => { const l = await appels(page, "ecrire_donnees"); const c = l.filter((a) => a.nom === "checklist"); return c.length ? c[c.length - 1].valeur : null; };
     const entetes = await page.$$eval(".ck-nom", (e) => e.map((x) => x.textContent));
@@ -908,6 +942,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   // Fenêtre principale : réglage du raccourci de recherche.
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
+    await onglet(page, "outils");
     await page.waitForTimeout(500);
     verifier((await page.inputValue("#r-recherche")) === "Ctrl + Espace", "raccourci de recherche affiché « Ctrl + Espace »");
     await page.click("#ouvrir-recherche");

@@ -257,3 +257,58 @@ button.confirme { color: var(--erreur); border-color: var(--erreur); }
 .ck-actions button:disabled { opacity: 0.35; cursor: default; }
 .ck-ajout { display: flex; gap: 8px; margin-top: 10px; }
 .ck-remise { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--texte-2); }
+
+/* ---------- Onglets de la fenêtre principale (v0.51) ---------- */
+main { padding-top: 14px; }
+header { margin-bottom: 10px; }
+.onglets {
+  position: sticky; top: 0; z-index: 6; display: flex; gap: 4px; margin: 0 -4px 14px; padding: 6px 4px 0;
+  background: linear-gradient(180deg, var(--fond) 70%, rgba(26, 21, 16, 0.85));
+  border-bottom: 1px solid var(--or-sombre);
+}
+.onglet {
+  flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  padding: 8px 6px 7px; margin-bottom: -1px; border-radius: 7px 7px 0 0; border: 1px solid var(--bord); border-bottom-color: var(--or-sombre);
+  background: linear-gradient(180deg, #2a2219, #1f1913); color: var(--texte-2);
+  font-family: var(--titre-police); font-size: 14px; letter-spacing: 0.4px; white-space: nowrap; position: relative;
+}
+.onglet:hover { color: var(--or-clair); border-color: var(--or-sombre); }
+.onglet-ico { color: var(--or-sombre); font-size: 14px; line-height: 1; }
+.onglet.actif {
+  color: var(--or-clair); border-color: var(--or-sombre); border-bottom-color: #2a2219;
+  background: linear-gradient(180deg, #3d3122, #2a2219);
+  box-shadow: inset 0 2px 0 var(--accent), 0 -2px 8px rgba(230, 180, 80, 0.12);
+}
+.onglet.actif .onglet-ico { color: var(--accent); }
+.onglet:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; }
+.pastille {
+  font-family: "Segoe UI", system-ui, sans-serif; font-size: 10.5px; font-weight: 700; line-height: 1;
+  padding: 2px 5px; border-radius: 99px; background: #120e0a; color: var(--accent); border: 1px solid var(--or-sombre);
+  font-variant-numeric: tabular-nums;
+}
+.pastille.ok { color: var(--ok); border-color: rgba(163, 201, 90, 0.5); }
+.pastille.alerte { color: #2a1a06; background: var(--accent); border-color: var(--accent); }
+.panneau { animation: apparait 0.15s ease-out; }
+@keyframes apparait { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.astuce { margin: 12px 0 0 !important; font-size: 12px !important; }
+.astuce::before { content: "✦ "; color: var(--or-sombre); }
+@media (max-width: 620px) { .onglet > span:not(.onglet-ico):not(.pastille) { font-size: 12.5px; } .onglet { gap: 4px; padding: 7px 3px; } }
+@media (max-width: 500px) { .onglet > span:not(.onglet-ico):not(.pastille) { display: none; } }
+
+/* ---------- Quoi de neuf et MAJ plus discrets (v0.51) ---------- */
+main { position: relative; }
+.panneau-neuf {
+  position: absolute; z-index: 20; right: 20px; top: 52px; width: min(440px, calc(100vw - 40px));
+  max-height: min(62vh, 460px); overflow-y: auto; padding: 12px 14px;
+  background: linear-gradient(180deg, #2f261c, #1f1913); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+.panneau-neuf h3 { font-family: var(--titre-police); color: var(--or-clair); font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.panneau-neuf li { font-size: 12.5px; }
+.neuf-anciennes { margin-top: 6px; }
+.neuf-anciennes summary { cursor: pointer; color: var(--accent); font-size: 12.5px; }
+.neuf-anciennes .neuf-version { margin-top: 8px; }
+.neuf-point { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); vertical-align: 1px; }
+.banniere-maj { padding: 6px 10px; margin-bottom: 10px; border-radius: 7px; font-size: 13px; }
+.banniere-maj .maj-texte { flex: 1 1 200px; }
+.maj-notes { flex: 1 1 100%; color: var(--texte-2); font-size: 12px; }
+.banniere-maj button.principal { padding: 5px 12px; }

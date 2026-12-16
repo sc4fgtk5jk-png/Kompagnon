@@ -483,6 +483,7 @@ async function demarrer() {
 
   const bQuoi = $("quoi-de-neuf");
   if (bQuoi) bQuoi.addEventListener("click", afficherQuoiDeNeuf);
+  pointNeuf();
   const bRappel = $("maj-rappel");
   if (bRappel) bRappel.addEventListener("click", () => { if (majProposee) bandeauMaj(majProposee); });
   const bDossier = $("ouvrir-dossier");
@@ -591,6 +592,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.51", [
+    "La fenêtre principale est rangée en 5 onglets : Team, Combat, Journée, Outils et Réglages. Fini le gros pavé, chaque onglet a de la place. Kompagnon se rouvre sur le dernier onglet choisi (Ctrl+1 à Ctrl+5 pour passer de l'un à l'autre).",
+    "Petites pastilles sur les onglets : où en est la checklist du jour, combien de minuteurs tournent (et ⏰ quand l'un est fini).",
+    "« Quoi de neuf » et le bandeau de mise à jour prennent beaucoup moins de place : petit panneau qui se ferme d'un clic à côté, anciennes versions repliées, notes de la mise à jour derrière « Détails ».",
+  ]],
   ["0.50", [
     "Grosse mise à jour : 9 nouveautés d'un coup !",
     "Son seulement sur le perso actif : les autres fenêtres Dofus deviennent muettes (c'est Windows qui coupe, comme le mélangeur de volume). Activé d'office, décochable dans la fenêtre principale.",
@@ -653,37 +659,77 @@ const QUOI_DE_NEUF = [
   ["0.22", ["Ordre des fenêtres appris tout seul pendant le combat.", "Carnet PL plus maniable (ajout de combats en un clic)."]],
 ];
 
+// « Quoi de neuf » (v0.51) : petit panneau flottant par-dessus la fenêtre (il ne pousse plus
+// le contenu). Seule la dernière version est dépliée, les anciennes sont repliées.
+// Un point doré sur le lien tant que les nouveautés de cette version n'ont pas été vues.
+function neufBlocVersion(v, lignes) {
+  const bloc = document.createElement("div");
+  bloc.className = "neuf-version";
+  const t = document.createElement("div");
+  t.className = "neuf-num";
+  t.textContent = "Version " + v;
+  bloc.append(t);
+  const ul = document.createElement("ul");
+  for (const l of lignes) {
+    const li = document.createElement("li");
+    li.textContent = l;
+    ul.append(li);
+  }
+  bloc.append(ul);
+  return bloc;
+}
+function pointNeuf() {
+  const b = $("quoi-de-neuf");
+  if (!b) return;
+  let vu = "";
+  try { vu = localStorage.getItem("neuf-vu") || ""; } catch (_) {}
+  const existant = b.querySelector(".neuf-point");
+  const afficher = vu !== QUOI_DE_NEUF[0][0];
+  if (afficher && !existant) {
+    const p = document.createElement("span");
+    p.className = "neuf-point";
+    p.title = "Nouveautés pas encore vues";
+    b.append(p);
+  } else if (!afficher && existant) existant.remove();
+}
+function fermerQuoiDeNeuf() {
+  const z = $("panneau-neuf");
+  if (z) z.style.display = "none";
+}
 function afficherQuoiDeNeuf() {
   const z = $("panneau-neuf");
   if (!z) return;
-  if (z.style.display !== "none") { z.style.display = "none"; return; }
+  if (z.style.display !== "none") { fermerQuoiDeNeuf(); return; }
   z.innerHTML = "";
   const titre = document.createElement("h3");
   titre.textContent = "Nouveautés";
+  const croix = document.createElement("button");
+  croix.className = "lien";
+  croix.textContent = "Fermer";
+  croix.addEventListener("click", fermerQuoiDeNeuf);
+  titre.append(croix);
   z.append(titre);
-  for (const [v, lignes] of QUOI_DE_NEUF) {
-    const bloc = document.createElement("div");
-    bloc.className = "neuf-version";
-    const t = document.createElement("div");
-    t.className = "neuf-num";
-    t.textContent = "Version " + v;
-    bloc.append(t);
-    const ul = document.createElement("ul");
-    for (const l of lignes) {
-      const li = document.createElement("li");
-      li.textContent = l;
-      ul.append(li);
-    }
-    bloc.append(ul);
-    z.append(bloc);
-  }
-  const fermer = document.createElement("button");
-  fermer.className = "lien";
-  fermer.textContent = "Fermer";
-  fermer.addEventListener("click", () => (z.style.display = "none"));
-  z.append(fermer);
+  const [v0, l0] = QUOI_DE_NEUF[0];
+  z.append(neufBlocVersion(v0, l0));
+  const anciennes = document.createElement("details");
+  anciennes.className = "neuf-anciennes";
+  const resume = document.createElement("summary");
+  resume.textContent = "Versions précédentes";
+  anciennes.append(resume);
+  for (const [v, lignes] of QUOI_DE_NEUF.slice(1)) anciennes.append(neufBlocVersion(v, lignes));
+  z.append(anciennes);
   z.style.display = "block";
+  try { localStorage.setItem("neuf-vu", v0); } catch (_) {}
+  pointNeuf();
 }
+// Clic à côté du panneau ou Échap : il se referme.
+document.addEventListener("click", (e) => {
+  const z = $("panneau-neuf");
+  if (!z || z.style.display === "none") return;
+  if (z.contains(e.target) || (e.target.closest && e.target.closest("#quoi-de-neuf"))) return;
+  fermerQuoiDeNeuf();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerQuoiDeNeuf(); });
 
 // Vérifie s'il existe une version plus récente ; si oui, le bandeau propose de l'installer.
 // Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 6 h).
@@ -750,14 +796,26 @@ function bandeauMaj(maj, erreur) {
   txt.className = "maj-texte";
   txt.textContent = erreur
     ? erreur.replace(/[.!\s]*$/, ".") + " Tu peux réessayer ou télécharger la version " + maj.version + " à la main."
-    : "Nouvelle version " + maj.version + " disponible" + (maj.notes ? " — " + maj.notes : "") + ".";
+    : "⬆ Nouvelle version " + maj.version + " disponible.";
+  if (!erreur && maj.notes) txt.title = maj.notes;
   z.append(txt);
   const actions = document.createElement("span");
   actions.className = "maj-actions";
   if (maj.installable) actions.append(boutonMaj(erreur ? "Réessayer" : "Installer maintenant", "principal", () => confirmerMaj(maj)));
   if (maj.url) actions.append(telechargerALaMain(maj));
-  actions.append(boutonMaj("Plus tard", "lien", () => plusTardMaj(maj)));
-  z.append(actions);
+  if (!erreur && maj.notes) {
+    // Les notes de la release restent repliées : un clic sur « Détails » les montre.
+    const notes = document.createElement("span");
+    notes.className = "maj-notes";
+    notes.textContent = maj.notes;
+    notes.hidden = true;
+    actions.append(boutonMaj("Détails", "lien", () => (notes.hidden = !notes.hidden)));
+    actions.append(boutonMaj("Plus tard", "lien", () => plusTardMaj(maj)));
+    z.append(actions, notes);
+  } else {
+    actions.append(boutonMaj("Plus tard", "lien", () => plusTardMaj(maj)));
+    z.append(actions);
+  }
   z.style.display = "flex";
 }
 
@@ -831,8 +889,8 @@ function afficherProgressionMaj(p, version) {
 async function annoncerMiseAJour() {
   try {
     if (await invoke("vient_d_etre_mis_a_jour")) {
-      message("Kompagnon est à jour : version " + $("version").textContent.replace(/^v/, "") + " installée ✓");
-      afficherQuoiDeNeuf();
+      // Plus de gros panneau qui s'ouvre tout seul : un message et le point doré sur « Quoi de neuf ».
+      message("Kompagnon est à jour : version " + $("version").textContent.replace(/^v/, "") + " installée ✓ (clique sur « Quoi de neuf » en haut)");
     }
   } catch (_) {}
 }
