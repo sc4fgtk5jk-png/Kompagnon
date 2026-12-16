@@ -13,8 +13,26 @@
     ],
     raccourci_suivant: "F2", raccourci_precedent: "F1", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
+    voix_guide: false, voix_nom: "",
     pl_visible: false, chasse_visible: false, maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
+  // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
+  const paroles = [];
+  window.__paroles = paroles;
+  const voix = [
+    { name: "Microsoft Hortense - French (France)", lang: "fr-FR" },
+    { name: "Microsoft Denise Online (Natural) - French (France)", lang: "fr-FR" },
+    { name: "Microsoft Ariane Online (Natural) - French (Switzerland)", lang: "fr-CH" },
+    { name: "Microsoft Zira - English (United States)", lang: "en-US" },
+  ];
+  const fausseSynthese = {
+    getVoices: () => voix,
+    speak: (u) => paroles.push({ texte: u.text, voix: u.voice ? u.voice.name : null }),
+    cancel: () => paroles.push({ coupe: true }),
+    addEventListener: () => {},
+  };
+  Object.defineProperty(window, "speechSynthesis", { value: fausseSynthese, configurable: true });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
   const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
   const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
   const quetes = {
@@ -56,9 +74,10 @@
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
       case "opacite_guide": config.opacite_guide = a.valeur; return null;
+      case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "verifier_maj": return window.__majManuelle
-        ? { version: "0.36", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.36.0", notes: "Test du bandeau", installable: false }
-        : { version: "0.36", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.36.0/Kompagnon-0.36.0-Windows.zip", notes: "Test du bandeau", installable: true };
+        ? { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.37.0", notes: "Test du bandeau", installable: false }
+        : { version: "0.37", url: "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.37.0/Kompagnon-0.37.0-Windows.zip", notes: "Test du bandeau", installable: true };
       case "installer_maj":
         declencher("maj-progression", { etape: "telechargement", recu: 0, total: 3145728 });
         declencher("maj-progression", { etape: "telechargement", recu: 1572864, total: 3145728 });

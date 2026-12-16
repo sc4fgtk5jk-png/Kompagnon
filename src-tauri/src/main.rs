@@ -529,6 +529,8 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.barre_compacte = actuelle.barre_compacte;
         nouvelle.barre_verticale = actuelle.barre_verticale;
         nouvelle.opacite_guide = actuelle.opacite_guide;
+        nouvelle.voix_guide = actuelle.voix_guide;
+        nouvelle.voix_nom = actuelle.voix_nom.clone();
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -638,6 +640,18 @@ fn afficher_chasse(app: AppHandle, visible: bool) -> Result<(), String> {
 fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     let v = (valeur.round() as i64).clamp(20, 100) as u32;
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
+}
+
+/// Narration du guide : activée ou non, et voix choisie (sauvé dans config.json).
+#[tauri::command]
+fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.voix_guide = active;
+        if let Some(n) = nom {
+            c.voix_nom = n.trim().chars().take(200).collect();
+        }
+    })
+    .map(|_| ())
 }
 
 #[tauri::command]
@@ -893,6 +907,7 @@ fn main() {
             afficher_pl,
             afficher_chasse,
             opacite_guide,
+            reglage_voix,
             copier,
             ouvrir_lien,
             ouvrir_dossier_config,

@@ -1,5 +1,13 @@
-KOMPAGNON v0.35
+KOMPAGNON v0.36
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+NOUVEAU dans la 0.36 :
+- Narration des quêtes : clique sur le haut-parleur (🔇) en haut du guide. Une voix
+  (Ariane, voix naturelle de Microsoft) te lit l'étape, ses objectifs et les positions
+  à chaque fois que tu avances dans la quête. Re-clic pour couper.
+- La voix est coupée par défaut, et ton choix est gardé au prochain lancement.
+- Sous le haut-parleur : choix de la voix, ↻ pour relire l'étape, ■ pour arrêter.
+  Les voix "naturelles" demandent Internet ; sans Internet, une voix Windows classique prend le relais.
 
 NOUVEAU dans la 0.35 :
 - Mise à jour en un clic : quand une nouvelle version sort, un bandeau apparaît dans
