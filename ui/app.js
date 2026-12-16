@@ -170,6 +170,7 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_disposition === valeur) { config.raccourci_disposition = ""; libres.push("changer de disposition"); }
+    if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
@@ -178,6 +179,9 @@ function attribuer(valeur, appliquer) {
   appliquer(valeur);
   for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"]]) {
     if (!$(id)) continue;
+}
+
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
   }
@@ -427,6 +431,8 @@ async function demarrer() {
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherDisposition();
+  brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
+  $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
   try {
@@ -581,6 +587,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.47", [
+    "Nouveau : la recherche rapide ! Appuie sur Ctrl + Espace (même en plein jeu) : une petite barre apparaît par-dessus Dofus.",
+    "Tape un monstre, un donjon, un PNJ, une zone ou un Dofus : les résultats arrivent pendant que tu tapes (ce que Kompagnon connaît, puis DofusDB). Entrée copie le /travel, la barre se ferme et ton perso repasse devant : il ne reste qu'à coller dans le chat.",
+    "Un monstre qui vit dans plusieurs zones ? Entrée te laisse choisir la zone. Tu peux aussi taper des coordonnées (-2,-3) et tes 6 dernières recherches restent sous la main.",
+    "La touche se change dans « Raccourcis et affichage » (efface-la pour désactiver). Aussi dans le menu de l'icône près de l'horloge.",
+  ]],
   ["0.48", [
     "Nouvelle « Checklist du jour » dans la fenêtre principale : un tableau avec une colonne par perso et une ligne par tâche (Almanax, Kolizéum, quêtes répétables, chasse au trésor). Un clic coche, un clic sur le nom d'un perso coche toute sa colonne.",
     "Tu ajoutes tes propres tâches (donjon du jour, enclos, métier…) et tu masques celles qui ne te servent pas. Clic droit sur une case : « pas pour ce perso » (pratique pour une mule).",

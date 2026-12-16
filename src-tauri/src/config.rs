@@ -41,6 +41,10 @@ fn disposition_par_defaut() -> String {
 fn raccourci_disposition_par_defaut() -> String {
     "Ctrl+Shift+KeyD".into()
 }
+
+fn recherche_par_defaut() -> String {
+    "Ctrl+Space".to_string()
+}
 fn maj_url_par_defaut() -> String {
     MAJ_URL_PAR_DEFAUT.to_string()
 }
@@ -108,6 +112,9 @@ pub struct Config {
     pub raccourci_suivant: String,
     #[serde(default)]
     pub raccourci_precedent: String,
+    /// Ouvre la recherche rapide (monstre, donjon, PNJ, zone → /travel). Vide = aucun.
+    #[serde(default = "recherche_par_defaut")]
+    pub raccourci_recherche: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -177,6 +184,7 @@ impl Default for Config {
             persos: Vec::new(),
             raccourci_suivant: "F2".into(),
             raccourci_precedent: "F1".into(),
+            raccourci_recherche: recherche_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,

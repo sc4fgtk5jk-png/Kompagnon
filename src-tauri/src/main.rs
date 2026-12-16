@@ -23,6 +23,7 @@ mod maj;
 mod minuteurs;
 mod placement;
 mod son;
+mod recherche;
 mod voix;
 mod voix_drm;
 
@@ -46,6 +47,7 @@ enum Action {
     Precedent,
     Perso(String),
     Disposition,
+    Recherche,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -454,6 +456,8 @@ fn joli(raccourci: &str) -> String {
                 r.to_string()
             } else if let Some(r) = p.strip_prefix("Numpad") {
                 format!("Pavé {r}")
+            } else if p == "Space" {
+                "Espace".to_string()
             } else {
                 p.to_string()
             }
@@ -476,6 +480,10 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     }
     if !c.raccourci_disposition.trim().is_empty() {
         v.push((c.raccourci_disposition.trim().to_string(), Action::Disposition, "changer de disposition".to_string()));
+}
+
+    if !c.raccourci_recherche.trim().is_empty() {
+        v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
     v
 }
@@ -548,10 +556,97 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
             disposition::disposition_suivante(app);
             Ok(())
         }
+        Action::Recherche => basculer_recherche(app),
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
     }
+}
+
+// ---------- Recherche rapide (Ctrl+Espace) ----------
+
+/// Fenêtre au premier plan juste avant l'ouverture de la recherche (souvent un Dofus).
+static AVANT_RECHERCHE: Mutex<Option<isize>> = Mutex::new(None);
+
+/// Ouvre la barre de recherche (ou la ferme si elle est déjà ouverte).
+fn basculer_recherche(app: &AppHandle) -> Result<(), String> {
+    let f = app.get_webview_window("recherche").ok_or("Fenêtre de recherche introuvable")?;
+    if f.is_visible().unwrap_or(false) {
+        return fermer_recherche_et_revenir(app, false);
+    }
+    *AVANT_RECHERCHE.lock().unwrap() = fenetres::fenetre_devant();
+    // En haut au centre de l'écran où se trouve la souris (là où on joue).
+    let ecran = app
+        .cursor_position()
+        .ok()
+        .and_then(|c| app.monitor_from_point(c.x, c.y).ok().flatten())
+        .or_else(|| f.primary_monitor().ok().flatten());
+    if let Some(e) = ecran {
+        let (pos, taille) = (e.position(), e.size());
+        let largeur = f.outer_size().map(|t| t.width as i32).unwrap_or((560.0 * e.scale_factor()) as i32);
+        let x = pos.x + (taille.width as i32 - largeur) / 2;
+        let y = pos.y + (taille.height as f64 * 0.18) as i32;
+        let _ = f.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+    let _ = f.show();
+    let _ = f.set_focus();
+    #[cfg(windows)]
+    if let Ok(h) = f.hwnd() {
+        if fenetres::fenetre_devant() != Some(h.0 as isize) {
+            let _ = fenetres::activer(h.0 as isize);
+        }
+    }
+    let _ = app.emit_to("recherche", "recherche-ouverte", ());
+    Ok(())
+}
+
+/// Cache la barre ; `revenir` = remettre devant la fenêtre d'avant (pour coller le /travel).
+fn fermer_recherche_et_revenir(app: &AppHandle, revenir: bool) -> Result<(), String> {
+    if let Some(f) = app.get_webview_window("recherche") {
+        let _ = f.hide();
+    }
+    let avant = AVANT_RECHERCHE.lock().unwrap().take();
+    if revenir {
+        if let Some(h) = avant {
+            let _ = fenetres::activer(h);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn ouvrir_recherche(app: AppHandle) -> Result<(), String> {
+    let deja = app.get_webview_window("recherche").and_then(|f| f.is_visible().ok()).unwrap_or(false);
+    if deja {
+        Ok(())
+    } else {
+        basculer_recherche(&app)
+    }
+}
+
+/// Copie le /travel choisi, ferme la barre et rend la main au jeu.
+#[tauri::command]
+fn choisir_resultat(app: AppHandle, texte: String) -> Result<(), String> {
+    fenetres::copier_texte(&texte)?;
+    fermer_recherche_et_revenir(&app, true)
+}
+
+/// La barre de recherche prend la hauteur de son contenu (pixels CSS).
+#[tauri::command]
+fn ajuster_recherche(app: AppHandle, hauteur: f64) -> Result<(), String> {
+    let f = app.get_webview_window("recherche").ok_or("Fenêtre de recherche introuvable")?;
+    let largeur = f
+        .inner_size()
+        .ok()
+        .zip(f.scale_factor().ok())
+        .map(|(t, e)| t.width as f64 / e)
+        .unwrap_or(560.0);
+    f.set_size(LogicalSize::new(largeur, hauteur.clamp(60.0, 700.0))).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn fermer_recherche(app: AppHandle) -> Result<(), String> {
+    fermer_recherche_et_revenir(&app, true)
 }
 
 // ---------- Commandes de l'interface ----------
@@ -859,13 +954,14 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
     let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
     let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
     let separateur1 = PredefinedMenuItem::separator(app)?;
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -873,6 +969,11 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, evenement| match evenement.id().as_ref() {
             "afficher" => montrer_principale(app),
+            "recherche" => {
+                if let Err(e) = ouvrir_recherche(app.clone()) {
+                    config::journal(&e);
+                }
+            }
             "dossier" => {
                 if let Err(e) = ouvrir_dossier_config(app.clone()) {
                     config::journal(&e);
@@ -996,6 +1097,11 @@ fn main() {
                 // Réduire range aussi Kompagnon près de l'horloge.
                 let _ = fenetre.hide();
             }
+            // La recherche se ferme dès qu'on clique ailleurs, comme Spotlight.
+            WindowEvent::Focused(false) if fenetre.label() == "recherche" => {
+                let _ = fenetre.hide();
+            }
+            WindowEvent::Moved(_) | WindowEvent::Resized(_) if fenetre.label() == "recherche" => {}
             WindowEvent::Moved(_) | WindowEvent::Resized(_) => placement::noter(fenetre.app_handle(), fenetre),
             _ => {}
         })
@@ -1063,6 +1169,13 @@ fn main() {
             minuteurs::creer_minuteur,
             minuteurs::action_minuteur,
             cacher_alerte,
+            recherche::recherche_locale,
+            recherche::recherche_dofusdb,
+            recherche::position_resultat,
+            ouvrir_recherche,
+            choisir_resultat,
+            fermer_recherche,
+            ajuster_recherche,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")
@@ -1093,11 +1206,15 @@ mod tests {
     #[test]
     fn comprend_les_raccourcis_de_l_interface() {
         for texte in ["F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Ctrl+Shift+KeyD", "Backquote", "Quote", "NumpadAdd"] {
+}
+
+        for texte in ["Ctrl+Space", "F2", "Alt+Digit1", "Ctrl+Alt+KeyA", "Shift+Numpad3", "Ctrl+Shift+F5", "Backquote", "Quote", "NumpadAdd"] {
             assert!(texte.parse::<Shortcut>().is_ok(), "{texte} refusé");
         }
         assert!("Ctrl+".parse::<Shortcut>().is_err());
         assert_eq!(joli("Ctrl+Alt+KeyA"), "Ctrl + Alt + A");
         assert_eq!(joli("Shift+Numpad3"), "Shift + Pavé 3");
+        assert_eq!(joli("Ctrl+Space"), "Ctrl + Espace");
     }
 
     #[test]
@@ -1110,6 +1227,10 @@ mod tests {
         let voulus = raccourcis_voulus(&c);
         assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Shift+D");
         assert_eq!(voulus[3].1, Action::Disposition);
+        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Espace");
+        assert_eq!(voulus[3].1, Action::Recherche);
+        c.raccourci_recherche = String::new();
+        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

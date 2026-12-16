@@ -3,6 +3,7 @@
   "identifier": "default",
   "description": "Droits des fenêtres de Kompagnon : appeler l'appli, déplacer et redimensionner les fenêtres flottantes",
   "windows": ["main", "barre", "guide", "pl", "chasse", "alerte"],
+  "windows": ["main", "barre", "guide", "pl", "chasse", "recherche"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

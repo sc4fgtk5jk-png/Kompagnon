@@ -98,6 +98,12 @@
         "url": "alerte.html",
         "width": 320,
         "height": 150,
+        "label": "recherche",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
+        "title": "Recherche rapide",
+        "url": "recherche.html",
+        "width": 560,
+        "height": 400,
         "decorations": false,
         "transparent": true,
         "shadow": false,
@@ -107,6 +113,7 @@
         "maximizable": false,
         "visible": false,
         "focus": false
+        "focus": true
       }
     ],
     "security": {
