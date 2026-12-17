@@ -70,6 +70,14 @@
   };
   // Minuteurs : même logique que minuteurs.rs (en plus simple).
   window.__minuteurs = window.__minuteursDepart || [];
+  window.__archives = window.__archivesDepart || [];
+  function archiverMinuteur(m, reelleMs, fin, issue) {
+    const r = Math.max(0, Math.min(reelleMs, m.duree_s * 1000));
+    const id = window.__archives.reduce((x, a) => Math.max(x, a.id), 0) + 1;
+    window.__archives.push({ id, nom: m.nom, categorie: m.categorie, perso: m.perso, duree_s: m.duree_s, duree_reelle_s: Math.floor(r / 1000), debut_ms: fin - r, fin_ms: fin, issue });
+    declencher("minuteurs-archives-maj", JSON.parse(JSON.stringify(window.__archives)));
+  }
+  const ecoule = (m, t) => m.fin_ms ? Math.max(0, m.duree_s * 1000 - (m.fin_ms - t)) : (m.reste_ms != null ? Math.max(0, m.duree_s * 1000 - m.reste_ms) : null);
   function diffuserMinuteurs() { declencher("minuteurs-maj", JSON.parse(JSON.stringify(window.__minuteurs))); return JSON.parse(JSON.stringify(window.__minuteurs)); }
   function actionMinuteur(id, action) {
     const l = window.__minuteurs;
@@ -77,10 +85,11 @@
     if (i < 0) throw "Ce minuteur n'existe plus.";
     const m = l[i], t = Date.now();
     if (action === "supprimer") window.__minuteurs = l.filter((x) => x.id !== id);
+    else if (action === "archiver") { const e = ecoule(m, t); window.__minuteurs = l.filter((x) => x.id !== id); if (e != null) archiverMinuteur(m, e, t, "archive"); else if (!window.__archives.some((a) => a.nom === m.nom && a.perso === m.perso)) archiverMinuteur(m, 0, t, "archive"); }
     else if (action === "demarrer") { m.fin_ms = t + m.duree_s * 1000; m.reste_ms = null; m.fini = false; }
     else if (action === "pause") { if (m.fin_ms) { m.reste_ms = Math.max(0, m.fin_ms - t); m.fin_ms = null; } }
     else if (action === "reprendre") { if (m.reste_ms != null) { m.fin_ms = t + m.reste_ms; m.reste_ms = null; } }
-    else if (action === "arreter") { m.fin_ms = null; m.reste_ms = null; m.fini = false; }
+    else if (action === "arreter") { const e = ecoule(m, t); if (e != null) archiverMinuteur(m, e, t, "arrete"); m.fin_ms = null; m.reste_ms = null; m.fini = false; }
     else if (action === "vu") m.fini = false;
     else if (action === "rappel") { m.fini = false; m.fin_ms = t + 300000; }
     else if (action === "son") m.son = !m.son;
@@ -96,6 +105,12 @@
         return diffuserMinuteurs();
       }
       case "action_minuteur": return actionMinuteur(a.id, a.action);
+      case "minuteurs_archives": return JSON.parse(JSON.stringify(window.__archives));
+      case "supprimer_archives": {
+        window.__archives = a.tout ? [] : window.__archives.filter((x) => !a.ids.includes(x.id));
+        declencher("minuteurs-archives-maj", JSON.parse(JSON.stringify(window.__archives)));
+        return JSON.parse(JSON.stringify(window.__archives));
+      }
       case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;

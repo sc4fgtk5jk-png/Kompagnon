@@ -12,6 +12,7 @@
     { nom: "Craft", duree: "1h", categorie: "craft", titre: "Craft / atelier" },
     { nom: "Événement", duree: "30min", categorie: "evenement", titre: "Événement, rendez-vous de guilde…" },
     { nom: "Rappel", duree: "10min", categorie: "rappel", titre: "Petit rappel" },
+    { nom: "Donjon", duree: "45min", categorie: "donjon", titre: "Run de donjon : arrête-le à la sortie, le temps réel est gardé dans les archives" },
   ];
   const CLE_RECENTS = "minuteurs-recents";
 
@@ -130,6 +131,7 @@
     actions.append(b(e === "arrete" || e === "fini" ? "▶" : "↻", e === "arrete" || e === "fini" ? "Lancer" : "Recommencer depuis le début", () => agir(m.id, "demarrer")));
     if (e === "marche" || e === "pause") actions.append(b("■", "Arrêter (le garder dans la liste)", () => agir(m.id, "arreter")));
     actions.append(b(m.son ? "🔔" : "🔕", m.son ? "Couper le son de ce minuteur" : "Remettre le son", () => agir(m.id, "son")));
+    actions.append(b("🗄", "Ranger dans les archives (garde la trace)", () => agir(m.id, "archiver")));
     actions.append(boutonSur("✕", "Supprimer ce minuteur", () => agir(m.id, "supprimer")));
     d.append(actions);
     const jauge = el("div", "jauge");
@@ -192,8 +194,173 @@
     } catch (e) { message(e, "erreur"); }
   }
 
+  // ---------- Archives : historique des minuteurs (runs de donjon…) ----------
+  const Archives = (function () {
+    let archives = [];
+    let ouvert = false;
+    const coches = new Set();
+    const filtre = { categorie: "", perso: "*", issue: "" };
+    const ISSUES = { fini: "arrivé à zéro", arrete: "arrêté", archive: "rangé" };
+    const NOMS_CAT = { enclos: "Enclos", craft: "Craft", evenement: "Événement", perso: "Perso", rappel: "Rappel", donjon: "Donjon" };
+    const MAX_LIGNES = 200;
+
+    function dateCourte(ms) {
+      const d = new Date(ms);
+      return d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Arrondi à la minute au-delà d'une minute (« 15 min » plutôt que « 15 min 1 s »).
+    const duree = (sec) => Minuteurs.formatDuree(sec >= 60 ? Math.round(sec / 60) * 60 : sec);
+
+    function filtrees() {
+      return archives
+        .filter((a) => !filtre.categorie || (a.categorie || "perso") === filtre.categorie)
+        .filter((a) => filtre.perso === "*" || (a.perso || "") === filtre.perso)
+        .filter((a) => !filtre.issue || a.issue === filtre.issue)
+        .sort((a, b) => b.fin_ms - a.fin_ms || b.id - a.id);
+    }
+
+    function bouton() {
+      const b = $("minu-archives-bouton");
+      if (!b) return;
+      b.textContent = "📜 Archives" + (archives.length ? " (" + archives.length + ")" : "");
+      b.classList.toggle("actif", ouvert);
+    }
+
+    function choix(id, valeur, options, titre) {
+      const sel = el("select");
+      sel.id = id;
+      sel.title = titre;
+      for (const [v, t] of options) sel.append(new Option(t, v));
+      sel.value = options.some(([v]) => v === valeur) ? valeur : options[0][0];
+      return sel;
+    }
+
+    async function supprimer(ids, tout) {
+      try {
+        archives = await invoke("supprimer_archives", { ids, tout: !!tout });
+        for (const id of ids) coches.delete(id);
+        if (tout) coches.clear();
+        message(tout ? "Archives vidées." : (ids.length > 1 ? ids.length + " archives supprimées." : "Archive supprimée."));
+        afficher();
+      } catch (e) { message(e, "erreur"); }
+    }
+
+    async function relancer(a) {
+      try {
+        liste = await invoke("creer_minuteur", { nom: a.nom, dureeS: a.duree_s, categorie: a.categorie || "perso", perso: a.perso || "", repete: false, son: true });
+        message("Minuteur « " + a.nom + " » relancé : " + Minuteurs.formatDuree(a.duree_s) + ".");
+        window.dispatchEvent(new Event("minuteurs-relance"));
+      } catch (e) { message(e, "erreur"); }
+    }
+
+    function afficher() {
+      bouton();
+      const zone = $("minu-archives");
+      if (!zone) return;
+      zone.hidden = !ouvert;
+      if (!ouvert) return;
+      if (zone.querySelector("button.confirme")) return;
+      zone.replaceChildren();
+      const titre = el("div", "minu-arch-titre");
+      titre.append(el("h3", "", "Archives des minuteurs"));
+      titre.append(el("span", "aide", "Chaque minuteur arrivé à zéro, arrêté ou rangé (🗄) laisse une ligne ici. En donjon : lance « Donjon », arrête-le à la sortie, le temps réel est gardé."));
+      zone.append(titre);
+      if (!archives.length) { zone.append(el("div", "vide", "Rien pour l'instant.")); return; }
+
+      // Filtres : type, perso, issue.
+      const cats = [...new Set(archives.map((a) => a.categorie || "perso"))].sort();
+      const persos = [...new Set(archives.map((a) => a.perso || ""))].sort((x, y) => x.localeCompare(y, "fr"));
+      const barre = el("div", "minu-arch-filtres");
+      const fCat = choix("minu-arch-cat", filtre.categorie, [["", "Tous les types"], ...cats.map((c) => [c, Minuteurs.icone(c) + " " + (NOMS_CAT[c] || c)])], "Filtrer par type");
+      const fPerso = choix("minu-arch-perso", filtre.perso, [["*", "Tous les persos"], ...persos.map((p) => [p, p || "Sans perso"])], "Filtrer par perso");
+      const fIssue = choix("minu-arch-issue", filtre.issue, [["", "Toutes les fins"], ["fini", "Arrivés à zéro"], ["arrete", "Arrêtés en route"], ["archive", "Rangés à la main"]], "Filtrer par façon de finir");
+      fCat.addEventListener("change", () => { filtre.categorie = fCat.value; coches.clear(); afficher(); });
+      fPerso.addEventListener("change", () => { filtre.perso = fPerso.value; coches.clear(); afficher(); });
+      fIssue.addEventListener("change", () => { filtre.issue = fIssue.value; coches.clear(); afficher(); });
+      barre.append(fCat, fPerso, fIssue);
+      zone.append(barre);
+
+      const vues = filtrees();
+      // Petit bilan : nombre, temps total, moyenne, meilleur temps (runs de donjon).
+      const temps = vues.map((a) => a.duree_reelle_s).filter((s) => s > 0);
+      const total = temps.reduce((x, y) => x + y, 0);
+      let bilan = vues.length + (vues.length > 1 ? " lignes" : " ligne");
+      if (temps.length) bilan += " · total " + duree(total) + " · moyenne " + duree(total / temps.length) + " · plus rapide " + duree(Math.min(...temps));
+      zone.append(el("div", "minu-arch-bilan", bilan));
+
+      // Sélection et suppression en lot.
+      const lot = el("div", "minu-arch-lot");
+      const tout = el("label", "case");
+      const caseTout = el("input");
+      caseTout.type = "checkbox";
+      caseTout.id = "minu-arch-tout";
+      caseTout.checked = vues.length > 0 && vues.every((a) => coches.has(a.id));
+      caseTout.addEventListener("change", () => { for (const a of vues) caseTout.checked ? coches.add(a.id) : coches.delete(a.id); afficher(); });
+      tout.append(caseTout, document.createTextNode(" Tout cocher"));
+      lot.append(tout);
+      const choisis = vues.filter((a) => coches.has(a.id)).map((a) => a.id);
+      const supprSel = boutonSur("Supprimer la sélection (" + choisis.length + ")", "Supprimer les archives cochées", () => supprimer(choisis));
+      supprSel.id = "minu-arch-suppr";
+      supprSel.disabled = !choisis.length;
+      lot.append(supprSel);
+      if (!filtre.categorie && filtre.perso === "*" && !filtre.issue) {
+        const vider = boutonSur("Tout effacer", "Vider toutes les archives", () => supprimer([], true));
+        vider.id = "minu-arch-vider";
+        lot.append(vider);
+      }
+      zone.append(lot);
+
+      const l = el("div", "minu-arch-liste");
+      for (const a of vues.slice(0, MAX_LIGNES)) {
+        const d = el("div", "minu-arch " + a.issue + (coches.has(a.id) ? " coche" : ""));
+        d.dataset.id = a.id;
+        const c = el("input");
+        c.type = "checkbox";
+        c.checked = coches.has(a.id);
+        c.title = "Cocher pour supprimer en lot";
+        c.addEventListener("change", () => { c.checked ? coches.add(a.id) : coches.delete(a.id); afficher(); });
+        d.append(c, el("span", "ico", Minuteurs.icone(a.categorie)));
+        const t = el("div");
+        t.append(el("div", "nom", a.nom + (a.perso ? " · " + a.perso : "")));
+        t.append(el("div", "sous", dateCourte(a.fin_ms) + " · " + (ISSUES[a.issue] || a.issue)));
+        d.append(t);
+        const texteDuree = a.issue === "fini" ? duree(a.duree_s)
+          : (a.duree_reelle_s ? duree(a.duree_reelle_s) : "—") + " / " + duree(a.duree_s);
+        d.append(el("span", "duree", texteDuree));
+        const actions = el("div", "actions");
+        const r = el("button", "", "↻");
+        r.title = "Relancer ce minuteur";
+        r.addEventListener("click", () => relancer(a));
+        actions.append(r, boutonSur("✕", "Supprimer cette archive", () => supprimer([a.id])));
+        d.append(actions);
+        l.append(d);
+      }
+      zone.append(l);
+      if (vues.length > MAX_LIGNES) zone.append(el("div", "vide", "… et " + (vues.length - MAX_LIGNES) + " plus anciennes (filtre pour les voir)."));
+    }
+
+    function recevoir(a) {
+      archives = a;
+      const ids = new Set(archives.map((x) => x.id));
+      for (const id of [...coches]) if (!ids.has(id)) coches.delete(id);
+      afficher();
+    }
+
+    async function demarrer() {
+      const b = $("minu-archives-bouton");
+      if (!b) return;
+      b.addEventListener("click", () => { ouvert = !ouvert; afficher(); if (ouvert) $("minu-archives").scrollIntoView({ block: "nearest" }); });
+      try { archives = await invoke("minuteurs_archives"); } catch (_) { archives = []; }
+      afficher();
+    }
+
+    return { demarrer, recevoir };
+  })();
+
   async function demarrer() {
     if (!$("minu-liste")) return;
+    window.addEventListener("minuteurs-relance", afficher);
     afficherModeles();
     afficherPersos();
     setTimeout(afficherPersos, 300);
@@ -210,7 +377,9 @@
         const noms = (e.payload || []).map((m) => m.nom).join(", ");
         if (noms) message("⏰ Fini : " + noms);
       });
+      await window.__TAURI__.event.listen("minuteurs-archives-maj", (e) => { Archives.recevoir(e.payload || []); });
     } catch (_) {}
+    Archives.demarrer();
     try { liste = await invoke("minuteurs"); } catch (_) { liste = []; }
     afficher();
     setInterval(() => { if (!document.hidden) { majTemps(); afficherPersos(); } }, 1000);
