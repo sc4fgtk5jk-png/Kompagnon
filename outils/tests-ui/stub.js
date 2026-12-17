@@ -15,7 +15,7 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
-    pl_visible: false, chasse_visible: false,
+    pl_visible: false, chasse_visible: false, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };

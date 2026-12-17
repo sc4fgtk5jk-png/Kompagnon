@@ -151,6 +151,16 @@ pub struct Config {
     pub pl_visible: bool,
     #[serde(default)]
     pub chasse_visible: bool,
+    /// Le guide et la chasse s'ouvrent pour un perso à la fois : en passant sur un autre
+    /// perso, ils prennent l'état de celui-ci (ouverts s'il les avait ouverts, sinon cachés).
+    #[serde(default = "vrai")]
+    pub overlays_par_perso: bool,
+    /// Persos pour qui le guide est ouvert ("" = aucun perso devant).
+    #[serde(default)]
+    pub guide_persos: Vec<String>,
+    /// Persos pour qui la chasse au trésor est ouverte ("" = aucun perso devant).
+    #[serde(default)]
+    pub chasse_persos: Vec<String>,
     /// Cadre de couleur fin autour de chaque fenêtre Dofus, avec le nom du perso.
     #[serde(default = "vrai")]
     pub cadres_visibles: bool,
@@ -202,6 +212,9 @@ impl Default for Config {
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
+            overlays_par_perso: true,
+            guide_persos: Vec::new(),
+            chasse_persos: Vec::new(),
             cadres_visibles: true,
             couleurs_cadres: couleurs_par_defaut(),
             nom_cadres: haut(),

@@ -143,6 +143,19 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier(await page.isChecked("#chasse-visible"), "case chasse cochée après config-maj");
     verifier(!(await page.isChecked("#barre")), "case barre décochée après config-maj (icône près de l'horloge)");
+    // Guide et chasse propres à chaque perso (coché par défaut).
+    verifier(await page.isChecked("#overlays-par-perso"), "« Guide et chasse propres à chaque perso » coché par défaut");
+    const avantPerso = (await appels(page, "enregistrer_config")).length;
+    await page.evaluate(() => document.getElementById("overlays-par-perso").click());
+    await page.waitForTimeout(150);
+    let enrPerso = await appels(page, "enregistrer_config");
+    verifier(enrPerso.length === avantPerso + 1 && enrPerso[enrPerso.length - 1].config.overlays_par_perso === false, "décocher enregistre tout de suite (overlay commun à la team)");
+    verifier((await page.textContent("#message")).includes("toute la team"), "message « les mêmes pour toute la team »");
+    await page.evaluate(() => document.getElementById("overlays-par-perso").click());
+    await page.waitForTimeout(150);
+    enrPerso = await appels(page, "enregistrer_config");
+    verifier(enrPerso[enrPerso.length - 1].config.overlays_par_perso === true, "recocher : chaque perso a son overlay");
+    verifier((await page.textContent("#message")).includes("l'overlay est libre"), "message « sur un autre perso, l'overlay est libre »");
     await page.evaluate(() => window.__declencher("erreur", "Aucune fenêtre Dofus ouverte"));
     verifier((await page.textContent("#message")).includes("Aucune fenêtre Dofus ouverte"), "les erreurs de l'appli s'affichent");
     await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.37" }));
