@@ -299,3 +299,21 @@ main { position: relative; }
 .banniere-maj .maj-texte { flex: 1 1 200px; }
 .maj-notes { flex: 1 1 100%; color: var(--texte-2); font-size: 12px; }
 .banniere-maj button.principal { padding: 5px 12px; }
+
+/* ---------- Pop-up du bouton ✕ (Réduire / Quitter) ---------- */
+.fermeture-fond { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(8, 6, 4, 0.72); backdrop-filter: blur(2px); }
+.fermeture-boite {
+  width: min(420px, 100%); padding: 18px 20px 14px; text-align: center;
+  background: linear-gradient(180deg, #2f261c 0%, #1f1912 100%);
+  border: 1px solid var(--or-sombre); border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(246, 216, 138, 0.12), 0 0 0 3px #120e0a, 0 0 0 4px var(--or-sombre), 0 14px 40px rgba(0, 0, 0, 0.6);
+  animation: fermeture-entree 0.14s ease-out;
+}
+@keyframes fermeture-entree { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.fermeture-boite h3 { margin: 0 0 8px; font-family: var(--titre-police); color: var(--or-clair); font-size: 18px; text-shadow: 0 1px 0 #000; }
+.fermeture-boite h3::before, .fermeture-boite h3::after { content: "◆"; color: var(--accent); font-size: 9px; vertical-align: 3px; margin: 0 8px; }
+.fermeture-texte { margin: 0 0 14px; color: var(--texte-2); font-size: 13px; }
+.fermeture-choix { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.fermeture-choix button { width: 100%; padding: 9px 12px; font-size: 14px; }
+.fermeture-retenir { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.fermeture-note { margin: 6px 0 0; color: var(--texte-2); font-size: 11.5px; }

@@ -680,6 +680,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.annonce_tour = actuelle.annonce_tour;
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
+        nouvelle.fermeture = actuelle.fermeture.clone();
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -868,6 +869,51 @@ fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
 }
 
+/// Que faire du bouton ✕ de la fenêtre principale (réglage « Quand je ferme la fenêtre »).
+#[tauri::command]
+fn reglage_fermeture(app: AppHandle, choix: String) -> Result<(), String> {
+    let choix = choix_de_fermeture(&choix)?;
+    modifier_config(&app, |c| c.fermeture = choix.into()).map(|_| ())
+}
+
+fn choix_de_fermeture(choix: &str) -> Result<&'static str, String> {
+    match choix {
+        "demander" => Ok("demander"),
+        "reduire" => Ok("reduire"),
+        "quitter" => Ok("quitter"),
+        _ => Err(format!("Choix de fermeture inconnu : {choix}")),
+    }
+}
+
+/// Réponse au pop-up « Réduire / Quitter » (bouton ✕ de la fenêtre principale).
+#[tauri::command]
+fn choix_fermeture(app: AppHandle, choix: String, retenir: bool) -> Result<(), String> {
+    let choix = choix_de_fermeture(&choix)?;
+    if choix == "demander" {
+        return Err("Choix de fermeture inconnu : demander".into());
+    }
+    if retenir {
+        modifier_config(&app, |c| c.fermeture = choix.into())?;
+    }
+    fermer_principale(&app, choix);
+    Ok(())
+}
+
+/// « reduire » : la fenêtre se cache, Kompagnon reste près de l'horloge. « quitter » : fin.
+fn fermer_principale(app: &AppHandle, choix: &str) {
+    if choix == "quitter" {
+        quitter_kompagnon(app);
+    } else if let Some(f) = app.get_webview_window("main") {
+        let _ = f.hide();
+    }
+}
+
+fn quitter_kompagnon(app: &AppHandle) {
+    placement::sauver_maintenant(app);
+    config::journal("Fermeture de Kompagnon");
+    app.exit(0);
+}
+
 #[tauri::command]
 fn copier(texte: String) -> Result<(), String> {
     fenetres::copier_texte(&texte)
@@ -1007,11 +1053,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                     config::journal(&e);
                 }
             }
-            "quitter" => {
-                placement::sauver_maintenant(app);
-                config::journal("Fermeture de Kompagnon");
-                app.exit(0);
-            }
+            "quitter" => quitter_kompagnon(app),
             label @ ("barre" | "guide" | "pl" | "chasse" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
@@ -1112,12 +1154,19 @@ fn main() {
         })
         .on_window_event(|fenetre, evenement| match evenement {
             WindowEvent::CloseRequested { api, .. } => {
-                // Rien ne se ferme vraiment : Kompagnon reste près de l'horloge (les raccourcis
-                // continuent de marcher). Pour quitter : clic droit sur l'icône → Quitter.
+                // Les fenêtres en jeu se cachent. Pour la principale, le réglage décide :
+                // pop-up « Réduire / Quitter » (par défaut), ou le choix retenu.
                 api.prevent_close();
                 let app = fenetre.app_handle();
                 if fenetre.label() == "main" {
-                    let _ = fenetre.hide();
+                    let choix = app.state::<Etat>().config.lock().unwrap().fermeture.clone();
+                    if choix == "demander" {
+                        if fenetre.emit_to("main", "demander-fermeture", ()).is_err() {
+                            let _ = fenetre.hide();
+                        }
+                    } else {
+                        fermer_principale(app, &choix);
+                    }
                 } else if let Err(e) = basculer(app, fenetre.label(), false) {
                     config::journal(&e);
                 }
@@ -1159,6 +1208,8 @@ fn main() {
             couleur_perso,
             reglage_son,
             reglage_annonce_tour,
+            reglage_fermeture,
+            choix_fermeture,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
@@ -1221,6 +1272,15 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choix_de_fermeture_connus() {
+        assert_eq!(choix_de_fermeture("reduire"), Ok("reduire"));
+        assert_eq!(choix_de_fermeture("quitter"), Ok("quitter"));
+        assert_eq!(choix_de_fermeture("demander"), Ok("demander"));
+        assert!(choix_de_fermeture("").is_err());
+        assert!(choix_de_fermeture("fermer").is_err());
+    }
 
     fn team(noms: &[&str]) -> Vec<Perso> {
         noms.iter().map(|n| Perso::nouveau(n)).collect()

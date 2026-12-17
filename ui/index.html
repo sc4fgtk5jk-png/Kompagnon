@@ -159,6 +159,19 @@
       </div>
     </section>
 
+    <section id="section-fermeture">
+      <h2>Fermeture</h2>
+      <div class="reglages">
+        <label for="fermeture">Quand je clique sur ✕</label>
+        <select id="fermeture" title="S'applique tout de suite, sans enregistrer">
+          <option value="demander">Me demander à chaque fois</option>
+          <option value="reduire">Réduire près de l'horloge</option>
+          <option value="quitter">Quitter Kompagnon</option>
+        </select>
+      </div>
+      <p class="aide astuce">Réduit, Kompagnon reste dans la zone de notification (en bas à droite, près de l'horloge) : les raccourcis marchent toujours, un clic sur l'icône rouvre la fenêtre.</p>
+    </section>
+
     <section id="section-depannage">
       <h2>Dépannage</h2>
       <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
@@ -175,6 +188,19 @@
 
   <p class="garantie">Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche : il change seulement la fenêtre au premier plan, comme Alt+Tab.</p>
 </main>
+
+<div id="fermeture-fond" class="fermeture-fond" hidden>
+  <div class="fermeture-boite" role="dialog" aria-modal="true" aria-labelledby="fermeture-titre">
+    <h3 id="fermeture-titre">Fermer Kompagnon ?</h3>
+    <p class="fermeture-texte">Tu peux le ranger près de l'horloge (en bas à droite) : tes raccourcis et la barre de la team continuent de marcher, et un clic sur l'icône le rouvre.</p>
+    <div class="fermeture-choix">
+      <button class="principal" id="fermeture-reduire">⇲ Réduire près de l'horloge</button>
+      <button id="fermeture-quitter">⏻ Quitter l'application</button>
+    </div>
+    <label class="fermeture-retenir"><input type="checkbox" id="fermeture-retenir"> Se souvenir de mon choix</label>
+    <p class="fermeture-note">Modifiable plus tard dans Réglages → Fermeture.</p>
+  </div>
+</div>
 <script>
   // Toute erreur de l'interface s'affiche en bas de la page (et part dans le journal).
   function signalerErreur(texte) {

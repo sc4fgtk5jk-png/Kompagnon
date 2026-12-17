@@ -98,6 +98,8 @@
       case "action_minuteur": return actionMinuteur(a.id, a.action);
       case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
+      case "reglage_fermeture": config.fermeture = a.choix; return null;
+      case "choix_fermeture": if (a.retenir) config.fermeture = a.choix; return null;
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
       case "lister_fenetres": return [
         { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },

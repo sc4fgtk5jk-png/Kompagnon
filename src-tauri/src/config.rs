@@ -28,6 +28,9 @@ fn adresse_perimee(url: &str) -> bool {
 fn vrai() -> bool {
     true
 }
+fn demander() -> String {
+    "demander".into()
+}
 fn cent() -> u32 {
     100
 }
@@ -176,6 +179,10 @@ pub struct Config {
     /// Ne pas montrer la vignette du perso qu'on joue déjà.
     #[serde(default)]
     pub vignettes_cacher_actif: bool,
+    /// Bouton ✕ de la fenêtre principale : « demander » (pop-up), « reduire » (près de
+    /// l'horloge) ou « quitter ». Réglé par la case « Se souvenir de mon choix ».
+    #[serde(default = "demander")]
+    pub fermeture: String,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -210,6 +217,7 @@ impl Default for Config {
             vignettes_verticale: false,
             vignettes_taille: taille_vignettes(),
             vignettes_cacher_actif: false,
+            fermeture: demander(),
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -225,6 +233,9 @@ impl Config {
         self.opacite_barre = self.opacite_barre.clamp(20, 100);
         self.opacite_guide = self.opacite_guide.clamp(20, 100);
         self.vignettes_taille = self.vignettes_taille.clamp(120, 480);
+        if !["demander", "reduire", "quitter"].contains(&self.fermeture.as_str()) {
+            self.fermeture = demander();
+        }
         self.persos.retain(|p| !p.nom.trim().is_empty());
         for p in &mut self.persos {
             p.nom = p.nom.trim().to_string();
@@ -345,6 +356,23 @@ pub fn journal(texte: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fermeture_demande_par_defaut() {
+        assert_eq!(Config::default().fermeture, "demander");
+        // Ancien config.json (pas de clé fermeture) : on demande.
+        let mut c: Config = serde_json::from_str(r#"{"persos":[]}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "demander");
+        // Choix retenu : gardé tel quel.
+        let mut c: Config = serde_json::from_str(r#"{"fermeture":"reduire"}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "reduire");
+        // Valeur abîmée : retour à « demander ».
+        let mut c: Config = serde_json::from_str(r#"{"fermeture":"n'importe quoi"}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "demander");
+    }
 
     #[test]
     fn config_ancienne_sans_adresse_de_maj() {
