@@ -1,0 +1,80 @@
+// Onglets de la fenêtre principale (v0.51) : Team, Combat, Journée, Outils, Réglages.
+// L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
+// Les pastilles d'onglet reprennent le résumé de la checklist et des minuteurs.
+(function () {
+  const CLE = "onglet-principal";
+  const boutons = Array.from(document.querySelectorAll(".onglet[data-onglet]"));
+  const panneaux = Array.from(document.querySelectorAll(".panneau[data-panneau]"));
+  if (!boutons.length) return;
+  const noms = boutons.map((b) => b.dataset.onglet);
+
+  function choisir(nom, retenir = true) {
+    if (!noms.includes(nom)) nom = noms[0];
+    for (const b of boutons) {
+      const actif = b.dataset.onglet === nom;
+      b.classList.toggle("actif", actif);
+      b.setAttribute("aria-selected", actif ? "true" : "false");
+      b.tabIndex = actif ? 0 : -1;
+    }
+    for (const p of panneaux) p.hidden = p.dataset.panneau !== nom;
+    document.body.dataset.onglet = nom;
+    if (retenir) { try { localStorage.setItem(CLE, nom); } catch (_) {} }
+    window.scrollTo(0, 0);
+  }
+  window.choisirOnglet = choisir;
+
+  for (const b of boutons) b.addEventListener("click", () => choisir(b.dataset.onglet));
+
+  // Flèches gauche/droite quand un onglet a le focus.
+  document.getElementById("onglets").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const i = noms.indexOf(document.body.dataset.onglet);
+    const j = (i + (e.key === "ArrowRight" ? 1 : noms.length - 1)) % noms.length;
+    choisir(noms[j]);
+    boutons[j].focus();
+    e.preventDefault();
+  });
+
+  // Ctrl+1…5 (pas pendant la saisie d'un raccourci : la case garde la touche).
+  document.addEventListener("keydown", (e) => {
+    if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+    if (document.activeElement && document.activeElement.classList.contains("raccourci")) return;
+    const n = Number(e.key);
+    if (n >= 1 && n <= noms.length) { choisir(noms[n - 1]); e.preventDefault(); }
+  });
+
+  let depart = null;
+  try { depart = localStorage.getItem(CLE); } catch (_) {}
+  choisir(depart || noms[0], false);
+
+  // Pastilles : « 2/4 » pour la checklist, nombre de minuteurs en cours.
+  function pastille(id, texte, classe) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.hidden = !texte;
+    p.textContent = texte || "";
+    p.className = "pastille" + (classe ? " " + classe : "");
+  }
+  function majPastilles() {
+    const ck = document.getElementById("checklist-resume");
+    if (ck) {
+      const t = ck.textContent || "";
+      const m = t.match(/(\d+)\/(\d+)/);
+      if (ck.classList.contains("tout-fini")) pastille("pastille-journee", "✓", "ok");
+      else pastille("pastille-journee", m ? m[1] + "/" + m[2] : "");
+    }
+    const minu = document.getElementById("minu-liste");
+    if (minu) {
+      const fini = minu.querySelectorAll(".minu.fini").length;
+      const enCours = minu.querySelectorAll(".minu:not(.fini):not(.pause):not(.arrete)").length;
+      if (fini) pastille("pastille-outils", "⏰ " + fini, "alerte");
+      else pastille("pastille-outils", enCours ? String(enCours) : "");
+    }
+  }
+  const obs = new MutationObserver(majPastilles);
+  for (const id of ["checklist-resume", "minu-liste"]) {
+    const z = document.getElementById(id);
+    if (z) obs.observe(z, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  }
+  majPastilles();
+})();

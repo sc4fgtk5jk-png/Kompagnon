@@ -10,135 +10,189 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.50</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.51</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <section>
-    <div class="entete-section">
-      <h2>Ma team</h2>
-      <button id="actualiser">Actualiser</button>
-    </div>
-    <p class="aide">Tes persos connectés apparaissent ici tout seuls. Pas besoin de remplir l'initiative : pendant ton 1er combat, l'appli apprend l'ordre de jeu réel (dès le 2e tour), range la team toute seule et s'en souvient au prochain lancement. Tu peux aussi la ranger à la main avec les flèches. Tout s'enregistre en cliquant sur « Enregistrer et activer ».</p>
-    <div id="team"></div>
-    <div class="boutons">
-      <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
-      <button id="ranger-ini" title="Range la team de la plus forte à la plus faible initiative">⟳ Ranger par initiative</button>
-    </div>
-  </section>
+  <nav class="onglets" id="onglets" role="tablist" aria-label="Rubriques">
+    <button class="onglet" role="tab" data-onglet="team" title="Ta team et tes fenêtres Dofus (Ctrl+1)"><span class="onglet-ico">⚜</span><span>Team</span></button>
+    <button class="onglet" role="tab" data-onglet="combat" title="Ce que Kompagnon fait pendant tes combats (Ctrl+2)"><span class="onglet-ico">⚔</span><span>Combat</span></button>
+    <button class="onglet" role="tab" data-onglet="journee" title="Almanax et checklist du jour (Ctrl+3)"><span class="onglet-ico">☀</span><span>Journée</span><span class="pastille" id="pastille-journee" hidden></span></button>
+    <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, recherche rapide et fenêtres en jeu (Ctrl+4)"><span class="onglet-ico">⌛</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
+    <button class="onglet" role="tab" data-onglet="reglages" title="Raccourcis, taille, opacité, dépannage (Ctrl+5)"><span class="onglet-ico">⚙</span><span>Réglages</span></button>
+  </nav>
 
-  <section id="section-disposition">
-    <div class="entete-section">
-      <h2>Disposition des fenêtres</h2>
-      <button id="annuler-disposition" title="Remet les fenêtres Dofus là où elles étaient avant">↶ Annuler</button>
-    </div>
-    <p class="aide">Un clic range tes fenêtres Dofus sur l'écran du perso actif, sans toucher à la barre des tâches. Kompagnon déplace seulement les fenêtres, comme Win+Flèche.</p>
-    <div class="dispositions" id="dispositions">
-      <button class="dispo" data-disposition="grille" title="4 fenêtres de même taille">
-        <span class="schema schema-grille"><i></i><i></i><i></i><i></i></span><span>Grille 2×2</span>
-      </button>
-      <button class="dispo" data-disposition="principale" title="Le perso actif en grand à gauche, les autres empilés à droite">
-        <span class="schema schema-principale"><i></i><i></i><i></i><i></i></span><span>1 grande + 3</span>
-      </button>
-      <button class="dispo" data-disposition="ligne" title="Toutes les fenêtres côte à côte">
-        <span class="schema schema-ligne"><i></i><i></i><i></i><i></i></span><span>En ligne</span>
-      </button>
-      <button class="dispo" data-disposition="plein-ecran" title="La fenêtre du perso actif prend tout l'écran">
-        <span class="schema schema-plein"><i></i></span><span>Plein écran</span>
-      </button>
-    </div>
-    <div class="reglages">
-      <label for="r-disposition">Changer de disposition (fait défiler les 4)</label>
-      <input class="raccourci" id="r-disposition" readonly>
-    </div>
-  </section>
+  <!-- ===================== Onglet TEAM ===================== -->
+  <div class="panneau" role="tabpanel" data-panneau="team">
+    <section id="section-team">
+      <div class="entete-section">
+        <h2>Ma team</h2>
+        <button id="actualiser">Actualiser</button>
+      </div>
+      <p class="aide">Tes persos connectés apparaissent ici tout seuls. Pendant ton 1er combat, Kompagnon apprend l'ordre de jeu réel et range la team tout seul. Tu peux aussi la ranger à la main avec les flèches, puis « Enregistrer et activer ».</p>
+      <div id="team"></div>
+      <div class="boutons">
+        <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
+        <button id="ranger-ini" title="Range la team de la plus forte à la plus faible initiative">⟳ Ranger par initiative</button>
+      </div>
+    </section>
 
-  <section id="section-almanax">
-    <div class="entete-section"><h2 id="titre-almanax">Almanax du jour</h2></div>
-    <div id="almanax" class="almanax">Chargement…</div>
-  </section>
+    <section id="section-disposition">
+      <div class="entete-section">
+        <h2>Disposition des fenêtres</h2>
+        <button id="annuler-disposition" title="Remet les fenêtres Dofus là où elles étaient avant">↶ Annuler</button>
+      </div>
+      <p class="aide">Un clic range tes fenêtres Dofus sur l'écran du perso actif, sans toucher à la barre des tâches. Kompagnon déplace seulement les fenêtres, comme Win+Flèche.</p>
+      <div class="dispositions" id="dispositions">
+        <button class="dispo" data-disposition="grille" title="4 fenêtres de même taille">
+          <span class="schema schema-grille"><i></i><i></i><i></i><i></i></span><span>Grille 2×2</span>
+        </button>
+        <button class="dispo" data-disposition="principale" title="Le perso actif en grand à gauche, les autres empilés à droite">
+          <span class="schema schema-principale"><i></i><i></i><i></i><i></i></span><span>1 grande + 3</span>
+        </button>
+        <button class="dispo" data-disposition="ligne" title="Toutes les fenêtres côte à côte">
+          <span class="schema schema-ligne"><i></i><i></i><i></i><i></i></span><span>En ligne</span>
+        </button>
+        <button class="dispo" data-disposition="plein-ecran" title="La fenêtre du perso actif prend tout l'écran">
+          <span class="schema schema-plein"><i></i></span><span>Plein écran</span>
+        </button>
+      </div>
+      <div class="reglages">
+        <label for="r-disposition">Changer de disposition (fait défiler les 4)</label>
+        <input class="raccourci" id="r-disposition" readonly>
+      </div>
+    </section>
 
-  <section id="section-minuteurs">
-    <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span></div>
-    <p class="aide">Enclos, craft, événement… Lance un minuteur : il continue même si Kompagnon est caché ou fermé, et une petite alerte apparaît au-dessus du jeu quand il arrive à zéro (avec un son si tu veux).</p>
-    <div id="minu-liste" class="minu-liste"></div>
-    <div class="minu-modeles" id="minu-modeles"></div>
-    <div class="minu-form">
-      <input type="text" id="minu-nom" placeholder="Nom (ex. Enclos Cra)" maxlength="60">
-      <input type="text" id="minu-duree" class="minu-duree" placeholder="12h, 1h30, 45min" title="Exemples : 12h, 1h30, 45min, 90s, 1:30, 2j. Un nombre seul = des minutes.">
-      <select id="minu-perso" title="Perso concerné (facultatif)"><option value="">Aucun perso</option></select>
-      <button class="principal" id="minu-lancer">Lancer</button>
-    </div>
-    <div class="minu-options">
-      <label class="case"><input type="checkbox" id="minu-repete"> Recommencer tout seul à chaque fin</label>
-      <label class="case"><input type="checkbox" id="minu-son" checked> Son</label>
-    </div>
-  </section>
+    <section id="section-fenetres">
+      <h2>Repérer tes fenêtres</h2>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="cadres"> Cadre de couleur autour de chaque fenêtre Dofus, avec le nom du perso</label>
+        <select id="nom-cadres" title="Où écrire le nom du perso sur le cadre (s'applique tout de suite)">
+          <option value="haut">Nom en haut au milieu</option>
+          <option value="haut-gauche">Nom en haut à gauche</option>
+          <option value="haut-droite">Nom en haut à droite</option>
+          <option value="bas-gauche">Nom en bas à gauche</option>
+          <option value="bas-droite">Nom en bas à droite</option>
+          <option value="aucun">Cadre sans nom</option>
+        </select>
+        <label class="case"><input type="checkbox" id="vignettes-visible"> Vignettes live de tes fenêtres Dofus (clic = aller sur le perso)</label>
+        <span></span>
+        <label class="case" title="S'applique tout de suite. Les autres fenêtres Dofus sont coupées dans le mélangeur de volume de Windows, rien n'est envoyé au jeu."><input type="checkbox" id="son-actif"> Son seulement sur le perso actif (les autres fenêtres Dofus sont muettes)</label>
+        <span></span>
+      </div>
+      <p class="aide astuce">La couleur du cadre se choisit avec la pastille à gauche du nom, dans « Ma team ».</p>
+    </section>
+  </div>
 
-  <section id="section-checklist">
-    <div class="entete-section">
-      <h2>Checklist du jour</h2>
-      <span id="checklist-resume" class="ck-resume"></span>
-      <button id="checklist-gerer">Gérer les tâches</button>
-    </div>
-    <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
-    <div id="checklist" class="checklist">Chargement…</div>
-  </section>
+  <!-- ===================== Onglet COMBAT ===================== -->
+  <div class="panneau" role="tabpanel" data-panneau="combat">
+    <section id="section-combat">
+      <h2>Pendant le combat</h2>
+      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Il ne lit jamais le jeu.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="focus-auto"> Passer tout seul sur le perso dont c'est le tour</label>
+        <span></span>
+        <label class="case" title="Même voix que la narration du guide (Ariane naturelle par défaut). Rien n'est dit pour le perso déjà devant toi."><input type="checkbox" id="annonce-tour"> Dire « Tour de [perso] » à voix haute</label>
+        <span><button id="essai-annonce" class="lien" title="Écouter l'annonce avec le premier perso de la team">▶ Écouter</button></span>
+        <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
+        <span></span>
+      </div>
+      <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
+    </section>
+  </div>
 
-  <section>
-    <h2>Raccourcis et affichage</h2>
-    <div class="reglages">
-      <label>Perso suivant</label>
-      <input class="raccourci" id="r-suivant" readonly>
-      <label>Perso précédent</label>
-      <input class="raccourci" id="r-precedent" readonly>
-      <label>Recherche rapide <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
-      <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
-      <label class="case"><input type="checkbox" id="barre"> Afficher la barre flottante au-dessus du jeu</label>
-      <span></span>
-      <label class="case"><input type="checkbox" id="vignettes-visible"> Afficher les vignettes live de tes fenêtres Dofus (clic = aller sur le perso)</label>
-      <span></span>
-      <label class="case"><input type="checkbox" id="guide-visible"> Afficher le guide de quêtes au-dessus du jeu</label>
-      <span></span>
-      <label class="case"><input type="checkbox" id="pl-visible"> Afficher le carnet PL (comptes, combats, calculatrice)</label>
-      <span></span>
-      <label class="case"><input type="checkbox" id="chasse-visible"> Afficher l'assistant de chasse au trésor</label>
-      <span></span>
-      <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
-      <input type="range" id="opacite" min="20" max="100" step="5">
-      <label for="taille-jeu">Taille des fenêtres en jeu (barre, guide, PL, chasse)</label>
-      <select id="taille-jeu" title="S'applique tout de suite, sans enregistrer">
-        <option value="0.8">Petite (80 %)</option>
-        <option value="0.9">Compacte (90 %)</option>
-        <option value="1">Normale (100 %)</option>
-        <option value="1.15">Grande (115 %)</option>
-      </select>
+  <!-- ===================== Onglet JOURNÉE ===================== -->
+  <div class="panneau" role="tabpanel" data-panneau="journee">
+    <section id="section-almanax">
+      <div class="entete-section"><h2 id="titre-almanax">Almanax du jour</h2></div>
+      <div id="almanax" class="almanax">Chargement…</div>
+    </section>
 
-      <label class="case"><input type="checkbox" id="focus-auto"> En combat, passer tout seul sur le perso dont c'est le tour</label>
-      <span></span>
-      <label class="case" title="Même voix que la narration du guide (Ariane naturelle par défaut). Rien n'est dit pour le perso déjà devant toi."><input type="checkbox" id="annonce-tour"> En combat, dire « Tour de [perso] » à voix haute</label>
-      <span><button id="essai-annonce" class="lien" title="Écouter l'annonce avec le premier perso de la team">▶ Écouter</button></span>
-      <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
-      <span></span>
-      <label class="case" title="S'applique tout de suite. Les autres fenêtres Dofus sont coupées dans le mélangeur de volume de Windows, rien n'est envoyé au jeu."><input type="checkbox" id="son-actif"> Son seulement sur le perso actif (les autres fenêtres Dofus sont muettes)</label>
-      <span></span>
-      <label class="case"><input type="checkbox" id="cadres"> Cadre de couleur autour de chaque fenêtre Dofus, avec le nom du perso</label>
-      <select id="nom-cadres" title="Où écrire le nom du perso sur le cadre (s'applique tout de suite)">
-        <option value="haut">Nom en haut au milieu</option>
-        <option value="haut-gauche">Nom en haut à gauche</option>
-        <option value="haut-droite">Nom en haut à droite</option>
-        <option value="bas-gauche">Nom en bas à gauche</option>
-        <option value="bas-droite">Nom en bas à droite</option>
-        <option value="aucun">Cadre sans nom</option>
-      </select>
-    </div>
-    <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
-    <div class="boutons">
-      <button id="ouvrir-dossier" class="lien" title="Ouvre le dossier des réglages et du journal (utile si un souci survient)">Ouvrir le dossier de Kompagnon</button>
-    </div>
-  </section>
+    <section id="section-checklist">
+      <div class="entete-section">
+        <h2>Checklist du jour</h2>
+        <span id="checklist-resume" class="ck-resume"></span>
+        <button id="checklist-gerer">Gérer les tâches</button>
+      </div>
+      <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
+      <div id="checklist" class="checklist">Chargement…</div>
+    </section>
+  </div>
+
+  <!-- ===================== Onglet OUTILS ===================== -->
+  <div class="panneau" role="tabpanel" data-panneau="outils">
+    <section id="section-minuteurs">
+      <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span></div>
+      <p class="aide">Enclos, craft, événement… Un minuteur continue même si Kompagnon est caché ou fermé, et une petite alerte apparaît au-dessus du jeu quand il arrive à zéro.</p>
+      <div id="minu-liste" class="minu-liste"></div>
+      <div class="minu-modeles" id="minu-modeles"></div>
+      <div class="minu-form">
+        <input type="text" id="minu-nom" placeholder="Nom (ex. Enclos Cra)" maxlength="60">
+        <input type="text" id="minu-duree" class="minu-duree" placeholder="12h, 1h30, 45min" title="Exemples : 12h, 1h30, 45min, 90s, 1:30, 2j. Un nombre seul = des minutes.">
+        <select id="minu-perso" title="Perso concerné (facultatif)"><option value="">Aucun perso</option></select>
+        <button class="principal" id="minu-lancer">Lancer</button>
+      </div>
+      <div class="minu-options">
+        <label class="case"><input type="checkbox" id="minu-repete"> Recommencer tout seul à chaque fin</label>
+        <label class="case"><input type="checkbox" id="minu-son" checked> Son</label>
+      </div>
+    </section>
+
+    <section id="section-en-jeu">
+      <h2>Fenêtres par-dessus le jeu</h2>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="barre"> Barre flottante de la team</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="guide-visible"> Guide de quêtes</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="pl-visible"> Carnet PL (comptes, combats, calculatrice, chrono)</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="chasse-visible"> Assistant de chasse au trésor</label>
+        <span></span>
+        <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
+        <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Onglet RÉGLAGES ===================== -->
+  <div class="panneau" role="tabpanel" data-panneau="reglages">
+    <section id="section-raccourcis">
+      <h2>Raccourcis</h2>
+      <div class="reglages">
+        <label>Perso suivant</label>
+        <input class="raccourci" id="r-suivant" readonly>
+        <label>Perso précédent</label>
+        <input class="raccourci" id="r-precedent" readonly>
+      </div>
+      <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Les raccourcis de la recherche rapide (onglet Outils) et de la disposition (onglet Team) se règlent à leur place.</p>
+    </section>
+
+    <section id="section-affichage">
+      <h2>Affichage</h2>
+      <div class="reglages">
+        <label for="taille-jeu">Taille des fenêtres en jeu (barre, guide, PL, chasse)</label>
+        <select id="taille-jeu" title="S'applique tout de suite, sans enregistrer">
+          <option value="0.8">Petite (80 %)</option>
+          <option value="0.9">Compacte (90 %)</option>
+          <option value="1">Normale (100 %)</option>
+          <option value="1.15">Grande (115 %)</option>
+        </select>
+        <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
+        <input type="range" id="opacite" min="20" max="100" step="5">
+      </div>
+    </section>
+
+    <section id="section-depannage">
+      <h2>Dépannage</h2>
+      <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
+      <div class="boutons">
+        <button id="ouvrir-dossier" title="Ouvre le dossier des réglages et du journal">📁 Ouvrir le dossier de Kompagnon</button>
+      </div>
+    </section>
+  </div>
 
   <div class="pied">
     <button class="principal" id="enregistrer">Enregistrer et activer</button>
@@ -162,5 +216,6 @@
 <script src="minuteurs-outils.js"></script>
 <script src="minuteurs.js"></script>
 <script src="checklist.js"></script>
+<script src="onglets.js"></script>
 </body>
 </html>

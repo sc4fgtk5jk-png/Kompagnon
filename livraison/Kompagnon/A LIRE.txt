@@ -1,7 +1,17 @@
-KOMPAGNON v0.50
+KOMPAGNON v0.51
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous).
+NOUVEAU dans la 0.51 : la fenêtre principale est rangée en onglets.
+
+- 5 onglets en haut : Team (persos, disposition, cadres, vignettes, son), Combat (tour
+  auto, annonce du tour, ordre de combat), Journée (Almanax + checklist), Outils
+  (minuteurs, guide, carnet PL, chasse, recherche rapide) et Réglages (raccourcis,
+  taille, opacité, dossier). Kompagnon se rouvre sur le dernier onglet choisi.
+  Ctrl+1 à Ctrl+5 pour passer d'un onglet à l'autre.
+- Pastilles sur les onglets : avancement de la checklist, minuteurs en cours (⏰ = fini).
+- "Quoi de neuf" et le bandeau de mise à jour sont beaucoup plus petits.
+
+Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous).
 
 - Son seulement sur le perso actif : quand tu passes sur un perso (F1/F2, clic sur la barre,
   clic sur la fenêtre ou Alt+Tab), les autres fenêtres Dofus deviennent muettes.
@@ -15,7 +25,7 @@ NOUVEAU dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-
 - Couleur au choix pour chaque perso : clique sur la pastille ronde à gauche de son nom
   dans "Ma team" (par défaut bleu, vert, rouge, jaune...).
 - Le cadre suit la fenêtre, disparaît quand elle est réduite, et les clics passent au
-  travers. Réglages dans "Raccourcis et affichage" : place du nom, ou cadres coupés.
+  travers. Réglages dans l'onglet "Team" : place du nom, ou cadres coupés.
   (Pour les curieux : couleurs, palette et épaisseur aussi dans config.json.)
 
 - Minuteurs (fenêtre principale, section "Minuteurs") : enclos, craft, événement, rappel
@@ -32,7 +42,7 @@ NOUVEAU dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-
   début du tour de chaque perso qui n'est pas devant toi. Rien pour le perso déjà devant.
 - Même voix que la narration du guide (Ariane naturelle par défaut, voix Windows sans Internet).
 - Coupé par défaut : coche "En combat, dire « Tour de [perso] » à voix haute" dans
-  "Raccourcis et affichage". Le bouton "▶ Écouter" te fait entendre le résultat.
+  l'onglet "Combat". Le bouton "▶ Écouter" te fait entendre le résultat.
 - Comme l'ordre de combat, ça marche avec l'option Dofus "fenêtre qui clignote au début du tour".
 
 - Almanax de la semaine : dans la fenêtre principale, onglet "7 jours" à côté de
@@ -57,7 +67,7 @@ NOUVEAU dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-
   devant : colle dans le chat (Ctrl+V puis Entrée). Échap ferme sans rien copier.
 - Monstre présent dans plusieurs zones : Entrée te laisse choisir la zone.
   Tu peux aussi taper des coordonnées (-2,-3). Tes 6 dernières recherches restent affichées.
-- La touche se change dans "Raccourcis et affichage" (efface-la pour désactiver).
+- La touche se change dans l'onglet "Outils" (efface-la pour désactiver).
   Les résultats DofusDB demandent Internet. Kompagnon ne lit toujours rien dans le jeu.
 
 - "Checklist du jour" dans la fenêtre principale : une colonne par perso, une ligne
