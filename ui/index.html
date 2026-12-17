@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kompagnon</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="carte.css">
 </head>
 <body>
 <main>
@@ -114,6 +115,12 @@
       </div>
     </section>
 
+    <section id="section-carte">
+      <div class="entete-section"><h2>Mini-map</h2><button class="lien" id="carte-detacher" title="Ouvre la mini-map dans une petite fenêtre par-dessus le jeu">ouvrir par-dessus le jeu</button></div>
+      <p class="aide">Tape un monstre : ses zones s'allument sur la carte du monde. Clic sur une case = /travel copié et case cochée, pour ne pas repasser deux fois au même endroit.</p>
+      <div id="carte-principale" class="carte-principale"></div>
+    </section>
+
     <section id="section-en-jeu">
       <h2>Fenêtres par-dessus le jeu</h2>
       <div class="reglages">
@@ -124,6 +131,8 @@
         <label class="case"><input type="checkbox" id="pl-visible"> Carnet PL (comptes, combats, calculatrice, chrono)</label>
         <span></span>
         <label class="case"><input type="checkbox" id="chasse-visible"> Assistant de chasse au trésor</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="carte-visible"> Mini-map (zones des monstres → /travel)</label>
         <span></span>
         <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
         <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
@@ -191,5 +200,7 @@
 <script src="minuteurs.js"></script>
 <script src="checklist.js"></script>
 <script src="onglets.js"></script>
+<script src="carte.js"></script>
+<script src="carte-principale.js"></script>
 </body>
 </html>

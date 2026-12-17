@@ -908,6 +908,135 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Mini-map ----------
+  console.log("Mini-map");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "carte.html", { width: 380, height: 460 });
+    await page.waitForTimeout(300);
+    const etat = () => page.evaluate(() => document.getElementById("carte").__carte.etat());
+    const copie = () => page.evaluate(() => window.__copie || null);
+    const cliquerCase = async (x, y, bouton = "left") => {
+      const [px, py] = await page.evaluate(([x, y]) => document.getElementById("carte").__carte.versEcran(x, y), [x, y]);
+      const r = await page.locator("canvas").boundingBox();
+      await page.mouse.click(r.x + px, r.y + py, { button: bouton });
+      await page.waitForTimeout(60);
+    };
+    verifier((await etat()).fond, "fond de carte chargé");
+    verifier(await page.isHidden(".km-etat"), "pas de message d'état une fois le fond chargé");
+    verifier((await appels(page, "carte_fond")).length === 1, "fond demandé une seule fois");
+    await page.screenshot({ path: CAPT + "/21-carte-monde.png" });
+    // Monstre → ses zones s'allument.
+    await page.fill(".km-texte", "bouftou");
+    await page.waitForTimeout(450);
+    const res = await page.textContent(".km-resultats");
+    verifier(res.includes("Bouftou") && res.includes("Donjon des Bouftous"), "résultats DofusDB proposés");
+    verifier((await page.locator(".km-res").first().textContent()).includes("Bouftou") && (await page.locator(".km-res .km-ico").first().textContent()) === "🐗", "monstres en premier");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "carte_zones"))[0]) === JSON.stringify({ ids: [10, 11] }), "cartes des 2 zones demandées");
+    verifier((await page.locator(".km-puce").count()) === 2, "2 zones affichées en puces");
+    verifier((await page.textContent(".km-zones")).includes("Plaine des Bouftous 0/4"), "compteur de cases visitées 0/4");
+    const cam = (await etat()).camera;
+    verifier(cam.cx > 0 && cam.cx < 5 && cam.cy > -22 && cam.cy < -17, "carte recadrée tout de suite sur les zones");
+    verifier(await page.evaluate(() => JSON.parse(localStorage.getItem("carte-selection")).zones.length) === 2, "recherche gardée (localStorage)");
+    await page.screenshot({ path: CAPT + "/21-carte-bouftou.png" });
+    // Clic sur une case : /travel copié et case cochée.
+    await cliquerCase(1, -20);
+    verifier((await copie()) === "/travel 1,-20", "clic sur une case : /travel 1,-20 copié");
+    verifier((await etat()).visitees.includes("1,-20"), "case cochée « déjà visitée »");
+    verifier((await page.textContent(".km-zones")).includes("Plaine des Bouftous 1/4"), "compteur 1/4");
+    verifier((await page.textContent(".km-toast")).includes("/travel 1,-20"), "message de confirmation");
+    await cliquerCase(2, -20);
+    // Survol : nom de la zone et coche.
+    const [hx, hy] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(1, -20));
+    const boite = await page.locator("canvas").boundingBox();
+    await page.mouse.move(boite.x + hx, boite.y + hy);
+    await page.waitForTimeout(60);
+    const bulle = await page.textContent(".km-bulle");
+    verifier(bulle.includes("[1,-20]") && bulle.includes("Plaine des Bouftous · Astrub") && bulle.includes("déjà visitée"), "bulle : coordonnées, zone, région, visitée");
+    await page.screenshot({ path: CAPT + "/21-carte-visitees.png" });
+    // Clic droit : décocher.
+    await cliquerCase(1, -20, "right");
+    verifier(!(await etat()).visitees.includes("1,-20") && (await etat()).visitees.includes("2,-20"), "clic droit : case décochée");
+    // Puce de zone : recadre et copie la carte centrale.
+    await page.click(".km-puce:has-text('Champs')");
+    await page.waitForTimeout(60);
+    verifier((await copie()) === "/travel 3,-18", "puce de zone : /travel de la carte centrale");
+    // Glisser ne copie rien.
+    await page.evaluate(() => (window.__copie = null));
+    await page.mouse.move(boite.x + 100, boite.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(boite.x + 160, boite.y + 130, { steps: 5 });
+    await page.mouse.up();
+    verifier((await copie()) === null, "glisser déplace la carte sans rien copier");
+    const avant = (await etat()).camera.s;
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(50);
+    verifier((await etat()).camera.s < avant, "molette : zoom");
+    // Coordonnées tapées.
+    await page.fill(".km-texte", "-2,-3");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "/travel -2,-3", "coordonnées tapées → /travel -2,-3");
+    verifier((await etat()).selection.points[0].x === -2, "marqueur posé sur [-2,-3]");
+    // Synchro avec l'onglet Outils de la fenêtre principale (même localStorage).
+    const principale = await contexte.newPage();
+    principale.on("pageerror", (e) => erreurs.push("pageerror (principale): " + e.message));
+    await principale.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await principale.goto("file://" + path.join(UI, "index.html"));
+    await principale.waitForTimeout(500);
+    verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Outils est fermé");
+    await onglet(principale, "outils");
+    await principale.waitForTimeout(300);
+    verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Outils");
+    verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Outils : reprend la dernière recherche");
+    await page.evaluate(() => localStorage.setItem("carte-dernier-travel", JSON.stringify({ x: -7, y: 10, nom: "test" })));
+    await principale.waitForTimeout(100);
+    const camP = await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().camera);
+    verifier(camP.cx === -7 && camP.cy === 10, "/travel copié ailleurs : la carte s'y place tout de suite");
+    await principale.setViewportSize({ width: 800, height: 740 });
+    await principale.evaluate(() => document.getElementById("section-carte").scrollIntoView());
+    await principale.waitForTimeout(150);
+    await principale.screenshot({ path: CAPT + "/21-carte-onglet-outils.png" });
+    await principale.click("#carte-visible");
+    await principale.waitForTimeout(50);
+    verifier((await appels(principale, "afficher_carte")).some((a) => a.visible === true), "case « Mini-map » ouvre la fenêtre flottante");
+    // Remise à zéro (partagée).
+    await page.click(".km-reset");
+    await page.waitForTimeout(80);
+    const e0 = await etat();
+    verifier(e0.selection === null && e0.visitees.length === 0 && (await page.locator(".km-puce").count()) === 0, "↺ efface marqueurs et cases cochées");
+    await principale.waitForTimeout(80);
+    verifier((await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().visitees.length)) === 0, "remise à zéro reprise dans l'onglet Outils");
+    await page.click("#fermer");
+    await page.waitForTimeout(30);
+    verifier((await appels(page, "afficher_carte")).some((a) => a.visible === false), "✕ cache la mini-map");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+  // Mini-map sans Internet : message clair, la recherche de zones reste possible.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "carte.html", { width: 380, height: 460 });
+    await page.addInitScript(() => { window.__carteHorsLigne = true; });
+    await page.reload();
+    await page.waitForTimeout(400);
+    const t = await page.textContent(".km-etat");
+    verifier(t.includes("Carte du monde indisponible") && t.includes("Réessayer"), "sans Internet : message + bouton Réessayer");
+    await page.fill(".km-texte", "abrak");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    verifier((await page.locator(".km-puce").count()) === 1, "zone trouvée même sans fond de carte");
+    verifier((await page.textContent(".km-etat")).includes("indisponible"), "le message sur le fond reste affiché");
+    await page.evaluate(() => (window.__carteHorsLigne = false));
+    await page.click(".km-etat .km-btn");
+    await page.waitForTimeout(150);
+    verifier(await page.isHidden(".km-etat"), "Réessayer : fond chargé");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   await navigateur.close();
   console.log(`\n${reussis} vérifications réussies, ${echecs} en échec.`);
   process.exit(echecs ? 1 : 0);

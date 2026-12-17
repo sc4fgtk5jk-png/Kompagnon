@@ -299,3 +299,7 @@ main { position: relative; }
 .banniere-maj .maj-texte { flex: 1 1 200px; }
 .maj-notes { flex: 1 1 100%; color: var(--texte-2); font-size: 12px; }
 .banniere-maj button.principal { padding: 5px 12px; }
+
+/* Mini-map dans l'onglet Outils (ui/carte.js, styles dans carte.css). */
+.carte-principale { height: 380px; }
+.carte-principale .km-vue { min-height: 0; }

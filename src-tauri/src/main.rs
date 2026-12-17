@@ -10,6 +10,7 @@
 
 mod almanax;
 mod cadres;
+mod carte;
 mod chasse;
 mod combat;
 mod config;
@@ -202,6 +203,7 @@ fn appliquer_overlays(app: &AppHandle, c: &Config) {
         ("guide", c.guide_visible),
         ("pl", c.pl_visible),
         ("chasse", c.chasse_visible),
+        ("carte", c.carte_visible),
         ("vignettes", c.vignettes_visible),
     ]
     {
@@ -215,6 +217,7 @@ fn overlay_visible(c: &Config, label: &str) -> bool {
         "guide" => c.guide_visible,
         "pl" => c.pl_visible,
         "chasse" => c.chasse_visible,
+        "carte" => c.carte_visible,
         "vignettes" => c.vignettes_visible,
         _ => false,
     }
@@ -228,6 +231,7 @@ fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
         "guide" => c.guide_visible = visible,
         "pl" => c.pl_visible = visible,
         "chasse" => c.chasse_visible = visible,
+        "carte" => c.carte_visible = visible,
         "vignettes" => c.vignettes_visible = visible,
         _ => {}
     })
@@ -811,6 +815,11 @@ fn afficher_chasse(app: AppHandle, visible: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn afficher_carte(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "carte", visible)
+}
+
+#[tauri::command]
 fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     let v = (valeur.round() as i64).clamp(20, 100) as u32;
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
@@ -981,6 +990,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
     let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
     let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let carte = MenuItem::with_id(app, "carte", "Afficher / cacher la mini-map", true, None::<&str>)?;
     let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
     let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
@@ -989,7 +999,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -1012,7 +1022,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                 config::journal("Fermeture de Kompagnon");
                 app.exit(0);
             }
-            label @ ("barre" | "guide" | "pl" | "chasse" | "vignettes") => {
+            label @ ("barre" | "guide" | "pl" | "chasse" | "carte" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
                     config::journal(&e);
@@ -1057,7 +1067,7 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse", "alerte", "vignettes"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "carte", "alerte", "vignettes"] {
         if let Some(f) = app.get_webview_window(label) {
             // La barre, l'alerte et les vignettes prennent la taille de leur contenu.
             let avec_taille = label != "barre" && label != "alerte" && label != "vignettes";
@@ -1153,6 +1163,9 @@ fn main() {
             afficher_guide,
             afficher_pl,
             afficher_chasse,
+            afficher_carte,
+            carte::carte_fond,
+            carte::carte_zones,
             opacite_guide,
             reglage_voix,
             reglage_cadres,

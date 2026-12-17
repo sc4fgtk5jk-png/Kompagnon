@@ -109,6 +109,24 @@
         "focus": false
       },
       {
+        "label": "carte",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
+        "title": "Mini-map",
+        "url": "carte.html",
+        "width": 380,
+        "height": 440,
+        "minWidth": 300,
+        "minHeight": 280,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "visible": false,
+        "focus": false
+      },
+      {
         "label": "alerte",
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Minuteur fini",

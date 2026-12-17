@@ -151,6 +151,9 @@ pub struct Config {
     pub pl_visible: bool,
     #[serde(default)]
     pub chasse_visible: bool,
+    /// Mini-map flottante (carte du monde, zones des monstres → /travel).
+    #[serde(default)]
+    pub carte_visible: bool,
     /// Cadre de couleur fin autour de chaque fenêtre Dofus, avec le nom du perso.
     #[serde(default = "vrai")]
     pub cadres_visibles: bool,
@@ -202,6 +205,7 @@ impl Default for Config {
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
+            carte_visible: false,
             cadres_visibles: true,
             couleurs_cadres: couleurs_par_defaut(),
             nom_cadres: haut(),

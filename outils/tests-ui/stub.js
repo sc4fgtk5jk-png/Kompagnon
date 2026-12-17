@@ -15,7 +15,7 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
-    pl_visible: false, chasse_visible: false,
+    pl_visible: false, chasse_visible: false, carte_visible: false,
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
@@ -213,8 +213,27 @@
         return pos;
       }
       case "choisir_resultat": window.__copie = a.texte; return null;
+      // Mini-map : petit monde de test (Astrub et ses champs, une plaine), mêmes formes que carte.rs.
+      case "carte_fond": {
+        if (window.__carteHorsLigne) throw "Impossible de joindre DofusDB : vérifie ta connexion internet.";
+        const cartes = [];
+        for (let x = -2; x <= 8; x++) for (let y = -24; y <= -14; y++) cartes.push([x, y, x < 3 ? 10 : 11]);
+        for (let x = -12; x <= -6; x++) for (let y = 8; y <= 16; y++) cartes.push([x, y, 20]);
+        return { format: 1, date: 1765000000, cartes, zones: { 10: ["Plaine des Bouftous", 95], 11: ["Champs d'Astrub", 95], 20: ["Forêt des Abraknydes", 0] }, regions: { 95: "Astrub", 0: "Amakna" } };
+      }
+      case "carte_zones": {
+        const zones = {
+          10: { id: 10, cartes: [[0, -20], [1, -20], [2, -20], [1, -21]], centre: [1, -20], exterieur: true },
+          11: { id: 11, cartes: [[3, -18], [4, -18]], centre: [3, -18], exterieur: true },
+          12: { id: 12, cartes: [[5, 7]], centre: [5, 7], exterieur: false },
+          20: { id: 20, cartes: [[-8, 10], [-7, 10], [-7, 11]], centre: [-7, 10], exterieur: true },
+        };
+        return a.ids.filter((i) => zones[i]).map((i) => zones[i]);
+      }
+      case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
-      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
+      case "copier": window.__copie = a.texte; return null;
+      case "ouvrir_lien": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
       default: return { __inconnue: cmd };
     }
