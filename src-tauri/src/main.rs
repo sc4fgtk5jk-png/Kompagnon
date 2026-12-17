@@ -10,18 +10,22 @@
 
 mod almanax;
 mod cadres;
+mod carte;
 mod chasse;
 mod combat;
 mod config;
 mod dofus;
 mod dofusdb;
+mod evenements;
 mod fenetres;
 mod guide;
 mod installation;
 mod maj;
 mod minuteurs;
+mod par_perso;
 mod placement;
 mod son;
+mod surveillance;
 mod recherche;
 mod vignettes;
 mod voix;
@@ -153,6 +157,7 @@ fn modifier_config(app: &AppHandle, modifier: impl FnOnce(&mut Config)) -> Resul
 fn marquer_actif(app: &AppHandle, nom: &str) {
     *app.state::<Etat>().actif.lock().unwrap() = Some(nom.to_string());
     let _ = app.emit("perso-actif", nom);
+    suivre_perso(app, nom);
 }
 
 fn montrer_principale(app: &AppHandle) {
@@ -180,9 +185,9 @@ fn cacher_alerte(app: AppHandle) {
     }
 }
 
-/// Affiche ou cache une fenêtre flottante.
-fn montrer(app: &AppHandle, label: &str, visible: bool) {
-    let Some(f) = app.get_webview_window(label) else { return };
+/// Affiche ou cache une fenêtre flottante. Renvoie vrai si elle vient d'apparaître.
+fn montrer(app: &AppHandle, label: &str, visible: bool) -> bool {
+    let Some(f) = app.get_webview_window(label) else { return false };
     let deja = f.is_visible().unwrap_or(false);
     if visible && !deja {
         let _ = f.show();
@@ -193,6 +198,88 @@ fn montrer(app: &AppHandle, label: &str, visible: bool) {
         // Panneau caché : on rend la main à Windows (plus aucun aperçu à composer).
         vignettes::vider();
     }
+    visible && !deja
+}
+
+/// Liste des persos pour qui le guide (ou la chasse) est ouvert.
+fn persos_ouverts<'a>(c: &'a mut Config, label: &str) -> &'a mut Vec<String> {
+    if label == "chasse" {
+        &mut c.chasse_persos
+    } else {
+        &mut c.guide_persos
+    }
+}
+
+/// Perso devant ; sinon le dernier perso passé devant, s'il est toujours connecté.
+fn perso_suivi(etat: &Etat) -> Option<String> {
+    let fenetres = fenetres::lister();
+    let c = etat.config.lock().unwrap();
+    if let Some(n) = perso_au_premier_plan(&c, &fenetres) {
+        return Some(n);
+    }
+    let dernier = etat.actif.lock().unwrap().clone()?;
+    fenetre_du_perso(&fenetres, &dernier).map(|_| dernier)
+}
+
+/// On vient de passer sur un perso : le guide et la chasse prennent l'état de CE perso
+/// (ouverts s'il les avait ouverts, sinon cachés, l'overlay est libre).
+fn suivre_perso(app: &AppHandle, nom: &str) {
+    let etat = app.state::<Etat>();
+    let (copie, etats, change) = {
+        let mut c = etat.config.lock().unwrap();
+        if !c.overlays_par_perso {
+            return;
+        }
+        let mut change = false;
+        let mut etats = Vec::new();
+        for label in par_perso::FENETRES {
+            let ouvert = par_perso::ouverte(persos_ouverts(&mut c, label), nom);
+            let drapeau = if label == "chasse" { &mut c.chasse_visible } else { &mut c.guide_visible };
+            change |= *drapeau != ouvert;
+            *drapeau = ouvert;
+            etats.push((label, ouvert));
+        }
+        (c.clone(), etats, change)
+    };
+    let devant = fenetres::fenetre_devant();
+    let mut apparues = Vec::new();
+    for (label, ouvert) in etats {
+        if montrer(app, label, ouvert) {
+            apparues.push(label);
+        }
+    }
+    if change {
+        // Les cases de la fenêtre principale et les boutons de la barre suivent.
+        let _ = app.emit("config-maj", &copie);
+    }
+    if let (false, Some(h)) = (apparues.is_empty(), devant) {
+        garder_le_jeu_devant(app, h, &apparues);
+    }
+}
+
+/// Une fenêtre qui réapparaît peut prendre le premier plan (et donc le clavier) au jeu :
+/// si c'est le cas, on remet la fenêtre Dofus devant. Rien n'est envoyé au jeu.
+fn garder_le_jeu_devant(app: &AppHandle, jeu: isize, labels: &[&str]) {
+    #[cfg(windows)]
+    {
+        let nos_fenetres: Vec<isize> = labels
+            .iter()
+            .filter_map(|l| app.get_webview_window(l))
+            .filter_map(|f| f.hwnd().ok().map(|h| h.0 as isize))
+            .collect();
+        let _ = std::thread::Builder::new().name("garder-le-jeu-devant".into()).spawn(move || {
+            for _ in 0..8 {
+                std::thread::sleep(Duration::from_millis(40));
+                let Some(devant) = fenetres::fenetre_devant() else { continue };
+                if nos_fenetres.contains(&devant) {
+                    let _ = fenetres::activer(jeu);
+                    return;
+                }
+            }
+        });
+    }
+    #[cfg(not(windows))]
+    let _ = (app, jeu, labels);
 }
 
 fn appliquer_overlays(app: &AppHandle, c: &Config) {
@@ -202,11 +289,29 @@ fn appliquer_overlays(app: &AppHandle, c: &Config) {
         ("guide", c.guide_visible),
         ("pl", c.pl_visible),
         ("chasse", c.chasse_visible),
+        ("carte", c.carte_visible),
         ("vignettes", c.vignettes_visible),
     ]
     {
         montrer(app, label, visible);
     }
+}
+
+/// Au démarrage : l'ancien réglage global devient celui du perso devant, et le guide et la
+/// chasse prennent l'état de ce perso.
+fn preparer_par_perso(c: &mut Config, devant: Option<&str>) {
+    if !c.overlays_par_perso {
+        return;
+    }
+    let cle = par_perso::cle(devant);
+    if c.guide_visible && c.guide_persos.is_empty() {
+        par_perso::noter(&mut c.guide_persos, &cle, true);
+    }
+    if c.chasse_visible && c.chasse_persos.is_empty() {
+        par_perso::noter(&mut c.chasse_persos, &cle, true);
+    }
+    c.guide_visible = par_perso::ouverte(&c.guide_persos, &cle);
+    c.chasse_visible = par_perso::ouverte(&c.chasse_persos, &cle);
 }
 
 fn overlay_visible(c: &Config, label: &str) -> bool {
@@ -215,6 +320,7 @@ fn overlay_visible(c: &Config, label: &str) -> bool {
         "guide" => c.guide_visible,
         "pl" => c.pl_visible,
         "chasse" => c.chasse_visible,
+        "carte" => c.carte_visible,
         "vignettes" => c.vignettes_visible,
         _ => false,
     }
@@ -222,14 +328,22 @@ fn overlay_visible(c: &Config, label: &str) -> bool {
 
 /// Affiche ou cache une fenêtre flottante et retient le choix.
 fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
+    // Le guide et la chasse sont retenus pour le perso qu'on joue.
+    let cle = if par_perso::concerne(label) { par_perso::cle(perso_suivi(&app.state::<Etat>()).as_deref()) } else { String::new() };
     montrer(app, label, visible);
-    modifier_config(app, |c| match label {
-        "barre" => c.barre_visible = visible,
-        "guide" => c.guide_visible = visible,
-        "pl" => c.pl_visible = visible,
-        "chasse" => c.chasse_visible = visible,
-        "vignettes" => c.vignettes_visible = visible,
-        _ => {}
+    modifier_config(app, |c| {
+        match label {
+            "barre" => c.barre_visible = visible,
+            "guide" => c.guide_visible = visible,
+            "pl" => c.pl_visible = visible,
+            "chasse" => c.chasse_visible = visible,
+            "carte" => c.carte_visible = visible,
+            "vignettes" => c.vignettes_visible = visible,
+            _ => {}
+        }
+        if c.overlays_par_perso && par_perso::concerne(label) {
+            par_perso::noter(persos_ouverts(c, label), &cle, visible);
+        }
     })
     .map(|_| ())
 }
@@ -449,7 +563,8 @@ fn sur_activation(app: &AppHandle, hwnd: isize) {
         }
     };
     if change {
-        let _ = app.emit("perso-actif", nom);
+        let _ = app.emit("perso-actif", &nom);
+        suivre_perso(app, &nom);
     }
 }
 
@@ -669,6 +784,7 @@ fn lire_config(etat: State<'_, Etat>) -> Config {
 #[tauri::command]
 fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> Result<(), String> {
     let mut nouvelle = config;
+    let cle = par_perso::cle(perso_suivi(&etat).as_deref());
     {
         // Réglages que la fenêtre principale ne modifie pas : ceux de l'appli font foi.
         let actuelle = etat.config.lock().unwrap();
@@ -680,6 +796,23 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.annonce_tour = actuelle.annonce_tour;
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
+        nouvelle.fermeture = actuelle.fermeture.clone();
+        // Cases appliquées tout de suite (reglage_surveillance).
+        nouvelle.garde_deco = actuelle.garde_deco;
+        nouvelle.anti_veille = actuelle.anti_veille;
+        nouvelle.anti_veille_ecran = actuelle.anti_veille_ecran;
+        nouvelle.rappel_pause_min = actuelle.rappel_pause_min;
+        // Guide et chasse : la case vaut pour le perso qu'on joue, les autres gardent leur état.
+        nouvelle.guide_persos = actuelle.guide_persos.clone();
+        nouvelle.chasse_persos = actuelle.chasse_persos.clone();
+        if nouvelle.overlays_par_perso {
+            if nouvelle.guide_visible != actuelle.guide_visible || !actuelle.overlays_par_perso {
+                par_perso::noter(&mut nouvelle.guide_persos, &cle, nouvelle.guide_visible);
+            }
+            if nouvelle.chasse_visible != actuelle.chasse_visible || !actuelle.overlays_par_perso {
+                par_perso::noter(&mut nouvelle.chasse_persos, &cle, nouvelle.chasse_visible);
+            }
+        }
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -702,13 +835,7 @@ fn aller_a(app: AppHandle, nom: String) -> Result<(), String> {
 /// Perso au premier plan ; sinon le dernier perso passé devant, s'il est toujours connecté.
 #[tauri::command]
 fn perso_devant(etat: State<'_, Etat>) -> Option<String> {
-    let fenetres = fenetres::lister();
-    let c = etat.config.lock().unwrap();
-    if let Some(n) = perso_au_premier_plan(&c, &fenetres) {
-        return Some(n);
-    }
-    let dernier = etat.actif.lock().unwrap().clone()?;
-    fenetre_du_perso(&fenetres, &dernier).map(|_| dernier)
+    perso_suivi(&etat)
 }
 
 #[tauri::command]
@@ -811,6 +938,11 @@ fn afficher_chasse(app: AppHandle, visible: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn afficher_carte(app: AppHandle, visible: bool) -> Result<(), String> {
+    basculer(&app, "carte", visible)
+}
+
+#[tauri::command]
 fn opacite_guide(app: AppHandle, valeur: f64) -> Result<(), String> {
     let v = (valeur.round() as i64).clamp(20, 100) as u32;
     modifier_config(&app, |c| c.opacite_guide = v).map(|_| ())
@@ -866,6 +998,52 @@ fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
 #[tauri::command]
 fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
+}
+
+/// Que faire du bouton ✕ de la fenêtre principale (réglage « Quand je ferme la fenêtre »).
+#[tauri::command]
+fn reglage_fermeture(app: AppHandle, choix: String) -> Result<(), String> {
+    let choix = choix_de_fermeture(&choix)?;
+    modifier_config(&app, |c| c.fermeture = choix.into()).map(|_| ())
+}
+
+fn choix_de_fermeture(choix: &str) -> Result<&'static str, String> {
+    match choix {
+        "demander" => Ok("demander"),
+        "reduire" => Ok("reduire"),
+        "quitter" => Ok("quitter"),
+        _ => Err(format!("Choix de fermeture inconnu : {choix}")),
+    }
+}
+
+/// Réponse au pop-up « Réduire / Quitter » (bouton ✕ de la fenêtre principale).
+#[tauri::command]
+fn choix_fermeture(app: AppHandle, choix: String, retenir: bool) -> Result<(), String> {
+    let choix = choix_de_fermeture(&choix)?;
+    if choix == "demander" {
+        return Err("Choix de fermeture inconnu : demander".into());
+    }
+    if retenir {
+        modifier_config(&app, |c| c.fermeture = choix.into())?;
+    }
+    fermer_principale(&app, choix);
+    Ok(())
+}
+
+/// « reduire » : la fenêtre se cache, Kompagnon reste près de l'horloge. « quitter » : fin.
+fn fermer_principale(app: &AppHandle, choix: &str) {
+    if choix == "quitter" {
+        quitter_kompagnon(app);
+    } else if let Some(f) = app.get_webview_window("main") {
+        let _ = f.hide();
+    }
+}
+
+fn quitter_kompagnon(app: &AppHandle) {
+    placement::sauver_maintenant(app);
+    surveillance::sauver_maintenant(app);
+    config::journal("Fermeture de Kompagnon");
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -958,6 +1136,7 @@ fn ecrire_chasse(app: AppHandle, carnet: Value) -> Result<(), String> {
 fn fichier_de_donnees(nom: &str) -> Result<&'static str, String> {
     match nom {
         "positions" => Ok("positions.json"),
+        "notes" => Ok("notes-persos.json"),
         "checklist" => Ok("checklist.json"),
         _ => Err("Fichier inconnu".into()),
     }
@@ -981,6 +1160,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
     let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
     let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
+    let carte = MenuItem::with_id(app, "carte", "Afficher / cacher la mini-map", true, None::<&str>)?;
     let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
     let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
@@ -989,7 +1169,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -1007,12 +1187,8 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                     config::journal(&e);
                 }
             }
-            "quitter" => {
-                placement::sauver_maintenant(app);
-                config::journal("Fermeture de Kompagnon");
-                app.exit(0);
-            }
-            label @ ("barre" | "guide" | "pl" | "chasse" | "vignettes") => {
+            "quitter" => quitter_kompagnon(app),
+            label @ ("barre" | "guide" | "pl" | "chasse" | "carte" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
                     config::journal(&e);
@@ -1035,13 +1211,20 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
 // ---------- Démarrage ----------
 
 fn demarrer(app: &AppHandle) {
-    let config = config::charger(app);
+    let mut config = config::charger(app);
+    {
+        let fenetres = fenetres::lister();
+        let devant = perso_au_premier_plan(&config, &fenetres);
+        preparer_par_perso(&mut config, devant.as_deref());
+    }
     config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
     app.manage(minuteurs::EtatMinuteurs::default());
     minuteurs::charger(app);
+    app.manage(surveillance::EtatSurveillance::default());
+    surveillance::charger(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -1057,7 +1240,7 @@ fn demarrer(app: &AppHandle) {
     // Chaque fenêtre revient à sa place (ou prend une place par défaut).
     placement::charger(app);
     let mut decalage = 0;
-    for label in ["main", "barre", "guide", "pl", "chasse", "alerte", "vignettes"] {
+    for label in ["main", "barre", "guide", "pl", "chasse", "carte", "alerte", "vignettes"] {
         if let Some(f) = app.get_webview_window(label) {
             // La barre, l'alerte et les vignettes prennent la taille de leur contenu.
             let avec_taille = label != "barre" && label != "alerte" && label != "vignettes";
@@ -1090,6 +1273,7 @@ fn demarrer(app: &AppHandle) {
 
     maj::surveiller(app.clone());
     minuteurs::surveiller(app.clone(), montrer_alerte);
+    surveillance::demarrer(app.clone());
 }
 
 fn main() {
@@ -1112,12 +1296,19 @@ fn main() {
         })
         .on_window_event(|fenetre, evenement| match evenement {
             WindowEvent::CloseRequested { api, .. } => {
-                // Rien ne se ferme vraiment : Kompagnon reste près de l'horloge (les raccourcis
-                // continuent de marcher). Pour quitter : clic droit sur l'icône → Quitter.
+                // Les fenêtres en jeu se cachent. Pour la principale, le réglage décide :
+                // pop-up « Réduire / Quitter » (par défaut), ou le choix retenu.
                 api.prevent_close();
                 let app = fenetre.app_handle();
                 if fenetre.label() == "main" {
-                    let _ = fenetre.hide();
+                    let choix = app.state::<Etat>().config.lock().unwrap().fermeture.clone();
+                    if choix == "demander" {
+                        if fenetre.emit_to("main", "demander-fermeture", ()).is_err() {
+                            let _ = fenetre.hide();
+                        }
+                    } else {
+                        fermer_principale(app, &choix);
+                    }
                 } else if let Err(e) = basculer(app, fenetre.label(), false) {
                     config::journal(&e);
                 }
@@ -1153,12 +1344,17 @@ fn main() {
             afficher_guide,
             afficher_pl,
             afficher_chasse,
+            afficher_carte,
+            carte::carte_fond,
+            carte::carte_zones,
             opacite_guide,
             reglage_voix,
             reglage_cadres,
             couleur_perso,
             reglage_son,
             reglage_annonce_tour,
+            reglage_fermeture,
+            choix_fermeture,
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
@@ -1186,6 +1382,7 @@ fn main() {
             guide::noms_objets,
             guide::verifier_positions,
             dofus::liste_dofus,
+            evenements::liste_evenements,
             dofus::detail_dofus,
             dofus::archimonstres,
             chasse::compte_indices,
@@ -1209,12 +1406,16 @@ fn main() {
             choisir_resultat,
             fermer_recherche,
             ajuster_recherche,
+            surveillance::temps_de_jeu,
+            surveillance::reglage_surveillance,
+            surveillance::effacer_alertes,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")
         .run(|app, evenement| {
             if let tauri::RunEvent::Exit = evenement {
                 placement::sauver_maintenant(app);
+                surveillance::sauver_maintenant(app);
                 son::arreter();
             }
         });
@@ -1223,6 +1424,15 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choix_de_fermeture_connus() {
+        assert_eq!(choix_de_fermeture("reduire"), Ok("reduire"));
+        assert_eq!(choix_de_fermeture("quitter"), Ok("quitter"));
+        assert_eq!(choix_de_fermeture("demander"), Ok("demander"));
+        assert!(choix_de_fermeture("").is_err());
+        assert!(choix_de_fermeture("fermer").is_err());
+    }
 
     fn team(noms: &[&str]) -> Vec<Perso> {
         noms.iter().map(|n| Perso::nouveau(n)).collect()
@@ -1234,6 +1444,25 @@ mod tests {
 
     fn v(noms: &[&str]) -> Vec<String> {
         noms.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn guide_ouvert_avant_la_mise_a_jour_reste_au_perso_devant() {
+        let mut c = Config { guide_visible: true, ..Config::default() };
+        preparer_par_perso(&mut c, Some("Cra"));
+        assert_eq!(c.guide_persos, v(&["Cra"]));
+        assert!(c.guide_visible && !c.chasse_visible);
+        // Redémarrage avec Eni devant : le guide de Cra ne s'affiche pas sur Eni.
+        preparer_par_perso(&mut c, Some("Eni"));
+        assert!(!c.guide_visible);
+        assert_eq!(c.guide_persos, v(&["Cra"]));
+    }
+
+    #[test]
+    fn guide_commun_si_reglage_coupe() {
+        let mut c = Config { guide_visible: true, overlays_par_perso: false, ..Config::default() };
+        preparer_par_perso(&mut c, Some("Eni"));
+        assert!(c.guide_visible && c.guide_persos.is_empty());
     }
 
     #[test]

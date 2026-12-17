@@ -289,11 +289,6 @@ fn cache_recherches() -> &'static Mutex<HashMap<String, Vec<Resultat>>> {
     C.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn cache_zones() -> &'static Mutex<HashMap<i64, Option<(i64, i64)>>> {
-    static C: std::sync::OnceLock<Mutex<HashMap<i64, Option<(i64, i64)>>>> = std::sync::OnceLock::new();
-    C.get_or_init(|| Mutex::new(HashMap::new()))
-}
-
 // ---------- Commandes de la barre ----------
 
 #[tauri::command]
@@ -347,25 +342,9 @@ pub async fn position_resultat(etat: State<'_, Etat>, cle: String) -> Result<(i6
             c.get(&entree).copied().ok_or_else(|| "Position de l'entrée introuvable.".into())
         }
         "zone" => {
-            if let Some(r) = cache_zones().lock().unwrap().get(&id) {
-                return r.ok_or_else(|| "Pas de carte connue pour cette zone.".into());
-            }
-            let mut params: Params = vec![p("subAreaId", id)];
-            choisir_champs(&mut params, &["id", "posX", "posY", "outdoor", "worldMap"]);
-            let cartes = dofusdb::toutes_les_pages(&etat.http, "/map-positions", &params, 400).await?;
-            let lire = |c: &Value| Some((entier(&c["posX"])?, entier(&c["posY"])?));
-            // De préférence les cartes en extérieur du monde des Douze.
-            let mut choix: Vec<(i64, i64)> = cartes
-                .iter()
-                .filter(|c| c["outdoor"].as_bool() != Some(false) && entier(&c["worldMap"]).map_or(true, |w| w == 1))
-                .filter_map(lire)
-                .collect();
-            if choix.is_empty() {
-                choix = cartes.iter().filter_map(lire).collect();
-            }
-            let r = carte_centrale(&choix);
-            cache_zones().lock().unwrap().insert(id, r);
-            r.ok_or_else(|| "Pas de carte connue pour cette zone.".into())
+            // Même calcul que les marqueurs de la mini-map (même cache).
+            let z = crate::carte::cartes_de_zone(&etat, id).await?;
+            z.centre.ok_or_else(|| "Pas de carte connue pour cette zone.".into())
         }
         _ => Err("Résultat inconnu.".into()),
     }

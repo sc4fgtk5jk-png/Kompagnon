@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kompagnon</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="carte.css">
+  <link rel="stylesheet" href="theme-dragon.css">
 </head>
-<body>
+<body class="principale">
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.52</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.53</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -58,6 +60,18 @@
       </div>
       <p class="aide astuce">La couleur du cadre se choisit avec la pastille à gauche du nom, dans « Ma team ».</p>
     </section>
+    <section id="section-gardien">
+      <div class="entete-section">
+        <h2>Gardien de la team</h2>
+        <button id="garde-effacer" class="lien" hidden title="Vider la liste">Effacer</button>
+      </div>
+      <p class="aide">Un perso se déconnecte ou son Dofus plante pendant que le reste de la team joue ? Kompagnon le dit à voix haute et fait un bip. Il regarde seulement le titre des fenêtres.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="garde-deco"> Prévenir si un perso se déconnecte ou si sa fenêtre Dofus se ferme</label>
+        <span><button id="essai-garde" class="lien" title="Écouter l'alerte avec le premier perso de la team">▶ Écouter</button></span>
+      </div>
+      <div id="garde-liste" class="garde-liste"></div>
+    </section>
   </div>
 
   <!-- ===================== Onglet COMBAT ===================== -->
@@ -93,6 +107,28 @@
       <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
       <div id="checklist" class="checklist">Chargement…</div>
     </section>
+    <section id="section-temps">
+      <div class="entete-section">
+        <h2>Temps de jeu</h2>
+        <span id="temps-resume" class="temps-resume"></span>
+        <span class="temps-vues">
+          <button class="temps-vue actif" data-vue="jour">Aujourd'hui</button><button class="temps-vue" data-vue="semaine">7 jours</button>
+        </span>
+      </div>
+      <p class="aide">Barre foncée : temps où tu jouais vraiment ce perso (sa fenêtre devant toi). Barre claire : temps connecté. Rien ne quitte ton PC.</p>
+      <div id="temps-jeu" class="temps-jeu">Chargement…</div>
+      <div class="reglages temps-reglages">
+        <label for="rappel-pause">Me rappeler de faire une pause</label>
+        <select id="rappel-pause" title="Une voix te le rappelle après ce temps de jeu sans vraie coupure (5 minutes sans jouer remettent le compteur à zéro)">
+          <option value="0">Jamais</option>
+          <option value="45">Après 45 min de jeu</option>
+          <option value="60">Après 1 h de jeu</option>
+          <option value="90">Après 1 h 30 de jeu</option>
+          <option value="120">Après 2 h de jeu</option>
+          <option value="180">Après 3 h de jeu</option>
+        </select>
+      </div>
+    </section>
   </div>
 
   <!-- ===================== Onglet OUTILS ===================== -->
@@ -115,6 +151,12 @@
       <div id="minu-archives" class="minu-archives" hidden></div>
     </section>
 
+    <section id="section-carte">
+      <div class="entete-section"><h2>Mini-map</h2><button class="lien" id="carte-detacher" title="Ouvre la mini-map dans une petite fenêtre par-dessus le jeu">ouvrir par-dessus le jeu</button></div>
+      <p class="aide">Tape un monstre : ses zones s'allument sur la carte du monde. Clic sur une case = /travel copié et case cochée, pour ne pas repasser deux fois au même endroit.</p>
+      <div id="carte-principale" class="carte-principale"></div>
+    </section>
+
     <section id="section-en-jeu">
       <h2>Fenêtres par-dessus le jeu</h2>
       <div class="reglages">
@@ -125,6 +167,9 @@
         <label class="case"><input type="checkbox" id="pl-visible"> Carnet PL (comptes, combats, calculatrice, chrono)</label>
         <span></span>
         <label class="case"><input type="checkbox" id="chasse-visible"> Assistant de chasse au trésor</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="carte-visible"> Mini-map (zones des monstres → /travel)</label>
+        <label class="case" title="Le guide et la chasse ouverts sur un perso ne s'affichent que sur lui. En passant sur un autre perso, l'overlay reprend l'état de celui-ci : libre s'il n'avait rien ouvert."><input type="checkbox" id="overlays-par-perso"> Guide et chasse propres à chaque perso</label>
         <span></span>
         <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
         <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
@@ -160,6 +205,28 @@
       </div>
     </section>
 
+    <section id="section-fermeture">
+      <h2>Fermeture</h2>
+      <div class="reglages">
+        <label for="fermeture">Quand je clique sur ✕</label>
+        <select id="fermeture" title="S'applique tout de suite, sans enregistrer">
+          <option value="demander">Me demander à chaque fois</option>
+          <option value="reduire">Réduire près de l'horloge</option>
+          <option value="quitter">Quitter Kompagnon</option>
+        </select>
+      </div>
+      <p class="aide astuce">Réduit, Kompagnon reste dans la zone de notification (en bas à droite, près de l'horloge) : les raccourcis marchent toujours, un clic sur l'icône rouvre la fenêtre.</p>
+    <section id="section-veille">
+      <h2>Veille du PC</h2>
+      <p class="aide">Un craft, un enclos ou un PL qui tourne pendant que tu t'éloignes ? Kompagnon peut empêcher Windows de mettre le PC en veille (et de te déconnecter) tant qu'une fenêtre Dofus est ouverte. Dès que tu fermes Dofus, Windows reprend ses réglages habituels.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="anti-veille"> Empêcher la mise en veille tant qu'un Dofus est ouvert</label>
+        <span id="anti-veille-etat" class="veille-etat"></span>
+        <label class="case"><input type="checkbox" id="anti-veille-ecran"> Garder aussi l'écran allumé</label>
+        <span></span>
+      </div>
+    </section>
+
     <section id="section-depannage">
       <h2>Dépannage</h2>
       <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
@@ -176,6 +243,19 @@
 
   <p class="garantie">Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche : il change seulement la fenêtre au premier plan, comme Alt+Tab.</p>
 </main>
+
+<div id="fermeture-fond" class="fermeture-fond" hidden>
+  <div class="fermeture-boite" role="dialog" aria-modal="true" aria-labelledby="fermeture-titre">
+    <h3 id="fermeture-titre">Fermer Kompagnon ?</h3>
+    <p class="fermeture-texte">Tu peux le ranger près de l'horloge (en bas à droite) : tes raccourcis et la barre de la team continuent de marcher, et un clic sur l'icône le rouvre.</p>
+    <div class="fermeture-choix">
+      <button class="principal" id="fermeture-reduire">⇲ Réduire près de l'horloge</button>
+      <button id="fermeture-quitter">⏻ Quitter l'application</button>
+    </div>
+    <label class="fermeture-retenir"><input type="checkbox" id="fermeture-retenir"> Se souvenir de mon choix</label>
+    <p class="fermeture-note">Modifiable plus tard dans Réglages → Fermeture.</p>
+  </div>
+</div>
 <script>
   // Toute erreur de l'interface s'affiche en bas de la page (et part dans le journal).
   function signalerErreur(texte) {
@@ -191,6 +271,10 @@
 <script src="minuteurs-outils.js"></script>
 <script src="minuteurs.js"></script>
 <script src="checklist.js"></script>
+<script src="surveillance.js"></script>
+<script src="notes.js"></script>
 <script src="onglets.js"></script>
+<script src="carte.js"></script>
+<script src="carte-principale.js"></script>
 </body>
 </html>

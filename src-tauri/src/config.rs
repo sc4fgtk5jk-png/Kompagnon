@@ -28,6 +28,9 @@ fn adresse_perimee(url: &str) -> bool {
 fn vrai() -> bool {
     true
 }
+fn demander() -> String {
+    "demander".into()
+}
 fn cent() -> u32 {
     100
 }
@@ -151,6 +154,19 @@ pub struct Config {
     pub pl_visible: bool,
     #[serde(default)]
     pub chasse_visible: bool,
+    /// Mini-map flottante (carte du monde, zones des monstres → /travel).
+    #[serde(default)]
+    pub carte_visible: bool,
+    /// Le guide et la chasse s'ouvrent pour un perso à la fois : en passant sur un autre
+    /// perso, ils prennent l'état de celui-ci (ouverts s'il les avait ouverts, sinon cachés).
+    #[serde(default = "vrai")]
+    pub overlays_par_perso: bool,
+    /// Persos pour qui le guide est ouvert ("" = aucun perso devant).
+    #[serde(default)]
+    pub guide_persos: Vec<String>,
+    /// Persos pour qui la chasse au trésor est ouverte ("" = aucun perso devant).
+    #[serde(default)]
+    pub chasse_persos: Vec<String>,
     /// Cadre de couleur fin autour de chaque fenêtre Dofus, avec le nom du perso.
     #[serde(default = "vrai")]
     pub cadres_visibles: bool,
@@ -176,6 +192,23 @@ pub struct Config {
     /// Ne pas montrer la vignette du perso qu'on joue déjà.
     #[serde(default)]
     pub vignettes_cacher_actif: bool,
+    /// Bouton ✕ de la fenêtre principale : « demander » (pop-up), « reduire » (près de
+    /// l'horloge) ou « quitter ». Réglé par la case « Se souvenir de mon choix ».
+    #[serde(default = "demander")]
+    pub fermeture: String,
+    /// Gardien : prévenir (voix + bip) quand un perso se déconnecte ou que sa fenêtre
+    /// Dofus se ferme toute seule, pendant que le reste de la team joue.
+    #[serde(default = "vrai")]
+    pub garde_deco: bool,
+    /// Anti-veille : le PC ne se met pas en veille tant qu'une fenêtre Dofus est ouverte.
+    #[serde(default)]
+    pub anti_veille: bool,
+    /// Anti-veille : garder aussi l'écran allumé.
+    #[serde(default)]
+    pub anti_veille_ecran: bool,
+    /// Rappel de pause après ce nombre de minutes de jeu sans coupure (0 = jamais).
+    #[serde(default)]
+    pub rappel_pause_min: u32,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -202,6 +235,10 @@ impl Default for Config {
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
+            carte_visible: false,
+            overlays_par_perso: true,
+            guide_persos: Vec::new(),
+            chasse_persos: Vec::new(),
             cadres_visibles: true,
             couleurs_cadres: couleurs_par_defaut(),
             nom_cadres: haut(),
@@ -210,6 +247,11 @@ impl Default for Config {
             vignettes_verticale: false,
             vignettes_taille: taille_vignettes(),
             vignettes_cacher_actif: false,
+            fermeture: demander(),
+            garde_deco: true,
+            anti_veille: false,
+            anti_veille_ecran: false,
+            rappel_pause_min: 0,
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -225,6 +267,9 @@ impl Config {
         self.opacite_barre = self.opacite_barre.clamp(20, 100);
         self.opacite_guide = self.opacite_guide.clamp(20, 100);
         self.vignettes_taille = self.vignettes_taille.clamp(120, 480);
+        if !["demander", "reduire", "quitter"].contains(&self.fermeture.as_str()) {
+            self.fermeture = demander();
+        }
         self.persos.retain(|p| !p.nom.trim().is_empty());
         for p in &mut self.persos {
             p.nom = p.nom.trim().to_string();
@@ -345,6 +390,23 @@ pub fn journal(texte: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fermeture_demande_par_defaut() {
+        assert_eq!(Config::default().fermeture, "demander");
+        // Ancien config.json (pas de clé fermeture) : on demande.
+        let mut c: Config = serde_json::from_str(r#"{"persos":[]}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "demander");
+        // Choix retenu : gardé tel quel.
+        let mut c: Config = serde_json::from_str(r#"{"fermeture":"reduire"}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "reduire");
+        // Valeur abîmée : retour à « demander ».
+        let mut c: Config = serde_json::from_str(r#"{"fermeture":"n'importe quoi"}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.fermeture, "demander");
+    }
 
     #[test]
     fn config_ancienne_sans_adresse_de_maj() {

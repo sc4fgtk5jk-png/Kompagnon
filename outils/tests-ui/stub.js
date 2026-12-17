@@ -1,5 +1,5 @@
 // Faux window.__TAURI__ : répond comme le cœur Rust de Kompagnon (mêmes formes de données).
-(({ dofus }) => {
+(({ dofus, evenements }) => {
   const appels = [];
   window.__appels = appels;
   const ecouteurs = {};
@@ -15,8 +15,9 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
-    pl_visible: false, chasse_visible: false,
+    pl_visible: false, chasse_visible: false, carte_visible: false, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
+    garde_deco: true, anti_veille: false, anti_veille_ecran: false, rappel_pause_min: 0,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
@@ -113,6 +114,26 @@
       }
       case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
+      case "reglage_fermeture": config.fermeture = a.choix; return null;
+      case "choix_fermeture": if (a.retenir) config.fermeture = a.choix; return null;
+      // Surveillance (gardien, temps de jeu, anti-veille) : mêmes formes que surveillance.rs.
+      case "temps_de_jeu": {
+        const iso = (dec) => { const d = new Date(); d.setDate(d.getDate() + dec); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+        return {
+          jours: window.__tempsVide ? [] : [
+            { jour: iso(0), persos: { Cra: { devant: 4500, connecte: 7200 }, Eni: { devant: 1800, connecte: 7200 }, Enu: { devant: 0, connecte: 3000 } } },
+            { jour: iso(-1), persos: { Cra: { devant: 9000, connecte: 10800 }, Eni: { devant: 3600, connecte: 10800 } } },
+            { jour: iso(-3), persos: { Cra: { devant: 1200, connecte: 1800 } } },
+          ],
+          session_min: 47,
+          anti_veille_actif: !!config.anti_veille,
+          alertes: window.__alertesGarde || [],
+        };
+      }
+      case "reglage_surveillance":
+        config.garde_deco = a.garde; config.anti_veille = a.antiVeille; config.anti_veille_ecran = a.ecran; config.rappel_pause_min = a.pauseMin;
+        declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "effacer_alertes": window.__alertesGarde = []; return null;
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
       case "lister_fenetres": return [
         { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },
@@ -187,6 +208,7 @@
         declencher("verification-progres", [1, 2]); declencher("verification-progres", [2, 2]);
         return { quetes: 4, objectifs: 9, avec_position: 6, monstres_avec_zone: 2, incompletes: [{ id: 101, nom: "L'éveil du Tofu", niveau: 12, objectifs: 5, sans_position: [21] }] };
       case "liste_dofus": return dofus;
+      case "liste_evenements": return evenements || [];
       case "detail_dofus": return { succes_nom: "Succès du Dofus", succes_niveau: 100, succes_points: 20, donjon: { nom: "Antre du Kralamoure", niveau: 190, x: -50, y: 10 }, quetes: [quetes[101]] };
       case "archimonstres": return [{ id: 1, nom: "Bouftou le Hargneux", niveau: 8, zones: "Plaine des Bouftous" }, { id: 2, nom: "Tofu le Rapide", niveau: 12, zones: "Champs d'Astrub, Forêt d'Astrub" }];
       case "compte_indices": return [179, 3];
@@ -228,8 +250,27 @@
         return pos;
       }
       case "choisir_resultat": window.__copie = a.texte; return null;
+      // Mini-map : petit monde de test (Astrub et ses champs, une plaine), mêmes formes que carte.rs.
+      case "carte_fond": {
+        if (window.__carteHorsLigne) throw "Impossible de joindre DofusDB : vérifie ta connexion internet.";
+        const cartes = [];
+        for (let x = -2; x <= 8; x++) for (let y = -24; y <= -14; y++) cartes.push([x, y, x < 3 ? 10 : 11]);
+        for (let x = -12; x <= -6; x++) for (let y = 8; y <= 16; y++) cartes.push([x, y, 20]);
+        return { format: 1, date: 1765000000, cartes, zones: { 10: ["Plaine des Bouftous", 95], 11: ["Champs d'Astrub", 95], 20: ["Forêt des Abraknydes", 0] }, regions: { 95: "Astrub", 0: "Amakna" } };
+      }
+      case "carte_zones": {
+        const zones = {
+          10: { id: 10, cartes: [[0, -20], [1, -20], [2, -20], [1, -21]], centre: [1, -20], exterieur: true },
+          11: { id: 11, cartes: [[3, -18], [4, -18]], centre: [3, -18], exterieur: true },
+          12: { id: 12, cartes: [[5, 7]], centre: [5, 7], exterieur: false },
+          20: { id: 20, cartes: [[-8, 10], [-7, 10], [-7, 11]], centre: [-7, 10], exterieur: true },
+        };
+        return a.ids.filter((i) => zones[i]).map((i) => zones[i]);
+      }
+      case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
-      case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
+      case "copier": window.__copie = a.texte; return null;
+      case "ouvrir_lien": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
       default: return { __inconnue: cmd };
     }

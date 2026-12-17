@@ -159,7 +159,10 @@ function afficherTeam() {
       bouton("↑", "Monter", () => deplacer(rangVisible, -1)),
       bouton("↓", "Descendre", () => deplacer(rangVisible, 1))
     );
+    // Pense-bête du perso (notes.js) : bouton 📝 + ligne de note sous le perso.
+    if (window.__notes) window.__notes.brancher(ligne, p.nom);
     zone.appendChild(ligne);
+    if (window.__notes) { const n = window.__notes.ligneNote(p.nom); if (n) zone.appendChild(n); }
   });
 }
 
@@ -262,6 +265,8 @@ async function enregistrer() {
   config.guide_visible = $("guide-visible").checked;
   config.pl_visible = $("pl-visible").checked;
   config.chasse_visible = $("chasse-visible").checked;
+  config.carte_visible = $("carte-visible").checked;
+  config.overlays_par_perso = $("overlays-par-perso").checked;
   config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
@@ -339,9 +344,20 @@ async function demarrer() {
   $("barre").checked = config.barre_visible;
   $("guide-visible").checked = !!config.guide_visible;
   $("chasse-visible").checked = !!config.chasse_visible;
+  $("overlays-par-perso").checked = config.overlays_par_perso !== false;
+  $("overlays-par-perso").addEventListener("change", async () => {
+    await enregistrer();
+    message($("overlays-par-perso").checked
+      ? "Guide et chasse : chaque perso a les siens. Sur un autre perso, l'overlay est libre."
+      : "Guide et chasse : les mêmes pour toute la team.");
+  });
   $("vignettes-visible").checked = !!config.vignettes_visible;
   $("chasse-visible").addEventListener("change", () =>
     invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
+  );
+  $("carte-visible").checked = !!config.carte_visible;
+  $("carte-visible").addEventListener("change", () =>
+    invoke("afficher_carte", { visible: $("carte-visible").checked }).catch((e) => message(e, "erreur"))
   );
   $("pl-visible").checked = !!config.pl_visible;
   $("pl-visible").addEventListener("change", () =>
@@ -388,6 +404,7 @@ async function demarrer() {
     } catch (e) { message(e, "erreur"); }
   });
   $("essai-annonce").addEventListener("click", essayerAnnonce);
+  brancherFermeture();
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
@@ -401,6 +418,8 @@ async function demarrer() {
     // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
     await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
+    // Clic sur ✕ : Réduire près de l'horloge ou Quitter ?
+    await listen("demander-fermeture", () => demanderFermeture());
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
@@ -416,6 +435,14 @@ async function demarrer() {
     $("pl-visible").checked = !!config.pl_visible;
     config.chasse_visible = e.payload.chasse_visible;
     $("chasse-visible").checked = !!config.chasse_visible;
+    if (e.payload.carte_visible !== undefined) {
+      config.carte_visible = e.payload.carte_visible;
+      $("carte-visible").checked = !!config.carte_visible;
+    }
+    config.overlays_par_perso = e.payload.overlays_par_perso;
+    config.guide_persos = e.payload.guide_persos;
+    config.chasse_persos = e.payload.chasse_persos;
+    $("overlays-par-perso").checked = config.overlays_par_perso !== false;
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
     if (e.payload.cadres_visibles !== undefined) {
@@ -426,6 +453,7 @@ async function demarrer() {
       $("nom-cadres").disabled = !$("cadres").checked;
     }
     if (e.payload.voix_nom !== undefined) config.voix_nom = e.payload.voix_nom;
+    if (e.payload.fermeture) { config.fermeture = e.payload.fermeture; $("fermeture").value = config.fermeture; }
     config.annonce_tour = !!e.payload.annonce_tour;
     $("annonce-tour").checked = config.annonce_tour;
     config.vignettes_visible = e.payload.vignettes_visible;
@@ -512,7 +540,50 @@ function mp3Annonce(texte, voix) {
   ]);
 }
 
-async function direAnnonce(texte) {
+// ---------- Bouton ✕ : pop-up « Réduire / Quitter » ----------
+
+function brancherFermeture() {
+  $("fermeture").value = config.fermeture || "demander";
+  $("fermeture").addEventListener("change", async () => {
+    const choix = $("fermeture").value;
+    config.fermeture = choix;
+    try {
+      await invoke("reglage_fermeture", { choix });
+      message(choix === "demander" ? "Kompagnon te demandera quoi faire quand tu cliques sur ✕."
+        : choix === "reduire" ? "✕ rangera Kompagnon près de l'horloge." : "✕ quittera Kompagnon.");
+    } catch (e) { message(e, "erreur"); }
+  });
+  $("fermeture-reduire").addEventListener("click", () => choisirFermeture("reduire"));
+  $("fermeture-quitter").addEventListener("click", () => choisirFermeture("quitter"));
+  // Clic à côté ou Échap : on annule, la fenêtre reste ouverte.
+  $("fermeture-fond").addEventListener("click", (e) => { if (e.target === $("fermeture-fond")) cacherFermeture(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("fermeture-fond").hidden) { e.preventDefault(); cacherFermeture(); }
+  }, true);
+}
+
+function demanderFermeture() {
+  $("fermeture-retenir").checked = false;
+  $("fermeture-fond").hidden = false;
+  $("fermeture-reduire").focus();
+}
+
+function cacherFermeture() {
+  $("fermeture-fond").hidden = true;
+}
+
+async function choisirFermeture(choix) {
+  const retenir = $("fermeture-retenir").checked;
+  cacherFermeture();
+  if (retenir) { config.fermeture = choix; $("fermeture").value = choix; }
+  try {
+    await invoke("choix_fermeture", { choix, retenir });
+  } catch (e) { message(e, "erreur"); }
+}
+
+// tardif = true : dire le message même si la voix naturelle a mis du temps (alertes du gardien,
+// rappel de pause) ; pour « Tour de … », une annonce en retard ne servirait plus.
+async function direAnnonce(texte, tardif = false) {
   if (!texte) return;
   const numero = ++numeroAnnonce;
   const debut = Date.now();
@@ -522,7 +593,7 @@ async function direAnnonce(texte) {
     try {
       const mp3 = await mp3Annonce(texte, v.naturelle);
       if (numero !== numeroAnnonce) return;            // un autre tour a commencé entre-temps
-      if (Date.now() - debut > 4000) return;           // trop tard : l'annonce ne servirait plus
+      if (!tardif && Date.now() - debut > 4000) return; // trop tard : l'annonce ne servirait plus
       const son = new Audio("data:audio/mpeg;base64," + mp3);
       sonAnnonce = son;
       await son.play();
@@ -551,7 +622,13 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.52", [
+  ["0.53", [
+    "Nouveau look « Dragon » sur toutes les fenêtres : nuit, améthyste et ambre, nouvelles polices plus lisibles.",
+    "⏳ Événements : nouvel onglet dans le guide de quêtes pour les quêtes qui ne restent pas dans le jeu. Premier arrivé : l'Histoire de Zabelle (série Welsh & Shedar) avec les codes BARLEY à CORN copiables en un clic, la date de sortie de chaque chapitre, les positions /travel et le succès « La reine noire de la cité blanche ».",
+    "Gardien de la team : Kompagnon te prévient (voix + bip) si un perso se déconnecte ou si une fenêtre Dofus plante. Plus le temps de jeu par perso (jour et semaine), un rappel de pause, l'anti-veille du PC tant que Dofus est ouvert et un pense-bête 📝 par perso.",
+    "Mini-map : la carte du monde, les zones des monstres (clic = /travel copié) et les cases déjà visitées.",
+    "Guide et chasse propres à chaque perso : ouverts sur un perso, ils se cachent quand tu passes sur un autre et reviennent avec lui.",
+    "Bouton ✕ : petite fenêtre « Réduire près de l'horloge / Quitter », avec « Se souvenir de mon choix ».",
     "La fenêtre principale est rangée en 5 onglets : Team, Combat, Journée, Outils et Réglages. Fini le gros pavé, chaque onglet a de la place. Kompagnon se rouvre sur le dernier onglet choisi (Ctrl+1 à Ctrl+5 pour passer de l'un à l'autre).",
     "Petites pastilles sur les onglets : où en est la checklist du jour, combien de minuteurs tournent (et ⏰ quand l'un est fini).",
     "« Quoi de neuf » et le bandeau de mise à jour prennent beaucoup moins de place : petit panneau qui se ferme d'un clic à côté, anciennes versions repliées, notes de la mise à jour derrière « Détails ».",

@@ -8,6 +8,7 @@ const UI = path.join(__dirname, "..", "..", "ui");
 const CAPT = path.join(__dirname, "captures");
 fs.mkdirSync(CAPT, { recursive: true });
 const dofus = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src-tauri", "src", "dofus_connus.json"), "utf8")).dofus;
+const evenements = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src-tauri", "src", "evenements.json"), "utf8")).evenements;
 const stub = fs.readFileSync(path.join(__dirname, "stub.js"), "utf8");
 const CHROME = process.env.CHROME || "/usr/bin/google-chrome";
 
@@ -23,7 +24,7 @@ async function ouvrir(navigateur, page_, taille) {
   const erreurs = [];
   page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
-  await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+  await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
   await page.goto("file://" + path.join(UI, page_));
   await page.waitForTimeout(400);
   return { page, erreurs, contexte };
@@ -40,7 +41,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.52", "version affichée v0.52");
+    verifier((await page.textContent("#version")) === "v0.53", "version affichée v0.53");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -94,7 +95,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.52')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.53')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -104,6 +105,32 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     await page.click("#panneau-neuf button.lien");
     verifier(!(await page.isVisible("#panneau-neuf")), "« Fermer » referme le panneau");
+    // Bouton ✕ : pop-up « Réduire / Quitter » (le cœur envoie demander-fermeture).
+    verifier(!(await page.isVisible("#fermeture-fond")), "pop-up de fermeture caché au départ");
+    verifier(await page.inputValue("#fermeture") === "demander", "réglage Fermeture : « Me demander » par défaut");
+    await page.evaluate(() => window.__declencher("demander-fermeture", null));
+    verifier(await page.isVisible("#fermeture-fond") && await page.isVisible("#fermeture-reduire") && await page.isVisible("#fermeture-quitter"), "✕ → pop-up Réduire / Quitter");
+    verifier(!(await page.isChecked("#fermeture-retenir")), "« Se souvenir de mon choix » décoché par défaut");
+    verifier(await page.evaluate(() => document.activeElement.id) === "fermeture-reduire", "« Réduire » a le focus (Entrée = réduire)");
+    await page.waitForTimeout(200); await page.screenshot({ path: CAPT + "/21-fermeture.png" });
+    await page.keyboard.press("Escape");
+    verifier(!(await page.isVisible("#fermeture-fond")) && (await appels(page, "choix_fermeture")).length === 0, "Échap annule : rien ne se ferme");
+    await page.evaluate(() => window.__declencher("demander-fermeture", null));
+    await page.mouse.click(5, 5);
+    verifier(!(await page.isVisible("#fermeture-fond")) && (await appels(page, "choix_fermeture")).length === 0, "clic à côté annule");
+    await page.evaluate(() => window.__declencher("demander-fermeture", null));
+    await page.click("#fermeture-reduire");
+    verifier(JSON.stringify(await appels(page, "choix_fermeture")) === JSON.stringify([{ choix: "reduire", retenir: false }]), "Réduire → choix_fermeture(reduire, sans retenir)");
+    verifier(!(await page.isVisible("#fermeture-fond")), "pop-up refermé après le choix");
+    await page.evaluate(() => window.__declencher("demander-fermeture", null));
+    await page.check("#fermeture-retenir");
+    await page.click("#fermeture-quitter");
+    const choixF = await appels(page, "choix_fermeture");
+    verifier(JSON.stringify(choixF[1]) === JSON.stringify({ choix: "quitter", retenir: true }), "Quitter + Se souvenir → choix_fermeture(quitter, retenu)");
+    verifier(await page.inputValue("#fermeture") === "quitter", "choix retenu reporté dans Réglages → Fermeture");
+    await onglet(page, "reglages");
+    await page.selectOption("#fermeture", "demander");
+    verifier(JSON.stringify((await appels(page, "reglage_fermeture")).pop()) === JSON.stringify({ choix: "demander" }), "Réglages → « Me demander » remet le pop-up");
     await onglet(page, "team");
     verifier(await page.isChecked("#son-actif"), "« Son seulement sur le perso actif » coché par défaut");
     await page.click("#son-actif");
@@ -143,6 +170,19 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier(await page.isChecked("#chasse-visible"), "case chasse cochée après config-maj");
     verifier(!(await page.isChecked("#barre")), "case barre décochée après config-maj (icône près de l'horloge)");
+    // Guide et chasse propres à chaque perso (coché par défaut).
+    verifier(await page.isChecked("#overlays-par-perso"), "« Guide et chasse propres à chaque perso » coché par défaut");
+    const avantPerso = (await appels(page, "enregistrer_config")).length;
+    await page.evaluate(() => document.getElementById("overlays-par-perso").click());
+    await page.waitForTimeout(150);
+    let enrPerso = await appels(page, "enregistrer_config");
+    verifier(enrPerso.length === avantPerso + 1 && enrPerso[enrPerso.length - 1].config.overlays_par_perso === false, "décocher enregistre tout de suite (overlay commun à la team)");
+    verifier((await page.textContent("#message")).includes("toute la team"), "message « les mêmes pour toute la team »");
+    await page.evaluate(() => document.getElementById("overlays-par-perso").click());
+    await page.waitForTimeout(150);
+    enrPerso = await appels(page, "enregistrer_config");
+    verifier(enrPerso[enrPerso.length - 1].config.overlays_par_perso === true, "recocher : chaque perso a son overlay");
+    verifier((await page.textContent("#message")).includes("l'overlay est libre"), "message « sur un autre perso, l'overlay est libre »");
     await page.evaluate(() => window.__declencher("erreur", "Aucune fenêtre Dofus ouverte"));
     verifier((await page.textContent("#message")).includes("Aucune fenêtre Dofus ouverte"), "les erreurs de l'appli s'affichent");
     await page.evaluate(() => window.__declencher("maj-disponible", { version: "0.37" }));
@@ -228,11 +268,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const erreurs = [];
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     await page.addInitScript({ content: "window.__majManuelle = true; window.__apresMaj = true;" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.52 installée"), "après une mise à jour : « version 0.52 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.53 installée"), "après une mise à jour : « version 0.53 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -491,6 +531,21 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const tDofus = await page.textContent("#contenu");
     verifier(tDofus.includes("Ocre") && tDofus.includes("Turquoise"), "guides des Dofus listés");
     await page.screenshot({ path: CAPT + "/8-guide-dofus.png", fullPage: true });
+    // Quêtes d'événements (Histoire de Zabelle)
+    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "⏳ Événements"); if (b) b.click(); });
+    await page.waitForTimeout(400);
+    const tZab = await page.textContent("#contenu");
+    verifier(tZab.includes("BARLEY") && tZab.includes("CORN") && tZab.includes("Une terre, une reine"), "Zabelle : chapitres et codes listés");
+    verifier(tZab.includes("source unique") && tZab.includes("Costume de Welsh"), "Zabelle : fiabilité et succès affichés");
+    verifier(tZab.includes("Événement saisonnier – jusqu'au 31 décembre"), "Zabelle : bandeau « événement saisonnier » avec la date de fin");
+    verifier((await page.$$(".zabelle-ligne")).length === 12, "Zabelle : 12 chapitres");
+    await page.screenshot({ path: CAPT + "/8-guide-evenements.png", fullPage: true });
+    await page.click("button.zabelle-code:has-text('MALT')");
+    await page.waitForTimeout(250);
+    verifier((await page.textContent("#message")).includes("MALT"), "Zabelle : copie du code annoncée");
+    verifier(!!(await page.$(".zabelle-ligne button.lien:has-text('Les bois du couronnement')")), "Zabelle : chaque quête est cliquable");
+    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Dofus"); if (b) b.click(); });
+    await page.waitForTimeout(500);
     await page.click("text=Dofus Ocre");
     await page.waitForTimeout(500);
     const tOcre = await page.textContent("#contenu");
@@ -648,7 +703,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     await page.addInitScript({ content: "window.__archivesDepart = " + JSON.stringify(depart) + "; window.__minuteursDepart = [{ id: 1, nom: 'Donjon Bouftou', duree_s: 2700, categorie: 'donjon', perso: 'Cra', repete: false, son: true, fin_ms: Date.now() + 2700000 - 900000, reste_ms: null, fini: false, fini_a: null }];" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(700);
     verifier((await page.textContent("#minu-modeles")).includes("Donjon · 45 min"), "modèle Donjon proposé");
@@ -718,7 +773,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     // Un minuteur fini pendant que Kompagnon était fermé : affiché dès l'ouverture.
     await page.addInitScript({ content: "window.__minuteursDepart = [{ id: 1, nom: 'Enclos Cra', duree_s: 43200, categorie: 'enclos', perso: 'Cra', repete: true, son: true, fin_ms: Date.now() + 43000000, reste_ms: null, fini: true, fini_a: Date.now() - 60000 }, { id: 2, nom: 'Craft', duree_s: 3600, categorie: 'craft', perso: '', repete: false, son: true, fin_ms: Date.now() + 999999, reste_ms: null, fini: false, fini_a: null }];" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "alerte.html"));
     await page.waitForTimeout(400);
     const txt = await page.textContent("#liste");
@@ -893,6 +948,99 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Gardien, temps de jeu, anti-veille, pense-bêtes ----------
+  console.log("Gardien, temps de jeu, anti-veille, pense-bêtes");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await page.waitForTimeout(600);
+    const derniersReglages = async () => { const l = await appels(page, "reglage_surveillance"); return l[l.length - 1]; };
+    // Gardien (onglet Team)
+    verifier(await page.isVisible("#section-gardien"), "gardien dans l'onglet Team");
+    verifier(await page.isChecked("#garde-deco"), "gardien activé par défaut");
+    await page.evaluate(() => window.__declencher("garde-alerte", { perso: "Eni", raison: "deconnecte", heure: "14:32", phrase: "Attention, Eni est déconnecté.", retour: false }));
+    await page.waitForTimeout(60);
+    const nat = await page.evaluate(() => window.__naturelles.map((n) => n.texte));
+    verifier(nat.includes("Attention, Eni est déconnecté."), "l'alerte est dite à voix haute");
+    verifier((await page.textContent("#message")).includes("Eni s'est déconnecté"), "message « Eni s'est déconnecté »");
+    await page.evaluate(() => { window.__alertesGarde = [
+      { perso: "Eni", raison: "deconnecte", heure: "14:35", phrase: "Eni est de retour.", retour: true },
+      { perso: "Eni", raison: "deconnecte", heure: "14:32", phrase: "", retour: false },
+      { perso: "Enu", raison: "fermee", heure: "14:10", phrase: "", retour: false }]; });
+    await page.evaluate(() => window.__surveillance.charger());
+    await page.waitForTimeout(60);
+    const garde = await page.$$eval(".garde-ligne", (e) => e.map((x) => x.textContent));
+    verifier(garde.length === 3 && garde[0].includes("Eni est de retour") && garde[2].includes("fenêtre de Enu s'est fermée"), "historique du gardien (retour, déco, fenêtre fermée)");
+    await page.locator("#section-gardien").screenshot({ path: CAPT + "/21-gardien.png" });
+    await page.click("#garde-effacer");
+    await page.waitForTimeout(60);
+    verifier((await page.$$(".garde-ligne")).length === 0 && await page.isHidden("#garde-effacer"), "« Effacer » vide l'historique");
+    await page.uncheck("#garde-deco");
+    verifier((await derniersReglages()).garde === false, "gardien coupé (enregistré tout de suite)");
+    // Pense-bêtes (onglet Team)
+    verifier((await page.$$(".note-bouton")).length === 3, "un bouton 📝 par perso connecté");
+    await page.click("button[aria-label='Pense-bête de Cra']");
+    await page.fill(".note-perso input", "Finir la quête du Turquoise");
+    await page.press(".note-perso input", "Enter");
+    await page.waitForTimeout(60);
+    let notes = (await appels(page, "ecrire_donnees")).filter((a) => a.nom === "notes");
+    verifier(notes.length && notes[notes.length - 1].valeur.cra.texte === "Finir la quête du Turquoise", "pense-bête de Cra enregistré (notes-persos.json)");
+    verifier((await page.textContent(".note-perso .note-texte")) === "Finir la quête du Turquoise" && (await page.textContent(".note-date")).includes("aujourd'hui"), "la note s'affiche sous Cra, datée");
+    verifier(await page.evaluate(() => document.querySelector(".note-bouton").classList.contains("pleine")), "bouton 📝 allumé quand il y a une note");
+    // La team se redessine pendant la frappe : le texte n'est pas perdu.
+    await page.click("button[aria-label='Pense-bête de Eni']");
+    await page.type(".note-perso.edition input", "Vendre les");
+    await page.evaluate(() => window.__declencher("perso-actif", "Eni"));
+    await page.waitForTimeout(30);
+    await page.type(".note-perso.edition input", " ressources");
+    verifier((await page.inputValue(".note-perso.edition input")) === "Vendre les ressources", "frappe conservée si la team se redessine");
+    await page.press(".note-perso.edition input", "Enter");
+    await page.waitForTimeout(250); await page.locator("#section-team").screenshot({ path: CAPT + "/21-pense-bete.png" });
+    await page.click(".note-perso:has-text('Turquoise') .note-fait");
+    notes = (await appels(page, "ecrire_donnees")).filter((a) => a.nom === "notes");
+    const derniere = notes[notes.length - 1].valeur;
+    verifier(!derniere.cra && derniere.eni.texte === "Vendre les ressources", "✓ efface la note de Cra, celle d'Eni reste");
+    // Temps de jeu (onglet Journée)
+    await onglet(page, "journee");
+    await page.waitForTimeout(60);
+    const lignes = await page.$$eval(".temps-ligne", (e) => e.map((x) => x.textContent));
+    verifier(lignes.length === 3 && lignes[0].startsWith("Cra") && lignes[0].includes("1 h 15 joué") && lignes[0].includes("2 h connecté"), "aujourd'hui : Cra 1 h 15 joué / 2 h connecté, en tête");
+    verifier(lignes[2].startsWith("Enu") && lignes[2].includes("0 min joué"), "Enu connecté mais pas joué");
+    verifier((await page.textContent("#temps-resume")).includes("1 h 45 aujourd'hui") && (await page.textContent("#temps-resume")).includes("session 47 min"), "résumé : 1 h 45 aujourd'hui + session en cours");
+    await page.locator("#section-temps").screenshot({ path: CAPT + "/21-temps-jour.png" });
+    await page.click(".temps-vue[data-vue='semaine']");
+    verifier((await page.$$(".temps-col")).length === 7, "vue 7 jours : 7 colonnes");
+    verifier((await page.$$eval(".temps-ligne", (e) => e[0].textContent)).includes("4 h 05 joué"), "7 jours : Cra 4 h 05 au total");
+    await page.locator("#section-temps").screenshot({ path: CAPT + "/21-temps-semaine.png" });
+    await page.selectOption("#rappel-pause", "120");
+    verifier((await derniersReglages()).pauseMin === 120, "rappel de pause après 2 h enregistré");
+    await page.evaluate(() => window.__declencher("rappel-pause", "Ça fait 2 heures que tu joues sans pause."));
+    await page.waitForTimeout(60);
+    verifier(await page.evaluate(() => window.__naturelles.some((n) => n.texte.startsWith("Ça fait 2 heures"))), "rappel de pause dit à voix haute");
+    // Anti-veille (onglet Réglages)
+    await onglet(page, "reglages");
+    verifier(!(await page.isChecked("#anti-veille")) && await page.isDisabled("#anti-veille-ecran"), "anti-veille coupé par défaut, case écran grisée");
+    await page.check("#anti-veille");
+    await page.waitForTimeout(80);
+    const r = await derniersReglages();
+    verifier(r.antiVeille === true && r.ecran === false && r.garde === false && r.pauseMin === 120, "anti-veille activé sans toucher aux autres réglages");
+    verifier((await page.textContent("#anti-veille-etat")).includes("éveillé") && await page.isEnabled("#anti-veille-ecran"), "état « PC gardé éveillé » affiché");
+    await page.locator("#section-veille").screenshot({ path: CAPT + "/21-anti-veille.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // Temps de jeu vide : message d'accueil.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 700 });
+    await page.evaluate(() => { window.__tempsVide = true; });
+    await page.evaluate(() => window.__surveillance.charger());
+    await onglet(page, "journee");
+    await page.waitForTimeout(60);
+    verifier((await page.textContent("#temps-jeu")).includes("le compteur tourne tout seul"), "pas encore de temps : message d'accueil");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Recherche rapide (Ctrl+Espace) ----------
   console.log("Recherche rapide");
   {
@@ -980,6 +1128,135 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#ouvrir-recherche");
     await page.waitForTimeout(50);
     verifier((await appels(page, "ouvrir_recherche")).length === 1, "bouton « essayer » ouvre la recherche");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Mini-map ----------
+  console.log("Mini-map");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "carte.html", { width: 380, height: 460 });
+    await page.waitForTimeout(300);
+    const etat = () => page.evaluate(() => document.getElementById("carte").__carte.etat());
+    const copie = () => page.evaluate(() => window.__copie || null);
+    const cliquerCase = async (x, y, bouton = "left") => {
+      const [px, py] = await page.evaluate(([x, y]) => document.getElementById("carte").__carte.versEcran(x, y), [x, y]);
+      const r = await page.locator("canvas").boundingBox();
+      await page.mouse.click(r.x + px, r.y + py, { button: bouton });
+      await page.waitForTimeout(60);
+    };
+    verifier((await etat()).fond, "fond de carte chargé");
+    verifier(await page.isHidden(".km-etat"), "pas de message d'état une fois le fond chargé");
+    verifier((await appels(page, "carte_fond")).length === 1, "fond demandé une seule fois");
+    await page.screenshot({ path: CAPT + "/21-carte-monde.png" });
+    // Monstre → ses zones s'allument.
+    await page.fill(".km-texte", "bouftou");
+    await page.waitForTimeout(450);
+    const res = await page.textContent(".km-resultats");
+    verifier(res.includes("Bouftou") && res.includes("Donjon des Bouftous"), "résultats DofusDB proposés");
+    verifier((await page.locator(".km-res").first().textContent()).includes("Bouftou") && (await page.locator(".km-res .km-ico").first().textContent()) === "🐗", "monstres en premier");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "carte_zones"))[0]) === JSON.stringify({ ids: [10, 11] }), "cartes des 2 zones demandées");
+    verifier((await page.locator(".km-puce").count()) === 2, "2 zones affichées en puces");
+    verifier((await page.textContent(".km-zones")).includes("Plaine des Bouftous 0/4"), "compteur de cases visitées 0/4");
+    const cam = (await etat()).camera;
+    verifier(cam.cx > 0 && cam.cx < 5 && cam.cy > -22 && cam.cy < -17, "carte recadrée tout de suite sur les zones");
+    verifier(await page.evaluate(() => JSON.parse(localStorage.getItem("carte-selection")).zones.length) === 2, "recherche gardée (localStorage)");
+    await page.screenshot({ path: CAPT + "/21-carte-bouftou.png" });
+    // Clic sur une case : /travel copié et case cochée.
+    await cliquerCase(1, -20);
+    verifier((await copie()) === "/travel 1,-20", "clic sur une case : /travel 1,-20 copié");
+    verifier((await etat()).visitees.includes("1,-20"), "case cochée « déjà visitée »");
+    verifier((await page.textContent(".km-zones")).includes("Plaine des Bouftous 1/4"), "compteur 1/4");
+    verifier((await page.textContent(".km-toast")).includes("/travel 1,-20"), "message de confirmation");
+    await cliquerCase(2, -20);
+    // Survol : nom de la zone et coche.
+    const [hx, hy] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(1, -20));
+    const boite = await page.locator("canvas").boundingBox();
+    await page.mouse.move(boite.x + hx, boite.y + hy);
+    await page.waitForTimeout(60);
+    const bulle = await page.textContent(".km-bulle");
+    verifier(bulle.includes("[1,-20]") && bulle.includes("Plaine des Bouftous · Astrub") && bulle.includes("déjà visitée"), "bulle : coordonnées, zone, région, visitée");
+    await page.screenshot({ path: CAPT + "/21-carte-visitees.png" });
+    // Clic droit : décocher.
+    await cliquerCase(1, -20, "right");
+    verifier(!(await etat()).visitees.includes("1,-20") && (await etat()).visitees.includes("2,-20"), "clic droit : case décochée");
+    // Puce de zone : recadre et copie la carte centrale.
+    await page.click(".km-puce:has-text('Champs')");
+    await page.waitForTimeout(60);
+    verifier((await copie()) === "/travel 3,-18", "puce de zone : /travel de la carte centrale");
+    // Glisser ne copie rien.
+    await page.evaluate(() => (window.__copie = null));
+    await page.mouse.move(boite.x + 100, boite.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(boite.x + 160, boite.y + 130, { steps: 5 });
+    await page.mouse.up();
+    verifier((await copie()) === null, "glisser déplace la carte sans rien copier");
+    const avant = (await etat()).camera.s;
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(50);
+    verifier((await etat()).camera.s < avant, "molette : zoom");
+    // Coordonnées tapées.
+    await page.fill(".km-texte", "-2,-3");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "/travel -2,-3", "coordonnées tapées → /travel -2,-3");
+    verifier((await etat()).selection.points[0].x === -2, "marqueur posé sur [-2,-3]");
+    // Synchro avec l'onglet Outils de la fenêtre principale (même localStorage).
+    const principale = await contexte.newPage();
+    principale.on("pageerror", (e) => erreurs.push("pageerror (principale): " + e.message));
+    await principale.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await principale.goto("file://" + path.join(UI, "index.html"));
+    await principale.waitForTimeout(500);
+    verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Outils est fermé");
+    await onglet(principale, "outils");
+    await principale.waitForTimeout(300);
+    verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Outils");
+    verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Outils : reprend la dernière recherche");
+    await page.evaluate(() => localStorage.setItem("carte-dernier-travel", JSON.stringify({ x: -7, y: 10, nom: "test" })));
+    await principale.waitForTimeout(100);
+    const camP = await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().camera);
+    verifier(camP.cx === -7 && camP.cy === 10, "/travel copié ailleurs : la carte s'y place tout de suite");
+    await principale.setViewportSize({ width: 800, height: 740 });
+    await principale.evaluate(() => document.getElementById("section-carte").scrollIntoView());
+    await principale.waitForTimeout(150);
+    await principale.screenshot({ path: CAPT + "/21-carte-onglet-outils.png" });
+    await principale.click("#carte-visible");
+    await principale.waitForTimeout(50);
+    verifier((await appels(principale, "afficher_carte")).some((a) => a.visible === true), "case « Mini-map » ouvre la fenêtre flottante");
+    // Remise à zéro (partagée).
+    await page.click(".km-reset");
+    await page.waitForTimeout(80);
+    const e0 = await etat();
+    verifier(e0.selection === null && e0.visitees.length === 0 && (await page.locator(".km-puce").count()) === 0, "↺ efface marqueurs et cases cochées");
+    await principale.waitForTimeout(80);
+    verifier((await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().visitees.length)) === 0, "remise à zéro reprise dans l'onglet Outils");
+    await page.click("#fermer");
+    await page.waitForTimeout(30);
+    verifier((await appels(page, "afficher_carte")).some((a) => a.visible === false), "✕ cache la mini-map");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+  // Mini-map sans Internet : message clair, la recherche de zones reste possible.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "carte.html", { width: 380, height: 460 });
+    await page.addInitScript(() => { window.__carteHorsLigne = true; });
+    await page.reload();
+    await page.waitForTimeout(400);
+    const t = await page.textContent(".km-etat");
+    verifier(t.includes("Carte du monde indisponible") && t.includes("Réessayer"), "sans Internet : message + bouton Réessayer");
+    await page.fill(".km-texte", "abrak");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    verifier((await page.locator(".km-puce").count()) === 1, "zone trouvée même sans fond de carte");
+    verifier((await page.textContent(".km-etat")).includes("indisponible"), "le message sur le fond reste affiché");
+    await page.evaluate(() => (window.__carteHorsLigne = false));
+    await page.click(".km-etat .km-btn");
+    await page.waitForTimeout(150);
+    verifier(await page.isHidden(".km-etat"), "Réessayer : fond chargé");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
