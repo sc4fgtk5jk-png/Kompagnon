@@ -17,6 +17,7 @@
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     pl_visible: false, chasse_visible: false,
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
+    garde_deco: true, anti_veille: false, anti_veille_ecran: false, rappel_pause_min: 0,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
   // Fausse synthèse vocale : mêmes noms de voix que Edge/WebView2 sous Windows 11.
@@ -113,6 +114,24 @@
       }
       case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
       case "lire_config": return JSON.parse(JSON.stringify(config));
+      // Surveillance (gardien, temps de jeu, anti-veille) : mêmes formes que surveillance.rs.
+      case "temps_de_jeu": {
+        const iso = (dec) => { const d = new Date(); d.setDate(d.getDate() + dec); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+        return {
+          jours: window.__tempsVide ? [] : [
+            { jour: iso(0), persos: { Cra: { devant: 4500, connecte: 7200 }, Eni: { devant: 1800, connecte: 7200 }, Enu: { devant: 0, connecte: 3000 } } },
+            { jour: iso(-1), persos: { Cra: { devant: 9000, connecte: 10800 }, Eni: { devant: 3600, connecte: 10800 } } },
+            { jour: iso(-3), persos: { Cra: { devant: 1200, connecte: 1800 } } },
+          ],
+          session_min: 47,
+          anti_veille_actif: !!config.anti_veille,
+          alertes: window.__alertesGarde || [],
+        };
+      }
+      case "reglage_surveillance":
+        config.garde_deco = a.garde; config.anti_veille = a.antiVeille; config.anti_veille_ecran = a.ecran; config.rappel_pause_min = a.pauseMin;
+        declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "effacer_alertes": window.__alertesGarde = []; return null;
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
       case "lister_fenetres": return [
         { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },

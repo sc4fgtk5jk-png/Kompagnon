@@ -58,6 +58,18 @@
       </div>
       <p class="aide astuce">La couleur du cadre se choisit avec la pastille à gauche du nom, dans « Ma team ».</p>
     </section>
+    <section id="section-gardien">
+      <div class="entete-section">
+        <h2>Gardien de la team</h2>
+        <button id="garde-effacer" class="lien" hidden title="Vider la liste">Effacer</button>
+      </div>
+      <p class="aide">Un perso se déconnecte ou son Dofus plante pendant que le reste de la team joue ? Kompagnon le dit à voix haute et fait un bip. Il regarde seulement le titre des fenêtres.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="garde-deco"> Prévenir si un perso se déconnecte ou si sa fenêtre Dofus se ferme</label>
+        <span><button id="essai-garde" class="lien" title="Écouter l'alerte avec le premier perso de la team">▶ Écouter</button></span>
+      </div>
+      <div id="garde-liste" class="garde-liste"></div>
+    </section>
   </div>
 
   <!-- ===================== Onglet COMBAT ===================== -->
@@ -92,6 +104,28 @@
       </div>
       <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
       <div id="checklist" class="checklist">Chargement…</div>
+    </section>
+    <section id="section-temps">
+      <div class="entete-section">
+        <h2>Temps de jeu</h2>
+        <span id="temps-resume" class="temps-resume"></span>
+        <span class="temps-vues">
+          <button class="temps-vue actif" data-vue="jour">Aujourd'hui</button><button class="temps-vue" data-vue="semaine">7 jours</button>
+        </span>
+      </div>
+      <p class="aide">Barre foncée : temps où tu jouais vraiment ce perso (sa fenêtre devant toi). Barre claire : temps connecté. Rien ne quitte ton PC.</p>
+      <div id="temps-jeu" class="temps-jeu">Chargement…</div>
+      <div class="reglages temps-reglages">
+        <label for="rappel-pause">Me rappeler de faire une pause</label>
+        <select id="rappel-pause" title="Une voix te le rappelle après ce temps de jeu sans vraie coupure (5 minutes sans jouer remettent le compteur à zéro)">
+          <option value="0">Jamais</option>
+          <option value="45">Après 45 min de jeu</option>
+          <option value="60">Après 1 h de jeu</option>
+          <option value="90">Après 1 h 30 de jeu</option>
+          <option value="120">Après 2 h de jeu</option>
+          <option value="180">Après 3 h de jeu</option>
+        </select>
+      </div>
     </section>
   </div>
 
@@ -160,6 +194,17 @@
       </div>
     </section>
 
+    <section id="section-veille">
+      <h2>Veille du PC</h2>
+      <p class="aide">Un craft, un enclos ou un PL qui tourne pendant que tu t'éloignes ? Kompagnon peut empêcher Windows de mettre le PC en veille (et de te déconnecter) tant qu'une fenêtre Dofus est ouverte. Dès que tu fermes Dofus, Windows reprend ses réglages habituels.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="anti-veille"> Empêcher la mise en veille tant qu'un Dofus est ouvert</label>
+        <span id="anti-veille-etat" class="veille-etat"></span>
+        <label class="case"><input type="checkbox" id="anti-veille-ecran"> Garder aussi l'écran allumé</label>
+        <span></span>
+      </div>
+    </section>
+
     <section id="section-depannage">
       <h2>Dépannage</h2>
       <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
@@ -191,6 +236,8 @@
 <script src="minuteurs-outils.js"></script>
 <script src="minuteurs.js"></script>
 <script src="checklist.js"></script>
+<script src="surveillance.js"></script>
+<script src="notes.js"></script>
 <script src="onglets.js"></script>
 </body>
 </html>

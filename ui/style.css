@@ -320,3 +320,49 @@ main { position: relative; }
 .banniere-maj .maj-texte { flex: 1 1 200px; }
 .maj-notes { flex: 1 1 100%; color: var(--texte-2); font-size: 12px; }
 .banniere-maj button.principal { padding: 5px 12px; }
+
+/* ---------- Gardien, temps de jeu, anti-veille, pense-bêtes ---------- */
+.garde-liste { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.garde-ligne { display: flex; gap: 8px; align-items: center; font-size: 12.5px; padding: 4px 8px; border-radius: 6px; background: var(--carte-2); }
+.garde-ligne.alerte { border-left: 3px solid #e2574c; }
+.garde-ligne.retour { border-left: 3px solid var(--ok, #a3c95a); color: var(--texte-2); }
+.garde-ico { width: 14px; text-align: center; }
+.garde-ligne.alerte .garde-ico { color: #e2574c; }
+.garde-heure { color: var(--texte-2); font-variant-numeric: tabular-nums; }
+
+.temps-resume { flex: 1; color: var(--accent); font-size: 12.5px; margin-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.temps-vues { display: inline-flex; }
+.temps-vue { padding: 3px 9px; font-size: 12px; border-radius: 0; }
+.temps-vue:first-child { border-radius: 6px 0 0 6px; }
+.temps-vue:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.temps-vue.actif { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
+.temps-jeu { display: flex; flex-direction: column; gap: 6px; }
+.temps-ligne { display: grid; grid-template-columns: minmax(70px, 120px) 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; }
+.temps-nom { border-left: 3px solid var(--accent); padding-left: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.temps-barre { position: relative; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.temps-barre i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+.temps-connecte { background: rgba(230, 180, 80, 0.22); }
+.temps-devant { background: var(--accent); box-shadow: 0 0 6px rgba(230, 180, 80, 0.35); }
+.temps-chiffres { color: var(--texte-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.temps-chiffres strong { color: var(--texte); font-weight: 600; }
+.temps-histo { display: flex; gap: 6px; align-items: flex-end; padding: 4px 2px 10px; }
+.temps-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.temps-col i { display: block; width: 70%; max-width: 34px; border-radius: 4px 4px 1px 1px; background: rgba(230, 180, 80, 0.45); }
+.temps-col.aujourdhui i { background: var(--accent); }
+.temps-col-val { font-size: 10.5px; color: var(--texte-2); min-height: 13px; white-space: nowrap; }
+.temps-col-jour { font-size: 11px; color: var(--texte-2); text-transform: capitalize; }
+.temps-col.aujourdhui .temps-col-jour { color: var(--accent); font-weight: 600; }
+.temps-reglages { margin-top: 12px; }
+
+.veille-etat { font-size: 12px; color: var(--texte-2); white-space: nowrap; }
+.veille-etat.ok { color: var(--ok, #a3c95a); }
+
+.note-bouton { opacity: 0.35; filter: grayscale(1); }
+.note-bouton:hover, .note-bouton.pleine { opacity: 1; filter: none; }
+.note-perso { display: flex; align-items: center; gap: 8px; margin: -3px 0 7px 40px; padding: 4px 8px; border-radius: 0 0 7px 7px;
+  background: rgba(230, 180, 80, 0.07); border-left: 2px solid var(--or-sombre, #8a6a32); font-size: 12.5px; }
+.note-perso .note-texte { flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 0; font: inherit; color: var(--texte);
+  font-style: italic; cursor: pointer; overflow: hidden; box-shadow: none !important; border: 0 !important; background: none !important; text-overflow: ellipsis; white-space: nowrap; }
+.note-perso .note-texte::before { content: "📝 "; font-style: normal; }
+.note-perso .note-date { color: var(--texte-2); font-size: 11px; white-space: nowrap; }
+.note-perso.edition input { flex: 1; font: inherit; padding: 4px 8px; }
