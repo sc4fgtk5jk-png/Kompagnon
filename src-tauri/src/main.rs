@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod almanax;
+mod captures;
 mod cadres;
 mod carte;
 mod chasse;
@@ -52,6 +53,8 @@ enum Action {
     Precedent,
     Perso(String),
     Recherche,
+    Objectif,
+    Capture,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -608,6 +611,12 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     if !c.raccourci_recherche.trim().is_empty() {
         v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
+    if !c.raccourci_objectif.trim().is_empty() {
+        v.push((c.raccourci_objectif.trim().to_string(), Action::Objectif, "objectif fait".to_string()));
+    }
+    if !c.raccourci_capture.trim().is_empty() {
+        v.push((c.raccourci_capture.trim().to_string(), Action::Capture, "capture".to_string()));
+    }
     v
 }
 
@@ -676,6 +685,9 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Precedent => changer(app, -1),
         Action::Perso(nom) => aller_vers(app, &nom),
         Action::Recherche => basculer_recherche(app),
+        // Le guide coche son 🎯 (il connaît la quête et l'objectif) ; rien n'est envoyé au jeu.
+        Action::Objectif => app.emit("objectif-fait-touche", ()).map_err(|e| e.to_string()),
+        Action::Capture => captures::prendre(app).map(|_| ()),
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
@@ -799,6 +811,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
         nouvelle.fermeture = actuelle.fermeture.clone();
         nouvelle.maj_auto = actuelle.maj_auto;
+        nouvelle.maj_auto_sauf = actuelle.maj_auto_sauf.clone();
         // Cases appliquées tout de suite (reglage_surveillance).
         nouvelle.garde_deco = actuelle.garde_deco;
         nouvelle.anti_veille = actuelle.anti_veille;
@@ -1386,6 +1399,11 @@ fn main() {
             couleur_perso,
             reglage_son,
             reglage_maj_auto,
+            captures::ouvrir_captures,
+            captures::prendre_capture,
+            installation::version_precedente,
+            installation::revenir_version_precedente,
+            installation::ouvrir_sauvegardes,
             reglage_annonce_tour,
             reglage_position_auto,
             reglage_fermeture,
@@ -1523,10 +1541,14 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Espace");
+        assert_eq!(voulus.len(), 6, "F2, F1, Alt+1, Ctrl+Espace, objectif fait, capture");
         assert_eq!(voulus[3].1, Action::Recherche);
+        assert_eq!(voulus[4].1, Action::Objectif);
+        assert_eq!(voulus[5].1, Action::Capture);
         c.raccourci_recherche = String::new();
-        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche sans raccourci");
+        c.raccourci_objectif = String::new();
+        c.raccourci_capture = String::new();
+        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche, objectif et capture sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

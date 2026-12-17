@@ -42,6 +42,14 @@ fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
 }
 
+fn objectif_par_defaut() -> String {
+    "Ctrl+Shift+KeyO".to_string()
+}
+
+fn capture_par_defaut() -> String {
+    "Ctrl+Shift+KeyP".to_string()
+}
+
 fn taille_vignettes() -> u32 {
     220
 }
@@ -115,6 +123,12 @@ pub struct Config {
     /// Ouvre la recherche rapide (monstre, donjon, PNJ, zone → /travel). Vide = aucun.
     #[serde(default = "recherche_par_defaut")]
     pub raccourci_recherche: String,
+    /// Touche « objectif fait » : coche le 🎯 du guide sans quitter le jeu.
+    #[serde(default = "objectif_par_defaut")]
+    pub raccourci_objectif: String,
+    /// Touche « capture » : capture de la fenêtre Dofus, rangée par perso.
+    #[serde(default = "capture_par_defaut")]
+    pub raccourci_capture: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -150,6 +164,9 @@ pub struct Config {
     /// Activé par défaut (demande de Kevin, 2026-12-17).
     #[serde(default = "vrai")]
     pub maj_auto: bool,
+    /// Version que la MAJ auto ne réinstalle pas (on vient d'en revenir avec « version d'avant »).
+    #[serde(default)]
+    pub maj_auto_sauf: String,
     /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
     /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
     #[serde(default)]
@@ -229,6 +246,8 @@ impl Default for Config {
             raccourci_suivant: "F2".into(),
             raccourci_precedent: "F1".into(),
             raccourci_recherche: recherche_par_defaut(),
+            raccourci_objectif: objectif_par_defaut(),
+            raccourci_capture: capture_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
@@ -241,6 +260,7 @@ impl Default for Config {
             voix_nom: String::new(),
             son_perso_actif: true,
             maj_auto: true,
+            maj_auto_sauf: String::new(),
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,

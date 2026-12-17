@@ -173,13 +173,15 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
+    if (config.raccourci_objectif === valeur) { config.raccourci_objectif = ""; libres.push("objectif fait"); }
+    if (config.raccourci_capture === valeur) { config.raccourci_capture = ""; libres.push("capture"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"], ["r-capture", "raccourci_capture"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -412,6 +414,9 @@ async function demarrer() {
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
+  brancherCaseRaccourci($("r-objectif"), config.raccourci_objectif, (v) => attribuer(v, (x) => (config.raccourci_objectif = x)));
+  brancherCaseRaccourci($("r-capture"), config.raccourci_capture, (v) => attribuer(v, (x) => (config.raccourci_capture = x)));
+  $("ouvrir-captures").addEventListener("click", () => invoke("ouvrir_captures").catch((e) => message(e, "erreur")));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
@@ -424,6 +429,7 @@ async function demarrer() {
     await listen("demander-fermeture", () => demanderFermeture());
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
+    await listen("capture-faite", (e) => message("📸 Capture de " + (e.payload.perso || "la fenêtre") + " rangée : " + e.payload.chemin));
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
     await listen("config-maj", (e) => {
       const avant = config.persos.map((p) => p.nom).join();
@@ -544,7 +550,40 @@ function mp3Annonce(texte, voix) {
 
 // ---------- Case « mise à jour automatique au lancement » ----------
 
+// Filet de sécurité : revenir à la version d'avant, ouvrir les sauvegardes de réglages.
+async function brancherFiletMaj() {
+  const zone = $("maj-precedente"), bouton = $("maj-revenir");
+  if (!zone || !bouton) return;
+  $("maj-sauvegardes").addEventListener("click", () => invoke("ouvrir_sauvegardes").catch((e) => message(e, "erreur")));
+  let version = null;
+  try { version = await invoke("version_precedente"); } catch (_) {}
+  zone.hidden = !version;
+  if (!version) return;
+  $("maj-precedente-version").textContent = version;
+  let confirmer = 0;
+  bouton.addEventListener("click", async () => {
+    if (!confirmer) {
+      bouton.textContent = "Sûr ? Clique encore pour revenir à la " + version;
+      confirmer = setTimeout(() => { confirmer = 0; bouton.textContent = "↩ Revenir à cette version"; }, 5000);
+      return;
+    }
+    clearTimeout(confirmer);
+    bouton.disabled = true;
+    bouton.textContent = "Retour à la " + version + "…";
+    try {
+      await invoke("revenir_version_precedente");
+      message("Version " + version + " remise : Kompagnon redémarre…");
+    } catch (e) {
+      message(e, "erreur");
+      bouton.disabled = false;
+      confirmer = 0;
+      bouton.textContent = "↩ Revenir à cette version";
+    }
+  });
+}
+
 function brancherMajAuto() {
+  brancherFiletMaj();
   $("maj-auto").checked = config.maj_auto !== false;
   $("maj-auto").addEventListener("change", async () => {
     const active = $("maj-auto").checked;
@@ -805,6 +844,7 @@ const DELAI_MAJ_AUTO_S = 5;
 const FENETRE_LANCEMENT_MS = 3 * 60 * 1000;
 function majAutoPossible(maj) {
   return config.maj_auto !== false && maj.installable && !vientDEtreMisAJour && !majAutoFaite
+    && maj.version !== (config.maj_auto_sauf || "")
     && performance.now() < FENETRE_LANCEMENT_MS;
 }
 // Version pour laquelle on a cliqué « Plus tard » : son bandeau ne revient plus tout seul

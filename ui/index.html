@@ -186,6 +186,10 @@
         <input class="raccourci" id="r-suivant" readonly>
         <label>Perso précédent</label>
         <input class="raccourci" id="r-precedent" readonly>
+        <label title="Coche l'objectif 🎯 en cours du guide sans quitter le jeu ; le 🎯 passe au suivant (et Ariane le lit si la voix est allumée).">Objectif du guide fait</label>
+        <input class="raccourci" id="r-objectif" readonly title="Efface la touche pour désactiver.">
+        <label title="Capture de la fenêtre Dofus devant toi, rangée dans Images\Kompagnon\nom du perso.">Capture rangée par perso <button id="ouvrir-captures" class="lien" title="Ouvre le dossier des captures">📁 voir</button></label>
+        <input class="raccourci" id="r-capture" readonly title="Efface la touche pour désactiver.">
       </div>
       <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Les raccourcis de la recherche rapide (onglet Outils) se règle à sa place.</p>
     </section>
@@ -212,6 +216,10 @@
         <span></span>
       </div>
       <p class="aide astuce">Quand tu ouvres Kompagnon et qu'une nouvelle version est sortie, il la télécharge et redémarre tout seul (tu as 5 secondes pour annuler). Décoché : un bandeau te propose de l'installer. Tes réglages et ta team sont gardés.</p>
+      <div class="maj-filet">
+        <span id="maj-precedente" hidden>Version d'avant gardée : <b id="maj-precedente-version"></b> <button id="maj-revenir" class="bouton-texte" title="Remet la version d'avant et redémarre Kompagnon. Tes réglages sont gardés (et sauvegardés avant).">↩ Revenir à cette version</button></span>
+        <button id="maj-sauvegardes" class="bouton-texte" title="Avant chaque mise à jour, Kompagnon copie tes réglages, ta team, ta progression et ton carnet PL (5 dernières copies).">📁 Sauvegardes de mes réglages</button>
+      </div>
     </section>
 
     <section id="section-fermeture">

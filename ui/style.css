@@ -387,3 +387,7 @@ main { position: relative; }
 .note-perso .note-texte::before { content: "📝 "; font-style: normal; }
 .note-perso .note-date { color: var(--texte-2); font-size: 11px; white-space: nowrap; }
 .note-perso.edition input { flex: 1; font: inherit; padding: 4px 8px; }
+
+/* Filet de sécurité des mises à jour (Réglages). */
+.maj-filet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; font-size: 12px; }
+.maj-filet [hidden] { display: none; }

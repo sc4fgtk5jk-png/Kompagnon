@@ -1274,6 +1274,31 @@
       publierTeam(couleursQuetes());
     }
   }
+  async function objectifFaitTouche() {
+    const s = suivi();
+    if (!s || !s.quete) { parler("Aucune quête suivie."); return; }
+    let q;
+    try { q = await chargerQuete(s.quete.id); } catch (_) { return; }
+    // Le 🎯 de la carte, sinon le 1er objectif pas fait de l'étape (même sans position).
+    let c = cibleDe(q, s);
+    if (!c) {
+      const faits = new Set(s.faits || []);
+      const e = q.etapes[s.etape || 0];
+      const o = e && e.objectifs.find((x) => !faits.has(x.id));
+      if (o) c = { id: o.id };
+    }
+    if (!c) { parler(s.etape + 1 < q.etapes.length ? "Étape déjà finie." : "Quête terminée."); return; }
+    message("✔ Objectif fait (touche) : " + (c.texte || "objectif"));
+    await objectifFaitSurCarte({ perso: cle(), quete_id: q.id, id: c.id });
+    // Voix allumée : on annonce la suite (sauf si l'étape change, la narration de l'étape s'en charge).
+    const faitsApres = new Set(s.faits || []);
+    const etapeFinie = (q.etapes[s.etape || 0] || { objectifs: [] }).objectifs.every((o) => faitsApres.has(o.id));
+    if (!etapeFinie && voixActive) {
+      const suite = cibleDe(q, s);
+      parler(suite ? "Fait. Ensuite : " + suite.texte + "." : "Fait.");
+    }
+  }
+
   window.addEventListener("storage", (e) => {
     if (e.key === "carte-objectif-fait" && e.newValue) {
       try { objectifFaitSurCarte(JSON.parse(e.newValue)); } catch (_) {}
@@ -1524,6 +1549,8 @@
         afficher();
       }
     }).catch(() => {});
+    // Touche « objectif fait » (réglée dans la fenêtre principale) : coche le 🎯 en cours.
+    listen("objectif-fait-touche", () => objectifFaitTouche()).catch(() => {});
     listen("config-maj", (e) => {
       opacite(e.payload.opacite_guide);
       if (Array.isArray(e.payload.persos)) equipe = e.payload.persos.map((p) => p.nom);

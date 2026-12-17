@@ -303,6 +303,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent("#banniere-maj")).includes("redémarre"), "MAJ auto : « Kompagnon redémarre… »");
     await onglet(page, "reglages");
     verifier(await page.isChecked("#maj-auto"), "case « Installer les mises à jour tout seul » cochée");
+    verifier((await page.inputValue("#r-objectif")).includes("O") && (await page.inputValue("#r-capture")).includes("P"), "Réglages : touches « objectif fait » et « capture » (Ctrl+Maj+O / P) → " + (await page.inputValue("#r-objectif")) + " / " + (await page.inputValue("#r-capture")));
+    await page.click("#ouvrir-captures");
+    verifier((await appels(page, "ouvrir_captures")).length === 1, "📁 voir les captures");
+    await page.evaluate(() => window.__declencher("capture-faite", { chemin: "C:\\Users\\x\\Pictures\\Kompagnon\\Cra\\a.png", perso: "Cra" }));
+    verifier((await page.textContent("#message")).includes("Capture de Cra"), "capture faite → message « 📸 Capture de Cra rangée »");
     await page.click("#maj-auto");
     await page.waitForTimeout(100);
     const rm = await appels(page, "reglage_maj_auto");
@@ -337,6 +342,28 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     // 5) Version sans zip installable : bandeau classique même si la case est cochée.
     ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true;"));
     verifier(!(await page.textContent("#banniere-maj")).includes("automatique"), "sans zip joint : pas de MAJ auto");
+    await contexte.close();
+    // 6) Version d'on vient de revenir : pas réinstallée toute seule.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majAutoSauf = '0.37';"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique") && await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "version refusée après un retour : bandeau classique, pas de MAJ auto");
+    await contexte.close();
+    // 7) Filet de sécurité : revenir à la version d'avant (double clic de confirmation), sauvegardes.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true; window.__versionPrecedente = '0.53.0';"));
+    await onglet(page, "reglages");
+    verifier(await page.isVisible("#maj-precedente") && (await page.textContent("#maj-precedente")).includes("0.53.0"), "Réglages : « Version d'avant gardée : 0.53.0 »");
+    await page.click("#maj-revenir");
+    verifier((await appels(page, "revenir_version_precedente")).length === 0 && (await page.textContent("#maj-revenir")).includes("Sûr"), "1er clic : demande confirmation, rien n'est fait");
+    await page.screenshot({ path: CAPT + "/2h-maj-version-avant.png" });
+    await page.click("#maj-revenir");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "revenir_version_precedente")).length === 1 && (await page.textContent("#message")).includes("redémarre"), "2e clic : retour à la 0.53.0, Kompagnon redémarre");
+    await page.click("#maj-sauvegardes");
+    verifier((await appels(page, "ouvrir_sauvegardes")).length === 1, "bouton « Sauvegardes de mes réglages »");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true;"));
+    await onglet(page, "reglages");
+    verifier(!(await page.isVisible("#maj-precedente")), "pas de version d'avant : la ligne est cachée");
     await contexte.close();
   }
 
@@ -1218,9 +1245,10 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     let team = await lire(guide, "carte-objectifs-team");
     verifier(team && team.length === 1 && team[0].perso === "Eni" && team[0].quete === "Le Tofu perdu", "🚩 de l'autre perso de la team publié → " + JSON.stringify(team));
     verifier(obj.couleur && team[0].couleur && obj.couleur !== team[0].couleur, "chaque quête a sa couleur (" + obj.couleur + " / " + (team && team[0].couleur) + ")");
-    // Coche dans le guide : le 🎯 passe au suivant.
-    await guide.click(".objectif:has-text('Aller voir Bob') input");
-    await guide.waitForTimeout(200);
+    // Touche « objectif fait » (sans quitter le jeu) : le 🎯 est coché et passe au suivant.
+    await guide.evaluate(() => window.__declencher("objectif-fait-touche", null));
+    await guide.waitForTimeout(300);
+    verifier(await guide.isChecked(".objectif:has-text('Aller voir Bob') input"), "touche « objectif fait » → l'objectif 🎯 est coché dans le guide");
     obj = await lire(guide, "carte-objectif");
     verifier(obj && obj.id === 13 && obj.x === -1 && obj.y === 4, "coché → le 🎯 passe à l'objectif suivant avec position → " + JSON.stringify(obj));
     // La carte (autre fenêtre) affiche les deux quêtes avec leur couleur et le ✓.

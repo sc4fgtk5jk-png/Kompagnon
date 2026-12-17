@@ -464,7 +464,7 @@ pub async fn position_diagnostic(app: AppHandle) -> Result<Diagnostic, String> {
 // ---------- Windows ----------
 
 #[cfg(windows)]
-mod imp {
+pub mod imp {
     use super::Image;
     use windows::core::HSTRING;
     use windows::Globalization::Language;
@@ -495,6 +495,18 @@ mod imp {
 
     /// Le coin haut-gauche de la zone de jeu (nom de la zone + coordonnées), copié de l'écran.
     pub fn capturer_coin(hwnd: isize) -> Option<Image> {
+        let (mut img, ox, oy) = capturer_zone(hwnd, 0.42, 0.26)?;
+        // Une fenêtre de Kompagnon posée sur ce coin (guide, barre…) : on la blanchit,
+        // pour ne jamais prendre ses propres coordonnées pour celles du jeu.
+        for r in nos_fenetres() {
+            super::blanchir(&mut img, r.left - ox, r.top - oy, r.right - ox, r.bottom - oy);
+        }
+        Some(img)
+    }
+
+    /// Copie de l'écran d'une part (fl × fh, depuis le coin haut-gauche) de la zone cliente de la
+    /// fenêtre : rien n'est demandé au jeu. Renvoie l'image et son origine à l'écran.
+    pub fn capturer_zone(hwnd: isize, fl: f32, fh: f32) -> Option<(Image, i32, i32)> {
         let h = hwnd as HWND;
         unsafe {
             if IsIconic(h) != 0 {
@@ -508,8 +520,8 @@ mod imp {
             if lc < 200 || hc < 150 {
                 return None;
             }
-            let l = ((lc as f32) * 0.42) as i32;
-            let ha = ((hc as f32) * 0.26) as i32;
+            let l = ((lc as f32) * fl) as i32;
+            let ha = ((hc as f32) * fh) as i32;
             let mut origine = POINT { x: 0, y: 0 };
             ClientToScreen(h, &mut origine);
             let ecran = GetDC(std::ptr::null_mut());
@@ -539,14 +551,7 @@ mod imp {
             if !ok || lignes == 0 {
                 return None;
             }
-            let mut img = Image { l: l as u32, h: ha as u32, bgra: pixels };
-            // Une fenêtre de Kompagnon posée sur ce coin (guide, barre…) : on la blanchit,
-            // pour ne jamais prendre ses propres coordonnées pour celles du jeu.
-            let zone = RECT { left: origine.x, top: origine.y, right: origine.x + l, bottom: origine.y + ha };
-            for r in nos_fenetres() {
-                super::blanchir(&mut img, r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
-            }
-            Some(img)
+            Some((Image { l: l as u32, h: ha as u32, bgra: pixels }, origine.x, origine.y))
         }
     }
 
@@ -643,9 +648,12 @@ mod imp {
 }
 
 #[cfg(not(windows))]
-mod imp {
+pub mod imp {
     use super::Image;
     pub fn preparer_fil() {}
+    pub fn capturer_zone(_hwnd: isize, _fl: f32, _fh: f32) -> Option<(Image, i32, i32)> {
+        None
+    }
     pub fn capturer_coin(_hwnd: isize) -> Option<Image> {
         None
     }
