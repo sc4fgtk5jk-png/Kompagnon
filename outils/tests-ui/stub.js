@@ -15,7 +15,7 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
-    pl_visible: false, chasse_visible: false, carte_visible: false, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
+    pl_visible: false, chasse_visible: false, carte_visible: false, position_auto: true, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
     garde_deco: true, anti_veille: false, anti_veille_ecran: false, rappel_pause_min: 0,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
@@ -267,6 +267,23 @@
         };
         return a.ids.filter((i) => zones[i]).map((i) => zones[i]);
       }
+      // Tuiles de la vraie carte : une image de test (couleur selon le numéro) en JPEG.
+      case "carte_tuile": {
+        if (window.__carteHorsLigne || window.__tuilesRatees) return Promise.reject("Impossible de joindre DofusDB : vérifie ta connexion internet.");
+        const c = new OffscreenCanvas(250, 250), g = c.getContext("2d");
+        g.fillStyle = `hsl(${80 + (a.numero * 37) % 60}, 35%, ${a.echelle === "0.2" ? 32 : 42}%)`;
+        g.fillRect(0, 0, 250, 250);
+        g.strokeStyle = "rgba(0,0,0,0.25)"; g.strokeRect(0.5, 0.5, 249, 249);
+        g.fillStyle = "rgba(255,255,255,0.35)"; g.font = "20px sans-serif"; g.fillText(a.echelle + "/" + a.numero, 12, 30);
+        return c.convertToBlob({ type: "image/jpeg" }).then((b) => b.arrayBuffer());
+      }
+      case "position_actuelle": return window.__position || null;
+      case "position_definir": {
+        const p = { x: a.x, y: a.y, source: "manuel", perso: "Cra", date: 1 };
+        window.__position = p; declencher("position-joueur", p); return null;
+      }
+      case "position_diagnostic": return { fenetre: "Cra - Crâ - 3.4 - Release", texte: "Astrub\n5,-18", coordonnees: [5, -18], image: "C:\\position-capture.bmp" };
+      case "reglage_position_auto": config.position_auto = a.active; return null;
       case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
       case "copier": window.__copie = a.texte; return null;

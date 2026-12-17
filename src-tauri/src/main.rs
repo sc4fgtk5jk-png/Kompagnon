@@ -24,6 +24,7 @@ mod maj;
 mod minuteurs;
 mod par_perso;
 mod placement;
+mod position;
 mod son;
 mod surveillance;
 mod recherche;
@@ -1000,6 +1001,12 @@ fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
 }
 
+/// Position auto (lecture du coin de l'écran de Dofus), case de la mini-map.
+#[tauri::command]
+fn reglage_position_auto(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.position_auto = active).map(|_| ())
+}
+
 /// Que faire du bouton ✕ de la fenêtre principale (réglage « Quand je ferme la fenêtre »).
 #[tauri::command]
 fn reglage_fermeture(app: AppHandle, choix: String) -> Result<(), String> {
@@ -1224,6 +1231,7 @@ fn demarrer(app: &AppHandle) {
     app.manage(minuteurs::EtatMinuteurs::default());
     minuteurs::charger(app);
     app.manage(surveillance::EtatSurveillance::default());
+    app.manage(position::EtatPosition::default());
     surveillance::charger(app);
     recharger_ordre(app);
 
@@ -1274,6 +1282,7 @@ fn demarrer(app: &AppHandle) {
     maj::surveiller(app.clone());
     minuteurs::surveiller(app.clone(), montrer_alerte);
     surveillance::demarrer(app.clone());
+    position::demarrer(app.clone());
 }
 
 fn main() {
@@ -1353,6 +1362,7 @@ fn main() {
             couleur_perso,
             reglage_son,
             reglage_annonce_tour,
+            reglage_position_auto,
             reglage_fermeture,
             choix_fermeture,
             voix::lire_voix_naturelle,
@@ -1409,6 +1419,10 @@ fn main() {
             surveillance::temps_de_jeu,
             surveillance::reglage_surveillance,
             surveillance::effacer_alertes,
+            position::position_actuelle,
+            position::position_definir,
+            position::position_diagnostic,
+            carte::carte_tuile,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")

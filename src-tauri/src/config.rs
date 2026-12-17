@@ -157,6 +157,10 @@ pub struct Config {
     /// Mini-map flottante (carte du monde, zones des monstres → /travel).
     #[serde(default)]
     pub carte_visible: bool,
+    /// Position du joueur lue toute seule dans le coin de l'écran de Dofus (reconnaissance
+    /// de texte de Windows, rien n'est lu dans le jeu). Activée par défaut.
+    #[serde(default = "vrai")]
+    pub position_auto: bool,
     /// Le guide et la chasse s'ouvrent pour un perso à la fois : en passant sur un autre
     /// perso, ils prennent l'état de celui-ci (ouverts s'il les avait ouverts, sinon cachés).
     #[serde(default = "vrai")]
@@ -236,6 +240,7 @@ impl Default for Config {
             pl_visible: false,
             chasse_visible: false,
             carte_visible: false,
+            position_auto: true,
             overlays_par_perso: true,
             guide_persos: Vec::new(),
             chasse_persos: Vec::new(),
