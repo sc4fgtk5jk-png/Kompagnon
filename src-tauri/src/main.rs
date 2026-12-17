@@ -1210,6 +1210,18 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
 
 // ---------- Démarrage ----------
 
+/// Crée les fenêtres décrites dans tauri.conf.json (toutes en « create »: false).
+fn creer_fenetres(app: &AppHandle) {
+    for f in app.config().app.windows.iter() {
+        if app.get_webview_window(&f.label).is_some() {
+            continue;
+        }
+        if let Err(e) = tauri::WebviewWindowBuilder::from_config(app, f).and_then(|b| b.build()) {
+            config::journal(&format!("Fenêtre {} impossible à créer : {e}", f.label));
+        }
+    }
+}
+
 fn demarrer(app: &AppHandle) {
     let mut config = config::charger(app);
     {
@@ -1225,6 +1237,11 @@ fn demarrer(app: &AppHandle) {
     minuteurs::charger(app);
     app.manage(surveillance::EtatSurveillance::default());
     surveillance::charger(app);
+    // Les fenêtres ne sont créées qu'ICI, une fois l'état de l'appli prêt (« create »: false
+    // dans tauri.conf.json). Avant la 0.54, Tauri les créait avant ce code : sous Windows, la
+    // fenêtre principale pouvait demander ses réglages pendant que les 8 autres se créaient,
+    // l'état n'existait pas encore, et elle affichait « ● Problème » (v0.53, 9 fenêtres).
+    creer_fenetres(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
