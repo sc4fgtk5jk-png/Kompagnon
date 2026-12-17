@@ -215,6 +215,64 @@ pub async fn carte_fond(app: AppHandle, etat: State<'_, Etat>, forcer: Option<bo
     }
 }
 
+// ---------- Tuiles : la vraie carte du monde ----------
+
+/// Carte du monde des Douze telle que DofusDB la sert en images (/worlds, id 1) :
+/// 10 000 × 9 664 pixels à l'échelle 1, découpée en tuiles de 250 pixels numérotées
+/// à partir de 1, ligne par ligne. La carte (x, y) du jeu commence au pixel
+/// (6480 + 69,5·x ; 4944 + 49,7·y). Calage vérifié sur le zaap d'Astrub (5,-18).
+pub const MONDE_LARGEUR: f64 = 10000.0;
+pub const MONDE_HAUTEUR: f64 = 9664.0;
+pub const TUILE: f64 = 250.0;
+pub const ECHELLES: [&str; 5] = ["0.2", "0.4", "0.6", "0.8", "1"];
+
+/// (colonnes, lignes) de tuiles à une échelle.
+pub fn grille_tuiles(echelle: f64) -> (u32, u32) {
+    ((MONDE_LARGEUR * echelle / TUILE).ceil() as u32, (MONDE_HAUTEUR * echelle / TUILE).ceil() as u32)
+}
+
+fn est_un_jpeg(octets: &[u8]) -> bool {
+    octets.len() > 100 && octets[0] == 0xFF && octets[1] == 0xD8
+}
+
+/// Une tuile de la carte du monde. Téléchargée une fois depuis DofusDB puis gardée dans
+/// le dossier des réglages (tuiles-carte\echelle\numero.jpg) : les fois suivantes, la
+/// carte s'affiche sans internet. Ce sont les images de la carte du monde, rien d'autre.
+#[tauri::command]
+pub async fn carte_tuile(
+    app: AppHandle,
+    etat: State<'_, Etat>,
+    echelle: String,
+    numero: u32,
+) -> Result<tauri::ipc::Response, String> {
+    if !ECHELLES.contains(&echelle.as_str()) {
+        return Err("Échelle inconnue.".into());
+    }
+    let (c, l) = grille_tuiles(echelle.parse::<f64>().unwrap_or(1.0));
+    if numero == 0 || numero > c * l {
+        return Err("Tuile hors de la carte.".into());
+    }
+    let dossier = config::dossier(&app)?.join("tuiles-carte").join(&echelle);
+    let fichier = dossier.join(format!("{numero}.jpg"));
+    if let Ok(o) = std::fs::read(&fichier) {
+        if est_un_jpeg(&o) {
+            return Ok(tauri::ipc::Response::new(o));
+        }
+    }
+    let url = format!("{}/img/worlds/1/{echelle}/{numero}.jpg", dofusdb::base().trim_end_matches('/'));
+    let r = etat.http.get(&url).send().await.map_err(|_| dofusdb::ERR_RESEAU.to_string())?;
+    if !r.status().is_success() {
+        return Err(format!("DofusDB a répondu {} pour cette tuile.", r.status().as_u16()));
+    }
+    let o = r.bytes().await.map_err(|_| dofusdb::ERR_RESEAU.to_string())?.to_vec();
+    if !est_un_jpeg(&o) {
+        return Err("Tuile illisible.".into());
+    }
+    let _ = std::fs::create_dir_all(&dossier);
+    let _ = std::fs::write(&fichier, &o);
+    Ok(tauri::ipc::Response::new(o))
+}
+
 fn cache_zones() -> &'static Mutex<HashMap<i64, CartesZone>> {
     static C: std::sync::OnceLock<Mutex<HashMap<i64, CartesZone>>> = std::sync::OnceLock::new();
     C.get_or_init(|| Mutex::new(HashMap::new()))
@@ -292,6 +350,15 @@ mod tests {
         assert!(encore_bon(&f));
         assert!(!encore_bon(&FondCarte { date: 0, ..f.clone() }));
         assert!(!encore_bon(&FondCarte { cartes: vec![], ..f }));
+    }
+
+    #[test]
+    fn grille_des_tuiles_comme_dofusdb() {
+        // Vérifié sur api.dofusdb.fr : 64 tuiles à 0.2, 576 à 0.6, 1560 à 1, 992 à 0.8.
+        assert_eq!(grille_tuiles(0.2), (8, 8));
+        assert_eq!(grille_tuiles(0.6), (24, 24));
+        assert_eq!(grille_tuiles(1.0), (40, 39));
+        assert_eq!(grille_tuiles(0.8), (32, 31));
     }
 
     #[test]

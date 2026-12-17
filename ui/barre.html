@@ -167,8 +167,8 @@
     document.getElementById("b-guide").addEventListener("click", () => invoke("afficher_guide", { visible: !config.guide_visible }).catch(() => {}));
     document.getElementById("b-pl").addEventListener("click", () => invoke("afficher_pl", { visible: !config.pl_visible }).catch(() => {}));
     document.getElementById("b-chasse").addEventListener("click", () => invoke("afficher_chasse", { visible: !config.chasse_visible }).catch(() => {}));
-    for (let essai = 0; essai < 10; essai++) {
-      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    for (let essai = 0; essai < 40; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 500)); }
     }
     opacite(config.opacite_barre);
     afficher();

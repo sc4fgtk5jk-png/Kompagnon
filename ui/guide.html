@@ -987,7 +987,7 @@
   async function afficher() {
     $("perso").textContent = perso || "aucun perso";
     const s = suivi();
-    if (!s || !s.quete) { aLire = null; afficherRecherche(); return; }
+    if (!s || !s.quete) { aLire = null; publierObjectif(null, null, new Set()); afficherRecherche(); return; }
 
     const zone = $("contenu");
     if (!quetes[s.quete.id]) zone.innerHTML = '<div class="chargement">Chargement de « ' + s.quete.nom.replace(/</g, "&lt;") + ' »…</div>';
@@ -1078,6 +1078,7 @@
       else if (o.indice) zone.append(el("div", "indice", o.indice));
     }
 
+    publierObjectif(q, etape, faits);
     const tousFaits = etape.objectifs.length > 0 && etape.objectifs.every((o) => faits.has(o.id));
     if (tousFaits) zone.append(el("div", "bandeau", s.etape + 1 < n ? "Étape terminée : passe à la suivante ▸" : "Quête terminée ✔"));
     // Dernière étape finie : la quête compte comme terminée pour ce perso.
@@ -1147,6 +1148,23 @@
       bloc.append(b);
     }
     return bloc;
+  }
+
+  // Suivi de quête sur la mini-map : le 1er objectif pas encore fait qui a une position
+  // (celle du jeu, de Kompagnon ou la tienne) devient le drapeau 🎯 de la carte.
+  function publierObjectif(q, etape, faits) {
+    let cible = null;
+    for (const o of etape ? etape.objectifs : []) {
+      if (faits.has(o.id)) continue;
+      const a = o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined;
+      const p = a ? { x: o.x, y: o.y } : positionsPerso[o.id];
+      if (p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) { cible = { x: +p.x, y: +p.y, texte: propre(o.texte) || "Objectif" }; break; }
+    }
+    try {
+      if (!cible) { localStorage.removeItem("carte-objectif"); return; }
+      const v = JSON.stringify({ ...cible, quete: q ? q.nom : "", perso: perso || "" });
+      if (localStorage.getItem("carte-objectif") !== v) localStorage.setItem("carte-objectif", v);
+    } catch (_) {}
   }
 
   function boutonPosition(x, y, classe) {
@@ -1349,8 +1367,8 @@
     });
 
     let config = {};
-    for (let essai = 0; essai < 10; essai++) {
-      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    for (let essai = 0; essai < 40; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 500)); }
     }
     opacite(config.opacite_guide);
     voixActive = !!config.voix_guide;

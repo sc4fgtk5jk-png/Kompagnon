@@ -1,7 +1,19 @@
-KOMPAGNON v0.53
+KOMPAGNON v0.54
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.53 :
+NOUVEAU dans la 0.54 :
+
+- Mini-map v2 : la vraie carte du monde (gardée sur le PC, marche ensuite sans internet).
+- Position auto : Kompagnon lit la zone et les coordonnées écrites en haut à gauche
+  de l'écran du jeu (reconnaissance de texte de Windows, rien n'est lu dans le jeu).
+  A tester dans la carte : "⚙ Position" puis "Tester maintenant".
+  Sinon : copie des coordonnées, ou bouton 📍 puis clic sur la carte.
+- Suivi de quête : drapeau 🎯 du prochain objectif du guide, distance, /travel en un clic.
+  Bouton 📍 dans la chasse au trésor pour partir de ta position.
+- Son par perso corrigé : le son suit la fenêtre Dofus vraiment au premier plan.
+- Corrigé : le point rouge "● Problème" au démarrage.
+
+Déjà dans la 0.53 :
 
 - Nouveau look "Dragon" sur toutes les fenêtres (nuit, améthyste, ambre).
 - Onglet "⏳ Événements" dans le guide de quêtes : les quêtes temporaires, à part des
