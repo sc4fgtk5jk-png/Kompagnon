@@ -675,6 +675,16 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.55", [
+    "Mise à jour automatique au lancement : quand une nouvelle version sort, Kompagnon l'installe tout seul (petit bandeau de 5 s pour annuler). Décochable dans Réglages › Mises à jour.",
+    "Filet de sécurité : tes réglages sont sauvegardés avant chaque mise à jour, et « ↩ Revenir à cette version » dans les Réglages remet la version d'avant si la nouvelle te plaît pas.",
+    "Carte des quêtes : le 🎯 suit tes coches et le guide passe tout seul à l'étape suivante, ✓ directement depuis la carte, une couleur par quête, et un 🚩 pour chaque perso de la team.",
+    "Tournée de la team : la carte range les objectifs de tous tes persos dans l'ordre le plus court depuis ta position, « ▶ prochain arrêt » copie le /travel.",
+    "Touche « objectif fait » (Ctrl+Maj+O, réglable) : le guide coche l'étape en cours et Ariane lit la suite. Rien n'est envoyé au jeu.",
+    "Vignettes façon EVE-O : les persos inactifs sont estompés, zoom au survol, et la vignette du perso dont c'est le tour pulse.",
+    "Checklist : tâches « chaque semaine » (remise le lundi par défaut, réglable) et comptes à rebours avant les remises du jour et de la semaine.",
+    "Alertes sur le téléphone (onglet Team) : déconnexion d'un perso, et « Tour de … » quand tu n'es pas devant le PC, via l'appli gratuite ntfy.",
+  ]],
   ["0.54", [
     "Mini-map v2 : la vraie carte du monde des Douze (gardée sur ton PC après la 1re ouverture, marche ensuite sans internet).",
     "Position automatique sur la carte : Kompagnon lit la zone et les coordonnées affichées en haut à gauche du jeu (lecture de l'écran par Windows, rien n'est lu dans le jeu). À tester avec « ⚙ Position > Tester maintenant ». Sinon : coordonnées copiées, ou 📍 puis clic sur la carte.",
