@@ -20,6 +20,12 @@
   const CLE_TRAVEL = "carte-dernier-travel";
   const CLE_OBJECTIF = "carte-objectif";
   const CLE_SUIVRE = "carte-suivre";
+  const CLE_TEAM = "carte-objectifs-team";      // 🎯 des autres persos (écrit par le guide)
+  const CLE_FAIT = "carte-objectif-fait";       // ✓ cliqué sur la carte (lu par le guide)
+  const CLE_COULEURS_QUETES = "couleurs-quetes"; // couleurs choisies à la main, par quête
+  const CLE_TOURNEE = "carte-tournee";          // tournée de la team affichée ou non
+  const COULEURS_QUETES = ["#ff7a3c", "#e6b450", "#a3c95a", "#c38cf0", "#f08cc3", "#5fe0c8", "#ef5f6f", "#f0d25f"];
+  const COULEUR_OBJECTIF = "#ff7a3c";
   // Carte du monde de DofusDB (/worlds id 1) : voir carte.rs. Une carte du jeu = 69,5 × 49,7 px.
   const MONDE = { ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, tuile: 250 };
   const RAPPORT = MONDE.mh / MONDE.mw;
@@ -112,6 +118,13 @@
     try { if (v == null) localStorage.removeItem(cle); else localStorage.setItem(cle, JSON.stringify(v)); } catch (_) {}
   }
 
+  // « #ff7a3c » → « rgba(255,122,60,a) ».
+  function rgba(hex, a) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    const v = parseInt(m ? m[1] : "ff7a3c", 16);
+    return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`;
+  }
+
   function el(tag, classe, texte) {
     const e = document.createElement(tag);
     if (classe) e.className = classe;
@@ -172,6 +185,8 @@
     let resultats = [], choix = 0, numero = 0;
     let modeTuiles = true, animation = 0;
     let joueur = null, objectif = lireJSON(CLE_OBJECTIF, null), placer = false;
+    let team = lireJSON(CLE_TEAM, []) || [];
+    let tournee = !!lireJSON(CLE_TOURNEE, false);
     let suivre = lireJSON(CLE_SUIVRE, true);
     let arriveSignale = "";
     abonnes.add(() => { if (!animation) dessiner(); });
@@ -220,7 +235,7 @@
       const pts = [];
       if (objectif) pts.push([objectif.x, objectif.y]);
       if (objectif && joueur) pts.push([joueur.x, joueur.y]);
-      if (!selection) return pts;
+      if (!selection) return pts.concat(team.map((t) => [t.x, t.y]));
       for (const z of selection.zones || []) pts.push(...z.cartes);
       for (const p of selection.points || []) pts.push([p.x, p.y]);
       return pts;
@@ -352,8 +367,28 @@
         ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py); ctx.lineTo(px, py + r); ctx.lineTo(px - r, py); ctx.closePath();
         ctx.lineWidth = 2; ctx.strokeStyle = "#f6d88a"; ctx.stroke();
       }
+      // Drapeau de quête (couleur de la quête), petit pour les autres persos de la team.
+      const drapeau = (x, y, couleur, r, lettre) => {
+        const [fx, fy] = versEcran(x, y);
+        ctx.lineWidth = 2; ctx.strokeStyle = "#1a0f08";
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - r * 2.4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx, fy - r * 2.4); ctx.lineTo(fx + r * 1.5, fy - r * 1.9); ctx.lineTo(fx, fy - r * 1.4); ctx.closePath();
+        ctx.fillStyle = couleur; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fillStyle = couleur; ctx.fill();
+        if (lettre && s >= 6) {
+          ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillText(lettre, fx + r * 1.7 + 1, fy - r * 1.9 + 1);
+          ctx.fillStyle = couleur; ctx.fillText(lettre, fx + r * 1.7, fy - r * 1.9);
+        }
+      };
+      for (const t of team) {
+        if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
+        drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
+      }
       // Objectif de la quête suivie dans le guide : drapeau, relié à ta position.
       if (objectif) {
+        const coul = objectif.couleur || COULEUR_OBJECTIF;
         const [ox, oy] = versEcran(objectif.x, objectif.y);
         if (joueur && (joueur.x !== objectif.x || joueur.y !== objectif.y)) {
           const [jx, jy] = versEcran(joueur.x, joueur.y);
@@ -362,19 +397,39 @@
           ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,10,5,0.55)";
           ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
           ctx.setLineDash([7, 6]);
-          ctx.lineWidth = 2.5; ctx.strokeStyle = "#ff8a4c";
+          ctx.lineDashOffset = -(performance.now() / 60) % 13; // les tirets avancent vers l'objectif
+          ctx.lineWidth = 2.5; ctx.strokeStyle = coul;
           ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
           ctx.restore();
         }
         const r = Math.max(6, Math.min(11, s * 0.35));
         const t = (performance.now() / 600) % 1;
         ctx.beginPath(); ctx.arc(ox, oy, r + t * r * 1.6, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255,120,60,${0.8 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke();
-        ctx.lineWidth = 2; ctx.strokeStyle = "#1a0f08";
-        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - r * 2.4); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ox, oy - r * 2.4); ctx.lineTo(ox + r * 1.5, oy - r * 1.9); ctx.lineTo(ox, oy - r * 1.4); ctx.closePath();
-        ctx.fillStyle = "#ff7a3c"; ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(ox, oy, 3, 0, Math.PI * 2); ctx.fillStyle = "#ff7a3c"; ctx.fill();
+        ctx.strokeStyle = rgba(coul, 0.8 * (1 - t)); ctx.lineWidth = 2; ctx.stroke();
+        drapeau(objectif.x, objectif.y, coul, r, "");
+      }
+      // Tournée de la team : trait doré dans l'ordre conseillé, numéro sur chaque arrêt.
+      if (tournee) {
+        const ordre = ordreTournee();
+        if (ordre.length >= 2) {
+          const pts = (joueur ? [joueur] : []).concat(ordre).map((a) => versEcran(a.x, a.y));
+          ctx.save();
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,10,5,0.5)";
+          ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          ctx.setLineDash([3, 5]); ctx.lineWidth = 2; ctx.strokeStyle = "#f6d88a";
+          ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          ctx.restore();
+          ordre.forEach((a, i) => {
+            const [x, y] = versEcran(a.x, a.y);
+            ctx.beginPath(); ctx.arc(x - 9, y + 2, 7, 0, Math.PI * 2);
+            ctx.fillStyle = "#1a0f08"; ctx.fill();
+            ctx.lineWidth = 1.5; ctx.strokeStyle = a.couleur || COULEUR_OBJECTIF; ctx.stroke();
+            ctx.font = '700 9px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#f6d88a"; ctx.fillText(String(i + 1), x - 9, y + 2.5);
+          });
+        }
       }
       // Toi : point bleu entouré, comme sur la carte du jeu.
       if (joueur) {
@@ -400,7 +455,7 @@
         ctx.strokeRect(px - s / 2 - 0.5, py - sy / 2 - 0.5, s + 1 - espace, sy + 1 - espace);
       }
       // Les cercles qui pulsent : ~12 images par seconde suffisent (léger pendant le jeu).
-      if ((joueur || objectif) && !animation && racine.isConnected)
+      if ((joueur || objectif || team.length) && !animation && racine.isConnected)
         animation = setTimeout(() => requestAnimationFrame(() => { animation = 0; dessiner(); }), 85);
     }
 
@@ -626,7 +681,7 @@
         invoke("position_definir", { x, y }).catch((err) => annoncer(String(err), "erreur"));
         return;
       }
-      const dansZone = zonesDeCase(cle).length > 0 || (objectif && objectif.x === x && objectif.y === y);
+      const dansZone = zonesDeCase(cle).length > 0 || (objectif && objectif.x === x && objectif.y === y) || team.some((t) => t.x === x && t.y === y);
       if (fond && !fond.cases.has(cle) && !dansZone) { annoncer(`Pas de carte connue en [${x},${y}].`, "erreur"); return; }
       copierTravel(x, y, "", true);
     });
@@ -650,7 +705,8 @@
         if (z) lignes.push(z[0] + (fond.regions[z[1]] ? " · " + fond.regions[z[1]] : ""));
       }
       for (const z of zonesDeCase(cle)) lignes.push("● " + z.nom + (selection.titre ? " (" + selection.titre + ")" : ""));
-      if (objectif && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête"));
+      if (objectif && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête") + (objectif.quete ? " (" + objectif.quete + ")" : ""));
+      for (const t of team) if (t.x === x && t.y === y) lignes.push("🚩 " + t.perso + " : " + t.texte + " (" + t.quete + ")");
       if (joueur && joueur.x === x && joueur.y === y) lignes.push("◉ Toi" + (joueur.perso ? " (" + joueur.perso + ")" : ""));
       if (placer) lignes.push("📍 Clic : je suis ici");
       if (visitees.has(cle)) lignes.push("✓ déjà visitée");
@@ -689,9 +745,20 @@
         // Un /travel copié ailleurs (recherche rapide…) : la carte s'y place tout de suite.
         if (dernierTravel) { camera.cx = dernierTravel.x; camera.cy = dernierTravel.y; camera.s = Math.max(camera.s, 12); }
         dessiner();
+      } else if (e.key === CLE_TEAM) {
+        team = lireJSON(CLE_TEAM, []) || [];
+        afficherSuivi();
+        dessiner();
       } else if (e.key === CLE_OBJECTIF) {
         const avant = objectif;
         objectif = lireJSON(CLE_OBJECTIF, null);
+        // Le 🎯 vient d'avancer (objectif coché, ici ou dans le guide) : on le dit.
+        if (avant && objectif && avant.quete_id != null && avant.quete_id === objectif.quete_id && avant.id !== objectif.id) {
+          annoncer(objectif.etape && avant.etape && objectif.etape > avant.etape
+            ? "✔ Étape " + objectif.etape + "/" + objectif.etapes + " : " + objectif.texte
+            : "✔ Objectif suivant : " + objectif.texte);
+        } else if (avant && !objectif && attenteFait) annoncer("✔ Quête terminée, bravo !");
+        attenteFait = null;
         afficherSuivi();
         // Nouvel objectif : on le montre (avec toi si on te connaît).
         if (objectif && (!avant || avant.x !== objectif.x || avant.y !== objectif.y)) cadrerSur(pointsSelection().slice(0, 2), 4);
@@ -706,25 +773,118 @@
       const z = c && fond.zones[c.sz];
       return z ? z[0] : "";
     }
-    function afficherSuivi() {
-      suiviQuete.innerHTML = "";
-      suiviQuete.hidden = !objectif;
-      if (!objectif) return;
+    // Bouton ✓ : la carte coche l'objectif dans le guide, qui renvoie le suivant.
+    let attenteFait = null;
+    function cocherObjectif(o) {
+      if (o.id == null || o.quete_id == null) return;
+      attenteFait = o.id;
+      ecrireJSON(CLE_FAIT, { perso: o.perso || "", quete_id: o.quete_id, id: o.id, t: Date.now() });
+      setTimeout(() => {
+        if (attenteFait === o.id) { attenteFait = null; annoncer("Le guide ne répond pas : ouvre-le une fois (onglet Outils).", "erreur"); }
+      }, 2500);
+    }
+    // Clic sur la pastille : la quête change de couleur (gardée, pour toute la team).
+    function changerCouleur(o) {
+      const choisies = lireJSON(CLE_COULEURS_QUETES, {}) || {};
+      const i = COULEURS_QUETES.indexOf(o.couleur);
+      choisies[o.quete_id] = COULEURS_QUETES[(i + 1) % COULEURS_QUETES.length];
+      ecrireJSON(CLE_COULEURS_QUETES, choisies);
+    }
+    function ligneQuete(o, principal) {
+      const coul = o.couleur || COULEUR_OBJECTIF;
+      const ligne = el("div", "km-obj-ligne" + (principal ? "" : " km-obj-team"));
+      ligne.style.setProperty("--qc", coul);
+      ligne.style.setProperty("--qf", rgba(coul, 0.13));
+      ligne.style.setProperty("--qb", rgba(coul, 0.5));
+      const pastille = el("button", "km-obj-pastille");
+      pastille.title = "Changer la couleur de cette quête sur la carte";
+      pastille.addEventListener("click", () => changerCouleur(o));
       const b = el("button", "km-obj");
-      b.title = "Copier « /travel " + objectif.x + "," + objectif.y + " » : colle-le dans le chat du jeu, puis Entrée";
+      b.title = "Copier « /travel " + o.x + "," + o.y + " » : colle-le dans le chat du jeu, puis Entrée";
       const texteObj = el("span", "km-obj-texte");
-      texteObj.append(el("b", "", "🎯 " + (objectif.quete || "Quête")), el("span", "", " · " + (objectif.texte || "Objectif")));
-      const pos = el("span", "km-obj-pos", "[" + objectif.x + "," + objectif.y + "]");
-      b.append(texteObj, pos);
+      texteObj.append(el("b", "", (principal ? "🎯 " : "🚩 " + o.perso + " · ") + (o.quete || "Quête")), el("span", "", " · " + (o.texte || "Objectif")));
+      b.append(texteObj);
+      if (o.etape && o.etapes) b.append(el("small", "km-obj-etape", o.etape + "/" + o.etapes));
+      b.append(el("span", "km-obj-pos", "[" + o.x + "," + o.y + "]"));
       if (joueur) {
-        const d = distance(joueur, objectif);
+        const d = distance(joueur, o);
         b.append(el("small", "km-obj-dist", d === 0 ? "tu y es ✔" : d + " carte" + (d > 1 ? "s" : "")));
       }
       b.addEventListener("click", () => {
-        copierTravel(objectif.x, objectif.y, objectif.texte || "", false);
-        cadrerSur(pointsSelection().slice(0, 2), 4);
+        copierTravel(o.x, o.y, o.texte || "", false);
+        cadrerSur(principal ? pointsSelection().slice(0, 2) : [[o.x, o.y]].concat(joueur ? [[joueur.x, joueur.y]] : []), 4);
       });
-      suiviQuete.append(b);
+      ligne.append(pastille, b);
+      if (o.id != null && o.quete_id != null) {
+        const fait = el("button", "km-obj-fait", "✓");
+        fait.title = "Objectif fait : le coche dans le guide, le 🎯 passe au suivant";
+        fait.addEventListener("click", () => cocherObjectif(o));
+        ligne.append(fait);
+      }
+      return ligne;
+    }
+    // ---------- Tournée de la team ----------
+    // Tous les 🎯/🚩 de la team, remis dans l'ordre du plus proche au plus proche depuis toi.
+    function arrets() {
+      const l = [];
+      if (objectif) l.push({ ...objectif, principal: true });
+      for (const t of team) l.push(t);
+      return l;
+    }
+    function ordreTournee() {
+      const restants = arrets();
+      if (restants.length < 2) return restants;
+      let ici = joueur || restants[0];
+      const ordre = [];
+      while (restants.length) {
+        let meilleur = 0, d = Infinity;
+        restants.forEach((a, i) => { const di = distance(ici, a); if (di < d) { d = di; meilleur = i; } });
+        ici = restants.splice(meilleur, 1)[0];
+        ordre.push(ici);
+      }
+      return ordre;
+    }
+    function prochainArret() {
+      const ordre = ordreTournee();
+      return ordre.find((a) => !joueur || distance(joueur, a) > 0) || null;
+    }
+    function nomArret(a) { return (a.principal ? "🎯 " : "🚩 " + a.perso + " · ") + (a.texte || "Objectif"); }
+    function ligneTournee() {
+      const n = arrets().length;
+      const ligne = el("div", "km-tournee-ligne");
+      const b = el("button", "km-btn km-tournee" + (tournee ? " actif" : ""), "🧭 Tournée · " + n + " arrêts");
+      b.title = "Remet les objectifs de toute la team dans le meilleur ordre depuis ta position";
+      b.addEventListener("click", () => {
+        tournee = !tournee; ecrireJSON(CLE_TOURNEE, tournee);
+        afficherSuivi();
+        if (tournee) cadrerSur(arrets().map((a) => [a.x, a.y]).concat(joueur ? [[joueur.x, joueur.y]] : []), 3);
+        else dessiner();
+      });
+      ligne.append(b);
+      if (tournee) {
+        const p = prochainArret();
+        if (p) {
+          const ordre = ordreTournee();
+          const suiv = el("button", "km-prochain");
+          suiv.title = "Copier « /travel " + p.x + "," + p.y + " » : colle-le dans le chat du jeu, puis Entrée";
+          suiv.append(el("b", "", "▶ " + (ordre.indexOf(p) + 1) + ". "), el("span", "km-obj-texte", nomArret(p)), el("span", "km-obj-pos", "[" + p.x + "," + p.y + "]"));
+          if (joueur) { const d = distance(joueur, p); suiv.append(el("small", "km-obj-dist", d + " carte" + (d > 1 ? "s" : ""))); }
+          suiv.style.setProperty("--qc", p.couleur || COULEUR_OBJECTIF);
+          suiv.addEventListener("click", () => {
+            copierTravel(p.x, p.y, p.texte || "", false);
+            cadrerSur([[p.x, p.y]].concat(joueur ? [[joueur.x, joueur.y]] : []), 4);
+          });
+          ligne.append(suiv);
+        } else ligne.append(el("span", "km-obj-dist", "Tu es sur le dernier arrêt ✔"));
+      }
+      return ligne;
+    }
+    function afficherSuivi() {
+      suiviQuete.innerHTML = "";
+      suiviQuete.hidden = !objectif && !team.length;
+      if (objectif) suiviQuete.append(ligneQuete(objectif, true));
+      for (const t of team) suiviQuete.append(ligneQuete(t, false));
+      if (arrets().length >= 2) suiviQuete.append(ligneTournee());
     }
     function afficherOu() {
       ou.hidden = !joueur;
@@ -743,6 +903,13 @@
       if (objectif && p.x === objectif.x && p.y === objectif.y && arriveSignale !== p.x + "," + p.y) {
         arriveSignale = p.x + "," + p.y;
         annoncer("🎯 Tu es sur la carte de l'objectif : " + (objectif.texte || "") );
+      } else if (tournee && arriveSignale !== p.x + "," + p.y) {
+        const ici = team.find((t) => t.x === p.x && t.y === p.y);
+        if (ici) {
+          arriveSignale = p.x + "," + p.y;
+          const suite = prochainArret();
+          annoncer("🧭 Arrêt " + ici.perso + " : " + ici.texte + (suite ? " · ensuite " + nomArret(suite) : ""));
+        }
       }
       dessiner();
     }
@@ -824,7 +991,7 @@
 
     const api = {
       versEcran, cadrer, remettreAZero,
-      etat: () => ({ camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, suivre, placer, modeTuiles }),
+      etat: () => ({ camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, team, tournee, ordre: ordreTournee(), suivre, placer, modeTuiles }),
       focus: () => texte.focus(),
     };
     racine.__carte = api;

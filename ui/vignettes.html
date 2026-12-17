@@ -50,6 +50,12 @@
     }
     .vignette.actif .nom { color: var(--or-clair); font-weight: 600; }
     .vide { color: var(--texte-2); font-style: italic; padding: 10px 14px; white-space: nowrap; }
+    /* Tour d'un perso (sa fenêtre clignote) : la vignette pulse quelques secondes. */
+    .vignette.tour .ecran { animation: tour 0.7s ease-in-out infinite alternate; border-color: #ff8a4c; }
+    .vignette.tour .nom { color: #ffb48a; font-weight: 600; }
+    .vignette.tour .nom::before { content: "⚔ "; }
+    @keyframes tour { from { box-shadow: 0 0 0 rgba(255, 138, 76, 0); } to { box-shadow: 0 0 12px rgba(255, 138, 76, 0.9); } }
+    .vignette.zoom .nom { color: var(--or-clair); }
   </style>
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
@@ -65,6 +71,8 @@
         <button class="outil" id="b-plus" title="Vignettes plus grandes">+</button>
         <button class="outil" id="b-sens" title="Vignettes en ligne ou en colonne">⇅</button>
         <button class="outil" id="b-actif" title="Cacher la vignette du perso que tu joues">◐</button>
+        <button class="outil" id="b-estomper" title="Estomper les vignettes des persos que tu ne joues pas">◑</button>
+        <button class="outil" id="b-zoom" title="Agrandir une vignette quand la souris reste dessus">🔍</button>
         <button class="outil" id="b-fermer" title="Cacher les vignettes (réaffichables depuis Kompagnon ou l'icône près de l'horloge)">✕</button>
       </div>
     </div>
@@ -80,6 +88,13 @@
   // Proportions des fenêtres Dofus (hauteur / largeur), apprises auprès de Windows.
   let proportion = 9 / 16;
   let derniereTaille = "";
+  // Façon EVE-O : persos inactifs estompés, zoom au survol, vignette qui pulse pendant le tour.
+  const pref = (cle, defaut) => { const v = localStorage.getItem(cle); return v === null ? defaut : v === "1"; };
+  let estomper = pref("vignettes-estomper", true);
+  let zoomSurvol = pref("vignettes-zoom", true);
+  const ZOOM = 1.6, OPACITE_INACTIF = 150, DUREE_TOUR = 6000;
+  let survol = null, minuteurSurvol = 0;
+  const tours = new Map(); // perso → fin du pulse
   let dernieresCases = "";
 
   function fenetreDe(nom) {
@@ -107,6 +122,8 @@
     document.body.classList.toggle("verticale", !!config.vignettes_verticale);
     document.getElementById("b-sens").textContent = config.vignettes_verticale ? "⇆" : "⇅";
     document.getElementById("b-actif").classList.toggle("allume", !!config.vignettes_cacher_actif);
+    document.getElementById("b-estomper").classList.toggle("allume", estomper);
+    document.getElementById("b-zoom").classList.toggle("allume", zoomSurvol);
     const liste = document.getElementById("liste");
     liste.innerHTML = "";
     const montres = persosMontres();
@@ -117,17 +134,25 @@
     const h = Math.round(l * proportion);
     for (const p of montres) {
       const b = document.createElement("button");
-      b.className = "vignette" + (p.nom === actif ? " actif" : "");
+      const grand = zoomSurvol && survol === p.nom;
+      b.className = "vignette" + (p.nom === actif ? " actif" : "") + ((tours.get(p.nom) || 0) > Date.now() ? " tour" : "") + (grand ? " zoom" : "");
+      b.dataset.nom = p.nom;
       b.title = "Aller sur " + p.nom;
       b.dataset.hwnd = String(p.fenetre.hwnd);
       b.innerHTML = '<div class="ecran"><span class="lettre"></span></div><div class="nom"></div>';
       const ecran = b.querySelector(".ecran");
-      ecran.style.width = l + "px";
-      ecran.style.height = h + "px";
+      ecran.style.width = Math.round(l * (grand ? ZOOM : 1)) + "px";
+      ecran.style.height = Math.round(h * (grand ? ZOOM : 1)) + "px";
       b.querySelector(".lettre").textContent = (p.nom[0] || "?").toUpperCase();
       b.querySelector(".nom").textContent = p.nom;
-      b.querySelector(".nom").style.maxWidth = l + "px";
+      b.querySelector(".nom").style.maxWidth = Math.round(l * (grand ? ZOOM : 1)) + "px";
       b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));
+      // La souris reste dessus un instant : la vignette grandit (et reprend sa taille en partant).
+      b.addEventListener("mouseenter", () => {
+        if (!zoomSurvol || survol === p.nom) return;
+        clearTimeout(minuteurSurvol);
+        minuteurSurvol = setTimeout(() => { survol = p.nom; afficher(); }, 350);
+      });
       liste.appendChild(b);
     }
     requestAnimationFrame(() => { ajusterTaille(); placer(true); });
@@ -155,6 +180,7 @@
       const zoom = r.width / (ecran.offsetWidth || r.width || 1);
       const bord = ecran.clientLeft * zoom;
       return {
+        opacite: estomper && b.dataset.nom !== actif && !b.classList.contains("tour") && !b.classList.contains("zoom") ? OPACITE_INACTIF : 255,
         hwnd: parseInt(b.dataset.hwnd, 10),
         x: Math.round((r.left + bord) * e),
         y: Math.round((r.top + bord) * e),
@@ -195,6 +221,12 @@
     document.getElementById("b-sens").addEventListener("click", () => regler({ vignettes_verticale: !config.vignettes_verticale }));
     document.getElementById("b-actif").addEventListener("click", () => regler({ vignettes_cacher_actif: !config.vignettes_cacher_actif }));
     document.getElementById("b-fermer").addEventListener("click", () => invoke("afficher_vignettes", { visible: false }).catch(() => {}));
+    document.getElementById("b-estomper").addEventListener("click", () => { estomper = !estomper; localStorage.setItem("vignettes-estomper", estomper ? "1" : "0"); afficher(); });
+    document.getElementById("b-zoom").addEventListener("click", () => { zoomSurvol = !zoomSurvol; survol = null; localStorage.setItem("vignettes-zoom", zoomSurvol ? "1" : "0"); afficher(); });
+    document.getElementById("liste").addEventListener("mouseleave", () => {
+      clearTimeout(minuteurSurvol);
+      if (survol !== null) { survol = null; afficher(); }
+    });
     for (let essai = 0; essai < 10; essai++) {
       try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
     }
@@ -207,6 +239,12 @@
         if (reapparait) placer(true);
       });
       await listen("perso-actif", (e) => { actif = e.payload; afficher(); });
+      await listen("perso-clignote", (e) => {
+        const nom = e.payload;
+        tours.set(nom, Date.now() + DUREE_TOUR);
+        afficher();
+        setTimeout(() => { if ((tours.get(nom) || 0) <= Date.now()) afficher(); }, DUREE_TOUR + 50);
+      });
       fenetres = await invoke("lister_fenetres");
       actif = await invoke("perso_devant");
     } catch (_) {}

@@ -1,7 +1,24 @@
-KOMPAGNON v0.54
+KOMPAGNON v0.55
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.54 :
+NOUVEAU dans la 0.55 :
+
+- MAJ automatique au lancement : Kompagnon installe tout seul la nouvelle version
+  (bandeau de 5 s pour annuler). Décochable : Réglages > Mises à jour.
+- Filet de sécurité : réglages sauvegardés avant chaque MAJ, et bouton
+  "↩ Revenir à cette version" dans les Réglages pour remettre la version d'avant.
+- Carte des quêtes : le 🎯 suit les coches, le guide passe tout seul à l'étape
+  suivante, ✓ depuis la carte, une couleur par quête, un 🚩 par perso de la team.
+- Tournée de la team : objectifs de tous les persos dans l'ordre le plus court,
+  "▶ prochain arrêt" copie le /travel.
+- Touche "objectif fait" (Ctrl+Maj+O, réglable) : le guide coche l'étape en cours.
+- Vignettes façon EVE-O : inactifs estompés, zoom au survol, le perso dont c'est
+  le tour pulse.
+- Checklist : tâches de la semaine + comptes à rebours des remises.
+- Alertes sur le téléphone (onglet Team) via l'appli gratuite ntfy : déconnexion
+  d'un perso, "Tour de ..." quand tu n'es pas devant le PC.
+
+Déjà dans la 0.54 :
 
 - Mini-map v2 : la vraie carte du monde (gardée sur le PC, marche ensuite sans internet).
 - Position auto : Kompagnon lit la zone et les coordonnées écrites en haut à gauche

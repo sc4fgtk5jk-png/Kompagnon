@@ -11,12 +11,14 @@
       { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
       { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     pl_visible: false, chasse_visible: false, carte_visible: false, position_auto: true, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
+    // MAJ auto coupée dans les tests (sauf window.__majAuto) : sinon elle partirait au démarrage.
+    maj_auto: !!window.__majAuto, maj_auto_sauf: window.__majAutoSauf || "",
     garde_deco: true, anti_veille: false, anti_veille_ecran: false, rappel_pause_min: 0,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
@@ -45,7 +47,7 @@
     this.play = () => { window.__sons.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); };
     this.pause = () => window.__sons.push("pause");
   };
-  const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
+  const stockage = { progression: window.__progressionDepart || {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
   const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
   const quetes = {
     101: { id: 101, nom: "L'éveil du Tofu", niveau: 12 },
@@ -161,6 +163,12 @@
         window.__naturelles.push({ texte: a.texte, voix: a.voix });
         return "SUQz";
       case "reglage_son": config.son_perso_actif = a.actif; return null;
+      case "reglage_maj_auto": config.maj_auto = a.active; return null;
+      case "version_precedente": return window.__versionPrecedente || null;
+      case "revenir_version_precedente": return window.__versionPrecedente;
+      case "ouvrir_sauvegardes": return null;
+      case "tester_notif": window.__notifTest = a.sujet; return null;
+      case "reglage_notif": config.notif_sujet = a.sujet; config.notif_deco = a.deco; config.notif_tour = a.tour; config.notif_absent_min = a.absentMin; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "reglage_annonce_tour": config.annonce_tour = a.active; declencher("config-maj", config); return null;
       case "verifier_maj": return window.__majManuelle
