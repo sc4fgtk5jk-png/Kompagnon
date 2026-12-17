@@ -98,7 +98,7 @@
   <!-- ===================== Onglet OUTILS ===================== -->
   <div class="panneau" role="tabpanel" data-panneau="outils">
     <section id="section-minuteurs">
-      <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span></div>
+      <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span><button id="minu-archives-bouton" title="Historique des minuteurs finis, arrêtés ou rangés (runs de donjon…)">📜 Archives</button></div>
       <p class="aide">Enclos, craft, événement… Un minuteur continue même si Kompagnon est caché ou fermé, et une petite alerte apparaît au-dessus du jeu quand il arrive à zéro.</p>
       <div id="minu-liste" class="minu-liste"></div>
       <div class="minu-modeles" id="minu-modeles"></div>
@@ -112,6 +112,7 @@
         <label class="case"><input type="checkbox" id="minu-repete"> Recommencer tout seul à chaque fin</label>
         <label class="case"><input type="checkbox" id="minu-son" checked> Son</label>
       </div>
+      <div id="minu-archives" class="minu-archives" hidden></div>
     </section>
 
     <section id="section-en-jeu">

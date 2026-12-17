@@ -632,6 +632,81 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Archives des minuteurs ----------
+  console.log("Archives des minuteurs");
+  {
+    const H = 3600000, t0 = Date.now() - 3 * 24 * H;
+    const depart = [
+      { id: 1, nom: "Donjon Bouftou", categorie: "donjon", perso: "Cra", duree_s: 2700, duree_reelle_s: 1260, debut_ms: t0, fin_ms: t0 + 1260000, issue: "arrete" },
+      { id: 2, nom: "Donjon Bouftou", categorie: "donjon", perso: "Cra", duree_s: 2700, duree_reelle_s: 1080, debut_ms: t0 + H, fin_ms: t0 + H + 1080000, issue: "arrete" },
+      { id: 3, nom: "Enclos", categorie: "enclos", perso: "Eni", duree_s: 43200, duree_reelle_s: 43200, debut_ms: t0 - 43200000, fin_ms: t0, issue: "fini" },
+      { id: 4, nom: "Craft", categorie: "craft", perso: "", duree_s: 3600, duree_reelle_s: 3600, debut_ms: t0 - 2 * H, fin_ms: t0 - H, issue: "fini" },
+    ];
+    const contexte = await navigateur.newContext({ viewport: { width: 800, height: 1000 }, locale: "fr-FR" });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+    page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
+    await page.addInitScript({ content: "window.__archivesDepart = " + JSON.stringify(depart) + "; window.__minuteursDepart = [{ id: 1, nom: 'Donjon Bouftou', duree_s: 2700, categorie: 'donjon', perso: 'Cra', repete: false, son: true, fin_ms: Date.now() + 2700000 - 900000, reste_ms: null, fini: false, fini_a: null }];" });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.goto("file://" + path.join(UI, "index.html"));
+    await page.waitForTimeout(700);
+    verifier((await page.textContent("#minu-modeles")).includes("Donjon · 45 min"), "modèle Donjon proposé");
+    verifier((await page.textContent("#minu-archives-bouton")).includes("(4)"), "bouton Archives avec le nombre (4)");
+    verifier(await page.$eval("#minu-archives", (e) => e.hidden), "archives fermées au départ");
+    await page.click("#minu-archives-bouton");
+    await page.waitForTimeout(100);
+    verifier((await page.$$(".minu-arch")).length === 4, "4 lignes d'archives affichées");
+    verifier((await page.textContent(".minu-arch")).includes("Donjon Bouftou · Cra"), "la plus récente en premier (Donjon Bouftou · Cra)");
+    // Arrêter le donjon en cours : il part dans les archives avec le temps passé (≈ 15 min).
+    await page.click('.minu:has-text("Donjon Bouftou") button[title^="Arrêter"]');
+    await page.waitForTimeout(150);
+    verifier((await page.$$(".minu-arch")).length === 5, "arrêter un minuteur en route l'ajoute aux archives");
+    const premiere = await page.textContent(".minu-arch");
+    verifier(premiere.includes("15 min / 45 min"), "durée réelle / prévue affichée (15 min / 45 min) : " + premiere);
+    // Filtre par type et par perso + bilan.
+    await page.selectOption("#minu-arch-cat", "donjon");
+    await page.waitForTimeout(100);
+    verifier((await page.$$(".minu-arch")).length === 3, "filtre Donjon : 3 lignes");
+    const bilan = await page.textContent(".minu-arch-bilan");
+    verifier(bilan.includes("3 lignes") && bilan.includes("plus rapide 15 min"), "bilan des runs (nombre, plus rapide) : " + bilan);
+    await page.selectOption("#minu-arch-cat", "");
+    await page.selectOption("#minu-arch-perso", "Eni");
+    await page.waitForTimeout(100);
+    verifier((await page.$$(".minu-arch")).length === 1 && (await page.textContent(".minu-arch")).includes("Enclos"), "filtre perso Eni : seulement l'enclos");
+    await page.selectOption("#minu-arch-perso", "*");
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: CAPT + "/20-minuteurs-archives.png", clip: await (await page.$("#section-minuteurs")).boundingBox() });
+    // Suppression en lot : cocher 2 lignes, double clic.
+    await page.check('.minu-arch[data-id="3"] input[type=checkbox]');
+    await page.check('.minu-arch[data-id="4"] input[type=checkbox]');
+    verifier((await page.textContent("#minu-arch-suppr")).includes("(2)"), "sélection comptée (2)");
+    await page.click("#minu-arch-suppr");
+    verifier((await page.$$(".minu-arch")).length === 5, "un seul clic ne supprime pas le lot");
+    await page.click("#minu-arch-suppr");
+    await page.waitForTimeout(150);
+    const sup = (await appels(page, "supprimer_archives"))[0];
+    verifier(sup && JSON.stringify(sup.ids.sort()) === "[3,4]" && (await page.$$(".minu-arch")).length === 3, "deux clics : les 2 archives cochées supprimées");
+    // Relancer depuis une archive.
+    await page.click('.minu-arch[data-id="1"] button[title="Relancer ce minuteur"]');
+    await page.waitForTimeout(150);
+    const rel = (await appels(page, "creer_minuteur"))[0];
+    verifier(rel && rel.nom === "Donjon Bouftou" && rel.dureeS === 2700 && rel.perso === "Cra" && rel.categorie === "donjon", "↻ relance le minuteur avec son nom, sa durée et son perso");
+    verifier((await page.$$(".minu")).length === 2, "le minuteur relancé apparaît dans la liste");
+    // Ranger un minuteur actif dans les archives.
+    const avant = (await page.$$(".minu-arch")).length;
+    await page.locator('.minu:has-text("Donjon Bouftou")').first().locator('button[title^="Ranger"]').click();
+    await page.waitForTimeout(150);
+    verifier((await page.$$(".minu-arch")).length === avant + 1, "🗄 range un minuteur dans les archives");
+    // Tout effacer.
+    await page.click("#minu-arch-vider");
+    await page.click("#minu-arch-vider");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#minu-archives")).includes("Rien pour l'instant") && !(await page.textContent("#minu-archives-bouton")).includes("("), "Tout effacer vide les archives");
+    verifier(erreurs.length === 0, "aucune erreur JS (archives)" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Alerte de minuteur ----------
   console.log("Alerte de minuteur");
   {

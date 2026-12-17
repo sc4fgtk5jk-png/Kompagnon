@@ -87,7 +87,7 @@
     } catch (_) {}
   }
 
-  const ICONES = { enclos: "🐎", craft: "🔨", evenement: "📅", perso: "⏰", rappel: "🔔" };
+  const ICONES = { enclos: "🐎", craft: "🔨", evenement: "📅", perso: "⏰", rappel: "🔔", donjon: "🏰" };
   const icone = (cat) => ICONES[cat] || "⏰";
 
   window.Minuteurs = { lireDuree, formatReste, formatDuree, formatChrono, carillon, icone };
