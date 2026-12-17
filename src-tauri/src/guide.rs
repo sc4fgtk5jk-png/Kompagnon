@@ -357,7 +357,12 @@ pub fn analyser_positions(texte: &str) -> HashMap<i64, PositionConnue> {
 
 pub fn positions_connues() -> &'static HashMap<i64, PositionConnue> {
     static POSITIONS: OnceLock<HashMap<i64, PositionConnue>> = OnceLock::new();
-    POSITIONS.get_or_init(|| analyser_positions(include_str!("positions_connues.json")))
+    POSITIONS.get_or_init(|| {
+        let mut m = analyser_positions(include_str!("positions_connues.json"));
+        // Quêtes d'événements : gardées dans leur propre fichier, ajoutées ici pour le guide.
+        m.extend(analyser_positions(&crate::evenements::positions_json().to_string()));
+        m
+    })
 }
 
 // ---------- Construction d'une quête ----------
@@ -1034,6 +1039,10 @@ mod tests {
         assert!(p[&8281].cartes.is_empty() && p[&8281].note.is_some());
         assert_eq!(p[&8565].cartes.len(), 6);
         assert!(p[&8565].note.as_deref().unwrap().contains("Orpailleur"));
+        // Histoire de Zabelle : une case simple, une case double avec note, la note « source unique ».
+        assert_eq!(p[&19547].cartes, vec![[-38, -76]]);
+        assert_eq!(p[&19587].cartes, vec![[-15, -62], [-13, -60]]);
+        assert!(p[&19591].note.as_deref().unwrap().contains("une seule source"));
     }
 
     fn quete_exemple() -> Value {

@@ -1,5 +1,5 @@
 // Faux window.__TAURI__ : répond comme le cœur Rust de Kompagnon (mêmes formes de données).
-(({ dofus }) => {
+(({ dofus, evenements }) => {
   const appels = [];
   window.__appels = appels;
   const ecouteurs = {};
@@ -208,6 +208,7 @@
         declencher("verification-progres", [1, 2]); declencher("verification-progres", [2, 2]);
         return { quetes: 4, objectifs: 9, avec_position: 6, monstres_avec_zone: 2, incompletes: [{ id: 101, nom: "L'éveil du Tofu", niveau: 12, objectifs: 5, sans_position: [21] }] };
       case "liste_dofus": return dofus;
+      case "liste_evenements": return evenements || [];
       case "detail_dofus": return { succes_nom: "Succès du Dofus", succes_niveau: 100, succes_points: 20, donjon: { nom: "Antre du Kralamoure", niveau: 190, x: -50, y: 10 }, quetes: [quetes[101]] };
       case "archimonstres": return [{ id: 1, nom: "Bouftou le Hargneux", niveau: 8, zones: "Plaine des Bouftous" }, { id: 2, nom: "Tofu le Rapide", niveau: 12, zones: "Champs d'Astrub, Forêt d'Astrub" }];
       case "compte_indices": return [179, 3];

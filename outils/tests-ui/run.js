@@ -8,6 +8,7 @@ const UI = path.join(__dirname, "..", "..", "ui");
 const CAPT = path.join(__dirname, "captures");
 fs.mkdirSync(CAPT, { recursive: true });
 const dofus = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src-tauri", "src", "dofus_connus.json"), "utf8")).dofus;
+const evenements = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src-tauri", "src", "evenements.json"), "utf8")).evenements;
 const stub = fs.readFileSync(path.join(__dirname, "stub.js"), "utf8");
 const CHROME = process.env.CHROME || "/usr/bin/google-chrome";
 
@@ -23,7 +24,7 @@ async function ouvrir(navigateur, page_, taille) {
   const erreurs = [];
   page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
-  await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+  await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
   await page.goto("file://" + path.join(UI, page_));
   await page.waitForTimeout(400);
   return { page, erreurs, contexte };
@@ -267,7 +268,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const erreurs = [];
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     await page.addInitScript({ content: "window.__majManuelle = true; window.__apresMaj = true;" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
@@ -530,6 +531,21 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const tDofus = await page.textContent("#contenu");
     verifier(tDofus.includes("Ocre") && tDofus.includes("Turquoise"), "guides des Dofus listés");
     await page.screenshot({ path: CAPT + "/8-guide-dofus.png", fullPage: true });
+    // Quêtes d'événements (Histoire de Zabelle)
+    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "⏳ Événements"); if (b) b.click(); });
+    await page.waitForTimeout(400);
+    const tZab = await page.textContent("#contenu");
+    verifier(tZab.includes("BARLEY") && tZab.includes("CORN") && tZab.includes("Une terre, une reine"), "Zabelle : chapitres et codes listés");
+    verifier(tZab.includes("source unique") && tZab.includes("Costume de Welsh"), "Zabelle : fiabilité et succès affichés");
+    verifier(tZab.includes("Événement saisonnier – jusqu'au 31 décembre"), "Zabelle : bandeau « événement saisonnier » avec la date de fin");
+    verifier((await page.$$(".zabelle-ligne")).length === 12, "Zabelle : 12 chapitres");
+    await page.screenshot({ path: CAPT + "/8-guide-evenements.png", fullPage: true });
+    await page.click("button.zabelle-code:has-text('MALT')");
+    await page.waitForTimeout(250);
+    verifier((await page.textContent("#message")).includes("MALT"), "Zabelle : copie du code annoncée");
+    verifier(!!(await page.$(".zabelle-ligne button.lien:has-text('Les bois du couronnement')")), "Zabelle : chaque quête est cliquable");
+    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Dofus"); if (b) b.click(); });
+    await page.waitForTimeout(500);
     await page.click("text=Dofus Ocre");
     await page.waitForTimeout(500);
     const tOcre = await page.textContent("#contenu");
@@ -687,7 +703,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     await page.addInitScript({ content: "window.__archivesDepart = " + JSON.stringify(depart) + "; window.__minuteursDepart = [{ id: 1, nom: 'Donjon Bouftou', duree_s: 2700, categorie: 'donjon', perso: 'Cra', repete: false, son: true, fin_ms: Date.now() + 2700000 - 900000, reste_ms: null, fini: false, fini_a: null }];" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(700);
     verifier((await page.textContent("#minu-modeles")).includes("Donjon · 45 min"), "modèle Donjon proposé");
@@ -757,7 +773,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     // Un minuteur fini pendant que Kompagnon était fermé : affiché dès l'ouverture.
     await page.addInitScript({ content: "window.__minuteursDepart = [{ id: 1, nom: 'Enclos Cra', duree_s: 43200, categorie: 'enclos', perso: 'Cra', repete: true, son: true, fin_ms: Date.now() + 43000000, reste_ms: null, fini: true, fini_a: Date.now() - 60000 }, { id: 2, nom: 'Craft', duree_s: 3600, categorie: 'craft', perso: '', repete: false, son: true, fin_ms: Date.now() + 999999, reste_ms: null, fini: false, fini_a: null }];" });
-    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "alerte.html"));
     await page.waitForTimeout(400);
     const txt = await page.textContent("#liste");

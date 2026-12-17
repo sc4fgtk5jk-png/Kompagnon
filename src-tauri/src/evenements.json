@@ -1,0 +1,236 @@
+{
+  "_source": "Quêtes d'événements temporaires, gardées à part des quêtes permanentes du jeu. Identifiants, noms, conditions et textes des objectifs : données du jeu (DofusDB). Codes, dates et cases : sites cités dans « fiabilite ». Pour un nouvel événement, ajouter une entrée dans « evenements » ; il disparaît tout seul de Kompagnon après « masquer_apres ».",
+  "evenements": [
+    {
+      "id": "welsh-shedar-2026",
+      "nom": "Welsh & Shedar : l'Histoire de Zabelle",
+      "debut": "2026-11-05",
+      "fin": "2026-12-31",
+      "fin_certaine": false,
+      "fin_note": "Fin non annoncée officiellement. On compte sur le 31 décembre (fin de la saison Ébène) mais la série continue jusqu'au 14 janvier 2027 (chapitres 11 et 12) : fais les quêtes au plus vite.",
+      "masquer_apres": "2027-03-01",
+      "intro": "Chaque épisode de la série Welsh & Shedar (YouTube, chaîne Krosmoz, le jeudi à 20 h) cache un mot. Entre-le dans les codes cadeaux du jeu : tu reçois le parchemin « Histoire de Zabelle – Chapitre N ». Double-clic dessus, puis le lien en bas du texte lance la quête. Chaque chapitre demande d'avoir fini le précédent. Niveau 1 minimum, aucun combat.",
+      "astuce": "Multi-comptes : un code donne plusieurs parchemins (13 d'après Dofus pour les Noobs). Ne les prends pas tous sur le même perso, garde-en un pour chacun de tes persos.",
+      "succes": {
+        "nom": "La reine noire de la cité blanche",
+        "id": 9065,
+        "recompense": "Costume de Welsh + livre « Histoire de Zabelle – Intégrale » (données du jeu), pour les 12 quêtes finies."
+      },
+      "fiabilite": "Codes BARLEY à MINT : recoupés sur dofuspourlesnoobs.com et guidactik.com (BARLEY et WHEAT aussi sur gamingcommunity.org). CORN : Dofus pour les Noobs seulement. Cases des chapitres 1 et 2 : recoupées sur dofuspourlesnoobs.com et gamingcommunity.org. Chapitres 3 à 7 : une seule source pour la case exacte, chaque case contrôlée dans les données du jeu (elle tombe dans la bonne zone). Kerubim Crépin [3,-17] : donné par le jeu. Chapitres 8 à 12 : ajoutés quand leurs codes sortiront.",
+      "quetes": [
+        {
+          "ch": 1,
+          "id": 2553,
+          "nom": "Une vision de glace et de feu",
+          "code": "BARLEY",
+          "sortie": "2026-11-05T20:00",
+          "sources": 3,
+          "prevoir": "1 000 kamas pour le bateau de Nikos Monote"
+        },
+        {
+          "ch": 2,
+          "id": 2554,
+          "nom": "Les résistants de Brassica",
+          "code": "WHEAT",
+          "sortie": "2026-11-06T20:00",
+          "sources": 3
+        },
+        {
+          "ch": 3,
+          "id": 2555,
+          "nom": "Deux Dofus pour trois royaumes",
+          "code": "MALT",
+          "sortie": "2026-11-12T20:00",
+          "sources": 2,
+          "recompense": "Titre « Roi / Reine de la cuisine »"
+        },
+        {
+          "ch": 4,
+          "id": 2556,
+          "nom": "La maison qui s'enfuit",
+          "code": "HOP",
+          "sortie": "2026-11-19T20:00",
+          "sources": 2,
+          "prevoir": "Ne pas avoir « Ne tirez pas sur le messager » en cours"
+        },
+        {
+          "ch": 5,
+          "id": 2557,
+          "nom": "L'amour est aveugle",
+          "code": "CLOVER",
+          "sortie": "2026-11-26T20:00",
+          "sources": 2,
+          "prevoir": "Avoir commencé « Open Source » (portail vers la Source)"
+        },
+        {
+          "ch": 6,
+          "id": 2558,
+          "nom": "Les bois du couronnement",
+          "code": "MINT",
+          "sortie": "2026-12-03T20:00",
+          "sources": 2,
+          "recompense": "Perruque de Welsh (chapeau d'apparat)"
+        },
+        {
+          "ch": 7,
+          "id": 2559,
+          "nom": "Une terre, une reine",
+          "code": "CORN",
+          "sortie": "2026-12-10T20:00",
+          "sources": 1
+        },
+        {
+          "ch": 8,
+          "id": 2560,
+          "nom": "La peste soit des chachas noirs !",
+          "code": "",
+          "sortie": "2026-12-17T20:00",
+          "sources": 0
+        },
+        {
+          "ch": 9,
+          "id": 2561,
+          "nom": "D'ombre et de lumière",
+          "code": "",
+          "sortie": "2026-12-24T20:00",
+          "sources": 0,
+          "recompense": "Bouclier de Welsh (annoncé)"
+        },
+        {
+          "ch": 10,
+          "id": 2562,
+          "nom": "Histoire larmoyante d'un cœur ardent",
+          "code": "",
+          "sortie": "2026-12-31T20:00",
+          "sources": 0
+        },
+        {
+          "ch": 11,
+          "id": 0,
+          "nom": "Chapitre 11 (pas encore dans les données du jeu)",
+          "code": "",
+          "sortie": "2027-01-07T20:00",
+          "sources": 0
+        },
+        {
+          "ch": 12,
+          "id": 0,
+          "nom": "Chapitre 12 (pas encore dans les données du jeu)",
+          "code": "",
+          "sortie": "2027-01-14T20:00",
+          "sources": 0,
+          "recompense": "Cape de Welsh (annoncée)"
+        }
+      ],
+      "positions": {
+        "19545": {
+          "cartes": [ [-36, -60]
+          ],
+          "note": "Palais de Bonta, première salle : le registre des naissances (livre rouge et doré)."
+        },
+        "19546": {
+          "cartes": [ [-36, -10]
+          ],
+          "note": "Nikos Monote t'emmène aux Ruines Boréales : prévois 1 000 kamas."
+        },
+        "19547": {
+          "cartes": [ [-38, -76]
+          ],
+          "note": "La main squelettique au centre de la carte."
+        },
+        "19548": [
+          3,
+          -17
+        ],
+        "19549": [
+          -33,
+          -53
+        ],
+        "19575": [
+          1,
+          1
+        ],
+        "19576": {
+          "cartes": [ [1, -9]
+          ],
+          "note": "La tombe près du grand arbre."
+        },
+        "19550": {
+          "cartes": [ [-36, -60]
+          ],
+          "note": "Palais de Bonta : traverse jusqu'à la salle du trône, le dignitaire est Jed Reivrepel. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19578": {
+          "cartes": [ [4, -6]
+          ],
+          "note": "Château d'Amakna : salle du trône, la conseillère est Makia Vhel. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19579": {
+          "cartes": [ [23, 24]
+          ],
+          "note": "Palais de Sufokia : salle du trône, la reine Viktorie. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19551": {
+          "cartes": [ [-30, -55]
+          ],
+          "note": "Faubourgs de Bonta : regarde la mallette shushette puis parle à Recel Crow. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19581": {
+          "cartes": [ [-14, -48]
+          ],
+          "note": "Bois de Litneg : planche et chaînes au milieu de la carte. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19582": {
+          "cartes": [ [3, -17]
+          ],
+          "note": "Rez-de-chaussée de la boutique de Kerubim (Kerubim est à l'étage). Ne pas avoir « Ne tirez pas sur le messager » en cours. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19552": {
+          "cartes": [ [-2, -2]
+          ],
+          "note": "Village d'Amakna, à côté du portail vers la Source : Boff Chalon. Il faut avoir commencé « Open Source » pour passer le portail. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19584": {
+          "cartes": [ [20, 66]
+          ],
+          "note": "Lac Originel (zaap tout près en [20,67]) : première fresque. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19585": {
+          "cartes": [ [24, 62]
+          ],
+          "note": "Lac Originel : seconde fresque. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19553": {
+          "cartes": [ [-16, -62]
+          ],
+          "note": "Vestige de mur blanc au milieu de la carte. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19587": {
+          "cartes": [ [-15, -62], [-13, -60]
+          ],
+          "note": "Entrée par Virgil en [-15,-62], puis la caisse avec l'os dans la salle en [-13,-60] ; ressortir par Virgil. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19588": {
+          "cartes": [ [-10, -9]
+          ],
+          "note": "Bois des Arak-haï : le cercle d'épines au centre de la carte. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19554": {
+          "cartes": [ [-25, -49]
+          ],
+          "note": "Le garde du pont, à l'entrée de Bonta. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19590": {
+          "cartes": [ [-26, -41]
+          ],
+          "note": "Champs de Cania, atelier des paysans : le registre entre les deux fours à pain. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19591": {
+          "cartes": [ [-17, -49]
+          ],
+          "note": "Mine de Kobalte : l'affiche devant le chariot. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        }
+      }
+    }
+  ]
+}
