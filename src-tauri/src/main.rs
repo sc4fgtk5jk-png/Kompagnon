@@ -15,6 +15,7 @@ mod combat;
 mod config;
 mod dofus;
 mod dofusdb;
+mod evenements;
 mod fenetres;
 mod guide;
 mod installation;
@@ -1186,6 +1187,7 @@ fn main() {
             guide::noms_objets,
             guide::verifier_positions,
             dofus::liste_dofus,
+            evenements::liste_evenements,
             dofus::detail_dofus,
             dofus::archimonstres,
             chasse::compte_indices,

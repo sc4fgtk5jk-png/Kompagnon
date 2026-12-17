@@ -152,6 +152,22 @@
     .archi-ligne .zone { color: var(--texte-2); font-size: 11px; flex: 1.2; }
     .archi-ligne.fait .nom, .archi-ligne.fait .zone { opacity: .45; text-decoration: line-through; }
     .modes { display: flex; gap: 4px; margin-bottom: 8px; }
+    .modes button.evenement-onglet { color: var(--accent); }
+    .evenement-titre { font-size: 14px; margin: 2px 0 6px; color: var(--accent); }
+    .evenement-bandeau { background: var(--accent-fond); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .evenement-bandeau.urgent { animation: clignote-ev 1.6s ease-in-out 3; }
+    @keyframes clignote-ev { 50% { filter: brightness(1.5); } }
+    .evenement + .evenement { margin-top: 16px; padding-top: 10px; border-top: 2px solid var(--bord); }
+    .zabelle-ligne { border-bottom: 1px solid var(--carte-2); padding: 5px 2px 6px; }
+    .zabelle-ligne.a-venir { opacity: .55; }
+    .zabelle-tete { display: flex; align-items: center; gap: 6px; }
+    .zabelle-tete .lien { flex: 1; }
+    .zabelle-num { color: var(--accent); font-size: 11px; font-weight: 700; min-width: 34px; }
+    .zabelle-nom { flex: 1; }
+    .zabelle-infos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0 2px 40px; }
+    .zabelle-ligne > .note { margin-left: 40px; }
+    .zabelle-code { background: var(--accent-fond); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 1px 7px; font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .6px; cursor: pointer; }
+    .zabelle-code:hover { filter: brightness(1.2); }
     .modes button { flex: 1; background: var(--carte-2); color: var(--texte-2); border: 1px solid var(--bord); border-radius: 6px; padding: 5px; font: inherit; font-size: 12px; cursor: pointer; }
     .modes button.actif { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
     .zone-ligne { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--carte-2); color: var(--texte); padding: 6px 2px; font: inherit; cursor: pointer; text-align: left; }
@@ -201,7 +217,7 @@
   const quetes = {};           // cache des quêtes déjà chargées
   let rechercheEnCours = 0;
   let positionsPerso = {};     // positions ajoutées par le joueur : { idObjectif: {x, y, note} }
-  let modeRecherche = "nom";   // « nom », « zones » ou « dofus »
+  let modeRecherche = "nom";   // « nom », « zones », « dofus » ou « evenements »
 
   // ---------- Narration (voix) ----------
   // Lecture à voix haute des étapes. Par défaut : voix naturelle Ariane, demandée par Kompagnon
@@ -434,14 +450,18 @@
     const parNom = el("button", modeRecherche === "nom" ? "actif" : "", "Rechercher");
     const parZone = el("button", modeRecherche === "zones" ? "actif" : "", "Par zone");
     const parDofus = el("button", modeRecherche === "dofus" ? "actif" : "", "Dofus");
+    const parSaison = el("button", "evenement-onglet" + (modeRecherche === "evenements" ? " actif" : ""), "⏳ Événements");
+    parSaison.title = "Quêtes d'événements temporaires (elles disparaissent du jeu) : Histoire de Zabelle…";
     parNom.addEventListener("click", () => { modeRecherche = "nom"; afficherRecherche(); });
     parZone.addEventListener("click", () => { modeRecherche = "zones"; afficherRecherche(); });
     parDofus.addEventListener("click", () => { modeRecherche = "dofus"; afficherRecherche(); });
-    modes.append(parNom, parZone, parDofus);
+    parSaison.addEventListener("click", () => { modeRecherche = "evenements"; afficherRecherche(); });
+    modes.append(parNom, parZone, parDofus, parSaison);
     zone.append(modes);
     piedRetour();
     if (modeRecherche === "zones") { afficherZones(zone); return; }
     if (modeRecherche === "dofus") { afficherDofus(zone); return; }
+    if (modeRecherche === "evenements") { afficherEvenements(zone); return; }
     zone.append(el("p", "aide", "Cherche une quête par son nom. Elle sera suivie pour ce perso. Pour un Dofus obtenu par quête, ouvre sa quête finale puis « Parcours complet »."));
     const champ = el("input");
     champ.type = "search";
@@ -488,6 +508,94 @@
       retour.addEventListener("click", afficher);
       pied.append(retour);
     }
+  }
+
+  // ---------- Quêtes d'événements (temporaires) ----------
+  // Gardées à part des quêtes permanentes : données dans src-tauri/src/evenements.json.
+  let listeEvenements = null;
+
+  function dateFr(iso, avecHeure) {
+    const d = new Date(iso);
+    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + (avecHeure ? " 20 h" : "");
+  }
+
+  async function afficherEvenements(zone) {
+    zone.append(el("p", "aide", "Quêtes d'événements : elles ne restent pas dans le jeu. Elles sont rangées ici, à part du guide des quêtes normales, et disparaissent de Kompagnon une fois l'événement passé."));
+    const corps = el("div");
+    zone.append(corps, el("p", "aide chargement", "Chargement…"));
+    if (!listeEvenements) {
+      try { listeEvenements = await invoke("liste_evenements"); }
+      catch (e) { zone.querySelector(".chargement")?.remove(); message(e, "erreur"); return; }
+    }
+    zone.querySelector(".chargement")?.remove();
+    if (!corps.isConnected) return;
+    if (!listeEvenements.length) { corps.append(el("p", "aide", "Aucun événement en cours.")); return; }
+    for (const ev of listeEvenements) corps.append(blocEvenement(ev));
+  }
+
+  function blocEvenement(ev) {
+    const maintenant = new Date();
+    const bloc = el("div", "evenement");
+    bloc.append(el("h2", "evenement-titre", ev.nom));
+    const fin = new Date(ev.fin + "T23:59");
+    const jours = Math.ceil((fin - maintenant) / 86400000);
+    let bandeau;
+    if (jours < 0) bandeau = "Événement terminé : les quêtes ont peut-être déjà été retirées du jeu.";
+    else bandeau = "⏳ Événement saisonnier – jusqu'au " + dateFr(ev.fin) + (ev.fin_certaine ? "" : " (date à confirmer)") + " · " + (jours <= 1 ? "dernier jour !" : "encore " + jours + " jours");
+    bloc.append(el("div", "evenement-bandeau" + (jours >= 0 && jours <= 7 ? " urgent" : ""), bandeau));
+    if (ev.fin_note) bloc.append(el("p", "aide", ev.fin_note));
+    if (ev.intro) bloc.append(el("p", "aide", ev.intro));
+    if (ev.astuce) bloc.append(el("div", "dofus-resume", ev.astuce));
+
+    const liste = el("div", "section");
+    liste.append(el("h3", "", "Les " + ev.quetes.length + " chapitres"));
+    let faites = 0;
+    for (const c of ev.quetes) {
+      const dispo = new Date(c.sortie) <= maintenant;
+      if (c.id && estTerminee(c.id)) faites++;
+      const ligne = el("div", "zabelle-ligne" + (dispo ? "" : " a-venir"));
+      const tete = el("div", "zabelle-tete");
+      tete.append(el("span", "zabelle-num", "Ch. " + c.ch));
+      if (c.id) {
+        const l = lienQuete({ id: c.id, nom: c.nom });
+        tete.append(l);
+      } else {
+        tete.append(el("span", "zabelle-nom", c.nom));
+      }
+      ligne.append(tete);
+      const infos = el("div", "zabelle-infos");
+      if (c.code) {
+        const code = el("button", "zabelle-code", c.code);
+        code.title = "Copier le code";
+        code.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(c.code); message("Code " + c.code + " copié : colle-le dans les codes cadeaux du jeu."); }
+          catch (_) { message("Copie impossible, tape-le à la main : " + c.code, "erreur"); }
+        });
+        infos.append(code);
+      } else {
+        infos.append(el("span", "etiquette", dispo ? "code pas encore trouvé" : "code à venir"));
+      }
+      infos.append(el("span", "note", (dispo ? "depuis le " : "à partir du ") + dateFr(c.sortie, true)));
+      if (c.code && c.sources < 2) infos.append(el("span", "etiquette archi", "source unique"));
+      ligne.append(infos);
+      if (c.prevoir) ligne.append(el("div", "note", "À prévoir : " + c.prevoir));
+      if (c.recompense) ligne.append(el("div", "note", "Récompense : " + c.recompense));
+      liste.append(ligne);
+    }
+    bloc.append(liste);
+    if (ev.succes) {
+      const s = el("div", "section");
+      s.append(el("h3", "", "Succès « " + ev.succes.nom + " »"));
+      s.append(el("p", "aide", ev.succes.recompense + " Ce perso : " + faites + "/" + ev.quetes.length + " quêtes cochées comme finies."));
+      bloc.append(s);
+    }
+    if (ev.fiabilite) {
+      const f = el("div", "section");
+      f.append(el("h3", "", "Fiabilité des infos"));
+      f.append(el("p", "aide", ev.fiabilite));
+      bloc.append(f);
+    }
+    return bloc;
   }
 
   // ---------- Guides des Dofus ----------
