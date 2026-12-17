@@ -47,7 +47,7 @@
     this.play = () => { window.__sons.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); };
     this.pause = () => window.__sons.push("pause");
   };
-  const stockage = { progression: {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
+  const stockage = { progression: window.__progressionDepart || {}, positions: {}, pl: { session: null, archives: [], suivis: [] }, chasse: {} };
   const base = { indices: { "Ancre dorée": [[-20, -36]], "Dessin de pomme": [[-25, -40], [3, 3]] } };
   const quetes = {
     101: { id: 101, nom: "L'éveil du Tofu", niveau: 12 },

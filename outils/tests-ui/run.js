@@ -1193,6 +1193,75 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Guide ↔ carte : le 🎯 suit les coches, une couleur par quête ----------
+  console.log("Guide ↔ carte : 🎯 qui avance, couleurs par quête");
+  {
+    const progressionDepart = {
+      Cra: { quete: { id: 101, nom: "L'éveil du Tofu" }, etape: 0, faits: [], historique: [] },
+      Eni: { quete: { id: 102, nom: "Le Tofu perdu" }, etape: 0, faits: [], historique: [] },
+    };
+    const contexte = await navigateur.newContext({ viewport: { width: 400, height: 640 }, locale: "fr-FR" });
+    const erreurs = [];
+    const nouvellePage = async (fichier, init) => {
+      const p = await contexte.newPage();
+      p.on("pageerror", (e) => erreurs.push(fichier + " pageerror: " + e.message));
+      if (init) await p.addInitScript({ content: init });
+      await p.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
+      await p.goto("file://" + path.join(UI, fichier));
+      await p.waitForTimeout(700);
+      return p;
+    };
+    const guide = await nouvellePage("guide.html", "window.__progressionDepart = " + JSON.stringify(progressionDepart) + ";");
+    const lire = (p, cle) => p.evaluate((c) => JSON.parse(localStorage.getItem(c) || "null"), cle);
+    let obj = await lire(guide, "carte-objectif");
+    verifier(obj && obj.id === 11 && obj.x === 3 && obj.y === -5 && obj.etape === 1 && obj.etapes === 2 && obj.quete_id === 101, "🎯 = 1er objectif avec position, étape 1/2 → " + JSON.stringify(obj));
+    let team = await lire(guide, "carte-objectifs-team");
+    verifier(team && team.length === 1 && team[0].perso === "Eni" && team[0].quete === "Le Tofu perdu", "🚩 de l'autre perso de la team publié → " + JSON.stringify(team));
+    verifier(obj.couleur && team[0].couleur && obj.couleur !== team[0].couleur, "chaque quête a sa couleur (" + obj.couleur + " / " + (team && team[0].couleur) + ")");
+    // Coche dans le guide : le 🎯 passe au suivant.
+    await guide.click(".objectif:has-text('Aller voir Bob') input");
+    await guide.waitForTimeout(200);
+    obj = await lire(guide, "carte-objectif");
+    verifier(obj && obj.id === 13 && obj.x === -1 && obj.y === 4, "coché → le 🎯 passe à l'objectif suivant avec position → " + JSON.stringify(obj));
+    // La carte (autre fenêtre) affiche les deux quêtes avec leur couleur et le ✓.
+    const carte = await nouvellePage("carte.html");
+    const suivi = await carte.textContent(".km-suivi");
+    verifier(suivi.includes("Récupérer 2 paquetages") && suivi.includes("Eni") && suivi.includes("1/2"), "carte : 🎯 + 🚩 Eni + étape 1/2 → " + suivi.replace(/\s+/g, " "));
+    const couls = await carte.evaluate(() => [...document.querySelectorAll(".km-obj-ligne")].map((l) => l.style.getPropertyValue("--qc")));
+    verifier(couls.length === 2 && couls[0] === obj.couleur && couls[0] !== couls[1], "carte : une couleur par ligne de quête → " + JSON.stringify(couls));
+    await carte.screenshot({ path: CAPT + "/23-carte-quetes-couleurs.png" });
+    // ✓ sur la carte : le guide coche, le 🎯 avance (objectif 12 sans position, donc 13 reste… on coche 13).
+    await carte.click(".km-obj-ligne:not(.km-obj-team) .km-obj-fait");
+    await carte.waitForTimeout(400);
+    verifier((await guide.isChecked(".objectif:has-text('Récupérer 2 paquetages') input")), "✓ sur la carte → l'objectif est coché dans le guide");
+    obj = await lire(guide, "carte-objectif");
+    verifier(obj === null, "objectif restant sans position (Vaincre 3 Tofu) : plus de 🎯 en attendant → " + JSON.stringify(obj));
+    // Dernière coche de l'étape : le guide passe tout seul à l'étape 2.
+    await guide.click(".objectif:has-text('Vaincre') input");
+    await guide.waitForTimeout(200);
+    verifier((await guide.textContent("#contenu")).includes("On passe à la suivante"), "étape finie : « On passe à la suivante… »");
+    await guide.screenshot({ path: CAPT + "/23-guide-avance.png" });
+    await guide.waitForTimeout(1300);
+    verifier((await guide.textContent("#contenu")).includes("Étape 2 / 2"), "étape finie → le guide passe tout seul à l'étape 2");
+    // Revenir en arrière ne relance pas l'avance auto.
+    await guide.click("#pied button:has-text('Précédente')");
+    await guide.waitForTimeout(1500);
+    verifier((await guide.textContent("#contenu")).includes("Étape 1 / 2"), "◂ Précédente sur une étape finie : on y reste (pas d'avance auto)");
+    // ✓ du 🚩 d'Eni sur la carte : la progression d'Eni avance (quête d'une seule étape → terminée, plus de 🚩).
+    await carte.click(".km-obj-team .km-obj-fait");
+    await carte.waitForTimeout(400);
+    team = await lire(carte, "carte-objectifs-team");
+    verifier(team && team[0].id === 13, "✓ du 🚩 Eni → son objectif suivant → " + JSON.stringify(team));
+    // Pastille : la quête change de couleur, partout.
+    const avant = team[0].couleur;
+    await carte.click(".km-obj-team .km-obj-pastille");
+    await carte.waitForTimeout(400);
+    team = await lire(carte, "carte-objectifs-team");
+    verifier(team && team[0].couleur !== avant, "clic sur la pastille → nouvelle couleur pour la quête d'Eni (" + avant + " → " + (team && team[0].couleur) + ")");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Mini-map ----------
   console.log("Mini-map");
   {
