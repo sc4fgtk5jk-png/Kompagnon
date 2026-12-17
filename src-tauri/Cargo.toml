@@ -49,6 +49,13 @@ windows = { version = "0.62", features = [
     "Win32_System_Com",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_UI_WindowsAndMessaging",
+    # Position auto : reconnaissance de texte intégrée à Windows (Windows.Media.Ocr).
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
 ] }
 
 [profile.release]

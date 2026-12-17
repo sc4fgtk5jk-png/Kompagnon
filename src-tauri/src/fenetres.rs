@@ -103,7 +103,21 @@ pub struct Rappels {
     pub reveil: Box<dyn Fn() + Send + Sync>,
 }
 
-pub use imp::{autre_instance_reveillee, copier_texte, ecouter, instance_en_cours, ouvrir};
+pub use imp::{autre_instance_reveillee, ecouter, instance_en_cours, ouvrir};
+
+/// Dernier texte copié par Kompagnon lui-même (la position auto ne le prend pas pour
+/// une position du joueur).
+static DERNIERE_COPIE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+/// Copie un texte dans le presse-papier de Windows.
+pub fn copier_texte(texte: &str) -> Result<(), String> {
+    *DERNIERE_COPIE.lock().unwrap() = texte.trim().to_string();
+    imp::copier_texte(texte)
+}
+
+pub fn copie_par_kompagnon(texte: &str) -> bool {
+    *DERNIERE_COPIE.lock().unwrap() == texte.trim()
+}
 
 #[cfg(windows)]
 mod imp {
