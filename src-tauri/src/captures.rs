@@ -87,14 +87,9 @@ pub fn prendre(app: &AppHandle) -> Result<Capture, String> {
     Ok(c)
 }
 
-#[cfg(windows)]
 fn bip() {
-    unsafe {
-        windows_sys::Win32::UI::WindowsAndMessaging::MessageBeep(windows_sys::Win32::UI::WindowsAndMessaging::MB_OK);
-    }
+    crate::surveillance::imp::bip();
 }
-#[cfg(not(windows))]
-fn bip() {}
 
 #[tauri::command]
 pub fn ouvrir_captures(app: AppHandle) -> Result<(), String> {
