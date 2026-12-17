@@ -3,7 +3,7 @@ Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
 NOUVEAU dans la 0.51 : la fenêtre principale est rangée en onglets.
 
-- 5 onglets en haut : Team (persos, disposition, cadres, vignettes, son), Combat (tour
+- 5 onglets en haut : Team (persos, cadres, vignettes, son), Combat (tour
   auto, annonce du tour, ordre de combat), Journée (Almanax + checklist), Outils
   (minuteurs, guide, carnet PL, chasse, recherche rapide) et Réglages (raccourcis,
   taille, opacité, dossier). Kompagnon se rouvre sur le dernier onglet choisi.
@@ -50,15 +50,6 @@ Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous)
   Passe la souris sur une ligne pour voir le bonus complet et les kamas.
 - Clique sur une offrande pour copier son nom (pour la chercher en HDV), ou sur
   "Copier la liste des offrandes" pour avoir les 7 d'un coup.
-
-- Disposition des fenêtres en un clic (fenêtre principale, cadre "Disposition des fenêtres") :
-  Grille 2×2, 1 grande + 3 petites (le perso actif en grand), En ligne, ou Plein écran.
-  Les fenêtres Dofus se rangent sur l'écran du perso actif, sans passer sous la barre des tâches.
-- Ctrl + Maj + D fait défiler les 4 dispositions, même en jeu (touche modifiable).
-- "↶ Annuler" remet les fenêtres exactement là où elles étaient.
-- Kompagnon déplace seulement les fenêtres, comme Win+Flèche : rien n'est envoyé au jeu.
-- Astuce : dans Dofus, mets l'affichage en mode fenêtré (pas plein écran) pour que la
-  disposition marche.
 
 - Recherche rapide : appuie sur Ctrl + Espace, même en plein jeu. Une petite barre
   apparaît par-dessus Dofus. Tape un monstre, un donjon, un PNJ, une zone ou un Dofus :
