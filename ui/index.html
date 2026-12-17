@@ -72,6 +72,18 @@
       </div>
       <div id="garde-liste" class="garde-liste"></div>
     </section>
+    <section id="section-notif">
+      <h2>Alertes sur le téléphone</h2>
+      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Kompagnon y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
+      <div class="reglages">
+        <label for="notif-sujet">Sujet ntfy</label>
+        <span class="notif-sujet"><input id="notif-sujet" placeholder="vide = coupé" spellcheck="false" autocomplete="off"> <button id="notif-generer" class="lien" title="Crée un sujet au hasard, difficile à deviner">🎲 créer</button> <button id="notif-tester" class="lien" title="Envoie un message d'essai sur le téléphone">▶ Tester</button></span>
+        <label class="case"><input type="checkbox" id="notif-deco"> Un perso se déconnecte ou plante (Gardien)</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="notif-tour"> « Tour de … » quand je ne touche plus au PC depuis</label>
+        <span><select id="notif-absent"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></span>
+      </div>
+    </section>
   </div>
 
   <!-- ===================== Onglet COMBAT ===================== -->
@@ -102,9 +114,10 @@
       <div class="entete-section">
         <h2>Checklist du jour</h2>
         <span id="checklist-resume" class="ck-resume"></span>
+        <span id="checklist-resets" class="ck-resets"></span>
         <button id="checklist-gerer">Gérer les tâches</button>
       </div>
-      <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit.</p>
+      <p class="aide">Un clic coche une tâche pour un perso, un clic sur le nom coche toute sa colonne. Tout se décoche tout seul chaque jour à minuit ; les tâches de la semaine, le jour choisi dans « Gérer les tâches ».</p>
       <div id="checklist" class="checklist">Chargement…</div>
     </section>
     <section id="section-temps">
@@ -186,6 +199,8 @@
         <input class="raccourci" id="r-suivant" readonly>
         <label>Perso précédent</label>
         <input class="raccourci" id="r-precedent" readonly>
+        <label title="Coche l'objectif 🎯 en cours du guide sans quitter le jeu ; le 🎯 passe au suivant (et Ariane le lit si la voix est allumée).">Objectif du guide fait</label>
+        <input class="raccourci" id="r-objectif" readonly title="Efface la touche pour désactiver.">
       </div>
       <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Les raccourcis de la recherche rapide (onglet Outils) se règle à sa place.</p>
     </section>
@@ -202,6 +217,19 @@
         </select>
         <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
         <input type="range" id="opacite" min="20" max="100" step="5">
+      </div>
+    </section>
+
+    <section id="section-maj">
+      <h2>Mises à jour</h2>
+      <div class="reglages">
+        <label class="case" title="S'applique tout de suite, sans enregistrer"><input type="checkbox" id="maj-auto"> Installer les mises à jour tout seul au lancement</label>
+        <span></span>
+      </div>
+      <p class="aide astuce">Quand tu ouvres Kompagnon et qu'une nouvelle version est sortie, il la télécharge et redémarre tout seul (tu as 5 secondes pour annuler). Décoché : un bandeau te propose de l'installer. Tes réglages et ta team sont gardés.</p>
+      <div class="maj-filet">
+        <span id="maj-precedente" hidden>Version d'avant gardée : <b id="maj-precedente-version"></b> <button id="maj-revenir" class="bouton-texte" title="Remet la version d'avant et redémarre Kompagnon. Tes réglages sont gardés (et sauvegardés avant).">↩ Revenir à cette version</button></span>
+        <button id="maj-sauvegardes" class="bouton-texte" title="Avant chaque mise à jour, Kompagnon copie tes réglages, ta team, ta progression et ton carnet PL (5 dernières copies).">📁 Sauvegardes de mes réglages</button>
       </div>
     </section>
 

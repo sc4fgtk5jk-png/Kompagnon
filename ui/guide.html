@@ -78,6 +78,8 @@
 
     details { margin-top: 8px; color: var(--texte-2); font-size: 12px; }
     summary { cursor: pointer; }
+    .bandeau.avance { animation: avance 1.2s ease-out; }
+    @keyframes avance { from { background: rgba(108, 193, 140, 0.45); } to { background: rgba(108, 193, 140, 0.12); } }
     .bandeau { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: rgba(108, 193, 140, 0.12); color: var(--ok); font-weight: 600; }
 
     footer {
@@ -987,7 +989,7 @@
   async function afficher() {
     $("perso").textContent = perso || "aucun perso";
     const s = suivi();
-    if (!s || !s.quete) { aLire = null; publierObjectif(null, null, new Set()); afficherRecherche(); return; }
+    if (!s || !s.quete) { aLire = null; publierObjectif(null, null); afficherRecherche(); return; }
 
     const zone = $("contenu");
     if (!quetes[s.quete.id]) zone.innerHTML = '<div class="chargement">Chargement de « ' + s.quete.nom.replace(/</g, "&lt;") + ' »…</div>';
@@ -1008,7 +1010,12 @@
     const etape = q.etapes[s.etape];
 
     zone.innerHTML = "";
-    zone.append(el("p", "quete-nom", q.nom), el("p", "aide", "Niveau " + q.niveau + " · " + n + " étape" + (n > 1 ? "s" : "")));
+    const nomQuete = el("p", "quete-nom", q.nom);
+    // Même couleur que le drapeau de cette quête sur la mini-map.
+    nomQuete.style.borderLeft = "4px solid " + (couleursQuetes()[String(q.id)] || "transparent");
+    nomQuete.style.paddingLeft = "7px";
+    nomQuete.title = "Couleur de cette quête sur la mini-map (clic sur la pastille de la carte pour la changer)";
+    zone.append(nomQuete, el("p", "aide", "Niveau " + q.niveau + " · " + n + " étape" + (n > 1 ? "s" : "")));
 
     if (!etape) {
       zone.append(el("div", "chargement", "Cette quête n'a pas d'étape détaillée."));
@@ -1032,8 +1039,11 @@
       coche.addEventListener("change", async () => {
         if (coche.checked) faits.add(o.id); else faits.delete(o.id);
         s.faits = [...faits];
-        if (coche.checked && etape.objectifs.every((x) => faits.has(x.id)))
-          parler(s.etape + 1 < n ? "Étape terminée. Passe à la suivante." : "Quête terminée. Bravo !");
+        if (coche.checked && etape.objectifs.every((x) => faits.has(x.id))) {
+          // Étape finie : le guide (et le 🎯 de la carte) passe tout seul à la suivante.
+          if (s.etape + 1 < n) avancerApresCoche = true;
+          else parler("Quête terminée. Bravo !");
+        }
         await sauver();
         afficher();
       });
@@ -1078,9 +1088,21 @@
       else if (o.indice) zone.append(el("div", "indice", o.indice));
     }
 
-    publierObjectif(q, etape, faits);
+    publierObjectif(q, s);
     const tousFaits = etape.objectifs.length > 0 && etape.objectifs.every((o) => faits.has(o.id));
-    if (tousFaits) zone.append(el("div", "bandeau", s.etape + 1 < n ? "Étape terminée : passe à la suivante ▸" : "Quête terminée ✔"));
+    const avanceAuto = tousFaits && avancerApresCoche && s.etape + 1 < n;
+    avancerApresCoche = false;
+    if (tousFaits) zone.append(el("div", "bandeau" + (avanceAuto ? " avance" : ""), s.etape + 1 >= n ? "Quête terminée ✔"
+      : avanceAuto ? "Étape terminée ✔ On passe à la suivante…" : "Étape terminée : passe à la suivante ▸"));
+    if (avanceAuto) {
+      const etapeFinie = s.etape;
+      clearTimeout(minuteurAvance);
+      minuteurAvance = setTimeout(() => {
+        // Rien n'a bougé entre-temps (pas décoché, pas changé de perso ni d'étape) : on avance.
+        const f = new Set(s.faits || []);
+        if (suivi() === s && s.etape === etapeFinie && etape.objectifs.every((o) => f.has(o.id))) changerEtape(1);
+      }, 1200);
+    }
     // Dernière étape finie : la quête compte comme terminée pour ce perso.
     if (tousFaits && s.etape + 1 >= n && !estTerminee(q.id)) await marquerTerminee(q.id, true);
 
@@ -1150,22 +1172,142 @@
     return bloc;
   }
 
-  // Suivi de quête sur la mini-map : le 1er objectif pas encore fait qui a une position
-  // (celle du jeu, de Kompagnon ou la tienne) devient le drapeau 🎯 de la carte.
-  function publierObjectif(q, etape, faits) {
-    let cible = null;
-    for (const o of etape ? etape.objectifs : []) {
-      if (faits.has(o.id)) continue;
-      const a = o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined;
-      const p = a ? { x: o.x, y: o.y } : positionsPerso[o.id];
-      if (p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) { cible = { x: +p.x, y: +p.y, texte: propre(o.texte) || "Objectif" }; break; }
+  // ---------- Suivi de quête sur la mini-map ----------
+  // Le 1er objectif pas encore fait qui a une position (celle du jeu, de Kompagnon ou la tienne)
+  // devient le drapeau 🎯 de la carte. Étape finie : on regarde la suivante (le 🎯 avance tout seul).
+  // Chaque quête suivie (une par perso de la team) a sa couleur ; « couleurs-quetes » garde
+  // celles choisies à la main sur la carte. La carte peut aussi cocher un objectif (« carte-objectif-fait »).
+  const COULEURS_QUETES = ["#ff7a3c", "#e6b450", "#a3c95a", "#c38cf0", "#f08cc3", "#5fe0c8", "#ef5f6f", "#f0d25f"];
+  let avancerApresCoche = false;
+  let minuteurAvance = 0;
+  let equipe = null;            // noms des persos de la team (pour les 🎯 des autres persos)
+  function aPos(o) { return o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined; }
+  function hacher(t) { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+  function lireLocal(cle, defaut) { try { return JSON.parse(localStorage.getItem(cle)) || defaut; } catch (_) { return defaut; } }
+  // id de quête → couleur, différentes entre les quêtes suivies en même temps.
+  function couleursQuetes() {
+    const choisies = lireLocal("couleurs-quetes", {});
+    const ids = [...new Set(Object.values(progression).filter((x) => x && x.quete).map((x) => String(x.quete.id)))].sort();
+    const res = {}, prises = new Set();
+    for (const id of ids) if (choisies[id]) { res[id] = choisies[id]; prises.add(choisies[id]); }
+    for (const id of ids) {
+      if (res[id]) continue;
+      let i = hacher(id) % COULEURS_QUETES.length;
+      for (let k = 0; k < COULEURS_QUETES.length && prises.has(COULEURS_QUETES[i]); k++) i = (i + 1) % COULEURS_QUETES.length;
+      res[id] = COULEURS_QUETES[i];
+      prises.add(res[id]);
     }
+    return res;
+  }
+  // Prochain objectif à montrer sur la carte pour une progression (étape en cours, ou suivante si finie).
+  function cibleDe(q, s) {
+    if (!q || !s) return null;
+    const faits = new Set(s.faits || []);
+    const n = q.etapes.length;
+    for (let e = Math.max(0, s.etape || 0); e < n; e++) {
+      const restants = (q.etapes[e].objectifs || []).filter((o) => !faits.has(o.id));
+      if (!restants.length) continue;
+      for (const o of restants) {
+        const p = aPos(o) ? { x: o.x, y: o.y } : positionsPerso[o.id];
+        if (p && Number.isFinite(+p.x) && Number.isFinite(+p.y))
+          return { x: +p.x, y: +p.y, texte: propre(o.texte) || "Objectif", id: o.id, etape: e + 1, etapes: n, restants: restants.length };
+      }
+      return null; // objectifs restants sans position : pas de 🎯 tant qu'ils ne sont pas faits
+    }
+    return null;
+  }
+  function ecrireLocal(cle, v) {
     try {
-      if (!cible) { localStorage.removeItem("carte-objectif"); return; }
-      const v = JSON.stringify({ ...cible, quete: q ? q.nom : "", perso: perso || "" });
-      if (localStorage.getItem("carte-objectif") !== v) localStorage.setItem("carte-objectif", v);
+      if (v === null) { localStorage.removeItem(cle); return; }
+      const t = JSON.stringify(v);
+      if (localStorage.getItem(cle) !== t) localStorage.setItem(cle, t);
     } catch (_) {}
   }
+  let numeroTeam = 0;
+  function publierObjectif(q, s) {
+    const couleurs = couleursQuetes();
+    const c = cibleDe(q, s);
+    ecrireLocal("carte-objectif", c ? { ...c, quete: q.nom, quete_id: q.id, perso: perso || "", couleur: couleurs[String(q.id)] } : null);
+    publierTeam(couleurs);
+  }
+  // Les 🎯 des autres persos de la team (chacun sa quête, chacun sa couleur).
+  async function publierTeam(couleurs) {
+    const n = ++numeroTeam;
+    if (!equipe) {
+      try { equipe = ((await invoke("lire_config")).persos || []).map((p) => p.nom); } catch (_) { equipe = []; }
+    }
+    const liste = [];
+    for (const nom of equipe) {
+      if (nom === cle()) continue;
+      const s = progression[nom];
+      if (!s || !s.quete) continue;
+      let q;
+      try { q = await chargerQuete(s.quete.id); } catch (_) { continue; }
+      const c = cibleDe(q, s);
+      if (c) liste.push({ ...c, quete: q.nom, quete_id: q.id, perso: nom, couleur: couleurs[String(q.id)] });
+    }
+    if (n === numeroTeam) ecrireLocal("carte-objectifs-team", liste.length ? liste : null);
+  }
+  // Objectif coché depuis la carte (bouton ✓ du 🎯).
+  async function objectifFaitSurCarte(d) {
+    const nom = d.perso || cle();
+    const s = progression[nom];
+    if (!s || !s.quete || String(s.quete.id) !== String(d.quete_id)) return;
+    const faits = new Set(s.faits || []);
+    if (faits.has(d.id)) return;
+    faits.add(d.id);
+    s.faits = [...faits];
+    let q;
+    try { q = await chargerQuete(s.quete.id); } catch (_) { return; }
+    const n = q.etapes.length;
+    const etape = q.etapes[s.etape || 0];
+    const etapeFinie = etape && etape.objectifs.every((o) => faits.has(o.id));
+    if (nom === cle()) {
+      if (etapeFinie && (s.etape || 0) + 1 < n) avancerApresCoche = true;
+      else if (etapeFinie) parler("Quête terminée. Bravo !");
+      await sauver();
+      afficher();
+    } else {
+      // Autre perso : on avance son étape directement.
+      while ((s.etape || 0) + 1 < n && q.etapes[s.etape || 0].objectifs.every((o) => faits.has(o.id))) s.etape = (s.etape || 0) + 1;
+      await sauver();
+      publierTeam(couleursQuetes());
+    }
+  }
+  async function objectifFaitTouche() {
+    const s = suivi();
+    if (!s || !s.quete) { parler("Aucune quête suivie."); return; }
+    let q;
+    try { q = await chargerQuete(s.quete.id); } catch (_) { return; }
+    // Le 🎯 de la carte, sinon le 1er objectif pas fait de l'étape (même sans position).
+    let c = cibleDe(q, s);
+    if (!c) {
+      const faits = new Set(s.faits || []);
+      const e = q.etapes[s.etape || 0];
+      const o = e && e.objectifs.find((x) => !faits.has(x.id));
+      if (o) c = { id: o.id };
+    }
+    if (!c) { parler(s.etape + 1 < q.etapes.length ? "Étape déjà finie." : "Quête terminée."); return; }
+    message("✔ Objectif fait (touche) : " + (c.texte || "objectif"));
+    await objectifFaitSurCarte({ perso: cle(), quete_id: q.id, id: c.id });
+    // Voix allumée : on annonce la suite (sauf si l'étape change, la narration de l'étape s'en charge).
+    const faitsApres = new Set(s.faits || []);
+    const etapeFinie = (q.etapes[s.etape || 0] || { objectifs: [] }).objectifs.every((o) => faitsApres.has(o.id));
+    if (!etapeFinie && voixActive) {
+      const suite = cibleDe(q, s);
+      parler(suite ? "Fait. Ensuite : " + suite.texte + "." : "Fait.");
+    }
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "carte-objectif-fait" && e.newValue) {
+      try { objectifFaitSurCarte(JSON.parse(e.newValue)); } catch (_) {}
+    } else if (e.key === "couleurs-quetes") {
+      const s = suivi();
+      if (s && s.quete && quetes[s.quete.id]) publierObjectif(quetes[s.quete.id], s);
+      else publierTeam(couleursQuetes());
+    }
+  });
 
   function boutonPosition(x, y, classe) {
     const pos = el("button", "pos " + classe, "[" + x + "," + y + "]");
@@ -1407,8 +1549,11 @@
         afficher();
       }
     }).catch(() => {});
+    // Touche « objectif fait » (réglée dans la fenêtre principale) : coche le 🎯 en cours.
+    listen("objectif-fait-touche", () => objectifFaitTouche()).catch(() => {});
     listen("config-maj", (e) => {
       opacite(e.payload.opacite_guide);
+      if (Array.isArray(e.payload.persos)) equipe = e.payload.persos.map((p) => p.nom);
       const active = !!e.payload.voix_guide;
       const nom = normaliserNom(e.payload.voix_nom || "");
       if (active !== voixActive || nom !== voixNom) {

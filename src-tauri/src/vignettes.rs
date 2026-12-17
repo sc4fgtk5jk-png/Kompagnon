@@ -23,6 +23,13 @@ pub struct Case {
     pub y: f64,
     pub largeur: f64,
     pub hauteur: f64,
+    /// Opacité de l'image (0-255) : les persos qu'on ne joue pas peuvent être estompés.
+    #[serde(default = "opaque")]
+    pub opacite: u8,
+}
+
+fn opaque() -> u8 {
+    255
 }
 
 /// Taille de l'image d'une fenêtre de jeu (sa zone cliente, sans la barre de titre).
@@ -162,7 +169,7 @@ mod imp {
                 dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE | DWM_TNP_OPACITY | DWM_TNP_SOURCECLIENTAREAONLY,
                 rcDestination: RECT { left: l, top: t, right: r, bottom: b },
                 rcSource: RECT { left: 0, top: 0, right: 0, bottom: 0 },
-                opacity: 255,
+                opacity: c.opacite.max(40),
                 fVisible: 1,
                 fSourceClientAreaOnly: 1,
             };
@@ -194,7 +201,7 @@ mod tests {
     use super::*;
 
     fn case(hwnd: isize, x: f64, y: f64, l: f64, h: f64) -> Case {
-        Case { hwnd, x, y, largeur: l, hauteur: h }
+        Case { hwnd, x, y, largeur: l, hauteur: h, opacite: 255 }
     }
 
     #[test]

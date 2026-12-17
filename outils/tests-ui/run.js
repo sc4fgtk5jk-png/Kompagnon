@@ -279,6 +279,90 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Mise à jour automatique au lancement ----------
+  console.log("Mise à jour automatique au lancement");
+  {
+    const ouvrirAuto = async (init) => {
+      const contexte = await navigateur.newContext({ viewport: { width: 800, height: 740 }, locale: "fr-FR" });
+      const page = await contexte.newPage();
+      const erreurs = [];
+      page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+      await page.addInitScript({ content: "window.__majAuto = true;" + (init || "") });
+      await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
+      await page.goto("file://" + path.join(UI, "index.html"));
+      await page.waitForTimeout(700);
+      return { page, erreurs, contexte };
+    };
+    // 1) Activée : compte à rebours, puis installation sans aucun clic.
+    let { page, erreurs, contexte } = await ouvrirAuto();
+    verifier((await page.textContent("#banniere-maj")).includes("installation automatique dans"), "au lancement : « installation automatique dans 5 s »");
+    verifier((await appels(page, "installer_maj")).length === 0, "rien n'est installé pendant le compte à rebours");
+    await page.screenshot({ path: CAPT + "/2f-maj-auto.png" });
+    await page.waitForTimeout(5300);
+    verifier((await appels(page, "installer_maj")).length === 1, "après 5 s : installer_maj appelé tout seul, sans clic");
+    verifier((await page.textContent("#banniere-maj")).includes("redémarre"), "MAJ auto : « Kompagnon redémarre… »");
+    await onglet(page, "reglages");
+    verifier(await page.isChecked("#maj-auto"), "case « Installer les mises à jour tout seul » cochée");
+    verifier((await page.inputValue("#r-objectif")).includes("O"), "Réglages : touche « objectif fait » (Ctrl+Maj+O) → " + (await page.inputValue("#r-objectif")));
+    await page.click("#maj-auto");
+    await page.waitForTimeout(100);
+    const rm = await appels(page, "reglage_maj_auto");
+    verifier(rm.length === 1 && rm[0].active === false, "décocher → reglage_maj_auto(false) tout de suite");
+    await page.screenshot({ path: CAPT + "/2g-maj-auto-reglage.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    // 2) « Annuler » : retour au bandeau classique, rien n'est installé.
+    ({ page, erreurs, contexte } = await ouvrirAuto());
+    await page.click("#banniere-maj button:has-text('Annuler')");
+    await page.waitForTimeout(5500);
+    verifier((await appels(page, "installer_maj")).length === 0, "Annuler : rien n'est installé");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "Annuler : bandeau « Installer maintenant » à la place");
+    await page.click("#banniere-maj button:has-text('Installer maintenant')");
+    verifier((await page.textContent("#banniere-maj")).includes("maintenant ?"), "après Annuler, le bouton redemande confirmation (pas de 2e auto)");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    // 3) « Installer tout de suite ».
+    ({ page, erreurs, contexte } = await ouvrirAuto());
+    await page.click("#banniere-maj button:has-text('Installer tout de suite')");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "installer_maj")).length === 1, "« Installer tout de suite » n'attend pas les 5 s");
+    await page.waitForTimeout(5200);
+    verifier((await appels(page, "installer_maj")).length === 1, "le compte à rebours ne relance pas une 2e installation");
+    await contexte.close();
+    // 4) Juste après une MAJ : jamais de MAJ auto (pas de boucle), bandeau classique.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__apresMaj = true;"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique"), "juste après une MAJ : pas de MAJ auto (anti-boucle)");
+    await page.waitForTimeout(5300);
+    verifier((await appels(page, "installer_maj")).length === 0, "juste après une MAJ : rien d'installé");
+    await contexte.close();
+    // 5) Version sans zip installable : bandeau classique même si la case est cochée.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true;"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique"), "sans zip joint : pas de MAJ auto");
+    await contexte.close();
+    // 6) Version d'on vient de revenir : pas réinstallée toute seule.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majAutoSauf = '0.37';"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique") && await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "version refusée après un retour : bandeau classique, pas de MAJ auto");
+    await contexte.close();
+    // 7) Filet de sécurité : revenir à la version d'avant (double clic de confirmation), sauvegardes.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true; window.__versionPrecedente = '0.53.0';"));
+    await onglet(page, "reglages");
+    verifier(await page.isVisible("#maj-precedente") && (await page.textContent("#maj-precedente")).includes("0.53.0"), "Réglages : « Version d'avant gardée : 0.53.0 »");
+    await page.click("#maj-revenir");
+    verifier((await appels(page, "revenir_version_precedente")).length === 0 && (await page.textContent("#maj-revenir")).includes("Sûr"), "1er clic : demande confirmation, rien n'est fait");
+    await page.screenshot({ path: CAPT + "/2h-maj-version-avant.png" });
+    await page.click("#maj-revenir");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "revenir_version_precedente")).length === 1 && (await page.textContent("#message")).includes("redémarre"), "2e clic : retour à la 0.53.0, Kompagnon redémarre");
+    await page.click("#maj-sauvegardes");
+    verifier((await appels(page, "ouvrir_sauvegardes")).length === 1, "bouton « Sauvegardes de mes réglages »");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true;"));
+    await onglet(page, "reglages");
+    verifier(!(await page.isVisible("#maj-precedente")), "pas de version d'avant : la ligne est cachée");
+    await contexte.close();
+  }
+
   // ---------- Mise à jour vue en fond : pas de re-notification ----------
   console.log("Mise à jour trouvée en fond (toutes les 6 h)");
   {
@@ -397,6 +481,40 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await page.waitForTimeout(100);
     verifier((await appels(page, "placer_vignettes")).length === nb, "panneau caché : plus rien n'est envoyé à Windows");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Vignettes façon EVE-O : estompées, zoom au survol, tour qui pulse ----------
+  console.log("Vignettes façon EVE-O");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "vignettes.html", { width: 800, height: 400 });
+    await page.waitForTimeout(400);
+    const derniere = async () => (await appels(page, "placer_vignettes")).slice(-1)[0].cases;
+    let cs = await derniere();
+    verifier(cs[0].opacite === 255 && cs[1].opacite === 150, "perso joué (Cra) net, les autres estompés → " + JSON.stringify(cs.map((c) => c.opacite)));
+    await page.evaluate(() => window.__declencher("perso-clignote", "Eni"));
+    await page.waitForTimeout(150);
+    verifier((await page.getAttribute(".vignette:nth-child(2)", "class")).includes("tour"), "tour d'Eni (sa fenêtre clignote) → sa vignette pulse");
+    cs = await derniere();
+    verifier(cs[1].opacite === 255, "pendant son tour, Eni n'est plus estompé");
+    await page.screenshot({ path: CAPT + "/18-vignettes-tour.png" });
+    await page.hover(".vignette:nth-child(2) .ecran");
+    await page.waitForTimeout(600);
+    cs = await derniere();
+    verifier((await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom") && cs[1].largeur > cs[0].largeur * 1.4, "souris sur Eni → sa vignette grandit (" + cs[0].largeur + " → " + cs[1].largeur + " px)");
+    await page.screenshot({ path: CAPT + "/18-vignettes-zoom.png" });
+    await page.mouse.move(790, 390);
+    await page.waitForTimeout(200);
+    verifier(!(await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom"), "la souris part → taille normale");
+    await page.click("#b-estomper");
+    await page.waitForTimeout(150);
+    cs = await derniere();
+    verifier(cs.every((c) => c.opacite === 255) && (await page.evaluate(() => localStorage.getItem("vignettes-estomper"))) === "0", "bouton ◑ → plus rien d'estompé (retenu)");
+    await page.click("#b-zoom");
+    await page.hover(".vignette:nth-child(2) .ecran");
+    await page.waitForTimeout(600);
+    verifier(!(await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom"), "bouton 🔍 coupé → pas de zoom au survol");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -934,6 +1052,21 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.selectOption("#checklist-remise", "paris");
     c = await dernier();
     verifier(c.remise === "paris" && c.fait.Cra.includes("almanax"), "remise heure de Paris : les cases du jour sont gardées");
+    // Tâches de la semaine : remise le jour choisi (ici dans 3 jours), comptes à rebours.
+    const jourHebdo = String((new Date().getDay() + 3) % 7);
+    await page.selectOption("#checklist-remise-hebdo", jourHebdo);
+    await page.fill("#checklist-nouvelle", "Donjon de guilde");
+    await page.selectOption("#checklist-nouvelle-frequence", "semaine");
+    await page.press("#checklist-nouvelle", "Enter");
+    c = await dernier();
+    verifier(c.remiseHebdo === Number(jourHebdo) && c.taches.some((t) => t.nom === "Donjon de guilde" && t.frequence === "semaine"), "tâche « chaque semaine » ajoutée, remise hebdo réglée");
+    verifier((await page.textContent(".ck-semaine-titre")).includes("Cette semaine") && (await page.$$(".ck-hebdo")).length === 1, "section « 🗓 Cette semaine » avec la tâche");
+    await page.click("button[aria-label='Donjon de guilde pour Cra']");
+    c = await dernier();
+    verifier((c.faitSemaine.Cra || []).length === 1 && !(c.fait.Cra || []).some((id) => c.taches.find((t) => t.id === id && t.frequence === "semaine")), "cochée dans la semaine (pas dans le jour)");
+    verifier((await page.textContent(".ck-perso:nth-child(2) .ck-prog")) === "1/4", "les tâches de la semaine ne comptent pas dans « journée bouclée »");
+    const resets = await page.textContent("#checklist-resets");
+    verifier(/jour : .+ · semaine : [123] j/.test(resets), "comptes à rebours du jour et de la semaine → " + resets);
     await page.click("#checklist-gerer");
     await page.locator("#section-checklist").screenshot({ path: CAPT + "/18-checklist.png" });
     // Lendemain : tout se décoche, hier part dans l'historique, la série d'Enu continue.
@@ -944,6 +1077,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(c.jour !== jour && Object.keys(c.fait).length === 0, "le lendemain tout est décoché");
     verifier(c.historique[jour] && c.historique[jour].Enu[0] === c.historique[jour].Enu[1] - 1, "le bilan d'hier est gardé dans l'historique");
     verifier(await page.evaluate(() => !window.__checklist.remiseAZeroSiBesoin()), "pas de 2e remise à zéro le même jour");
+    verifier((c.faitSemaine.Cra || []).length === 1, "le lendemain, la tâche de la semaine reste cochée");
+    await page.evaluate(() => { const d = new Date(); window.__maintenant = () => new Date(d.getTime() + 4 * 24 * 3600 * 1000); });
+    verifier(await page.evaluate(() => window.__checklist.remiseAZeroSiBesoin()), "jour de la remise hebdo passé → remise");
+    c = await dernier();
+    verifier(Object.keys(c.faitSemaine).length === 0, "après la remise hebdo, les tâches de la semaine sont décochées");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -970,6 +1108,27 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(60);
     const garde = await page.$$eval(".garde-ligne", (e) => e.map((x) => x.textContent));
     verifier(garde.length === 3 && garde[0].includes("Eni est de retour") && garde[2].includes("fenêtre de Enu s'est fermée"), "historique du gardien (retour, déco, fenêtre fermée)");
+    // Alertes sur le téléphone (ntfy).
+    verifier(await page.isVisible("#section-notif") && (await page.inputValue("#notif-sujet")) === "" && await page.isChecked("#notif-deco") && !(await page.isChecked("#notif-tour")), "téléphone : coupé par défaut (sujet vide), déco cochée, tours décochés");
+    await page.click("#notif-tester");
+    verifier((await page.textContent("#message")).includes("Crée ou tape"), "Tester sans sujet → « crée d'abord un sujet »");
+    await page.click("#notif-generer");
+    await page.waitForTimeout(100);
+    const sujet = await page.inputValue("#notif-sujet");
+    let rn = await appels(page, "reglage_notif");
+    verifier(/^kompagnon-[a-z0-9]{12}$/.test(sujet) && rn.length === 1 && rn[0].sujet === sujet, "🎲 créer → sujet au hasard enregistré → " + sujet);
+    await page.click("#notif-tester");
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => window.__notifTest)) === sujet && (await page.textContent("#message")).includes("téléphone"), "▶ Tester → message d'essai envoyé au sujet");
+    await page.check("#notif-tour");
+    await page.selectOption("#notif-absent", "5");
+    await page.waitForTimeout(100);
+    rn = await appels(page, "reglage_notif");
+    verifier(rn[rn.length - 1].tour === true && rn[rn.length - 1].absentMin === 5, "tours sur le téléphone après 5 min sans toucher au PC");
+    await page.fill("#notif-sujet", "pas bon");
+    await page.dispatchEvent("#notif-sujet", "change");
+    verifier((await page.textContent("#message")).includes("Sujet invalide"), "sujet avec espace refusé");
+    await page.locator("#section-notif").screenshot({ path: CAPT + "/21-notif-telephone.png" });
     await page.locator("#section-gardien").screenshot({ path: CAPT + "/21-gardien.png" });
     await page.click("#garde-effacer");
     await page.waitForTimeout(60);
@@ -1128,6 +1287,92 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#ouvrir-recherche");
     await page.waitForTimeout(50);
     verifier((await appels(page, "ouvrir_recherche")).length === 1, "bouton « essayer » ouvre la recherche");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // ---------- Guide ↔ carte : le 🎯 suit les coches, une couleur par quête ----------
+  console.log("Guide ↔ carte : 🎯 qui avance, couleurs par quête");
+  {
+    const progressionDepart = {
+      Cra: { quete: { id: 101, nom: "L'éveil du Tofu" }, etape: 0, faits: [], historique: [] },
+      Eni: { quete: { id: 102, nom: "Le Tofu perdu" }, etape: 0, faits: [], historique: [] },
+    };
+    const contexte = await navigateur.newContext({ viewport: { width: 400, height: 640 }, locale: "fr-FR" });
+    const erreurs = [];
+    const nouvellePage = async (fichier, init) => {
+      const p = await contexte.newPage();
+      p.on("pageerror", (e) => erreurs.push(fichier + " pageerror: " + e.message));
+      if (init) await p.addInitScript({ content: init });
+      await p.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
+      await p.goto("file://" + path.join(UI, fichier));
+      await p.waitForTimeout(700);
+      return p;
+    };
+    const guide = await nouvellePage("guide.html", "window.__progressionDepart = " + JSON.stringify(progressionDepart) + ";");
+    const lire = (p, cle) => p.evaluate((c) => JSON.parse(localStorage.getItem(c) || "null"), cle);
+    let obj = await lire(guide, "carte-objectif");
+    verifier(obj && obj.id === 11 && obj.x === 3 && obj.y === -5 && obj.etape === 1 && obj.etapes === 2 && obj.quete_id === 101, "🎯 = 1er objectif avec position, étape 1/2 → " + JSON.stringify(obj));
+    let team = await lire(guide, "carte-objectifs-team");
+    verifier(team && team.length === 1 && team[0].perso === "Eni" && team[0].quete === "Le Tofu perdu", "🚩 de l'autre perso de la team publié → " + JSON.stringify(team));
+    verifier(obj.couleur && team[0].couleur && obj.couleur !== team[0].couleur, "chaque quête a sa couleur (" + obj.couleur + " / " + (team && team[0].couleur) + ")");
+    // Touche « objectif fait » (sans quitter le jeu) : le 🎯 est coché et passe au suivant.
+    await guide.evaluate(() => window.__declencher("objectif-fait-touche", null));
+    await guide.waitForTimeout(300);
+    verifier(await guide.isChecked(".objectif:has-text('Aller voir Bob') input"), "touche « objectif fait » → l'objectif 🎯 est coché dans le guide");
+    obj = await lire(guide, "carte-objectif");
+    verifier(obj && obj.id === 13 && obj.x === -1 && obj.y === 4, "coché → le 🎯 passe à l'objectif suivant avec position → " + JSON.stringify(obj));
+    // La carte (autre fenêtre) affiche les deux quêtes avec leur couleur et le ✓.
+    const carte = await nouvellePage("carte.html");
+    const suivi = await carte.textContent(".km-suivi");
+    verifier(suivi.includes("Récupérer 2 paquetages") && suivi.includes("Eni") && suivi.includes("1/2"), "carte : 🎯 + 🚩 Eni + étape 1/2 → " + suivi.replace(/\s+/g, " "));
+    const couls = await carte.evaluate(() => [...document.querySelectorAll(".km-obj-ligne")].map((l) => l.style.getPropertyValue("--qc")));
+    verifier(couls.length === 2 && couls[0] === obj.couleur && couls[0] !== couls[1], "carte : une couleur par ligne de quête → " + JSON.stringify(couls));
+    await carte.screenshot({ path: CAPT + "/23-carte-quetes-couleurs.png" });
+    // Tournée de la team : ordre conseillé depuis ta position, « prochain arrêt ».
+    await carte.evaluate(() => window.__declencher("position-joueur", { x: 3, y: -4, source: "ecran", perso: "Cra", date: 1 }));
+    await carte.waitForTimeout(150);
+    await carte.click(".km-tournee");
+    await carte.waitForTimeout(150);
+    const prochain = await carte.textContent(".km-prochain");
+    verifier(prochain.includes("1.") && prochain.includes("Eni") && prochain.includes("[3,-5]") && prochain.includes("1 carte"), "tournée : depuis [3,-4], prochain arrêt = 🚩 Eni [3,-5] (le plus proche) → " + prochain.replace(/\s+/g, " "));
+    await carte.screenshot({ path: CAPT + "/23-carte-tournee.png" });
+    await carte.evaluate(() => window.__declencher("position-joueur", { x: 3, y: -5, source: "ecran", perso: "Cra", date: 2 }));
+    await carte.waitForTimeout(150);
+    verifier((await carte.textContent(".km-prochain")).includes("Récupérer 2 paquetages"), "arrivé chez Eni → prochain arrêt = le 🎯 de Cra");
+    verifier((await carte.textContent(".km-toast")).includes("Arrêt Eni"), "toast « 🧭 Arrêt Eni … ensuite … »");
+    await carte.click(".km-prochain");
+    await carte.waitForTimeout(100);
+    verifier((await appels(carte, "copier")).some((c) => c.texte === "/travel -1,4"), "▶ prochain arrêt → /travel -1,4 copié");
+    await carte.click(".km-tournee");
+    // ✓ sur la carte : le guide coche, le 🎯 avance (objectif 12 sans position, donc 13 reste… on coche 13).
+    await carte.click(".km-obj-ligne:not(.km-obj-team) .km-obj-fait");
+    await carte.waitForTimeout(400);
+    verifier((await guide.isChecked(".objectif:has-text('Récupérer 2 paquetages') input")), "✓ sur la carte → l'objectif est coché dans le guide");
+    obj = await lire(guide, "carte-objectif");
+    verifier(obj === null, "objectif restant sans position (Vaincre 3 Tofu) : plus de 🎯 en attendant → " + JSON.stringify(obj));
+    // Dernière coche de l'étape : le guide passe tout seul à l'étape 2.
+    await guide.click(".objectif:has-text('Vaincre') input");
+    await guide.waitForTimeout(200);
+    verifier((await guide.textContent("#contenu")).includes("On passe à la suivante"), "étape finie : « On passe à la suivante… »");
+    await guide.screenshot({ path: CAPT + "/23-guide-avance.png" });
+    await guide.waitForTimeout(1300);
+    verifier((await guide.textContent("#contenu")).includes("Étape 2 / 2"), "étape finie → le guide passe tout seul à l'étape 2");
+    // Revenir en arrière ne relance pas l'avance auto.
+    await guide.click("#pied button:has-text('Précédente')");
+    await guide.waitForTimeout(1500);
+    verifier((await guide.textContent("#contenu")).includes("Étape 1 / 2"), "◂ Précédente sur une étape finie : on y reste (pas d'avance auto)");
+    // ✓ du 🚩 d'Eni sur la carte : la progression d'Eni avance (quête d'une seule étape → terminée, plus de 🚩).
+    await carte.click(".km-obj-team .km-obj-fait");
+    await carte.waitForTimeout(400);
+    team = await lire(carte, "carte-objectifs-team");
+    verifier(team && team[0].id === 13, "✓ du 🚩 Eni → son objectif suivant → " + JSON.stringify(team));
+    // Pastille : la quête change de couleur, partout.
+    const avant = team[0].couleur;
+    await carte.click(".km-obj-team .km-obj-pastille");
+    await carte.waitForTimeout(400);
+    team = await lire(carte, "carte-objectifs-team");
+    verifier(team && team[0].couleur !== avant, "clic sur la pastille → nouvelle couleur pour la quête d'Eni (" + avant + " → " + (team && team[0].couleur) + ")");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }

@@ -22,6 +22,7 @@ mod guide;
 mod installation;
 mod maj;
 mod minuteurs;
+mod notif;
 mod par_perso;
 mod placement;
 mod position;
@@ -52,6 +53,7 @@ enum Action {
     Precedent,
     Perso(String),
     Recherche,
+    Objectif,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -524,6 +526,9 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     if !actif {
         return; // perso « de côté » : Kompagnon l'ignore
     }
+    // Les vignettes font pulser ce perso ; la notif téléphone peut prévenir si on est loin du PC.
+    let _ = app.emit("perso-clignote", &nom);
+    notif::tour_peut_etre_loin(app, &nom);
     // Annonce parlée, décidée AVANT le passage automatique (après, le perso serait devant).
     let devant = fenetres::fenetre_devant() == Some(hwnd);
     let annoncer = etat.annonce.lock().unwrap().noter(&nom, devant, Instant::now());
@@ -608,6 +613,9 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     if !c.raccourci_recherche.trim().is_empty() {
         v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
+    if !c.raccourci_objectif.trim().is_empty() {
+        v.push((c.raccourci_objectif.trim().to_string(), Action::Objectif, "objectif fait".to_string()));
+    }
     v
 }
 
@@ -676,6 +684,8 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Precedent => changer(app, -1),
         Action::Perso(nom) => aller_vers(app, &nom),
         Action::Recherche => basculer_recherche(app),
+        // Le guide coche son 🎯 (il connaît la quête et l'objectif) ; rien n'est envoyé au jeu.
+        Action::Objectif => app.emit("objectif-fait-touche", ()).map_err(|e| e.to_string()),
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
@@ -798,11 +808,17 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
         nouvelle.fermeture = actuelle.fermeture.clone();
+        nouvelle.maj_auto = actuelle.maj_auto;
+        nouvelle.maj_auto_sauf = actuelle.maj_auto_sauf.clone();
         // Cases appliquées tout de suite (reglage_surveillance).
         nouvelle.garde_deco = actuelle.garde_deco;
         nouvelle.anti_veille = actuelle.anti_veille;
         nouvelle.anti_veille_ecran = actuelle.anti_veille_ecran;
         nouvelle.rappel_pause_min = actuelle.rappel_pause_min;
+        nouvelle.notif_sujet = actuelle.notif_sujet.clone();
+        nouvelle.notif_deco = actuelle.notif_deco;
+        nouvelle.notif_tour = actuelle.notif_tour;
+        nouvelle.notif_absent_min = actuelle.notif_absent_min;
         // Guide et chasse : la case vaut pour le perso qu'on joue, les autres gardent leur état.
         nouvelle.guide_persos = actuelle.guide_persos.clone();
         nouvelle.chasse_persos = actuelle.chasse_persos.clone();
@@ -999,6 +1015,12 @@ fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
 #[tauri::command]
 fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
+}
+
+/// « Mise à jour automatique au lancement » (case des Réglages, appliquée tout de suite).
+#[tauri::command]
+fn reglage_maj_auto(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.maj_auto = active).map(|_| ())
 }
 
 /// Position auto (lecture du coin de l'écran de Dofus), case de la mini-map.
@@ -1378,6 +1400,12 @@ fn main() {
             reglage_cadres,
             couleur_perso,
             reglage_son,
+            reglage_maj_auto,
+            notif::tester_notif,
+            notif::reglage_notif,
+            installation::version_precedente,
+            installation::revenir_version_precedente,
+            installation::ouvrir_sauvegardes,
             reglage_annonce_tour,
             reglage_position_auto,
             reglage_fermeture,
@@ -1515,10 +1543,12 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Espace");
+        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Espace, objectif fait");
         assert_eq!(voulus[3].1, Action::Recherche);
+        assert_eq!(voulus[4].1, Action::Objectif);
         c.raccourci_recherche = String::new();
-        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche sans raccourci");
+        c.raccourci_objectif = String::new();
+        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche et objectif sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

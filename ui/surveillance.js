@@ -140,7 +140,47 @@
     el("anti-veille-ecran").checked = !!cfg.anti_veille_ecran;
     el("anti-veille-ecran").disabled = !cfg.anti_veille;
     el("rappel-pause").value = String(cfg.rappel_pause_min || 0);
+    if (el("notif-sujet") && document.activeElement !== el("notif-sujet")) el("notif-sujet").value = cfg.notif_sujet || "";
+    if (el("notif-deco")) {
+      el("notif-deco").checked = cfg.notif_deco !== false;
+      el("notif-tour").checked = !!cfg.notif_tour;
+      el("notif-absent").value = String(cfg.notif_absent_min || 2);
+    }
     afficherVeille();
+  }
+
+  // ---------- Alertes sur le téléphone (ntfy) ----------
+  const SUJET_OK = /^[A-Za-z0-9_-]{6,64}$/;
+  async function reglerNotif(texte) {
+    const sujet = el("notif-sujet").value.trim();
+    if (sujet && !SUJET_OK.test(sujet)) { message("Sujet invalide : 6 à 64 lettres, chiffres, - ou _ (pas d'espace).", "erreur"); return; }
+    const r = { sujet, deco: el("notif-deco").checked, tour: el("notif-tour").checked, absentMin: Number(el("notif-absent").value) || 2 };
+    if (cfg) { cfg.notif_sujet = r.sujet; cfg.notif_deco = r.deco; cfg.notif_tour = r.tour; cfg.notif_absent_min = r.absentMin; }
+    try {
+      await invoke("reglage_notif", r);
+      if (texte) message(texte);
+    } catch (e) { message(e, "erreur"); }
+  }
+  function brancherNotif() {
+    if (!el("notif-sujet")) return;
+    el("notif-sujet").addEventListener("change", () => reglerNotif(el("notif-sujet").value.trim()
+      ? "Sujet enregistré : abonne ton téléphone à « " + el("notif-sujet").value.trim() + " » dans l'appli ntfy." : "Alertes sur le téléphone coupées."));
+    el("notif-generer").addEventListener("click", () => {
+      const lettres = "abcdefghijkmnpqrstuvwxyz23456789";
+      const a = new Uint32Array(12);
+      crypto.getRandomValues(a);
+      el("notif-sujet").value = "kompagnon-" + Array.from(a, (n) => lettres[n % lettres.length]).join("");
+      reglerNotif("Sujet créé : abonne ton téléphone à « " + el("notif-sujet").value + " » dans ntfy, puis ▶ Tester.");
+    });
+    el("notif-tester").addEventListener("click", async () => {
+      const sujet = el("notif-sujet").value.trim();
+      if (!SUJET_OK.test(sujet)) { message("Crée ou tape d'abord un sujet (🎲 créer).", "erreur"); return; }
+      try { await invoke("tester_notif", { sujet }); message("Message d'essai envoyé : regarde ton téléphone 📱"); }
+      catch (e) { message(e, "erreur"); }
+    });
+    el("notif-deco").addEventListener("change", () => reglerNotif(el("notif-deco").checked ? "Les déconnexions iront aussi sur le téléphone." : "Plus de déconnexions sur le téléphone."));
+    el("notif-tour").addEventListener("change", () => reglerNotif(el("notif-tour").checked ? "Les tours iront sur le téléphone quand tu es loin du PC." : "Plus de tours sur le téléphone."));
+    el("notif-absent").addEventListener("change", () => reglerNotif(""));
   }
 
   async function regler(texte) {
@@ -175,6 +215,7 @@
   async function demarrer() {
     try { cfg = await invoke("lire_config"); } catch (_) { cfg = null; }
     appliquerCases();
+    brancherNotif();
     el("garde-deco").addEventListener("change", () => regler((r) => r.garde
       ? "Gardien activé : une voix te prévient si un perso tombe." : "Gardien coupé."));
     el("anti-veille").addEventListener("change", () => regler((r) => r.antiVeille

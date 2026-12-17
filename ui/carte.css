@@ -66,14 +66,27 @@
 .km-toast[hidden] { display: none; }
 /* Mini-map v2 : suivi de quête, position, réglages. */
 .km-suivi[hidden], .km-ou[hidden] { display: none; }
-.km-obj {
-  display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; cursor: pointer; font: inherit; font-size: 12px;
-  background: rgba(255, 122, 60, 0.12); color: var(--texte); border: 1px solid rgba(255, 122, 60, 0.45); border-radius: 6px; padding: 4px 8px;
+.km-suivi { display: flex; flex-direction: column; gap: 3px; }
+.km-obj-ligne { --qc: #ff7a3c; --qf: rgba(255, 122, 60, 0.13); --qb: rgba(255, 122, 60, 0.5); display: flex; align-items: stretch; gap: 4px; }
+.km-obj-pastille {
+  flex: none; width: 14px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.5); background: var(--qc); cursor: pointer; padding: 0;
 }
-.km-obj:hover { border-color: #ff7a3c; }
+.km-obj-pastille:hover { filter: brightness(1.25); }
+.km-obj {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; text-align: left; cursor: pointer; font: inherit; font-size: 12px;
+  background: var(--qf); color: var(--texte); border: 1px solid var(--qb); border-radius: 6px; padding: 4px 8px;
+}
+.km-obj:hover { border-color: var(--qc); }
+.km-obj-team .km-obj { font-size: 11px; padding: 2px 8px; opacity: 0.9; }
 .km-obj-texte { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.km-obj-texte b { color: #ff9a66; }
-.km-obj-pos { color: #ffb48a; font-variant-numeric: tabular-nums; }
+.km-obj-texte b { color: var(--qc); }
+.km-obj-pos { color: var(--qc); font-variant-numeric: tabular-nums; }
+.km-obj-etape { color: var(--texte-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-obj-fait {
+  flex: none; min-width: 26px; border-radius: 6px; border: 1px solid var(--qb); background: var(--qf); color: var(--ok, #6cc18c);
+  font-weight: 700; cursor: pointer; padding: 0 6px;
+}
+.km-obj-fait:hover { background: rgba(108, 193, 140, 0.25); border-color: var(--ok, #6cc18c); }
 .km-obj-dist { color: var(--texte-2); white-space: nowrap; }
 .km-ou {
   position: absolute; left: 6px; top: 6px; z-index: 3; max-width: calc(100% - 50px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -86,3 +99,14 @@
 .km-reglages label { display: block; margin: 4px 0; color: var(--texte); }
 .km-reglages p { margin: 2px 0 4px; font-size: 11px; color: var(--texte-2); }
 .km-test-res { white-space: pre-wrap; font-size: 11px; color: var(--texte-2); margin-top: 4px; word-break: break-all; }
+
+/* Tournée de la team. */
+.km-tournee-ligne { display: flex; align-items: stretch; gap: 4px; }
+.km-tournee { flex: none; font-size: 11.5px; }
+.km-tournee.actif { border-color: #f6d88a; color: #f6d88a; }
+.km-prochain {
+  --qc: #f6d88a; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; cursor: pointer; font: inherit; font-size: 12px; text-align: left;
+  background: rgba(246, 216, 138, 0.1); color: var(--texte); border: 1px solid rgba(246, 216, 138, 0.5); border-radius: 6px; padding: 3px 8px;
+}
+.km-prochain:hover { border-color: #f6d88a; }
+.km-prochain b { color: #f6d88a; }
