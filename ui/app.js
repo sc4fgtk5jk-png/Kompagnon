@@ -623,6 +623,13 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.54", [
+    "Mini-map v2 : la vraie carte du monde des Douze (gardée sur ton PC après la 1re ouverture, marche ensuite sans internet).",
+    "Position automatique sur la carte : Kompagnon lit la zone et les coordonnées affichées en haut à gauche du jeu (lecture de l'écran par Windows, rien n'est lu dans le jeu). À tester avec « ⚙ Position > Tester maintenant ». Sinon : coordonnées copiées, ou 📍 puis clic sur la carte.",
+    "Suivi de quête : drapeau 🎯 sur la carte pour le prochain objectif du guide, avec la distance et le /travel en un clic. Et un bouton 📍 dans la chasse pour partir de ta position.",
+    "Son par perso corrigé : le son suit maintenant la fenêtre Dofus vraiment au premier plan (vérifié 4 fois par seconde), même quand Windows ne prévient pas du changement.",
+    "Corrigé : le point rouge « ● Problème » au démarrage (les fenêtres se créaient avant que Kompagnon soit prêt).",
+  ]],
   ["0.53", [
     "Nouveau look « Dragon » sur toutes les fenêtres : nuit, améthyste et ambre, nouvelles polices plus lisibles.",
     "⏳ Événements : nouvel onglet dans le guide de quêtes pour les quêtes qui ne restent pas dans le jeu. Premier arrivé : l'Histoire de Zabelle (série Welsh & Shedar) avec les codes BARLEY à CORN copiables en un clic, la date de sortie de chaque chapitre, les positions /travel et le succès « La reine noire de la cité blanche ».",
