@@ -1,5 +1,6 @@
 /* =====================================================================
-   Kompagnon — thème « Krosmoz » (v0.40)
+   Kompagnon — thème « Krosmoz » (v0.40), recoloré nuit/améthyste pour le thème « Dragon » :
+   les couleurs et effets finaux sont dans theme-dragon.css (chargé en dernier).
    Bois sombre, liserés dorés, texte parchemin : inspiré de l'ambiance
    des interfaces Dofus, sans reprendre aucun de leurs éléments graphiques
    (tout est dessiné en CSS). Chargé APRÈS les styles propres à chaque page :
@@ -10,25 +11,25 @@
 :root {
   color-scheme: dark;
   /* Bois et cuir */
-  --fond: #1a1510;
-  --fond-2: #120e0a;
-  --carte: #241d16;
-  --carte-2: #2f261c;
-  --bord: #4a3b28;
+  --fond: #0b1220;
+  --fond-2: #070b14;
+  --carte: #121c2e;
+  --carte-2: #1a2540;
+  --bord: #2c3858;
   /* Or et bronze */
-  --or: #e6b450;
+  --or: #e8b45a;
   --or-clair: #f6d88a;
   --or-sombre: #8c6a32;
-  --accent: #e6b450;
+  --accent: #e8b45a;
   --accent-fond: rgba(230, 180, 80, 0.13);
   /* Parchemin */
-  --texte: #efe3c6;
-  --texte-2: #a8977a;
+  --texte: #e6e9f2;
+  --texte-2: #8f9bb8;
   /* États */
-  --ok: #a3c95a;
-  --ok-fond: rgba(163, 201, 90, 0.13);
-  --erreur: #e2714f;
-  --erreur-fond: rgba(226, 113, 79, 0.13);
+  --ok: #7fd1a8;
+  --ok-fond: rgba(127, 209, 168, 0.13);
+  --erreur: #ef6f7a;
+  --erreur-fond: rgba(239, 111, 122, 0.13);
   --titre-police: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --rayon: 5px;
 }
@@ -37,10 +38,10 @@
 #cadre {
   background:
     radial-gradient(120% 60% at 50% 0%, rgba(230, 180, 80, 0.06), transparent 60%),
-    linear-gradient(180deg, #211a13 0%, var(--fond) 40%, #16120d 100%);
+    linear-gradient(180deg, #0f1727 0%, var(--fond) 40%, #090e1a 100%);
   border: 1px solid var(--or-sombre);
   border-radius: 7px;
-  box-shadow: inset 0 0 0 1px #0b0806;
+  box-shadow: inset 0 0 0 1px #04060c;
 }
 /* Second liseré doré à l'intérieur, façon cadre de panneau. */
 #cadre::after {
@@ -50,8 +51,8 @@
 
 /* En-tête : barre de titre en bois, filet doré dessous. */
 header {
-  background: linear-gradient(180deg, #34291d 0%, #261e15 100%);
-  border-bottom: 1px solid #0b0806;
+  background: linear-gradient(180deg, #1d2844 0%, #121a2e 100%);
+  border-bottom: 1px solid #04060c;
   box-shadow: 0 1px 0 rgba(230, 180, 80, 0.28);
   padding: 4px 7px;
   gap: 5px;
@@ -76,7 +77,7 @@ header .titre span { color: var(--texte); font-family: "Segoe UI", system-ui, sa
 }
 .petit:hover, .petit-bouton:hover { color: var(--or-clair); border-color: var(--or-sombre); background: rgba(230, 180, 80, 0.08); }
 .petit-bouton.actif { color: var(--or); border-color: var(--or); background: var(--accent-fond); }
-#fermer:hover { color: #ffb39b; border-color: #8a3b26; background: rgba(226, 113, 79, 0.12); }
+#fermer:hover { color: #ffb3bb; border-color: #8a2a3e; background: rgba(239, 111, 122, 0.12); }
 
 /* Onglets façon intercalaires */
 .onglet {
@@ -98,16 +99,16 @@ header input[type="range"] { width: 48px; }
 main { padding: 8px; }
 main::-webkit-scrollbar { width: 6px; }
 main::-webkit-scrollbar-track { background: transparent; }
-main::-webkit-scrollbar-thumb { background: var(--or-sombre); border-radius: 3px; border: 1px solid #0b0806; }
+main::-webkit-scrollbar-thumb { background: var(--or-sombre); border-radius: 3px; border: 1px solid #04060c; }
 main::-webkit-scrollbar-thumb:hover { background: var(--or); }
 
 /* ---------- Boutons ---------- */
 button.b, footer button, .actions button, .bouton-texte, .modes button, .fleche {
-  background: linear-gradient(180deg, #3a2f22 0%, #2a2219 100%);
+  background: linear-gradient(180deg, #1f2b48 0%, #151f35 100%);
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
   color: var(--texte);
-  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.07);
+  box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.07);
 }
 button.b:hover:not(:disabled), footer button:hover:not(:disabled), .actions button:hover,
 .bouton-texte:hover, .modes button:hover, .fleche:hover {
@@ -122,7 +123,7 @@ button.principal, footer button.principal, .touches .egal {
   color: #2a1a06;
   font-weight: 700;
   text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 210, 0.55), 0 1px 0 #0b0806;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 210, 0.55), 0 1px 0 #04060c;
 }
 button.principal:hover:not(:disabled), footer button.principal:hover:not(:disabled) {
   filter: brightness(1.07); color: #2a1a06; border-color: #6e4d1a;
@@ -140,21 +141,21 @@ input[type="text"], input[type="number"], input[type="search"], select, textarea
 input[type="text"], input[type="number"] { padding: 4px 7px; }
 input[type="search"] { padding: 5px 8px; }
 input:focus, select:focus, textarea:focus { outline: 1px solid var(--or); border-color: var(--or); }
-input::placeholder { color: #6f6250; }
+input::placeholder { color: #56607c; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--or); }
 
 /* ---------- Pied de fenêtre ---------- */
 footer, #barre-bas {
-  background: linear-gradient(180deg, #261e15 0%, #1d1711 100%);
-  border-top: 1px solid #0b0806;
+  background: linear-gradient(180deg, #121a2e 0%, #0d1424 100%);
+  border-top: 1px solid #04060c;
   box-shadow: inset 0 1px 0 rgba(230, 180, 80, 0.2);
 }
 footer { padding: 5px 6px; gap: 5px; }
 footer button { padding: 4px; font-size: 11.5px; }
 
 /* ---------- Messages ---------- */
-#message.ok { background: #1f2a14; color: var(--ok); border: 1px solid rgba(163, 201, 90, 0.35); }
-#message.erreur { background: #2e1610; color: var(--erreur); border: 1px solid rgba(226, 113, 79, 0.35); }
+#message.ok { background: #0f2a22; color: var(--ok); border: 1px solid rgba(127, 209, 168, 0.35); }
+#message.erreur { background: #2a1020; color: var(--erreur); border: 1px solid rgba(239, 111, 122, 0.35); }
 #message { padding: 5px 8px; font-size: 11.5px; }
 
 /* ---------- Titres de rubriques avec filet doré ---------- */
@@ -165,14 +166,14 @@ footer button { padding: 4px; font-size: 11.5px; }
 }
 .section h3 { display: flex; align-items: center; gap: 6px; font-size: 11px; }
 .section h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--or-sombre), transparent); }
-.section { border-top-color: rgba(140, 106, 50, 0.35); }
+.section { border-top-color: rgba(122, 98, 170, 0.35); }
 
 h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); }
 
 /* Pastille d'Almanax en haut du guide */
 .alma-guide {
   background: linear-gradient(90deg, rgba(230, 180, 80, 0.2), rgba(230, 180, 80, 0.04));
-  color: var(--or-clair); border-bottom: 1px solid rgba(140, 106, 50, 0.5); padding: 3px 9px; font-size: 11.5px;
+  color: var(--or-clair); border-bottom: 1px solid rgba(122, 98, 170, 0.5); padding: 3px 9px; font-size: 11.5px;
 }
 .alma-guide img { width: 22px; height: 22px; }
 
@@ -182,7 +183,7 @@ h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); }
   border-color: var(--bord);
   border-radius: var(--rayon);
 }
-.objectif { padding: 5px 7px; margin-bottom: 4px; gap: 7px; background: linear-gradient(180deg, #282017, #211a13); }
+.objectif { padding: 5px 7px; margin-bottom: 4px; gap: 7px; background: linear-gradient(180deg, #141e33, #0f1727); }
 .edition { border-color: var(--or-sombre); }
 .suivi-carte.cible, .suivi-carte.termine { border-color: var(--or-sombre); }
 
@@ -194,9 +195,9 @@ h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); }
 .pos:hover { background: var(--or); color: #2a1a06; border-color: var(--or); }
 
 /* Jauges : barre dorée façon barre d'XP */
-.barre-progres, .jauge, .mini-jauge { background: #0f0c09; box-shadow: inset 0 0 0 1px rgba(140, 106, 50, 0.35); }
+.barre-progres, .jauge, .mini-jauge { background: #060a12; box-shadow: inset 0 0 0 1px rgba(122, 98, 170, 0.35); }
 .barre-progres div, .jauge div, .mini-jauge div { background: linear-gradient(90deg, #b97f27, var(--or), var(--or-clair)); }
-.client.fini .jauge div, .ligne.fini .mini-jauge div, .mini-jauge.ok div { background: linear-gradient(90deg, #6d8f33, var(--ok)); }
+.client.fini .jauge div, .ligne.fini .mini-jauge div, .mini-jauge.ok div { background: linear-gradient(90deg, #3f9a78, var(--ok)); }
 
 /* Puces / étiquettes */
 .chip, .puce-recente, .etiquette { border-color: var(--bord); }
@@ -242,7 +243,7 @@ button.carre { width: 38px; font-size: 16px; }
 .ou .v { font-size: 17px; color: var(--or-clair); }
 .reponse { padding: 8px; margin: 7px 0; }
 .reponse .gros { font-size: 19px; }
-.reponse.trouvee { border-color: rgba(163, 201, 90, 0.6); }
+.reponse.trouvee { border-color: rgba(127, 209, 168, 0.6); }
 .distances button { padding: 6px 0; font-size: 13px; }
 
 /* Texte de base un cran plus petit dans les fenêtres en jeu */
@@ -250,7 +251,7 @@ body { font-size: 12px; }
 
 /* Curseur d'opacité : fil de bronze et petite gemme dorée */
 input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
-input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--or-sombre), #3a2f22); }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--or-sombre), #1f2b48); }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 10px; height: 10px; margin-top: -3.5px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fbe3a0, #d9a03e 60%, #9a6a22); border: 1px solid #5a3e14;
