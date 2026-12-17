@@ -596,10 +596,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.51", [
+  ["0.52", [
     "La fenêtre principale est rangée en 5 onglets : Team, Combat, Journée, Outils et Réglages. Fini le gros pavé, chaque onglet a de la place. Kompagnon se rouvre sur le dernier onglet choisi (Ctrl+1 à Ctrl+5 pour passer de l'un à l'autre).",
     "Petites pastilles sur les onglets : où en est la checklist du jour, combien de minuteurs tournent (et ⏰ quand l'un est fini).",
     "« Quoi de neuf » et le bandeau de mise à jour prennent beaucoup moins de place : petit panneau qui se ferme d'un clic à côté, anciennes versions repliées, notes de la mise à jour derrière « Détails ».",
+    "Archives des minuteurs (bouton 📜 dans l'onglet Outils) : chaque minuteur fini, arrêté ou rangé y est gardé. Filtre par type, perso ou issue, bilan de tes runs de donjon (meilleur temps, moyenne), relance en un clic et suppression en lot. Nouveau modèle « Donjon 45 min ».",
+    "La disposition automatique des fenêtres (grille, 1 + 3…) a été retirée, comme demandé : Kompagnon ne déplace plus jamais tes fenêtres Dofus.",
   ]],
   ["0.50", [
     "Grosse mise à jour : 8 nouveautés d'un coup !",
