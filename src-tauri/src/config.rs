@@ -50,10 +50,6 @@ fn objectif_par_defaut() -> String {
     "Ctrl+Shift+KeyO".to_string()
 }
 
-fn capture_par_defaut() -> String {
-    "Ctrl+Shift+KeyP".to_string()
-}
-
 fn taille_vignettes() -> u32 {
     220
 }
@@ -130,9 +126,6 @@ pub struct Config {
     /// Touche « objectif fait » : coche le 🎯 du guide sans quitter le jeu.
     #[serde(default = "objectif_par_defaut")]
     pub raccourci_objectif: String,
-    /// Touche « capture » : capture de la fenêtre Dofus, rangée par perso.
-    #[serde(default = "capture_par_defaut")]
-    pub raccourci_capture: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -263,7 +256,6 @@ impl Default for Config {
             raccourci_precedent: "F1".into(),
             raccourci_recherche: recherche_par_defaut(),
             raccourci_objectif: objectif_par_defaut(),
-            raccourci_capture: capture_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,

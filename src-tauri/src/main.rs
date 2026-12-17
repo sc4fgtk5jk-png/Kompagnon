@@ -9,7 +9,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod almanax;
-mod captures;
 mod cadres;
 mod carte;
 mod chasse;
@@ -55,7 +54,6 @@ enum Action {
     Perso(String),
     Recherche,
     Objectif,
-    Capture,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -618,9 +616,6 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     if !c.raccourci_objectif.trim().is_empty() {
         v.push((c.raccourci_objectif.trim().to_string(), Action::Objectif, "objectif fait".to_string()));
     }
-    if !c.raccourci_capture.trim().is_empty() {
-        v.push((c.raccourci_capture.trim().to_string(), Action::Capture, "capture".to_string()));
-    }
     v
 }
 
@@ -691,7 +686,6 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Recherche => basculer_recherche(app),
         // Le guide coche son 🎯 (il connaît la quête et l'objectif) ; rien n'est envoyé au jeu.
         Action::Objectif => app.emit("objectif-fait-touche", ()).map_err(|e| e.to_string()),
-        Action::Capture => captures::prendre(app).map(|_| ()),
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
@@ -1407,10 +1401,8 @@ fn main() {
             couleur_perso,
             reglage_son,
             reglage_maj_auto,
-            captures::ouvrir_captures,
             notif::tester_notif,
             notif::reglage_notif,
-            captures::prendre_capture,
             installation::version_precedente,
             installation::revenir_version_precedente,
             installation::ouvrir_sauvegardes,
@@ -1551,14 +1543,12 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 6, "F2, F1, Alt+1, Ctrl+Espace, objectif fait, capture");
+        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Espace, objectif fait");
         assert_eq!(voulus[3].1, Action::Recherche);
         assert_eq!(voulus[4].1, Action::Objectif);
-        assert_eq!(voulus[5].1, Action::Capture);
         c.raccourci_recherche = String::new();
         c.raccourci_objectif = String::new();
-        c.raccourci_capture = String::new();
-        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche, objectif et capture sans raccourci");
+        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche et objectif sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

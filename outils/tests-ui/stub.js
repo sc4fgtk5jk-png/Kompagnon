@@ -11,7 +11,7 @@
       { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
       { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", raccourci_capture: "Ctrl+Shift+KeyP", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
@@ -167,7 +167,6 @@
       case "version_precedente": return window.__versionPrecedente || null;
       case "revenir_version_precedente": return window.__versionPrecedente;
       case "ouvrir_sauvegardes": return null;
-      case "ouvrir_captures": return null;
       case "tester_notif": window.__notifTest = a.sujet; return null;
       case "reglage_notif": config.notif_sujet = a.sujet; config.notif_deco = a.deco; config.notif_tour = a.tour; config.notif_absent_min = a.absentMin; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;

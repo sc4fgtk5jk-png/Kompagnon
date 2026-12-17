@@ -174,14 +174,13 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     if (config.raccourci_objectif === valeur) { config.raccourci_objectif = ""; libres.push("objectif fait"); }
-    if (config.raccourci_capture === valeur) { config.raccourci_capture = ""; libres.push("capture"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"], ["r-capture", "raccourci_capture"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -415,8 +414,6 @@ async function demarrer() {
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
   brancherCaseRaccourci($("r-objectif"), config.raccourci_objectif, (v) => attribuer(v, (x) => (config.raccourci_objectif = x)));
-  brancherCaseRaccourci($("r-capture"), config.raccourci_capture, (v) => attribuer(v, (x) => (config.raccourci_capture = x)));
-  $("ouvrir-captures").addEventListener("click", () => invoke("ouvrir_captures").catch((e) => message(e, "erreur")));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
@@ -429,7 +426,6 @@ async function demarrer() {
     await listen("demander-fermeture", () => demanderFermeture());
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
-    await listen("capture-faite", (e) => message("📸 Capture de " + (e.payload.perso || "la fenêtre") + " rangée : " + e.payload.chemin));
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
     await listen("config-maj", (e) => {
       const avant = config.persos.map((p) => p.nom).join();

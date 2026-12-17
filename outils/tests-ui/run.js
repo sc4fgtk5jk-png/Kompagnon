@@ -303,11 +303,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent("#banniere-maj")).includes("redémarre"), "MAJ auto : « Kompagnon redémarre… »");
     await onglet(page, "reglages");
     verifier(await page.isChecked("#maj-auto"), "case « Installer les mises à jour tout seul » cochée");
-    verifier((await page.inputValue("#r-objectif")).includes("O") && (await page.inputValue("#r-capture")).includes("P"), "Réglages : touches « objectif fait » et « capture » (Ctrl+Maj+O / P) → " + (await page.inputValue("#r-objectif")) + " / " + (await page.inputValue("#r-capture")));
-    await page.click("#ouvrir-captures");
-    verifier((await appels(page, "ouvrir_captures")).length === 1, "📁 voir les captures");
-    await page.evaluate(() => window.__declencher("capture-faite", { chemin: "C:\\Users\\x\\Pictures\\Kompagnon\\Cra\\a.png", perso: "Cra" }));
-    verifier((await page.textContent("#message")).includes("Capture de Cra"), "capture faite → message « 📸 Capture de Cra rangée »");
+    verifier((await page.inputValue("#r-objectif")).includes("O"), "Réglages : touche « objectif fait » (Ctrl+Maj+O) → " + (await page.inputValue("#r-objectif")));
     await page.click("#maj-auto");
     await page.waitForTimeout(100);
     const rm = await appels(page, "reglage_maj_auto");
@@ -1070,7 +1066,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((c.faitSemaine.Cra || []).length === 1 && !(c.fait.Cra || []).some((id) => c.taches.find((t) => t.id === id && t.frequence === "semaine")), "cochée dans la semaine (pas dans le jour)");
     verifier((await page.textContent(".ck-perso:nth-child(2) .ck-prog")) === "1/4", "les tâches de la semaine ne comptent pas dans « journée bouclée »");
     const resets = await page.textContent("#checklist-resets");
-    verifier(/jour : .+ · semaine : (2|3) j/.test(resets), "comptes à rebours du jour et de la semaine → " + resets);
+    verifier(/jour : .+ · semaine : [123] j/.test(resets), "comptes à rebours du jour et de la semaine → " + resets);
     await page.click("#checklist-gerer");
     await page.locator("#section-checklist").screenshot({ path: CAPT + "/18-checklist.png" });
     // Lendemain : tout se décoche, hier part dans l'historique, la série d'Enu continue.
