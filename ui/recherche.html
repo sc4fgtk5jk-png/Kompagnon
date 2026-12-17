@@ -246,6 +246,8 @@
     const commande = "/travel " + x + "," + y;
     try {
       noterRecent(r, x, y);
+      // La mini-map (si elle est ouverte) se place tout de suite sur cette carte.
+      try { localStorage.setItem("carte-dernier-travel", JSON.stringify({ x, y, nom: r.nom || "" })); } catch (_) {}
       message("Copié : " + commande, "ok");
       await invoke("choisir_resultat", { texte: commande });
     } catch (e) { message(String(e), "erreur"); }

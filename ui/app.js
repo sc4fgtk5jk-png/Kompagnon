@@ -262,6 +262,7 @@ async function enregistrer() {
   config.guide_visible = $("guide-visible").checked;
   config.pl_visible = $("pl-visible").checked;
   config.chasse_visible = $("chasse-visible").checked;
+  config.carte_visible = $("carte-visible").checked;
   config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
@@ -343,6 +344,10 @@ async function demarrer() {
   $("chasse-visible").addEventListener("change", () =>
     invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
   );
+  $("carte-visible").checked = !!config.carte_visible;
+  $("carte-visible").addEventListener("change", () =>
+    invoke("afficher_carte", { visible: $("carte-visible").checked }).catch((e) => message(e, "erreur"))
+  );
   $("pl-visible").checked = !!config.pl_visible;
   $("pl-visible").addEventListener("change", () =>
     invoke("afficher_pl", { visible: $("pl-visible").checked }).catch((e) => message(e, "erreur"))
@@ -419,6 +424,10 @@ async function demarrer() {
     $("pl-visible").checked = !!config.pl_visible;
     config.chasse_visible = e.payload.chasse_visible;
     $("chasse-visible").checked = !!config.chasse_visible;
+    if (e.payload.carte_visible !== undefined) {
+      config.carte_visible = e.payload.carte_visible;
+      $("carte-visible").checked = !!config.carte_visible;
+    }
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
     if (e.payload.cadres_visibles !== undefined) {

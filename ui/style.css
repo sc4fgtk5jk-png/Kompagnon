@@ -338,3 +338,7 @@ main { position: relative; }
 .fermeture-choix button { width: 100%; padding: 9px 12px; font-size: 14px; }
 .fermeture-retenir { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .fermeture-note { margin: 6px 0 0; color: var(--texte-2); font-size: 11.5px; }
+
+/* Mini-map dans l'onglet Outils (ui/carte.js, styles dans carte.css). */
+.carte-principale { height: 380px; }
+.carte-principale .km-vue { min-height: 0; }

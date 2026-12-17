@@ -1,0 +1,66 @@
+/* Mini-map (ui/carte.js) : partagée par l'onglet Outils et la fenêtre flottante. */
+.km-carte { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 0; font-size: 12.5px; }
+.km-barre { display: flex; gap: 6px; }
+.km-texte {
+  flex: 1; min-width: 0; background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord);
+  border-radius: 6px; padding: 6px 8px; font: inherit;
+}
+.km-texte:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.km-btn {
+  background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px;
+  min-width: 28px; padding: 3px 8px; font: inherit; cursor: pointer; line-height: 1.2;
+}
+.km-btn:hover { border-color: var(--accent); color: var(--accent); }
+.km-resultats {
+  position: absolute; top: 34px; left: 0; right: 36px; z-index: 6; max-height: 260px; overflow-y: auto;
+  background: var(--carte); border: 1px solid var(--bord); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.km-res {
+  display: grid; grid-template-columns: 20px 1fr; column-gap: 6px; width: 100%; text-align: left;
+  background: none; border: none; color: var(--texte); font: inherit; padding: 5px 8px; cursor: pointer;
+}
+.km-res .km-ico { grid-row: span 2; text-align: center; }
+.km-res .km-detail { color: var(--texte-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-res:hover, .km-res.choisi { background: var(--accent-fond); }
+.km-res.choisi .km-nom { color: var(--accent); }
+.km-info { padding: 6px 8px; color: var(--texte-2); font-size: 12px; }
+.km-info.erreur { color: var(--erreur); }
+.km-zones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.km-zones[hidden] { display: none; }
+.km-titre { width: 100%; font-size: 12px; color: var(--texte-2); }
+.km-titre b { color: var(--texte); }
+.km-puce {
+  display: inline-flex; align-items: center; gap: 5px; background: var(--carte-2); color: var(--texte);
+  border: 1px solid var(--bord); border-radius: 99px; padding: 2px 8px; font: inherit; font-size: 11.5px; cursor: pointer;
+}
+.km-puce i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.km-puce small { color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.km-puce:hover { border-color: var(--accent); }
+.km-puce.interieur span { font-style: italic; }
+.km-puce.finie { opacity: 0.55; }
+.km-puce.finie small { color: var(--ok); }
+.km-vue {
+  position: relative; flex: 1; min-height: 180px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden;
+  background: #0f0c09;
+}
+.km-vue canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.km-vue canvas.glisse { cursor: grabbing; }
+.km-bulle {
+  position: absolute; z-index: 4; pointer-events: none; white-space: pre; max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(18, 14, 10, 0.94); color: var(--texte); border: 1px solid var(--bord); border-radius: 5px;
+  padding: 4px 7px; font-size: 11.5px; line-height: 1.35;
+}
+.km-etat {
+  position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; padding: 5px 8px; border-radius: 5px;
+  background: rgba(18, 14, 10, 0.9); color: var(--texte-2); font-size: 11.5px; border: 1px solid var(--bord);
+}
+.km-etat .km-btn { font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+.km-commandes { position: absolute; right: 6px; bottom: 6px; display: flex; flex-direction: column; gap: 3px; z-index: 3; }
+.km-commandes .km-btn { width: 26px; min-width: 0; height: 24px; padding: 0; background: rgba(36, 29, 22, 0.92); }
+.km-pied { color: var(--texte-2); font-size: 11px; }
+.km-toast {
+  position: absolute; left: 6px; right: 6px; bottom: 22px; z-index: 7; padding: 6px 9px; border-radius: 6px; font-size: 12px;
+  background: #1f3a2a; color: var(--ok); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.km-toast.erreur { background: #3a1f1f; color: var(--erreur); }
+.km-toast[hidden] { display: none; }

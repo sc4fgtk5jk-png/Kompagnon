@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Mini-map</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #14161b; --carte: #1d2027; --carte-2: #252932; --bord: #323743;
+      --texte: #e9e6df; --texte-2: #9aa0ab; --accent: #e0a24a; --accent-fond: rgba(224, 162, 74, 0.14);
+      --ok: #6cc18c; --erreur: #e5735f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--texte); }
+    #cadre {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; overflow: hidden;
+      transition: opacity 0.15s;
+    }
+    header {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: var(--carte); border-bottom: 1px solid var(--bord); cursor: grab; user-select: none;
+    }
+    header .titre { font-weight: 600; margin-right: 4px; }
+    .espace { flex: 1; }
+    header input[type="range"] { width: 56px; accent-color: var(--accent); cursor: pointer; }
+    .petit { background: none; border: 1px solid transparent; color: var(--texte-2); border-radius: 5px; width: 22px; height: 22px; padding: 0; cursor: pointer; font: inherit; }
+    .petit:hover { color: var(--accent); border-color: var(--bord); }
+    main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px; }
+    #carte { flex: 1; min-height: 0; }
+    .poignee-taille { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; z-index: 9; }
+  </style>
+  <link rel="stylesheet" href="carte.css">
+  <link rel="stylesheet" href="theme-dofus.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+<div id="cadre">
+  <header data-tauri-drag-region>
+    <span class="titre" data-tauri-drag-region>Mini-map</span>
+    <span class="espace" data-tauri-drag-region></span>
+    <input type="range" id="opacite" min="20" max="100" step="5" value="100" title="Opacité">
+    <button class="petit" id="fermer" title="Cacher la mini-map (rien n'est perdu)">✕</button>
+  </header>
+  <main><div id="carte"></div></main>
+  <div class="poignee-taille" id="taille" title="Agrandir / réduire"></div>
+</div>
+<script src="carte.js"></script>
+<script>
+  (function () {
+    const { invoke } = window.__TAURI__.core;
+    const $ = (id) => document.getElementById(id);
+    const CLE_OPACITE = "carte-opacite";
+    function opacite(v) {
+      const valeur = Math.min(100, Math.max(20, v || 100));
+      $("cadre").style.opacity = valeur / 100;
+      $("opacite").value = valeur;
+      try { localStorage.setItem(CLE_OPACITE, String(valeur)); } catch (_) {}
+    }
+    $("opacite").addEventListener("input", () => opacite(parseInt($("opacite").value, 10)));
+    $("fermer").addEventListener("click", () => invoke("afficher_carte", { visible: false }).catch(() => {}));
+    $("taille").addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      window.__TAURI__.window.getCurrentWindow().startResizeDragging("SouthEast").catch(() => {});
+    });
+    let lue = NaN;
+    try { lue = parseInt(localStorage.getItem(CLE_OPACITE), 10); } catch (_) {}
+    opacite(lue);
+    window.KompagnonCarte.monter($("carte"));
+  })();
+</script>
+</body>
+</html>
