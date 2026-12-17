@@ -1,0 +1,323 @@
+/* =====================================================================
+   Kompagnon — thème « Dragon »
+   Nuit d'encre, écailles, pierres anciennes et gemmes ambrées : une
+   ambiance inspirée des légendes de dragons et de leurs œufs, sans aucun
+   élément graphique d'Ankama (tout est dessiné en CSS).
+   Chargé EN DERNIER dans chaque fenêtre : il passe après les styles
+   propres à la page, après theme-dofus.css et après style.css.
+   Polices libres (licence SIL OFL) embarquées dans ui/fonts/ :
+   Cinzel pour les titres, Inter pour le texte.
+   ===================================================================== */
+
+@font-face { font-family: "Cinzel"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/cinzel-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  /* Nuit et pierre */
+  --fond: #0b1220;
+  --fond-2: #070b14;
+  --carte: #121c2e;
+  --carte-2: #1a2540;
+  --bord: #2c3858;
+  --encre: #04060c;
+  /* Mystique */
+  --violet: #2d1b4e;
+  --amethyste: #8b6cd9;
+  --lueur: #6fa8ff;
+  --lueur-fond: rgba(111, 168, 255, 0.12);
+  /* Gemme ambrée */
+  --or: #e8b45a;
+  --or-clair: #f5d38c;
+  --or-sombre: #8a6a3a;
+  --accent: #e8b45a;
+  --accent-fond: rgba(232, 180, 90, 0.12);
+  /* Texte nacré */
+  --texte: #e6e9f2;
+  --texte-2: #8f9bb8;
+  /* États : jade et rubis */
+  --ok: #7fd1a8;
+  --ok-fond: rgba(127, 209, 168, 0.12);
+  --erreur: #ef6f7a;
+  --erreur-fond: rgba(239, 111, 122, 0.12);
+  --titre-police: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --corps-police: "Inter", "Segoe UI", system-ui, sans-serif;
+  --rayon: 6px;
+  /* Écailles : deux rangs d'arcs décalés, presque invisibles. */
+  --ecailles:
+    radial-gradient(circle at 50% 100%, transparent 58%, rgba(139, 108, 217, 0.07) 61%, transparent 68%) 0 0 / 16px 9px,
+    radial-gradient(circle at 50% 100%, transparent 58%, rgba(139, 108, 217, 0.07) 61%, transparent 68%) 8px 4.5px / 16px 9px;
+  /* Reflet nacré : bleu, améthyste puis ambre, très léger. */
+  --nacre: linear-gradient(100deg, rgba(111, 168, 255, 0.10) 0%, rgba(139, 108, 217, 0.13) 38%, rgba(232, 180, 90, 0.06) 72%, transparent 100%);
+}
+
+body { font-family: var(--corps-police); font-feature-settings: "cv11", "ss01"; }
+button, input, select, textarea { font-family: inherit; }
+
+/* =====================================================================
+   Fenêtres en jeu (guide, PL, chasse, barre, recherche, vignettes, alerte)
+   ===================================================================== */
+#cadre {
+  background:
+    var(--ecailles),
+    radial-gradient(120% 70% at 50% -10%, rgba(45, 27, 78, 0.85), transparent 65%),
+    linear-gradient(180deg, #0f1830 0%, var(--fond) 45%, #080d18 100%);
+  border: 1px solid rgba(139, 108, 217, 0.45);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--encre), inset 0 0 24px rgba(45, 27, 78, 0.35);
+}
+#cadre::after { border: 1px solid rgba(232, 180, 90, 0.13); border-radius: 6px; }
+
+header {
+  background: var(--nacre), linear-gradient(180deg, #1d2844 0%, #111a2d 100%);
+  border-bottom: 1px solid var(--encre);
+  box-shadow: 0 1px 0 rgba(232, 180, 90, 0.30), 0 2px 8px rgba(45, 27, 78, 0.45);
+}
+header .titre {
+  font-family: var(--titre-police); font-weight: 700; color: var(--or-clair);
+  letter-spacing: 0.6px; text-shadow: 0 0 8px rgba(232, 180, 90, 0.25), 0 1px 0 #000;
+}
+header .titre::before {
+  content: "◆"; color: var(--amethyste);
+  text-shadow: 0 0 6px rgba(139, 108, 217, 0.9), 0 0 2px rgba(111, 168, 255, 0.8);
+}
+header .titre span { font-family: var(--corps-police); color: var(--texte); font-weight: 600; letter-spacing: 0; text-shadow: none; }
+
+.petit, .petit-bouton { border-radius: 50%; }
+.petit:hover, .petit-bouton:hover {
+  color: #fff; border-color: rgba(111, 168, 255, 0.6); background: var(--lueur-fond);
+  box-shadow: 0 0 6px rgba(111, 168, 255, 0.45);
+}
+.petit-bouton.actif { color: var(--or-clair); border-color: var(--or); background: var(--accent-fond); box-shadow: 0 0 6px rgba(232, 180, 90, 0.4); }
+#fermer:hover { color: #ffd0d5; border-color: #8a2a3e; background: rgba(239, 111, 122, 0.14); box-shadow: 0 0 6px rgba(239, 111, 122, 0.45); }
+
+/* Onglets : pastilles qui s'allument */
+.onglet { border-radius: 99px; transition: color 0.12s, box-shadow 0.12s, border-color 0.12s; }
+.onglet:hover { color: #fff; border-color: rgba(111, 168, 255, 0.35); }
+.onglet.actif {
+  color: #fff; border-color: rgba(139, 108, 217, 0.85);
+  background: radial-gradient(120% 140% at 50% 0%, rgba(139, 108, 217, 0.55), rgba(45, 27, 78, 0.6));
+  box-shadow: 0 0 8px rgba(139, 108, 217, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  text-shadow: 0 0 6px rgba(200, 215, 255, 0.6);
+}
+
+/* Ascenseur améthyste */
+main::-webkit-scrollbar-thumb, #liste::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #5d4a96, #3a2d66); border: 1px solid var(--encre); border-radius: 4px; }
+main::-webkit-scrollbar-thumb:hover, #liste::-webkit-scrollbar-thumb:hover { background: var(--amethyste); }
+
+/* Boutons : pierre polie, coins doux, lueur bleue au survol */
+button.b, footer button, .actions button, .bouton-texte, .modes button, .fleche, .alerte button:not(.ok) {
+  background: linear-gradient(180deg, #202d4d 0%, #151f37 100%);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.08), 0 1px 0 var(--encre);
+  transition: border-color 0.12s, box-shadow 0.12s, color 0.12s;
+}
+button.b:hover:not(:disabled), footer button:hover:not(:disabled), .actions button:hover,
+.bouton-texte:hover, .modes button:hover, .fleche:hover {
+  border-color: rgba(111, 168, 255, 0.75); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.12), 0 0 8px rgba(111, 168, 255, 0.4);
+}
+.modes button.actif, .fleche.actif {
+  border-color: var(--amethyste); color: #fff;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(139, 108, 217, 0.5), rgba(45, 27, 78, 0.65));
+  box-shadow: 0 0 8px rgba(139, 108, 217, 0.5);
+}
+
+/* Bouton principal : gemme d'ambre taillée */
+button.principal, footer button.principal, .touches .egal {
+  background: linear-gradient(180deg, #f8d98a 0%, #e8b45a 45%, #c7862f 100%);
+  border: 1px solid #6e4d1a; color: #24160a; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65), inset 0 -2px 4px rgba(120, 70, 20, 0.35), 0 1px 0 var(--encre);
+}
+button.principal:hover:not(:disabled), footer button.principal:hover:not(:disabled) {
+  filter: brightness(1.06); color: #24160a; border-color: #8a6224;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65), 0 0 10px rgba(232, 180, 90, 0.55);
+}
+
+/* Champs */
+input[type="text"], input[type="number"], input[type="search"], select, textarea {
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 5px; color: var(--texte);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--lueur); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(111, 168, 255, 0.35), 0 0 8px rgba(111, 168, 255, 0.3); }
+input::placeholder, textarea::placeholder { color: #5f6a88; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--amethyste); }
+
+/* Pied */
+footer, #barre-bas {
+  background: linear-gradient(180deg, #121a2e 0%, #0b1222 100%);
+  border-top: 1px solid var(--encre);
+  box-shadow: inset 0 1px 0 rgba(139, 108, 217, 0.28);
+}
+
+/* Messages */
+#message.ok { background: #0f2a22; color: var(--ok); border-color: rgba(127, 209, 168, 0.4); }
+#message.erreur { background: #2a1020; color: var(--erreur); border-color: rgba(239, 111, 122, 0.4); }
+
+/* Titres de rubriques : capitales gravées + filet ambre qui s'éteint */
+.section h3, .liste-titre, button.replier { font-family: var(--titre-police); color: var(--or); letter-spacing: 0.8px; }
+.section h3::after { background: linear-gradient(90deg, rgba(232, 180, 90, 0.6), rgba(139, 108, 217, 0.35) 45%, transparent); }
+.section { border-top-color: rgba(139, 108, 217, 0.25); }
+h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); letter-spacing: 0.4px; }
+
+.alma-guide {
+  background: var(--nacre), linear-gradient(90deg, rgba(45, 27, 78, 0.7), rgba(45, 27, 78, 0.15));
+  border-bottom: 1px solid rgba(139, 108, 217, 0.4); color: var(--or-clair);
+}
+
+/* Cartes */
+.objectif { background: linear-gradient(180deg, #141f36, #0f1729); border-color: var(--bord); }
+.objectif:hover { border-color: rgba(111, 168, 255, 0.35); }
+.edition, .suivi-carte.cible, .suivi-carte.termine { border-color: rgba(139, 108, 217, 0.6); }
+
+/* Coordonnées : petite gemme */
+.pos { background: rgba(232, 180, 90, 0.1); border-color: rgba(232, 180, 90, 0.45); color: var(--or-clair); border-radius: 4px; }
+.pos:hover { background: var(--or); color: #24160a; border-color: var(--or); box-shadow: 0 0 7px rgba(232, 180, 90, 0.6); }
+
+/* Jauges : souffle de dragon (améthyste → ambre) */
+.barre-progres, .jauge, .mini-jauge { background: var(--encre); box-shadow: inset 0 0 0 1px rgba(139, 108, 217, 0.3); }
+.barre-progres div, .jauge div, .mini-jauge div { background: linear-gradient(90deg, #5d4a96, var(--amethyste) 35%, var(--or) 85%, var(--or-clair)); }
+.client.fini .jauge div, .ligne.fini .mini-jauge div, .mini-jauge.ok div { background: linear-gradient(90deg, #2f7a60, var(--ok)); }
+
+.chip.on, .etiquette.archi { color: #fff; border-color: rgba(139, 108, 217, 0.8); background: rgba(139, 108, 217, 0.2); }
+
+.poignee-taille {
+  background: linear-gradient(135deg, transparent 50%, var(--amethyste) 50%, var(--amethyste) 58%, transparent 58%, transparent 70%, var(--amethyste) 70%, var(--amethyste) 78%, transparent 78%);
+  opacity: 0.55;
+}
+
+/* Nombres et grands titres */
+#barre-bas .g-titre, .suivi-compteur .nb { font-family: var(--titre-police); }
+.suivi-compteur .nb, .ecran .resultat, .ou .v { color: var(--or-clair); text-shadow: 0 0 8px rgba(232, 180, 90, 0.3); }
+
+/* Curseur d'opacité : fil améthyste, gemme d'ambre */
+input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--amethyste), #1f2b48); }
+input[type="range"]::-webkit-slider-thumb { background: radial-gradient(circle at 35% 30%, #fff1c8, #e8b45a 55%, #9a6a22); border-color: #5a3e14; }
+input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 6px rgba(232, 180, 90, 0.7); }
+
+/* ---------- Barre de la team ---------- */
+button.perso {
+  background: linear-gradient(180deg, #1c2847, #111a2f); border-color: var(--bord); border-radius: 6px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+button.perso:hover { border-color: rgba(111, 168, 255, 0.6); box-shadow: 0 0 6px rgba(111, 168, 255, 0.35); }
+button.perso.actif {
+  border-color: var(--amethyste); color: #fff;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(139, 108, 217, 0.5), rgba(45, 27, 78, 0.7));
+  box-shadow: 0 0 8px rgba(139, 108, 217, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+button.perso .pastille {
+  background: radial-gradient(circle at 35% 30%, #34406a, #0d1422); border-color: rgba(139, 108, 217, 0.6); color: var(--texte);
+}
+button.perso.actif .pastille {
+  background: radial-gradient(circle at 35% 30%, #fff1c8, #e8b45a 55%, #9a6a22); color: #24160a; border-color: #6e4d1a;
+  box-shadow: 0 0 6px rgba(232, 180, 90, 0.7);
+}
+.poignee { color: rgba(139, 108, 217, 0.7); }
+.outil:hover { color: #fff; border-color: rgba(111, 168, 255, 0.5); background: var(--lueur-fond); }
+.outils { border-color: rgba(139, 108, 217, 0.4); }
+
+/* ---------- Vignettes ---------- */
+.vignette:hover .ecran { border-color: rgba(111, 168, 255, 0.6); }
+.vignette.actif .ecran { border-color: var(--amethyste); box-shadow: 0 0 8px rgba(139, 108, 217, 0.7); }
+.entete .titre { font-family: var(--titre-police); }
+
+/* ---------- Recherche rapide ---------- */
+.loupe { filter: drop-shadow(0 0 4px rgba(139, 108, 217, 0.8)); }
+#texte { font-family: var(--corps-police) !important; font-weight: 500; }
+.res.sel { background: radial-gradient(120% 140% at 0% 50%, rgba(139, 108, 217, 0.32), rgba(45, 27, 78, 0.25)); border-color: rgba(139, 108, 217, 0.7); box-shadow: 0 0 6px rgba(139, 108, 217, 0.35); }
+.groupe { color: var(--amethyste); font-family: var(--titre-police); letter-spacing: 0.8px; }
+
+/* =====================================================================
+   Fenêtre principale (index.html)
+   ===================================================================== */
+body.principale {
+  background:
+    var(--ecailles),
+    radial-gradient(80% 45% at 50% 0%, rgba(45, 27, 78, 0.9) 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(13, 27, 42, 0.9), transparent 70%),
+    var(--fond);
+  background-attachment: fixed;
+}
+.principale h1 { font-family: var(--titre-police); color: var(--or-clair); letter-spacing: 1px; text-shadow: 0 0 12px rgba(232, 180, 90, 0.3), 0 1px 0 #000; }
+.principale h1::before { color: var(--amethyste); text-shadow: 0 0 8px rgba(139, 108, 217, 0.9); }
+
+.principale section {
+  background: var(--nacre), linear-gradient(180deg, #141f36, var(--carte));
+  border: 1px solid rgba(139, 108, 217, 0.32); border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--encre), inset 0 1px 0 rgba(200, 215, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.principale section h2 { font-family: var(--titre-police); color: var(--or); letter-spacing: 1.2px; }
+.principale section h2::after { background: linear-gradient(90deg, rgba(232, 180, 90, 0.6), rgba(139, 108, 217, 0.35) 45%, transparent); }
+
+.principale .ligne { background: linear-gradient(180deg, #19243f, #131c32); border-color: var(--bord); border-radius: 6px; }
+.principale .ligne.actif { outline: 1px solid var(--amethyste); box-shadow: 0 0 10px rgba(139, 108, 217, 0.45); background: linear-gradient(180deg, rgba(139, 108, 217, 0.22), rgba(45, 27, 78, 0.3)); }
+
+.principale button { border-radius: 6px; background: linear-gradient(180deg, #202d4d, #151f37); box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.08); transition: border-color 0.12s, box-shadow 0.12s, color 0.12s; }
+.principale button:hover { color: #fff; border-color: rgba(111, 168, 255, 0.75); box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.12), 0 0 8px rgba(111, 168, 255, 0.4); }
+.principale button.principal {
+  background: linear-gradient(180deg, #f8d98a 0%, #e8b45a 45%, #c7862f 100%); border-color: #6e4d1a; color: #24160a;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65), inset 0 -2px 4px rgba(120, 70, 20, 0.35);
+}
+.principale button.principal:hover { color: #24160a; border-color: #8a6224; box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65), 0 0 10px rgba(232, 180, 90, 0.55); }
+.principale .lien, .principale .alma-offrande, .principale .lien:hover, .principale .alma-offrande:hover { box-shadow: none; background: none; border: none; }
+.principale .lien { color: var(--or); }
+.principale .lien:hover { color: var(--or-clair); text-shadow: 0 0 6px rgba(232, 180, 90, 0.5); }
+
+.principale input[type="text"], .principale input[type="number"], .principale .raccourci, .principale select { background: var(--fond-2); border-color: var(--bord); }
+.principale .raccourci:focus, .principale .raccourci.capture { outline: none; border-color: var(--lueur); box-shadow: 0 0 8px rgba(111, 168, 255, 0.45); }
+.principale .raccourci.capture { color: var(--lueur); }
+
+.principale .pied { background: linear-gradient(180deg, rgba(11, 18, 32, 0.85), var(--fond)); border-top: 1px solid rgba(139, 108, 217, 0.4); backdrop-filter: blur(3px); }
+
+/* Onglets de la fenêtre principale */
+.principale .onglets { background: linear-gradient(180deg, var(--fond) 70%, rgba(11, 18, 32, 0.85)); border-bottom: 1px solid rgba(139, 108, 217, 0.45); }
+.principale .onglet {
+  border-radius: 9px 9px 0 0; border-color: var(--bord); border-bottom-color: rgba(139, 108, 217, 0.45);
+  background: linear-gradient(180deg, #16213a, #0e1628); font-size: 13px; letter-spacing: 0.8px; font-weight: 600;
+}
+.principale .onglet:hover { color: #fff; border-color: rgba(111, 168, 255, 0.45); box-shadow: 0 -2px 8px rgba(111, 168, 255, 0.15); }
+.principale .onglet.actif {
+  color: #fff; border-color: rgba(139, 108, 217, 0.8); border-bottom-color: #1b1838;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(139, 108, 217, 0.45), #1b1838 75%);
+  box-shadow: inset 0 2px 0 var(--or), 0 -3px 12px rgba(139, 108, 217, 0.35);
+  text-shadow: 0 0 8px rgba(200, 215, 255, 0.55);
+}
+.principale .onglet-ico { color: #5a6788; }
+.principale .onglet.actif .onglet-ico { color: var(--or-clair); text-shadow: 0 0 6px rgba(232, 180, 90, 0.8); }
+.principale .onglet:focus-visible { outline: 1px solid var(--lueur); }
+
+/* Pastilles lumineuses */
+.principale .pastille { font-family: var(--corps-police); background: var(--fond-2); color: var(--lueur); border-color: rgba(111, 168, 255, 0.5); box-shadow: 0 0 5px rgba(111, 168, 255, 0.35); }
+.principale .pastille.ok { color: var(--ok); border-color: rgba(127, 209, 168, 0.55); box-shadow: 0 0 5px rgba(127, 209, 168, 0.35); }
+.principale .pastille.alerte { color: #24160a; background: var(--or); border-color: var(--or); box-shadow: 0 0 7px rgba(232, 180, 90, 0.7); }
+.principale .neuf-point { background: var(--amethyste); box-shadow: 0 0 6px var(--amethyste); }
+
+.principale .encart { border-left-color: var(--amethyste); background: linear-gradient(90deg, rgba(139, 108, 217, 0.16), rgba(45, 27, 78, 0.1)); }
+.principale .astuce::before { color: var(--amethyste); }
+.principale .banniere-maj { background: var(--nacre), var(--accent-fond); border-color: rgba(232, 180, 90, 0.55); }
+.principale .panneau-neuf { background: var(--nacre), linear-gradient(180deg, #1a2540, #0e1626); border-color: rgba(139, 108, 217, 0.5); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 14px rgba(45, 27, 78, 0.6); }
+.principale .panneau-neuf h3 { font-family: var(--titre-police); }
+
+.principale .alma-onglet { border-radius: 99px; }
+.principale .alma-onglet.actif { color: #fff; border-color: var(--amethyste); background: rgba(139, 108, 217, 0.3); box-shadow: 0 0 7px rgba(139, 108, 217, 0.5); }
+.principale .alma-jour { background: linear-gradient(180deg, #19243f, #131c32); }
+.principale .alma-jour.aujourdhui { border-color: var(--amethyste); box-shadow: 0 0 8px rgba(139, 108, 217, 0.4); }
+.principale .alma-date, .principale .ck-nom { font-family: var(--titre-police); letter-spacing: 0.4px; }
+
+.principale .minu, .principale .minu-arch { background: linear-gradient(180deg, #19243f, #131c32); }
+.principale .minu .jauge, .principale .ck-jauge { background: var(--encre); }
+.principale .minu .jauge span, .principale .ck-jauge span { background: linear-gradient(90deg, var(--amethyste), var(--or)); }
+.principale .minu.fini { border-color: var(--or); box-shadow: 0 0 10px rgba(232, 180, 90, 0.4); }
+.principale .ck-case { background: var(--fond-2); }
+.principale .ck-case.fait { background: linear-gradient(180deg, rgba(127, 209, 168, 0.28), rgba(127, 209, 168, 0.1)); border-color: rgba(127, 209, 168, 0.6); box-shadow: 0 0 6px rgba(127, 209, 168, 0.3); }
+.principale .ck-icone { color: var(--amethyste); }
+.principale header { background: none; border: none; box-shadow: none; padding: 0; }
+.principale .sous-titre { letter-spacing: 0.2px; }
+.principale #message.ok, .principale #message.erreur { background: none; border: none; }

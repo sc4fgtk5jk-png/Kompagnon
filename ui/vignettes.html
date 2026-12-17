@@ -33,14 +33,14 @@
     /* L'écran : Windows y projette l'image en direct de la fenêtre Dofus (par-dessus le fond). */
     .ecran {
       position: relative; border: 2px solid var(--bord); border-radius: 4px; overflow: hidden;
-      background: repeating-linear-gradient(135deg, #15110c 0 8px, #19140e 8px 16px);
+      background: repeating-linear-gradient(135deg, #090e19 0 8px, #0b1120 8px 16px);
       display: flex; align-items: center; justify-content: center;
       transition: border-color 0.12s, box-shadow 0.12s;
     }
     .lettre {
       width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
       font-family: var(--titre-police); font-size: 15px; color: var(--or-clair);
-      background: radial-gradient(circle at 35% 30%, #4a3b28, #1c1610); border: 1px solid var(--or-sombre);
+      background: radial-gradient(circle at 35% 30%, #2c3858, #0d1422); border: 1px solid var(--or-sombre);
     }
     .vignette:hover .ecran { border-color: var(--or-sombre); }
     .vignette.actif .ecran { border-color: var(--or); box-shadow: 0 0 7px rgba(230, 180, 80, 0.45); }
@@ -53,6 +53,7 @@
   </style>
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme-dragon.css">
 </head>
 <body>
   <div id="cadre">
