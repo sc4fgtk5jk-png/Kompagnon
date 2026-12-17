@@ -1,7 +1,21 @@
-KOMPAGNON v0.52
+KOMPAGNON v0.53
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.52 : la fenêtre principale est rangée en onglets,
+NOUVEAU dans la 0.53 :
+
+- Nouveau look "Dragon" sur toutes les fenêtres (nuit, améthyste, ambre).
+- Onglet "⏳ Événements" dans le guide de quêtes : les quêtes temporaires, à part des
+  quêtes normales. Premier : l'Histoire de Zabelle (Welsh & Shedar). Codes BARLEY,
+  WHEAT, MALT, HOP, CLOVER, MINT, CORN copiables en un clic (à taper dans les codes
+  cadeaux du jeu), dates de sortie, positions /travel, succès "La reine noire de la
+  cité blanche". L'événement disparaît tout seul de Kompagnon une fois fini.
+- Gardien de la team : alerte (voix + bip) si un perso se déconnecte ou si Dofus plante.
+  Temps de jeu par perso, rappel de pause, anti-veille du PC, pense-bête par perso.
+- Mini-map : carte du monde, zones des monstres (clic = /travel), cases visitées.
+- Guide et chasse propres à chaque perso : ils suivent le perso sur lequel tu les as ouverts.
+- Bouton ✕ : choix "Réduire près de l'horloge" ou "Quitter", avec "Se souvenir".
+
+Déjà dans la 0.52 : la fenêtre principale est rangée en onglets,
 et les minuteurs ont leurs archives.
 
 - 5 onglets en haut : Team (persos, cadres, vignettes, son), Combat (tour

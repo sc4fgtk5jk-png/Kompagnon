@@ -41,7 +41,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.52", "version affichée v0.52");
+    verifier((await page.textContent("#version")) === "v0.53", "version affichée v0.53");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -95,7 +95,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.52')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.53')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -272,7 +272,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.52 installée"), "après une mise à jour : « version 0.52 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.53 installée"), "après une mise à jour : « version 0.53 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

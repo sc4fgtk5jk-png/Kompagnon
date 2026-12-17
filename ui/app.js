@@ -622,7 +622,13 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
-  ["0.52", [
+  ["0.53", [
+    "Nouveau look « Dragon » sur toutes les fenêtres : nuit, améthyste et ambre, nouvelles polices plus lisibles.",
+    "⏳ Événements : nouvel onglet dans le guide de quêtes pour les quêtes qui ne restent pas dans le jeu. Premier arrivé : l'Histoire de Zabelle (série Welsh & Shedar) avec les codes BARLEY à CORN copiables en un clic, la date de sortie de chaque chapitre, les positions /travel et le succès « La reine noire de la cité blanche ».",
+    "Gardien de la team : Kompagnon te prévient (voix + bip) si un perso se déconnecte ou si une fenêtre Dofus plante. Plus le temps de jeu par perso (jour et semaine), un rappel de pause, l'anti-veille du PC tant que Dofus est ouvert et un pense-bête 📝 par perso.",
+    "Mini-map : la carte du monde, les zones des monstres (clic = /travel copié) et les cases déjà visitées.",
+    "Guide et chasse propres à chaque perso : ouverts sur un perso, ils se cachent quand tu passes sur un autre et reviennent avec lui.",
+    "Bouton ✕ : petite fenêtre « Réduire près de l'horloge / Quitter », avec « Se souvenir de mon choix ».",
     "La fenêtre principale est rangée en 5 onglets : Team, Combat, Journée, Outils et Réglages. Fini le gros pavé, chaque onglet a de la place. Kompagnon se rouvre sur le dernier onglet choisi (Ctrl+1 à Ctrl+5 pour passer de l'un à l'autre).",
     "Petites pastilles sur les onglets : où en est la checklist du jour, combien de minuteurs tournent (et ⏰ quand l'un est fini).",
     "« Quoi de neuf » et le bandeau de mise à jour prennent beaucoup moins de place : petit panneau qui se ferme d'un clic à côté, anciennes versions repliées, notes de la mise à jour derrière « Détails ».",
