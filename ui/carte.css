@@ -64,3 +64,25 @@
 }
 .km-toast.erreur { background: #3a1f1f; color: var(--erreur); }
 .km-toast[hidden] { display: none; }
+/* Mini-map v2 : suivi de quête, position, réglages. */
+.km-suivi[hidden], .km-ou[hidden] { display: none; }
+.km-obj {
+  display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; cursor: pointer; font: inherit; font-size: 12px;
+  background: rgba(255, 122, 60, 0.12); color: var(--texte); border: 1px solid rgba(255, 122, 60, 0.45); border-radius: 6px; padding: 4px 8px;
+}
+.km-obj:hover { border-color: #ff7a3c; }
+.km-obj-texte { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-obj-texte b { color: #ff9a66; }
+.km-obj-pos { color: #ffb48a; font-variant-numeric: tabular-nums; }
+.km-obj-dist { color: var(--texte-2); white-space: nowrap; }
+.km-ou {
+  position: absolute; left: 6px; top: 6px; z-index: 3; max-width: calc(100% - 50px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(10, 20, 30, 0.82); color: #cfe9ff; border: 1px solid rgba(58, 168, 255, 0.5); border-radius: 5px; padding: 2px 7px; font-size: 11.5px;
+}
+.km-btn.actif { border-color: #3aa8ff; color: #7cc6ff; }
+.km-pied { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: flex-start; justify-content: space-between; }
+.km-reglages summary { cursor: pointer; color: var(--texte-2); }
+.km-reglages[open] { width: 100%; }
+.km-reglages label { display: block; margin: 4px 0; color: var(--texte); }
+.km-reglages p { margin: 2px 0 4px; font-size: 11px; color: var(--texte-2); }
+.km-test-res { white-space: pre-wrap; font-size: 11px; color: var(--texte-2); margin-top: 4px; word-break: break-all; }

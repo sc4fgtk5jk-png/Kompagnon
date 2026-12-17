@@ -24,6 +24,7 @@ mod maj;
 mod minuteurs;
 mod par_perso;
 mod placement;
+mod position;
 mod son;
 mod surveillance;
 mod recherche;
@@ -1007,6 +1008,12 @@ fn reglage_maj_auto(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.maj_auto = active).map(|_| ())
 }
 
+/// Position auto (lecture du coin de l'écran de Dofus), case de la mini-map.
+#[tauri::command]
+fn reglage_position_auto(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.position_auto = active).map(|_| ())
+}
+
 /// Que faire du bouton ✕ de la fenêtre principale (réglage « Quand je ferme la fenêtre »).
 #[tauri::command]
 fn reglage_fermeture(app: AppHandle, choix: String) -> Result<(), String> {
@@ -1217,6 +1224,18 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
 
 // ---------- Démarrage ----------
 
+/// Crée les fenêtres décrites dans tauri.conf.json (toutes en « create »: false).
+fn creer_fenetres(app: &AppHandle) {
+    for f in app.config().app.windows.iter() {
+        if app.get_webview_window(&f.label).is_some() {
+            continue;
+        }
+        if let Err(e) = tauri::WebviewWindowBuilder::from_config(app, f).and_then(|b| b.build()) {
+            config::journal(&format!("Fenêtre {} impossible à créer : {e}", f.label));
+        }
+    }
+}
+
 fn demarrer(app: &AppHandle) {
     let mut config = config::charger(app);
     {
@@ -1231,7 +1250,13 @@ fn demarrer(app: &AppHandle) {
     app.manage(minuteurs::EtatMinuteurs::default());
     minuteurs::charger(app);
     app.manage(surveillance::EtatSurveillance::default());
+    app.manage(position::EtatPosition::default());
     surveillance::charger(app);
+    // Les fenêtres ne sont créées qu'ICI, une fois l'état de l'appli prêt (« create »: false
+    // dans tauri.conf.json). Avant la 0.54, Tauri les créait avant ce code : sous Windows, la
+    // fenêtre principale pouvait demander ses réglages pendant que les 8 autres se créaient,
+    // l'état n'existait pas encore, et elle affichait « ● Problème » (v0.53, 9 fenêtres).
+    creer_fenetres(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -1281,6 +1306,7 @@ fn demarrer(app: &AppHandle) {
     maj::surveiller(app.clone());
     minuteurs::surveiller(app.clone(), montrer_alerte);
     surveillance::demarrer(app.clone());
+    position::demarrer(app.clone());
 }
 
 fn main() {
@@ -1361,6 +1387,7 @@ fn main() {
             reglage_son,
             reglage_maj_auto,
             reglage_annonce_tour,
+            reglage_position_auto,
             reglage_fermeture,
             choix_fermeture,
             voix::lire_voix_naturelle,
@@ -1417,6 +1444,10 @@ fn main() {
             surveillance::temps_de_jeu,
             surveillance::reglage_surveillance,
             surveillance::effacer_alertes,
+            position::position_actuelle,
+            position::position_definir,
+            position::position_diagnostic,
+            carte::carte_tuile,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")

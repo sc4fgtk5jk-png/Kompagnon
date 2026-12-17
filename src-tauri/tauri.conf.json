@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Kompagnon",
-  "version": "0.53.0",
+  "version": "0.54.0",
   "identifier": "fr.organiseurdofus.app",
   "build": {
     "frontendDist": "../ui"
@@ -11,6 +11,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Kompagnon",
         "url": "index.html",
@@ -22,6 +23,7 @@
       },
       {
         "label": "barre",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Barre de la team",
         "url": "barre.html",
@@ -39,6 +41,7 @@
       },
       {
         "label": "vignettes",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Vignettes live",
         "url": "vignettes.html",
@@ -56,6 +59,7 @@
       },
       {
         "label": "guide",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Guide de quêtes",
         "url": "guide.html",
@@ -74,6 +78,7 @@
       },
       {
         "label": "pl",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Carnet PL",
         "url": "pl.html",
@@ -92,6 +97,7 @@
       },
       {
         "label": "chasse",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Chasse au trésor",
         "url": "chasse.html",
@@ -110,6 +116,7 @@
       },
       {
         "label": "carte",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Mini-map",
         "url": "carte.html",
@@ -128,6 +135,7 @@
       },
       {
         "label": "alerte",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Minuteur fini",
         "url": "alerte.html",
@@ -145,6 +153,7 @@
       },
       {
         "label": "recherche",
+        "create": false,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
         "title": "Recherche rapide",
         "url": "recherche.html",

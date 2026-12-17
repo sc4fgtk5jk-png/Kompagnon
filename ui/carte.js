@@ -1,5 +1,10 @@
-// Mini-map de Kompagnon : la carte du monde des Douze, dessinée case par case à partir des
-// données publiques de DofusDB (aucune image du jeu reprise).
+// Mini-map de Kompagnon : la vraie carte du monde des Douze (les images de la carte du monde
+// servies par DofusDB, gardées sur le PC après le 1er affichage), avec par-dessus :
+// - ta position, lue toute seule dans le coin de l'écran de Dofus (rien n'est lu dans le jeu),
+//   ou copiée (presse-papier), ou donnée à la main (📍) ;
+// - l'objectif de la quête suivie dans le guide (🎯), relié à ta position ;
+// - les zones d'un monstre, les cases déjà visitées.
+// Sans internet ni tuiles, on retombe sur l'ancien dessin case par case.
 //
 // - On tape un monstre (ou une zone, un donjon, des coordonnées) : ses zones s'allument.
 // - Clic sur une case : le /travel est copié (c'est le joueur qui le colle dans le jeu)
@@ -13,8 +18,15 @@
   const CLE_VISITEES = "carte-visitees";
   const CLE_SELECTION = "carte-selection";
   const CLE_TRAVEL = "carte-dernier-travel";
+  const CLE_OBJECTIF = "carte-objectif";
+  const CLE_SUIVRE = "carte-suivre";
+  // Carte du monde de DofusDB (/worlds id 1) : voir carte.rs. Une carte du jeu = 69,5 × 49,7 px.
+  const MONDE = { ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, tuile: 250 };
+  const RAPPORT = MONDE.mh / MONDE.mw;
+  const ECHELLES = [0.2, 0.4, 0.6, 0.8, 1];
+  const SOURCES = { ecran: "lue à l'écran", "presse-papier": "copiée", manuel: "donnée à la main" };
   const COULEURS = ["#e6b450", "#5fb3f0", "#e2714f", "#a3c95a", "#c38cf0", "#f08cc3", "#5fe0c8", "#f0d25f"];
-  const ZOOM_MIN = 2.5, ZOOM_MAX = 40;
+  const ZOOM_MIN = 2.5, ZOOM_MAX = 100;
   const ICONES = { monstre: "🐗", donjon: "🏰", zone: "🗺", pnj: "🧑", dofus: "🥚", carte: "📍" };
 
   // Le fond est le même pour toutes les cartes de la page : chargé une seule fois.
@@ -48,6 +60,46 @@
     return { cases, zones, regions: f.regions || {}, etiquettes, bornes: cases.size ? { x0, x1, y0, y1 } : null };
   }
 
+  // ---------- Tuiles (partagées par toutes les cartes de la page) ----------
+  const tuiles = new Map();
+  const fileTuiles = [];
+  let tuilesEnCours = 0, tuilesOk = 0, tuilesRatees = 0;
+  const abonnes = new Set();
+  let prevenirPrevu = false;
+  function prevenir() {
+    if (prevenirPrevu) return;
+    prevenirPrevu = true;
+    requestAnimationFrame(() => { prevenirPrevu = false; for (const f of abonnes) f(); });
+  }
+  function colonnesTuiles(e) { return Math.ceil(MONDE.l * e / MONDE.tuile); }
+  function lignesTuiles(e) { return Math.ceil(MONDE.h * e / MONDE.tuile); }
+  function lancerTuiles(invoke) {
+    while (tuilesEnCours < 6 && fileTuiles.length) {
+      const cle = fileTuiles.pop();
+      const t = tuiles.get(cle);
+      if (!t || t.etat !== "attente") continue;
+      t.etat = "charge";
+      tuilesEnCours++;
+      const [e, n] = cle.split("/");
+      invoke("carte_tuile", { echelle: e, numero: +n })
+        .then((octets) => createImageBitmap(new Blob([octets], { type: "image/jpeg" })))
+        .then((img) => { t.img = img; t.etat = "ok"; tuilesOk++; })
+        .catch(() => { t.etat = "erreur"; tuilesRatees++; })
+        .finally(() => { tuilesEnCours--; lancerTuiles(invoke); prevenir(); });
+    }
+  }
+  // Demande une tuile ; renvoie l'image si elle est déjà là.
+  function tuile(invoke, e, n) {
+    const cle = (e === 1 ? "1" : String(e)) + "/" + n;
+    let t = tuiles.get(cle);
+    if (!t) {
+      t = { etat: "attente", img: null };
+      tuiles.set(cle, t);
+    }
+    if (t.etat === "attente" && !fileTuiles.includes(cle)) { fileTuiles.push(cle); lancerTuiles(invoke); }
+    return t.img;
+  }
+
   function couleurRegion(id) {
     const h = ((id * 47) % 360 + 360) % 360;
     return `hsl(${h}, 22%, 24%)`;
@@ -75,8 +127,10 @@
     racine.innerHTML = `
       <div class="km-barre">
         <input type="text" class="km-texte" placeholder="Monstre, zone, donjon ou x,y…" spellcheck="false" autocomplete="off">
+        <button class="km-btn km-ici" title="Je suis ici : clique ensuite sur ta case (si la lecture de l'écran ne marche pas)">📍</button>
         <button class="km-btn km-reset" title="Effacer les marqueurs et décocher toutes les cases">↺</button>
       </div>
+      <div class="km-suivi" hidden></div>
       <div class="km-resultats" hidden></div>
       <div class="km-zones"></div>
       <div class="km-vue">
@@ -87,13 +141,26 @@
           <button class="km-btn km-plus" title="Zoomer">+</button>
           <button class="km-btn km-moins" title="Dézoomer">−</button>
           <button class="km-btn km-cadrer" title="Recadrer sur les marqueurs">⌖</button>
+          <button class="km-btn km-suivre" title="Suivre ma position">◎</button>
+          <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
         </div>
+        <div class="km-ou" hidden></div>
       </div>
-      <div class="km-pied">Clic : /travel copié + case cochée · Clic droit : cocher/décocher · Molette : zoom</div>
+      <div class="km-pied">
+        <span>Clic : /travel copié + case cochée · Clic droit : cocher/décocher · Molette : zoom</span>
+        <details class="km-reglages">
+          <summary title="Position automatique">⚙ Position</summary>
+          <label><input type="checkbox" class="km-auto"> Lire ma position dans le coin de l'écran de Dofus</label>
+          <p>Kompagnon regarde seulement les coordonnées affichées en haut à gauche du jeu (reconnaissance de texte de Windows). Rien n'est lu dans le jeu, rien ne lui est envoyé. Sinon : copie des coordonnées, ou 📍.</p>
+          <button class="km-btn km-test">Tester maintenant</button>
+          <div class="km-test-res"></div>
+        </details>
+      </div>
       <div class="km-toast" hidden></div>`;
     const q = (s) => racine.querySelector(s);
     const texte = q(".km-texte"), liste = q(".km-resultats"), puces = q(".km-zones");
     const vue = q(".km-vue"), canvas = q("canvas"), bulle = q(".km-bulle"), etat = q(".km-etat"), toast = q(".km-toast");
+    const suiviQuete = q(".km-suivi"), ou = q(".km-ou");
     const ctx = canvas.getContext("2d");
 
     let fond = null;
@@ -103,6 +170,11 @@
     let dernierTravel = lireJSON(CLE_TRAVEL, null);
     let survol = null;
     let resultats = [], choix = 0, numero = 0;
+    let modeTuiles = true, animation = 0;
+    let joueur = null, objectif = lireJSON(CLE_OBJECTIF, null), placer = false;
+    let suivre = lireJSON(CLE_SUIVRE, true);
+    let arriveSignale = "";
+    abonnes.add(() => { if (!animation) dessiner(); });
 
     // ---------- Messages ----------
     function annoncer(t, type = "ok") {
@@ -124,13 +196,14 @@
 
     // ---------- Géométrie ----------
     function taille() { return { w: canvas.clientWidth, h: canvas.clientHeight }; }
+    // Une case fait s pixels de large et s × RAPPORT de haut, comme sur la carte du jeu.
     function versEcran(x, y) {
       const { w, h } = taille();
-      return [w / 2 + (x - camera.cx) * camera.s, h / 2 + (y - camera.cy) * camera.s];
+      return [w / 2 + (x - camera.cx) * camera.s, h / 2 + (y - camera.cy) * camera.s * RAPPORT];
     }
     function versMonde(px, py) {
       const { w, h } = taille();
-      return [Math.round((px - w / 2) / camera.s + camera.cx), Math.round((py - h / 2) / camera.s + camera.cy)];
+      return [Math.round((px - w / 2) / camera.s + camera.cx), Math.round((py - h / 2) / (camera.s * RAPPORT) + camera.cy)];
     }
     function cadrerSur(points, marge = 3) {
       if (!points.length) return;
@@ -139,13 +212,15 @@
       const { w, h } = taille();
       camera.cx = (x0 + x1) / 2;
       camera.cy = (y0 + y1) / 2;
-      const s = Math.min((w || 300) / (x1 - x0 + 1 + marge * 2), (h || 240) / (y1 - y0 + 1 + marge * 2));
+      const s = Math.min((w || 300) / (x1 - x0 + 1 + marge * 2), (h || 240) / ((y1 - y0 + 1 + marge * 2) * RAPPORT));
       camera.s = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, s));
       dessiner();
     }
     function pointsSelection() {
-      if (!selection) return [];
       const pts = [];
+      if (objectif) pts.push([objectif.x, objectif.y]);
+      if (objectif && joueur) pts.push([joueur.x, joueur.y]);
+      if (!selection) return pts;
       for (const z of selection.zones || []) pts.push(...z.cartes);
       for (const p of selection.points || []) pts.push([p.x, p.y]);
       return pts;
@@ -176,21 +251,32 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = "#0f0c09";
       ctx.fillRect(0, 0, w, h);
-      const s = camera.s;
-      const espace = s >= 7 ? 1 : 0;
+      const s = camera.s, sy = s * RAPPORT;
       const [mx0, my0] = versMonde(0, 0), [mx1, my1] = versMonde(w, h);
       const visible = (x, y) => x >= mx0 - 1 && x <= mx1 + 1 && y >= my0 - 1 && y <= my1 + 1;
-      // Fond : une case par carte, teintée selon la région.
-      if (fond) {
+      const avecTuiles = modeTuiles && dessinerTuiles(w, h, dpr);
+      const espace = !avecTuiles && s >= 7 ? 1 : 0;
+      const caseRect = (px, py, marge = 0) => ctx.fillRect(px - s / 2 + marge, py - sy / 2 + marge, s - espace - marge * 2, sy - espace - marge * 2);
+      if (avecTuiles && s >= 18) {
+        // Quadrillage discret quand on voit les cartes une par une.
+        ctx.strokeStyle = "rgba(0,0,0,0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = mx0 - 1; x <= mx1 + 1; x++) { const [px] = versEcran(x, 0); ctx.moveTo(Math.round(px - s / 2) + 0.5, 0); ctx.lineTo(Math.round(px - s / 2) + 0.5, h); }
+        for (let y = my0 - 1; y <= my1 + 1; y++) { const [, py] = versEcran(0, y); ctx.moveTo(0, Math.round(py - sy / 2) + 0.5); ctx.lineTo(w, Math.round(py - sy / 2) + 0.5); }
+        ctx.stroke();
+      }
+      // Fond : une case par carte, teintée selon la région (si les tuiles ne sont pas là).
+      if (fond && !avecTuiles) {
         for (const [cle, c] of fond.cases) {
           const i = cle.indexOf(",");
           const x = +cle.slice(0, i), y = +cle.slice(i + 1);
           if (!visible(x, y)) continue;
           const [px, py] = versEcran(x, y);
           ctx.fillStyle = couleurRegion(c.region);
-          ctx.fillRect(px - s / 2, py - s / 2, s - espace, s - espace);
+          caseRect(px, py);
         }
-      } else {
+      } else if (!avecTuiles) {
         // Pas encore de fond : un quadrillage pour se repérer quand même.
         ctx.strokeStyle = "rgba(230,180,80,0.08)";
         ctx.lineWidth = 1;
@@ -204,10 +290,14 @@
           if (!visible(x, y)) continue;
           const [px, py] = versEcran(x, y);
           const vue_ = visitees.has(x + "," + y);
-          ctx.globalAlpha = vue_ ? 0.3 : 0.85;
+          ctx.globalAlpha = vue_ ? 0.22 : avecTuiles ? 0.5 : 0.85;
           ctx.fillStyle = z.couleur;
-          ctx.fillRect(px - s / 2, py - s / 2, s - espace, s - espace);
+          caseRect(px, py);
           ctx.globalAlpha = 1;
+          if (avecTuiles && s >= 8 && !vue_) {
+            ctx.lineWidth = 1.5; ctx.strokeStyle = z.couleur;
+            ctx.strokeRect(px - s / 2 + 1, py - sy / 2 + 1, s - 2, sy - 2);
+          }
         }
       }
       // Coches (aussi sur les cases hors zone, cochées à la main).
@@ -219,15 +309,17 @@
           const x = +cle.slice(0, i), y = +cle.slice(i + 1);
           if (!visible(x, y)) continue;
           const [px, py] = versEcran(x, y);
+          const k = Math.min(s, 40);
+          if (avecTuiles) { ctx.fillStyle = "rgba(10,8,6,0.35)"; caseRect(px, py); }
           ctx.beginPath();
-          ctx.moveTo(px - s * 0.28, py);
-          ctx.lineTo(px - s * 0.06, py + s * 0.22);
-          ctx.lineTo(px + s * 0.3, py - s * 0.25);
+          ctx.moveTo(px - k * 0.2, py);
+          ctx.lineTo(px - k * 0.04, py + k * 0.16);
+          ctx.lineTo(px + k * 0.22, py - k * 0.18);
           ctx.stroke();
         }
       }
       // Noms des régions quand on voit large.
-      if (fond && s >= 3 && s < 16) {
+      if (fond && s >= 3 && s < (avecTuiles ? 9 : 16)) {
         ctx.font = `600 ${s < 6 ? 10 : 11}px "Segoe UI", system-ui, sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         for (const e of fond.etiquettes) {
@@ -260,12 +352,85 @@
         ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py); ctx.lineTo(px, py + r); ctx.lineTo(px - r, py); ctx.closePath();
         ctx.lineWidth = 2; ctx.strokeStyle = "#f6d88a"; ctx.stroke();
       }
+      // Objectif de la quête suivie dans le guide : drapeau, relié à ta position.
+      if (objectif) {
+        const [ox, oy] = versEcran(objectif.x, objectif.y);
+        if (joueur && (joueur.x !== objectif.x || joueur.y !== objectif.y)) {
+          const [jx, jy] = versEcran(joueur.x, joueur.y);
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,10,5,0.55)";
+          ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
+          ctx.setLineDash([7, 6]);
+          ctx.lineWidth = 2.5; ctx.strokeStyle = "#ff8a4c";
+          ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
+          ctx.restore();
+        }
+        const r = Math.max(6, Math.min(11, s * 0.35));
+        const t = (performance.now() / 600) % 1;
+        ctx.beginPath(); ctx.arc(ox, oy, r + t * r * 1.6, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,120,60,${0.8 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = "#1a0f08";
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - r * 2.4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy - r * 2.4); ctx.lineTo(ox + r * 1.5, oy - r * 1.9); ctx.lineTo(ox, oy - r * 1.4); ctx.closePath();
+        ctx.fillStyle = "#ff7a3c"; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ox, oy, 3, 0, Math.PI * 2); ctx.fillStyle = "#ff7a3c"; ctx.fill();
+      }
+      // Toi : point bleu entouré, comme sur la carte du jeu.
+      if (joueur) {
+        const [jx, jy] = versEcran(joueur.x, joueur.y);
+        const r = Math.max(5, Math.min(10, s * 0.3));
+        const t = (performance.now() / 900) % 1;
+        ctx.beginPath(); ctx.arc(jx, jy, r + t * r * 2, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(90,190,255,${0.7 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(jx, jy, r, 0, Math.PI * 2);
+        ctx.fillStyle = joueur.source === "ecran" ? "#3aa8ff" : "#7fb4d8"; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+        if (s >= 10 && joueur.perso) {
+          ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillText(joueur.perso, jx + 1, jy - r - 3);
+          ctx.fillStyle = "#e8f5ff"; ctx.fillText(joueur.perso, jx, jy - r - 4);
+        }
+      }
       // Case survolée.
       if (survol) {
         const [px, py] = versEcran(survol[0], survol[1]);
-        ctx.lineWidth = 1.5; ctx.strokeStyle = "#f6d88a";
-        ctx.strokeRect(px - s / 2 - 0.5, py - s / 2 - 0.5, s + 1 - espace, s + 1 - espace);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = placer ? "#3aa8ff" : "#f6d88a";
+        ctx.strokeRect(px - s / 2 - 0.5, py - sy / 2 - 0.5, s + 1 - espace, sy + 1 - espace);
       }
+      // Les cercles qui pulsent : ~12 images par seconde suffisent (léger pendant le jeu).
+      if ((joueur || objectif) && !animation && racine.isConnected)
+        animation = setTimeout(() => requestAnimationFrame(() => { animation = 0; dessiner(); }), 85);
+    }
+
+    // Les tuiles de la vraie carte : d'abord la carte entière en petit (64 images), puis la
+    // bonne finesse par-dessus. Renvoie false tant qu'aucune tuile n'a pu être affichée.
+    function dessinerTuiles(w, h, dpr) {
+      const s = camera.s;
+      const pxParMonde = s / MONDE.mw; // pixels d'écran par pixel de la carte à l'échelle 1
+      const voulue = ECHELLES.find((e) => e >= pxParMonde * dpr * 0.9) || 1;
+      // Bord de l'écran en pixels de la carte (échelle 1).
+      const mondeX = (px) => MONDE.ox + ((px - w / 2) / s + camera.cx + 0.5) * MONDE.mw;
+      const mondeY = (py) => MONDE.oy + ((py - h / 2) / (s * RAPPORT) + camera.cy + 0.5) * MONDE.mh;
+      const ecranX = (X) => w / 2 + ((X - MONDE.ox) / MONDE.mw - 0.5 - camera.cx) * s;
+      const ecranY = (Y) => h / 2 + ((Y - MONDE.oy) / MONDE.mh - 0.5 - camera.cy) * s * RAPPORT;
+      const X0 = mondeX(0), X1 = mondeX(w), Y0 = mondeY(0), Y1 = mondeY(h);
+      let dessine = false;
+      for (const e of voulue === 0.2 ? [0.2] : [0.2, voulue]) {
+        const cols = colonnesTuiles(e), lignes = lignesTuiles(e), cote = MONDE.tuile / e;
+        const c0 = Math.max(0, Math.floor(X0 / cote)), c1 = Math.min(cols - 1, Math.floor(X1 / cote));
+        const l0 = Math.max(0, Math.floor(Y0 / cote)), l1 = Math.min(lignes - 1, Math.floor(Y1 / cote));
+        for (let l = l0; l <= l1; l++) for (let c = c0; c <= c1; c++) {
+          const img = tuile(invoke, e, l * cols + c + 1);
+          if (!img) continue;
+          const x = ecranX(c * cote), y = ecranY(l * cote);
+          // +0.6 px : pas de fines lignes entre deux tuiles.
+          ctx.drawImage(img, x, y, ecranX((c + 1) * cote) - x + 0.6, ecranY((l + 1) * cote) - y + 0.6);
+          dessine = true;
+        }
+      }
+      return dessine || (tuilesOk > 0);
     }
 
     // ---------- Puces des zones ----------
@@ -440,7 +605,8 @@
         if (Math.abs(dx) + Math.abs(dy) > 4) glisse.bouge = true;
         if (glisse.bouge) {
           camera.cx = glisse.cx - dx / camera.s;
-          camera.cy = glisse.cy - dy / camera.s;
+          camera.cy = glisse.cy - dy / (camera.s * RAPPORT);
+          if (suivre) { suivre = false; ecrireJSON(CLE_SUIVRE, false); majBoutons(); }
           canvas.classList.add("glisse");
           bulle.hidden = true;
           dessiner();
@@ -455,7 +621,12 @@
       const rect = canvas.getBoundingClientRect();
       const [x, y] = versMonde(e.clientX - rect.left, e.clientY - rect.top);
       const cle = x + "," + y;
-      const dansZone = zonesDeCase(cle).length > 0;
+      if (placer) {
+        basculerPlacer(false);
+        invoke("position_definir", { x, y }).catch((err) => annoncer(String(err), "erreur"));
+        return;
+      }
+      const dansZone = zonesDeCase(cle).length > 0 || (objectif && objectif.x === x && objectif.y === y);
       if (fond && !fond.cases.has(cle) && !dansZone) { annoncer(`Pas de carte connue en [${x},${y}].`, "erreur"); return; }
       copierTravel(x, y, "", true);
     });
@@ -479,6 +650,9 @@
         if (z) lignes.push(z[0] + (fond.regions[z[1]] ? " · " + fond.regions[z[1]] : ""));
       }
       for (const z of zonesDeCase(cle)) lignes.push("● " + z.nom + (selection.titre ? " (" + selection.titre + ")" : ""));
+      if (objectif && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête"));
+      if (joueur && joueur.x === x && joueur.y === y) lignes.push("◉ Toi" + (joueur.perso ? " (" + joueur.perso + ")" : ""));
+      if (placer) lignes.push("📍 Clic : je suis ici");
       if (visitees.has(cle)) lignes.push("✓ déjà visitée");
       bulle.textContent = lignes.join("\n");
       bulle.hidden = false;
@@ -490,10 +664,10 @@
     function zoomer(facteur, px, py) {
       const { w, h } = taille();
       if (px == null) { px = w / 2; py = h / 2; }
-      const avant = [(px - w / 2) / camera.s + camera.cx, (py - h / 2) / camera.s + camera.cy];
+      const avant = [(px - w / 2) / camera.s + camera.cx, (py - h / 2) / (camera.s * RAPPORT) + camera.cy];
       camera.s = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, camera.s * facteur));
       camera.cx = avant[0] - (px - w / 2) / camera.s;
-      camera.cy = avant[1] - (py - h / 2) / camera.s;
+      camera.cy = avant[1] - (py - h / 2) / (camera.s * RAPPORT);
       dessiner();
     }
     canvas.addEventListener("wheel", (e) => {
@@ -515,8 +689,102 @@
         // Un /travel copié ailleurs (recherche rapide…) : la carte s'y place tout de suite.
         if (dernierTravel) { camera.cx = dernierTravel.x; camera.cy = dernierTravel.y; camera.s = Math.max(camera.s, 12); }
         dessiner();
+      } else if (e.key === CLE_OBJECTIF) {
+        const avant = objectif;
+        objectif = lireJSON(CLE_OBJECTIF, null);
+        afficherSuivi();
+        // Nouvel objectif : on le montre (avec toi si on te connaît).
+        if (objectif && (!avant || avant.x !== objectif.x || avant.y !== objectif.y)) cadrerSur(pointsSelection().slice(0, 2), 4);
+        dessiner();
       }
     });
+
+    // ---------- Position et suivi de quête ----------
+    function distance(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+    function nomCase(x, y) {
+      const c = fond && fond.cases.get(x + "," + y);
+      const z = c && fond.zones[c.sz];
+      return z ? z[0] : "";
+    }
+    function afficherSuivi() {
+      suiviQuete.innerHTML = "";
+      suiviQuete.hidden = !objectif;
+      if (!objectif) return;
+      const b = el("button", "km-obj");
+      b.title = "Copier « /travel " + objectif.x + "," + objectif.y + " » : colle-le dans le chat du jeu, puis Entrée";
+      const texteObj = el("span", "km-obj-texte");
+      texteObj.append(el("b", "", "🎯 " + (objectif.quete || "Quête")), el("span", "", " · " + (objectif.texte || "Objectif")));
+      const pos = el("span", "km-obj-pos", "[" + objectif.x + "," + objectif.y + "]");
+      b.append(texteObj, pos);
+      if (joueur) {
+        const d = distance(joueur, objectif);
+        b.append(el("small", "km-obj-dist", d === 0 ? "tu y es ✔" : d + " carte" + (d > 1 ? "s" : "")));
+      }
+      b.addEventListener("click", () => {
+        copierTravel(objectif.x, objectif.y, objectif.texte || "", false);
+        cadrerSur(pointsSelection().slice(0, 2), 4);
+      });
+      suiviQuete.append(b);
+    }
+    function afficherOu() {
+      ou.hidden = !joueur;
+      if (!joueur) return;
+      const z = nomCase(joueur.x, joueur.y);
+      ou.textContent = "◉ " + (joueur.perso ? joueur.perso + " : " : "") + "[" + joueur.x + "," + joueur.y + "]" + (z ? " " + z : "") + " · " + (SOURCES[joueur.source] || "");
+      ou.title = joueur.source === "ecran" ? "Position lue dans le coin de l'écran de Dofus" : joueur.source === "manuel" ? "Position donnée avec 📍" : "Coordonnées copiées dans le presse-papier";
+    }
+    function recevoirPosition(p) {
+      if (!p || p.x == null) return;
+      const change = !joueur || joueur.x !== p.x || joueur.y !== p.y;
+      joueur = p;
+      afficherOu();
+      afficherSuivi();
+      if (suivre && change) { camera.cx = p.x; camera.cy = p.y; camera.s = Math.max(camera.s, 36); }
+      if (objectif && p.x === objectif.x && p.y === objectif.y && arriveSignale !== p.x + "," + p.y) {
+        arriveSignale = p.x + "," + p.y;
+        annoncer("🎯 Tu es sur la carte de l'objectif : " + (objectif.texte || "") );
+      }
+      dessiner();
+    }
+    function majBoutons() {
+      q(".km-suivre").classList.toggle("actif", suivre);
+      q(".km-calque").classList.toggle("actif", !modeTuiles);
+      q(".km-ici").classList.toggle("actif", placer);
+    }
+    function basculerPlacer(v) {
+      placer = v;
+      majBoutons();
+      if (v) annoncer("📍 Clique sur la case où tu es.");
+      dessiner();
+    }
+    q(".km-ici").addEventListener("click", () => basculerPlacer(!placer));
+    q(".km-suivre").addEventListener("click", () => {
+      suivre = !suivre; ecrireJSON(CLE_SUIVRE, suivre); majBoutons();
+      if (suivre && joueur) { camera.cx = joueur.x; camera.cy = joueur.y; camera.s = Math.max(camera.s, 36); dessiner(); }
+      annoncer(suivre ? "La carte suit ta position." : "La carte ne suit plus ta position.");
+    });
+    q(".km-calque").addEventListener("click", () => { modeTuiles = !modeTuiles; majBoutons(); dessiner(); });
+    const caseAuto = q(".km-auto");
+    invoke("lire_config").then((c) => { caseAuto.checked = c.position_auto !== false; }).catch(() => { caseAuto.checked = true; });
+    caseAuto.addEventListener("change", () => {
+      invoke("reglage_position_auto", { active: caseAuto.checked }).catch((e) => annoncer(String(e), "erreur"));
+    });
+    q(".km-test").addEventListener("click", () => {
+      const res = q(".km-test-res");
+      let n = 4;
+      const tic = async () => {
+        if (n > 0) { res.textContent = "Clique sur ta fenêtre Dofus… lecture dans " + n + " s"; n--; setTimeout(tic, 1000); return; }
+        res.textContent = "Lecture…";
+        try {
+          const d = await invoke("position_diagnostic");
+          res.textContent = (d.coordonnees ? "✔ Lu : [" + d.coordonnees[0] + "," + d.coordonnees[1] + "]" : "✖ Pas de coordonnées trouvées") +
+            "\nTexte vu : " + (d.texte || "(rien)").replace(/\n/g, " | ") + "\nCapture : " + d.image;
+        } catch (e) { res.textContent = "✖ " + String(e); }
+      };
+      tic();
+    });
+    try { tauri.event.listen("position-joueur", (e) => recevoirPosition(e.payload)); } catch (_) {}
+    invoke("position_actuelle", { perso: null }).then(recevoirPosition).catch(() => {});
 
     new ResizeObserver(() => dessiner()).observe(vue);
 
@@ -532,6 +800,7 @@
       try {
         fond = await chargerFond(invoke, forcer);
         etatFond("");
+        afficherOu();
       } catch (e) {
         etatFond("Carte du monde indisponible (" + String(e) + "). Les zones restent cherchables.", true);
       }
@@ -547,13 +816,15 @@
 
     selection = preparerSelection(selection);
     afficherPuces();
+    afficherSuivi();
+    majBoutons();
     requestAnimationFrame(cadrer);
     demarrerFond(false);
     if (options.focus) setTimeout(() => texte.focus(), 50);
 
     const api = {
       versEcran, cadrer, remettreAZero,
-      etat: () => ({ camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond }),
+      etat: () => ({ camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, suivre, placer, modeTuiles }),
       focus: () => texte.focus(),
     };
     racine.__carte = api;

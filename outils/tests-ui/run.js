@@ -41,7 +41,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.53", "version affichée v0.53");
+    verifier((await page.textContent("#version")) === "v0.54", "version affichée v0.54");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -95,7 +95,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.53')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.54')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -272,7 +272,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.53 installée"), "après une mise à jour : « version 0.53 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.54 installée"), "après une mise à jour : « version 0.54 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1297,6 +1297,111 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#fermer");
     await page.waitForTimeout(30);
     verifier((await appels(page, "afficher_carte")).some((a) => a.visible === false), "✕ cache la mini-map");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+  // Mini-map v2 : vraies tuiles, position auto, suivi de quête.
+  console.log("Mini-map v2 (tuiles, position, quête)");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "carte.html", { width: 420, height: 520 });
+    await page.waitForTimeout(500);
+    const etat = () => page.evaluate(() => document.getElementById("carte").__carte.etat());
+    const tuiles = await appels(page, "carte_tuile");
+    verifier(tuiles.length > 0 && tuiles.every((t) => t.numero >= 1 && t.numero <= 1560), "tuiles de la vraie carte demandées (" + tuiles.length + ")");
+    verifier(tuiles.some((t) => t.echelle === "0.2"), "carte entière en petit chargée d'abord (échelle 0.2)");
+    // Une case est plus large que haute, comme dans le jeu (69,5 × 49,7).
+    const [ax, ay] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(0, 0));
+    const [bx, by] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(1, 1));
+    verifier(Math.abs((by - ay) / (bx - ax) - 49.7 / 69.5) < 0.01, "proportions des cartes du jeu respectées");
+    // Position reçue (lue à l'écran) : point bleu, la carte suit.
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 5, y: -18, source: "ecran", perso: "Cra", date: 1 }));
+    await page.waitForTimeout(150);
+    let e = await etat();
+    verifier(e.joueur && e.joueur.x === 5 && e.camera.cx === 5 && e.camera.cy === -18, "position lue : la carte se centre sur toi");
+    verifier((await page.textContent(".km-ou")).includes("Cra : [5,-18]") && (await page.textContent(".km-ou")).includes("lue à l'écran"), "bandeau « où je suis » avec la source");
+    const fines = await appels(page, "carte_tuile");
+    verifier(fines.some((t) => t.echelle !== "0.2"), "zoom : tuiles plus fines demandées");
+    // Suivi de quête : le guide publie l'objectif.
+    await page.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 3, y: -21, texte: "Aller voir Bob le PNJ", quete: "L'éveil du Tofu", perso: "Cra" })));
+    const autre = await contexte.newPage();
+    await autre.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await autre.goto("file://" + path.join(UI, "carte.html"));
+    await autre.waitForTimeout(400);
+    verifier((await autre.textContent(".km-suivi")).includes("L'éveil du Tofu") && (await autre.textContent(".km-suivi")).includes("[3,-21]"), "objectif de quête affiché dans la carte");
+    await autre.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 4, y: -21, texte: "Aller voir Bob le PNJ", quete: "L'éveil du Tofu", perso: "Cra" })));
+    await page.waitForTimeout(150);
+    e = await etat();
+    verifier(e.objectif && e.objectif.x === 4, "objectif changé dans le guide : la carte suit");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent(".km-suivi")).includes("4 cartes"), "distance jusqu'à l'objectif (4 cartes)");
+    await page.screenshot({ path: CAPT + "/22-carte-tuiles-quete.png" });
+    await page.click(".km-obj");
+    await page.waitForTimeout(80);
+    verifier((await page.evaluate(() => window.__copie)) === "/travel 4,-21", "clic sur l'objectif : /travel copié");
+    // Arrivée sur l'objectif.
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 4, y: -21, source: "ecran", perso: "Cra", date: 2 }));
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".km-toast")).includes("objectif"), "message à l'arrivée sur l'objectif");
+    verifier((await page.textContent(".km-suivi")).includes("tu y es"), "« tu y es » dans le suivi");
+    // 📍 Je suis ici.
+    await page.click(".km-ici");
+    const [px, py] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(2, -19));
+    const r = await page.locator("canvas").boundingBox();
+    await page.evaluate(() => (window.__copie = null));
+    await page.mouse.click(r.x + px, r.y + py);
+    await page.waitForTimeout(100);
+    e = await etat();
+    verifier(JSON.stringify(await appels(page, "position_definir")) === JSON.stringify([{ x: 2, y: -19 }]), "📍 puis clic : position donnée à la main");
+    verifier(e.joueur.x === 2 && e.joueur.source === "manuel" && !e.placer, "position manuelle affichée, mode 📍 terminé");
+    verifier((await page.evaluate(() => window.__copie)) === null, "📍 : rien de copié");
+    // Glisser arrête le suivi ; ◎ le remet.
+    await page.mouse.move(r.x + 150, r.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(r.x + 220, r.y + 190, { steps: 5 });
+    await page.mouse.up();
+    verifier(!(await etat()).suivre, "glisser la carte arrête de suivre la position");
+    await page.click(".km-suivre");
+    await page.waitForTimeout(50);
+    e = await etat();
+    verifier(e.suivre && e.camera.cx === 2, "◎ : la carte revient sur toi");
+    // Calque schématique.
+    await page.click(".km-calque");
+    verifier(!(await etat()).modeTuiles, "▦ : carte schématique");
+    await page.click(".km-calque");
+    // Réglages : case et test.
+    await page.click(".km-reglages summary");
+    verifier(await page.isChecked(".km-auto"), "position auto cochée par défaut");
+    await page.uncheck(".km-auto");
+    await page.waitForTimeout(30);
+    verifier(JSON.stringify((await appels(page, "reglage_position_auto")).pop()) === JSON.stringify({ active: false }), "décocher coupe la lecture de l'écran");
+    await page.click(".km-test");
+    await page.waitForTimeout(4600);
+    verifier((await page.textContent(".km-test-res")).includes("Lu : [5,-18]"), "« Tester maintenant » montre ce qui est lu");
+    await page.screenshot({ path: CAPT + "/22-carte-reglages.png" });
+    await autre.close();
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+  // Chasse : 📍 recopie la position actuelle.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "chasse.html", { width: 380, height: 560 });
+    await page.addInitScript(() => { window.__position = { x: -25, y: -36, source: "ecran", perso: "Cra", date: 1 }; });
+    await page.reload();
+    await page.waitForTimeout(400);
+    if (await page.isVisible("#dx")) {
+      await page.click(".rangee button");
+      await page.waitForTimeout(50);
+      verifier((await page.inputValue("#dx")) === "-25" && (await page.inputValue("#dy")) === "-36", "chasse : 📍 met la position actuelle comme départ");
+    } else verifier(false, "chasse : écran de départ visible");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+  // Guide : l'objectif de l'étape devient le drapeau 🎯 de la carte.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "guide.html", { width: 420, height: 640 });
+    await page.waitForTimeout(500);
+    const obj = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-objectif") || "null"));
+    verifier(!obj || (Number.isFinite(obj.x) && obj.quete !== undefined), "guide : objectif publié pour la carte (" + (obj ? obj.quete + " [" + obj.x + "," + obj.y + "]" : "aucune quête suivie") + ")");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
