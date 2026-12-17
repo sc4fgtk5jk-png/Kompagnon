@@ -1,7 +1,8 @@
-KOMPAGNON v0.51
+KOMPAGNON v0.52
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.51 : la fenêtre principale est rangée en onglets.
+NOUVEAU dans la 0.52 : la fenêtre principale est rangée en onglets,
+et les minuteurs ont leurs archives.
 
 - 5 onglets en haut : Team (persos, cadres, vignettes, son), Combat (tour
   auto, annonce du tour, ordre de combat), Journée (Almanax + checklist), Outils
@@ -10,6 +11,12 @@ NOUVEAU dans la 0.51 : la fenêtre principale est rangée en onglets.
   Ctrl+1 à Ctrl+5 pour passer d'un onglet à l'autre.
 - Pastilles sur les onglets : avancement de la checklist, minuteurs en cours (⏰ = fini).
 - "Quoi de neuf" et le bandeau de mise à jour sont beaucoup plus petits.
+- Archives des minuteurs (bouton "Archives" dans l'onglet Outils) : chaque minuteur
+  fini, arrêté ou rangé y reste. Filtres par type, perso ou issue, bilan de tes runs
+  de donjon (meilleur temps, moyenne), relance en un clic, suppression en lot.
+  Nouveau modèle "Donjon 45 min".
+- La disposition automatique des fenêtres a été retirée : Kompagnon ne déplace plus
+  tes fenêtres Dofus.
 
 Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous).
 
