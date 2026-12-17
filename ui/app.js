@@ -325,14 +325,15 @@ async function demarrer() {
   brancherBoutons();
   // Par sécurité, on réessaie quelques fois si l'appli n'est pas encore tout à fait prête.
   let derniereErreur = null;
-  for (let essai = 0; essai < 10; essai++) {
+  // Jusqu'à ~20 s : au démarrage de Windows, l'appli peut mettre du temps à être prête.
+  for (let essai = 0; essai < 40; essai++) {
     try {
       config = await invoke("lire_config");
       derniereErreur = null;
       break;
     } catch (e) {
       derniereErreur = e;
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise((r) => setTimeout(r, 500));
     }
   }
   if (derniereErreur) {

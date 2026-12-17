@@ -1349,8 +1349,8 @@
     });
 
     let config = {};
-    for (let essai = 0; essai < 10; essai++) {
-      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 300)); }
+    for (let essai = 0; essai < 40; essai++) {
+      try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 500)); }
     }
     opacite(config.opacite_guide);
     voixActive = !!config.voix_guide;
