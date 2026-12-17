@@ -489,6 +489,40 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Vignettes façon EVE-O : estompées, zoom au survol, tour qui pulse ----------
+  console.log("Vignettes façon EVE-O");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "vignettes.html", { width: 800, height: 400 });
+    await page.waitForTimeout(400);
+    const derniere = async () => (await appels(page, "placer_vignettes")).slice(-1)[0].cases;
+    let cs = await derniere();
+    verifier(cs[0].opacite === 255 && cs[1].opacite === 150, "perso joué (Cra) net, les autres estompés → " + JSON.stringify(cs.map((c) => c.opacite)));
+    await page.evaluate(() => window.__declencher("perso-clignote", "Eni"));
+    await page.waitForTimeout(150);
+    verifier((await page.getAttribute(".vignette:nth-child(2)", "class")).includes("tour"), "tour d'Eni (sa fenêtre clignote) → sa vignette pulse");
+    cs = await derniere();
+    verifier(cs[1].opacite === 255, "pendant son tour, Eni n'est plus estompé");
+    await page.screenshot({ path: CAPT + "/18-vignettes-tour.png" });
+    await page.hover(".vignette:nth-child(2) .ecran");
+    await page.waitForTimeout(600);
+    cs = await derniere();
+    verifier((await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom") && cs[1].largeur > cs[0].largeur * 1.4, "souris sur Eni → sa vignette grandit (" + cs[0].largeur + " → " + cs[1].largeur + " px)");
+    await page.screenshot({ path: CAPT + "/18-vignettes-zoom.png" });
+    await page.mouse.move(790, 390);
+    await page.waitForTimeout(200);
+    verifier(!(await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom"), "la souris part → taille normale");
+    await page.click("#b-estomper");
+    await page.waitForTimeout(150);
+    cs = await derniere();
+    verifier(cs.every((c) => c.opacite === 255) && (await page.evaluate(() => localStorage.getItem("vignettes-estomper"))) === "0", "bouton ◑ → plus rien d'estompé (retenu)");
+    await page.click("#b-zoom");
+    await page.hover(".vignette:nth-child(2) .ecran");
+    await page.waitForTimeout(600);
+    verifier(!(await page.getAttribute(".vignette:nth-child(2)", "class")).includes("zoom"), "bouton 🔍 coupé → pas de zoom au survol");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Guide ----------
   console.log("Guide de quêtes");
   {
@@ -1058,6 +1092,27 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(60);
     const garde = await page.$$eval(".garde-ligne", (e) => e.map((x) => x.textContent));
     verifier(garde.length === 3 && garde[0].includes("Eni est de retour") && garde[2].includes("fenêtre de Enu s'est fermée"), "historique du gardien (retour, déco, fenêtre fermée)");
+    // Alertes sur le téléphone (ntfy).
+    verifier(await page.isVisible("#section-notif") && (await page.inputValue("#notif-sujet")) === "" && await page.isChecked("#notif-deco") && !(await page.isChecked("#notif-tour")), "téléphone : coupé par défaut (sujet vide), déco cochée, tours décochés");
+    await page.click("#notif-tester");
+    verifier((await page.textContent("#message")).includes("Crée ou tape"), "Tester sans sujet → « crée d'abord un sujet »");
+    await page.click("#notif-generer");
+    await page.waitForTimeout(100);
+    const sujet = await page.inputValue("#notif-sujet");
+    let rn = await appels(page, "reglage_notif");
+    verifier(/^kompagnon-[a-z0-9]{12}$/.test(sujet) && rn.length === 1 && rn[0].sujet === sujet, "🎲 créer → sujet au hasard enregistré → " + sujet);
+    await page.click("#notif-tester");
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => window.__notifTest)) === sujet && (await page.textContent("#message")).includes("téléphone"), "▶ Tester → message d'essai envoyé au sujet");
+    await page.check("#notif-tour");
+    await page.selectOption("#notif-absent", "5");
+    await page.waitForTimeout(100);
+    rn = await appels(page, "reglage_notif");
+    verifier(rn[rn.length - 1].tour === true && rn[rn.length - 1].absentMin === 5, "tours sur le téléphone après 5 min sans toucher au PC");
+    await page.fill("#notif-sujet", "pas bon");
+    await page.dispatchEvent("#notif-sujet", "change");
+    verifier((await page.textContent("#message")).includes("Sujet invalide"), "sujet avec espace refusé");
+    await page.locator("#section-notif").screenshot({ path: CAPT + "/21-notif-telephone.png" });
     await page.locator("#section-gardien").screenshot({ path: CAPT + "/21-gardien.png" });
     await page.click("#garde-effacer");
     await page.waitForTimeout(60);
@@ -1258,6 +1313,22 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const couls = await carte.evaluate(() => [...document.querySelectorAll(".km-obj-ligne")].map((l) => l.style.getPropertyValue("--qc")));
     verifier(couls.length === 2 && couls[0] === obj.couleur && couls[0] !== couls[1], "carte : une couleur par ligne de quête → " + JSON.stringify(couls));
     await carte.screenshot({ path: CAPT + "/23-carte-quetes-couleurs.png" });
+    // Tournée de la team : ordre conseillé depuis ta position, « prochain arrêt ».
+    await carte.evaluate(() => window.__declencher("position-joueur", { x: 3, y: -4, source: "ecran", perso: "Cra", date: 1 }));
+    await carte.waitForTimeout(150);
+    await carte.click(".km-tournee");
+    await carte.waitForTimeout(150);
+    const prochain = await carte.textContent(".km-prochain");
+    verifier(prochain.includes("1.") && prochain.includes("Eni") && prochain.includes("[3,-5]") && prochain.includes("1 carte"), "tournée : depuis [3,-4], prochain arrêt = 🚩 Eni [3,-5] (le plus proche) → " + prochain.replace(/\s+/g, " "));
+    await carte.screenshot({ path: CAPT + "/23-carte-tournee.png" });
+    await carte.evaluate(() => window.__declencher("position-joueur", { x: 3, y: -5, source: "ecran", perso: "Cra", date: 2 }));
+    await carte.waitForTimeout(150);
+    verifier((await carte.textContent(".km-prochain")).includes("Récupérer 2 paquetages"), "arrivé chez Eni → prochain arrêt = le 🎯 de Cra");
+    verifier((await carte.textContent(".km-toast")).includes("Arrêt Eni"), "toast « 🧭 Arrêt Eni … ensuite … »");
+    await carte.click(".km-prochain");
+    await carte.waitForTimeout(100);
+    verifier((await appels(carte, "copier")).some((c) => c.texte === "/travel -1,4"), "▶ prochain arrêt → /travel -1,4 copié");
+    await carte.click(".km-tournee");
     // ✓ sur la carte : le guide coche, le 🎯 avance (objectif 12 sans position, donc 13 reste… on coche 13).
     await carte.click(".km-obj-ligne:not(.km-obj-team) .km-obj-fait");
     await carte.waitForTimeout(400);

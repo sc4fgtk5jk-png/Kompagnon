@@ -168,6 +168,8 @@
       case "revenir_version_precedente": return window.__versionPrecedente;
       case "ouvrir_sauvegardes": return null;
       case "ouvrir_captures": return null;
+      case "tester_notif": window.__notifTest = a.sujet; return null;
+      case "reglage_notif": config.notif_sujet = a.sujet; config.notif_deco = a.deco; config.notif_tour = a.tour; config.notif_absent_min = a.absentMin; return null;
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "reglage_annonce_tour": config.annonce_tour = a.active; declencher("config-maj", config); return null;
       case "verifier_maj": return window.__majManuelle

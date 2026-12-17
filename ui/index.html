@@ -72,6 +72,18 @@
       </div>
       <div id="garde-liste" class="garde-liste"></div>
     </section>
+    <section id="section-notif">
+      <h2>Alertes sur le téléphone</h2>
+      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Kompagnon y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
+      <div class="reglages">
+        <label for="notif-sujet">Sujet ntfy</label>
+        <span class="notif-sujet"><input id="notif-sujet" placeholder="vide = coupé" spellcheck="false" autocomplete="off"> <button id="notif-generer" class="lien" title="Crée un sujet au hasard, difficile à deviner">🎲 créer</button> <button id="notif-tester" class="lien" title="Envoie un message d'essai sur le téléphone">▶ Tester</button></span>
+        <label class="case"><input type="checkbox" id="notif-deco"> Un perso se déconnecte ou plante (Gardien)</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="notif-tour"> « Tour de … » quand je ne touche plus au PC depuis</label>
+        <span><select id="notif-absent"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></span>
+      </div>
+    </section>
   </div>
 
   <!-- ===================== Onglet COMBAT ===================== -->

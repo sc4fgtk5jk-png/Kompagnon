@@ -391,3 +391,7 @@ main { position: relative; }
 /* Filet de sécurité des mises à jour (Réglages). */
 .maj-filet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; font-size: 12px; }
 .maj-filet [hidden] { display: none; }
+
+/* Alertes sur le téléphone. */
+.notif-sujet { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.notif-sujet input { width: 210px; font-family: Consolas, monospace; font-size: 12px; }

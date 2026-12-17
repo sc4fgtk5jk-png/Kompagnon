@@ -38,6 +38,10 @@ fn trois() -> u32 {
     3
 }
 
+fn deux() -> u32 {
+    2
+}
+
 fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
 }
@@ -234,6 +238,18 @@ pub struct Config {
     /// Rappel de pause après ce nombre de minutes de jeu sans coupure (0 = jamais).
     #[serde(default)]
     pub rappel_pause_min: u32,
+    /// Notif téléphone (ntfy) : sujet auquel l'appli ntfy du téléphone est abonnée. Vide = coupé.
+    #[serde(default)]
+    pub notif_sujet: String,
+    /// Notif téléphone quand le Gardien voit une déconnexion.
+    #[serde(default = "vrai")]
+    pub notif_deco: bool,
+    /// Notif téléphone « Tour de … » quand personne ne touche au PC.
+    #[serde(default)]
+    pub notif_tour: bool,
+    /// Minutes sans clavier ni souris avant d'envoyer les tours au téléphone.
+    #[serde(default = "deux")]
+    pub notif_absent_min: u32,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -282,6 +298,10 @@ impl Default for Config {
             anti_veille: false,
             anti_veille_ecran: false,
             rappel_pause_min: 0,
+            notif_sujet: String::new(),
+            notif_deco: true,
+            notif_tour: false,
+            notif_absent_min: 2,
             maj_url: maj_url_par_defaut(),
         }
     }

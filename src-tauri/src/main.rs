@@ -23,6 +23,7 @@ mod guide;
 mod installation;
 mod maj;
 mod minuteurs;
+mod notif;
 mod par_perso;
 mod placement;
 mod position;
@@ -527,6 +528,9 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
     if !actif {
         return; // perso « de côté » : Kompagnon l'ignore
     }
+    // Les vignettes font pulser ce perso ; la notif téléphone peut prévenir si on est loin du PC.
+    let _ = app.emit("perso-clignote", &nom);
+    notif::tour_peut_etre_loin(app, &nom);
     // Annonce parlée, décidée AVANT le passage automatique (après, le perso serait devant).
     let devant = fenetres::fenetre_devant() == Some(hwnd);
     let annoncer = etat.annonce.lock().unwrap().noter(&nom, devant, Instant::now());
@@ -817,6 +821,10 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.anti_veille = actuelle.anti_veille;
         nouvelle.anti_veille_ecran = actuelle.anti_veille_ecran;
         nouvelle.rappel_pause_min = actuelle.rappel_pause_min;
+        nouvelle.notif_sujet = actuelle.notif_sujet.clone();
+        nouvelle.notif_deco = actuelle.notif_deco;
+        nouvelle.notif_tour = actuelle.notif_tour;
+        nouvelle.notif_absent_min = actuelle.notif_absent_min;
         // Guide et chasse : la case vaut pour le perso qu'on joue, les autres gardent leur état.
         nouvelle.guide_persos = actuelle.guide_persos.clone();
         nouvelle.chasse_persos = actuelle.chasse_persos.clone();
@@ -1400,6 +1408,8 @@ fn main() {
             reglage_son,
             reglage_maj_auto,
             captures::ouvrir_captures,
+            notif::tester_notif,
+            notif::reglage_notif,
             captures::prendre_capture,
             installation::version_precedente,
             installation::revenir_version_precedente,
