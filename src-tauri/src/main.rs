@@ -1212,6 +1212,8 @@ fn main() {
             minuteurs::minuteurs,
             minuteurs::creer_minuteur,
             minuteurs::action_minuteur,
+            minuteurs::minuteurs_archives,
+            minuteurs::supprimer_archives,
             cacher_alerte,
             recherche::recherche_locale,
             recherche::recherche_dofusdb,
