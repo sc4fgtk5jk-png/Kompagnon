@@ -272,7 +272,6 @@ async function enregistrer() {
   config.ordre_auto = $("ordre-auto").checked;
   config.cadres_visibles = $("cadres").checked;
   config.nom_cadres = $("nom-cadres").value;
-  config.son_perso_actif = $("son-actif").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
   config.persos = config.persos.filter((p) => p.nom.trim() !== "");
   try {
@@ -382,18 +381,6 @@ async function demarrer() {
   };
   $("cadres").addEventListener("change", reglerCadres);
   $("nom-cadres").addEventListener("change", reglerCadres);
-  $("son-actif").checked = config.son_perso_actif !== false;
-  // Le son par perso s'applique tout de suite, sans « Enregistrer ».
-  $("son-actif").addEventListener("change", async () => {
-    const actif = $("son-actif").checked;
-    config.son_perso_actif = actif;
-    try {
-      await invoke("reglage_son", { actif });
-      message(actif ? "Son seulement sur le perso actif : activé." : "Son sur toutes les fenêtres Dofus.");
-    } catch (e) {
-      message(e, "erreur");
-    }
-  });
   $("annonce-tour").checked = !!config.annonce_tour;
   $("annonce-tour").addEventListener("change", async () => {
     const active = $("annonce-tour").checked;

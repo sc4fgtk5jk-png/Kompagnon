@@ -37,6 +37,12 @@ fn cent() -> u32 {
 fn trois() -> u32 {
     3
 }
+fn quinze() -> u8 {
+    15
+}
+fn deux_cents() -> u32 {
+    200
+}
 
 fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
@@ -143,9 +149,19 @@ pub struct Config {
     /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
     #[serde(default)]
     pub voix_nom: String,
-    /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
-    #[serde(default = "vrai")]
-    pub son_perso_actif: bool,
+    /// Mixeur de son : les fenêtres de jeu en arrière-plan sont baissées (activé par défaut).
+    /// Reprend l'ancien réglage « son_perso_actif » (0.54 et avant) s'il est là.
+    #[serde(default = "vrai", alias = "son_perso_actif")]
+    pub mixeur_actif: bool,
+    /// Volume des fenêtres en arrière-plan, en % de leur volume d'origine (0 à 50, 15 par défaut).
+    #[serde(default = "quinze")]
+    pub mixeur_niveau: u8,
+    /// Durée des fondus du mixeur, en millisecondes (150 à 250).
+    #[serde(default = "deux_cents")]
+    pub mixeur_fondu_ms: u32,
+    /// Profils de son par perso (niveau à lui, ou « ne pas baisser »).
+    #[serde(default)]
+    pub mixeur_persos: std::collections::BTreeMap<String, crate::son::ProfilSon>,
     /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
     /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
     #[serde(default)]
@@ -235,7 +251,10 @@ impl Default for Config {
             opacite_guide: 100,
             voix_guide: false,
             voix_nom: String::new(),
-            son_perso_actif: true,
+            mixeur_actif: true,
+            mixeur_niveau: 15,
+            mixeur_fondu_ms: 200,
+            mixeur_persos: Default::default(),
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
@@ -299,6 +318,15 @@ impl Config {
             self.nom_cadres = haut();
         }
         self.epaisseur_cadres = self.epaisseur_cadres.clamp(1, 12);
+        // Mixeur : niveaux dans les bornes, profils sans nom ni réglage retirés.
+        self.mixeur_niveau = self.mixeur_niveau.min(crate::son::NIVEAU_MAX);
+        self.mixeur_fondu_ms = self.mixeur_fondu_ms.clamp(crate::son::FONDU_MIN, crate::son::FONDU_MAX);
+        self.mixeur_persos.retain(|nom, p| {
+            if let Some(n) = p.niveau.as_mut() {
+                *n = (*n).min(crate::son::NIVEAU_MAX);
+            }
+            !nom.trim().is_empty() && (p.jamais_baisser || p.niveau.is_some())
+        });
         self.attribuer_couleurs();
     }
 
@@ -482,5 +510,26 @@ mod tests {
         assert_eq!(c2.nom_cadres, "haut");
         assert_eq!(c2.epaisseur_cadres, 12);
         assert!(c2.persos.iter().all(|p| p.couleur == "#000000"), "palette d'une couleur : tout le monde l'a");
+    }
+
+    #[test]
+    fn mixeur_reprend_l_ancien_reglage_et_borne_les_valeurs() {
+        let mut ancien: Config = serde_json::from_str(r#"{"son_perso_actif":false}"#).unwrap();
+        ancien.reparer();
+        assert!(!ancien.mixeur_actif, "l'ancien « son seulement sur le perso actif » décoché est gardé");
+        assert_eq!((ancien.mixeur_niveau, ancien.mixeur_fondu_ms), (15, 200));
+        let neuf: Config = serde_json::from_str("{}").unwrap();
+        assert!(neuf.mixeur_actif);
+        let mut c: Config = serde_json::from_str(
+            r#"{"mixeur_niveau":90,"mixeur_fondu_ms":5000,"mixeur_persos":{"Cra":{"niveau":80},"Eni":{"jamais_baisser":true},"Vide":{},"":{"niveau":5}}}"#,
+        )
+        .unwrap();
+        c.reparer();
+        assert_eq!((c.mixeur_niveau, c.mixeur_fondu_ms), (50, 250));
+        assert_eq!(c.mixeur_persos.len(), 2);
+        assert_eq!(c.mixeur_persos["Cra"].niveau, Some(50));
+        assert!(c.mixeur_persos["Eni"].jamais_baisser);
+        let texte = serde_json::to_string(&c).unwrap();
+        assert!(!texte.contains("son_perso_actif") && texte.contains("mixeur_actif"));
     }
 }

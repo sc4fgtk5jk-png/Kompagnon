@@ -821,7 +821,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
     nouvelle.reparer();
     let raccourcis = appliquer_raccourcis(&app, &nouvelle);
     *etat.config.lock().unwrap() = nouvelle.clone();
-    son::regler(nouvelle.son_perso_actif);
+    son::regler(son::Reglages::depuis(&nouvelle));
     let enregistre = sauver_et_diffuser(&app, &nouvelle);
     appliquer_overlays(&app, &nouvelle);
     enregistre?;
@@ -987,12 +987,53 @@ fn reglage_voix(app: AppHandle, active: bool, nom: Option<String>) -> Result<(),
     .map(|_| ())
 }
 
-/// « Son seulement sur le perso actif » : s'applique tout de suite (sauvé dans config.json).
+/// Mixeur de son : case, volume en arrière-plan et durée des fondus (tout de suite, sauvé).
 #[tauri::command]
-fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
-    modifier_config(&app, |c| c.son_perso_actif = actif)?;
-    son::regler(actif);
+fn reglage_mixeur(app: AppHandle, actif: bool, niveau: u8, fondu_ms: u32) -> Result<(), String> {
+    let c = modifier_config(&app, |c| {
+        c.mixeur_actif = actif;
+        c.mixeur_niveau = niveau.min(son::NIVEAU_MAX);
+        c.mixeur_fondu_ms = fondu_ms.clamp(son::FONDU_MIN, son::FONDU_MAX);
+    })?;
+    son::regler(son::Reglages::depuis(&c));
     Ok(())
+}
+
+/// Profil de son d'un perso : « ne pas baisser » et/ou volume à lui (None = réglage général).
+#[tauri::command]
+fn reglage_mixeur_perso(app: AppHandle, nom: String, jamais_baisser: bool, niveau: Option<u8>) -> Result<(), String> {
+    let nom = nom.trim().to_string();
+    if nom.is_empty() {
+        return Err("Perso sans nom".into());
+    }
+    let c = modifier_config(&app, |c| {
+        c.mixeur_persos.retain(|n, _| !meme_nom(n, &nom));
+        if jamais_baisser || niveau.is_some() {
+            let niveau = niveau.map(|n| n.min(son::NIVEAU_MAX));
+            c.mixeur_persos.insert(nom.clone(), son::ProfilSon { jamais_baisser, niveau });
+        }
+    })?;
+    son::regler(son::Reglages::depuis(&c));
+    Ok(())
+}
+
+/// « Pause du mixeur » : tout le monde retrouve son volume, sans toucher aux réglages.
+fn changer_pause_mixeur(app: &AppHandle, pause: bool) {
+    let reglages = son::Reglages::depuis(&app.state::<Etat>().config.lock().unwrap());
+    son::mettre_en_pause(pause, reglages);
+    let _ = app.emit("mixeur-pause", pause);
+}
+
+#[tauri::command]
+fn pause_mixeur(app: AppHandle, pause: bool) -> bool {
+    changer_pause_mixeur(&app, pause);
+    pause
+}
+
+/// Ce que fait le mixeur en ce moment : pause, et volume actuel de chaque perso.
+#[tauri::command]
+fn etat_mixeur() -> Value {
+    json!({ "pause": son::en_pause(), "persos": son::etat() })
 }
 
 /// Annonce parlée du tour en combat (case de la fenêtre principale, appliquée tout de suite).
@@ -1170,13 +1211,14 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let carte = MenuItem::with_id(app, "carte", "Afficher / cacher la mini-map", true, None::<&str>)?;
     let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
     let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
+    let mixeur = MenuItem::with_id(app, "mixeur", "Pause / reprise du mixeur de son", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
     let separateur1 = PredefinedMenuItem::separator(app)?;
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &mixeur, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -1195,6 +1237,7 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
                 }
             }
             "quitter" => quitter_kompagnon(app),
+            "mixeur" => changer_pause_mixeur(app, !son::en_pause()),
             label @ ("barre" | "guide" | "pl" | "chasse" | "carte" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
@@ -1284,7 +1327,7 @@ fn demarrer(app: &AppHandle) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
     }
 
-    son::demarrer(config.son_perso_actif);
+    son::demarrer(son::Reglages::depuis(&config), config::dossier(app).ok());
     if let Some(h) = fenetres::fenetre_devant() {
         son::fenetre_devant(h);
     }
@@ -1377,7 +1420,10 @@ fn main() {
             reglage_voix,
             reglage_cadres,
             couleur_perso,
-            reglage_son,
+            reglage_mixeur,
+            reglage_mixeur_perso,
+            pause_mixeur,
+            etat_mixeur,
             reglage_annonce_tour,
             reglage_position_auto,
             reglage_fermeture,

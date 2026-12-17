@@ -55,10 +55,26 @@
         </select>
         <label class="case"><input type="checkbox" id="vignettes-visible"> Vignettes live de tes fenêtres Dofus (clic = aller sur le perso)</label>
         <span></span>
-        <label class="case" title="S'applique tout de suite. Les autres fenêtres Dofus sont coupées dans le mélangeur de volume de Windows, rien n'est envoyé au jeu."><input type="checkbox" id="son-actif"> Son seulement sur le perso actif (les autres fenêtres Dofus sont muettes)</label>
-        <span></span>
       </div>
       <p class="aide astuce">La couleur du cadre se choisit avec la pastille à gauche du nom, dans « Ma team ».</p>
+    </section>
+
+    <section id="section-mixeur">
+      <div class="entete-section">
+        <h2>Mixeur de son</h2>
+        <button id="mixeur-pause" title="Tout le monde retrouve son volume, tes réglages sont gardés (aussi dans le menu de l'icône près de l'horloge)">⏸ Pause</button>
+      </div>
+      <p class="aide">La fenêtre Dofus devant toi garde son volume, les autres baissent en douceur. Kompagnon règle le mélangeur de volume de Windows : rien n'est envoyé au jeu, Discord et ta musique ne bougent pas. Les volumes d'origine reviennent quand tu quittes Kompagnon.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="mixeur-actif"> Baisser le son des fenêtres Dofus en arrière-plan</label>
+        <span></span>
+        <label for="mixeur-niveau">Volume des fenêtres en arrière-plan : <strong id="mixeur-niveau-valeur">15 %</strong></label>
+        <input type="range" id="mixeur-niveau" min="0" max="50" step="5" title="0 % = muettes, 50 % = moitié du volume">
+        <label for="mixeur-fondu">Fondu : <strong id="mixeur-fondu-valeur">200 ms</strong></label>
+        <input type="range" id="mixeur-fondu" min="150" max="250" step="25" title="Durée de la transition quand tu changes de perso">
+      </div>
+      <div id="mixeur-persos" class="mixeur-persos"></div>
+      <p class="aide astuce">Un perso à toujours entendre (le Bellaphone qui soigne, par exemple) : coche « Toujours entendre » sur sa ligne.</p>
     </section>
     <section id="section-gardien">
       <div class="entete-section">
@@ -273,6 +289,7 @@
 <script src="checklist.js"></script>
 <script src="surveillance.js"></script>
 <script src="notes.js"></script>
+<script src="mixeur.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

@@ -14,6 +14,7 @@
     raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
+    mixeur_actif: true, mixeur_niveau: 15, mixeur_fondu_ms: 200, mixeur_persos: { Enu: { jamais_baisser: true, niveau: null } },
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     pl_visible: false, chasse_visible: false, carte_visible: false, position_auto: true, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
@@ -160,7 +161,21 @@
         if (window.__naturellePanne) throw "connexion impossible";
         window.__naturelles.push({ texte: a.texte, voix: a.voix });
         return "SUQz";
-      case "reglage_son": config.son_perso_actif = a.actif; return null;
+      case "reglage_mixeur": config.mixeur_actif = a.actif; config.mixeur_niveau = a.niveau; config.mixeur_fondu_ms = a.fonduMs; return null;
+      case "reglage_mixeur_perso": {
+        delete config.mixeur_persos[a.nom];
+        if (a.jamaisBaisser || a.niveau !== null) config.mixeur_persos[a.nom] = { jamais_baisser: a.jamaisBaisser, niveau: a.niveau };
+        return null;
+      }
+      case "pause_mixeur": window.__mixeurPause = a.pause; declencher("mixeur-pause", a.pause); return a.pause;
+      case "etat_mixeur": {
+        const bas = window.__mixeurPause || !config.mixeur_actif ? 100 : config.mixeur_niveau;
+        return { pause: !!window.__mixeurPause, persos: [
+          { perso: "Cra", pourcent: 100, devant: true },
+          { perso: "Eni", pourcent: config.mixeur_persos.Eni && config.mixeur_persos.Eni.niveau !== null ? config.mixeur_persos.Eni.niveau : bas, devant: false },
+          { perso: "Enu", pourcent: 100, devant: false },
+        ] };
+      }
       case "reglage_voix": config.voix_guide = a.active; if (a.nom !== undefined && a.nom !== null) config.voix_nom = a.nom; return null;
       case "reglage_annonce_tour": config.annonce_tour = a.active; declencher("config-maj", config); return null;
       case "verifier_maj": return window.__majManuelle
