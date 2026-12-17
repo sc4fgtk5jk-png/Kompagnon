@@ -266,6 +266,7 @@ async function enregistrer() {
   config.pl_visible = $("pl-visible").checked;
   config.chasse_visible = $("chasse-visible").checked;
   config.carte_visible = $("carte-visible").checked;
+  config.overlays_par_perso = $("overlays-par-perso").checked;
   config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
@@ -343,6 +344,13 @@ async function demarrer() {
   $("barre").checked = config.barre_visible;
   $("guide-visible").checked = !!config.guide_visible;
   $("chasse-visible").checked = !!config.chasse_visible;
+  $("overlays-par-perso").checked = config.overlays_par_perso !== false;
+  $("overlays-par-perso").addEventListener("change", async () => {
+    await enregistrer();
+    message($("overlays-par-perso").checked
+      ? "Guide et chasse : chaque perso a les siens. Sur un autre perso, l'overlay est libre."
+      : "Guide et chasse : les mêmes pour toute la team.");
+  });
   $("vignettes-visible").checked = !!config.vignettes_visible;
   $("chasse-visible").addEventListener("change", () =>
     invoke("afficher_chasse", { visible: $("chasse-visible").checked }).catch((e) => message(e, "erreur"))
@@ -431,6 +439,10 @@ async function demarrer() {
       config.carte_visible = e.payload.carte_visible;
       $("carte-visible").checked = !!config.carte_visible;
     }
+    config.overlays_par_perso = e.payload.overlays_par_perso;
+    config.guide_persos = e.payload.guide_persos;
+    config.chasse_persos = e.payload.chasse_persos;
+    $("overlays-par-perso").checked = config.overlays_par_perso !== false;
     config.barre_visible = e.payload.barre_visible;
     $("barre").checked = !!config.barre_visible;
     if (e.payload.cadres_visibles !== undefined) {
