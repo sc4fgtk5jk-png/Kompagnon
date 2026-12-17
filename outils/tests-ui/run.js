@@ -1321,6 +1321,20 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
+  // Chasse : 📍 recopie la position actuelle.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "chasse.html", { width: 380, height: 560 });
+    await page.addInitScript(() => { window.__position = { x: -25, y: -36, source: "ecran", perso: "Cra", date: 1 }; });
+    await page.reload();
+    await page.waitForTimeout(400);
+    if (await page.isVisible("#dx")) {
+      await page.click(".rangee button");
+      await page.waitForTimeout(50);
+      verifier((await page.inputValue("#dx")) === "-25" && (await page.inputValue("#dy")) === "-36", "chasse : 📍 met la position actuelle comme départ");
+    } else verifier(false, "chasse : écran de départ visible");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
   // Guide : l'objectif de l'étape devient le drapeau 🎯 de la carte.
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "guide.html", { width: 420, height: 640 });

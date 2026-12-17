@@ -255,6 +255,18 @@ pub fn agrandir(img: &Image) -> Image {
     Image { l: l2 as u32, h: (h * 2) as u32, bgra: sortie }
 }
 
+/// Peint en blanc un rectangle de l'image (coordonnées de l'image, bornées).
+pub fn blanchir(img: &mut Image, x0: i32, y0: i32, x1: i32, y1: i32) {
+    let (l, h) = (img.l as i32, img.h as i32);
+    let (x0, y0, x1, y1) = (x0.clamp(0, l), y0.clamp(0, h), x1.clamp(0, l), y1.clamp(0, h));
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let i = ((y * l + x) * 4) as usize;
+            img.bgra[i..i + 4].copy_from_slice(&[255, 255, 255, 255]);
+        }
+    }
+}
+
 /// Empreinte grossière d'une image : si elle n'a pas changé, inutile de relire.
 pub fn empreinte(img: &Image) -> u64 {
     let mut h: u64 = 1469598103934665603;
@@ -459,7 +471,8 @@ mod imp {
     use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap};
     use windows::Media::Ocr::OcrEngine;
     use windows::Storage::Streams::DataWriter;
-    use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
+    use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM, POINT, RECT};
+    use windows_sys::Win32::System::Threading::GetCurrentProcessId;
     use windows_sys::Win32::Graphics::Gdi::{
         BitBlt, ClientToScreen, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
         ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, SRCCOPY,
@@ -468,7 +481,9 @@ mod imp {
         CloseClipboard, GetClipboardData, GetClipboardSequenceNumber, IsClipboardFormatAvailable, OpenClipboard,
     };
     use windows_sys::Win32::System::Memory::{GlobalLock, GlobalUnlock};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, IsIconic};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetClientRect, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    };
 
     const CF_UNICODETEXT: u32 = 13;
 
@@ -524,8 +539,37 @@ mod imp {
             if !ok || lignes == 0 {
                 return None;
             }
-            Some(Image { l: l as u32, h: ha as u32, bgra: pixels })
+            let mut img = Image { l: l as u32, h: ha as u32, bgra: pixels };
+            // Une fenêtre de Kompagnon posée sur ce coin (guide, barre…) : on la blanchit,
+            // pour ne jamais prendre ses propres coordonnées pour celles du jeu.
+            let zone = RECT { left: origine.x, top: origine.y, right: origine.x + l, bottom: origine.y + ha };
+            for r in nos_fenetres() {
+                super::blanchir(&mut img, r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
+            }
+            Some(img)
         }
+    }
+
+    unsafe extern "system" fn ajouter_si_nous(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let liste = &mut *(lparam as *mut Vec<RECT>);
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, &mut pid);
+        if pid == GetCurrentProcessId() && IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 {
+            let mut r: RECT = std::mem::zeroed();
+            if GetWindowRect(hwnd, &mut r) != 0 && r.right > r.left && r.bottom > r.top {
+                liste.push(r);
+            }
+        }
+        1
+    }
+
+    /// Rectangles (à l'écran) des fenêtres visibles de Kompagnon.
+    fn nos_fenetres() -> Vec<RECT> {
+        let mut liste: Vec<RECT> = Vec::new();
+        unsafe {
+            EnumWindows(Some(ajouter_si_nous), &mut liste as *mut _ as LPARAM);
+        }
+        liste
     }
 
     pub struct Moteur(OcrEngine);
@@ -680,5 +724,9 @@ mod tests {
         assert_eq!(&a.bgra[4..7], &[250, 250, 250]);
         assert_eq!(en_bmp(&img).len(), 54 + 8);
         assert_ne!(empreinte(&img), empreinte(&n));
+        let mut b = img.clone();
+        blanchir(&mut b, 1, -5, 9, 9);
+        assert_eq!(&b.bgra[..4], &[250, 250, 250, 255]);
+        assert_eq!(&b.bgra[4..8], &[255, 255, 255, 255]);
     }
 }

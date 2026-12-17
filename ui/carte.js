@@ -358,8 +358,11 @@
         if (joueur && (joueur.x !== objectif.x || joueur.y !== objectif.y)) {
           const [jx, jy] = versEcran(joueur.x, joueur.y);
           ctx.save();
-          ctx.setLineDash([6, 5]);
-          ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,120,60,0.9)";
+          ctx.lineCap = "round";
+          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,10,5,0.55)";
+          ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
+          ctx.setLineDash([7, 6]);
+          ctx.lineWidth = 2.5; ctx.strokeStyle = "#ff8a4c";
           ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
           ctx.restore();
         }

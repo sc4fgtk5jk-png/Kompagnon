@@ -219,6 +219,17 @@
     const cx = el("input"); cx.type = "text"; cx.id = "dx"; cx.placeholder = "x (ex. -25)"; cx.inputMode = "numeric";
     const cy = el("input"); cy.type = "text"; cy.id = "dy"; cy.placeholder = "y (ex. -36)"; cy.inputMode = "numeric";
     rangee.append(cx, cy);
+    // Position lue à l'écran par la mini-map (ou copiée, ou donnée avec 📍) : un clic la recopie.
+    const ici = el("button", "b", "📍");
+    ici.title = "Mettre ma position actuelle";
+    ici.addEventListener("click", async () => {
+      try {
+        const p = await invoke("position_actuelle", { perso: null });
+        if (!p) { message("Position inconnue : ouvre Dofus au premier plan (ou 📍 sur la mini-map).", "erreur"); return; }
+        cx.value = p.x; cy.value = p.y; cy.focus();
+      } catch (e) { message(e, "erreur"); }
+    });
+    rangee.append(ici);
     zone.append(rangee);
     const b = el("button", "b principal", "Commencer");
     b.style.marginTop = "10px";
