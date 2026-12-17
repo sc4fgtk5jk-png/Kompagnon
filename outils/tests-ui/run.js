@@ -279,6 +279,67 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Mise à jour automatique au lancement ----------
+  console.log("Mise à jour automatique au lancement");
+  {
+    const ouvrirAuto = async (init) => {
+      const contexte = await navigateur.newContext({ viewport: { width: 800, height: 740 }, locale: "fr-FR" });
+      const page = await contexte.newPage();
+      const erreurs = [];
+      page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+      await page.addInitScript({ content: "window.__majAuto = true;" + (init || "") });
+      await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
+      await page.goto("file://" + path.join(UI, "index.html"));
+      await page.waitForTimeout(700);
+      return { page, erreurs, contexte };
+    };
+    // 1) Activée : compte à rebours, puis installation sans aucun clic.
+    let { page, erreurs, contexte } = await ouvrirAuto();
+    verifier((await page.textContent("#banniere-maj")).includes("installation automatique dans"), "au lancement : « installation automatique dans 5 s »");
+    verifier((await appels(page, "installer_maj")).length === 0, "rien n'est installé pendant le compte à rebours");
+    await page.screenshot({ path: CAPT + "/2f-maj-auto.png" });
+    await page.waitForTimeout(5300);
+    verifier((await appels(page, "installer_maj")).length === 1, "après 5 s : installer_maj appelé tout seul, sans clic");
+    verifier((await page.textContent("#banniere-maj")).includes("redémarre"), "MAJ auto : « Kompagnon redémarre… »");
+    await onglet(page, "reglages");
+    verifier(await page.isChecked("#maj-auto"), "case « Installer les mises à jour tout seul » cochée");
+    await page.click("#maj-auto");
+    await page.waitForTimeout(100);
+    const rm = await appels(page, "reglage_maj_auto");
+    verifier(rm.length === 1 && rm[0].active === false, "décocher → reglage_maj_auto(false) tout de suite");
+    await page.screenshot({ path: CAPT + "/2g-maj-auto-reglage.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    // 2) « Annuler » : retour au bandeau classique, rien n'est installé.
+    ({ page, erreurs, contexte } = await ouvrirAuto());
+    await page.click("#banniere-maj button:has-text('Annuler')");
+    await page.waitForTimeout(5500);
+    verifier((await appels(page, "installer_maj")).length === 0, "Annuler : rien n'est installé");
+    verifier(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')"), "Annuler : bandeau « Installer maintenant » à la place");
+    await page.click("#banniere-maj button:has-text('Installer maintenant')");
+    verifier((await page.textContent("#banniere-maj")).includes("maintenant ?"), "après Annuler, le bouton redemande confirmation (pas de 2e auto)");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+    // 3) « Installer tout de suite ».
+    ({ page, erreurs, contexte } = await ouvrirAuto());
+    await page.click("#banniere-maj button:has-text('Installer tout de suite')");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "installer_maj")).length === 1, "« Installer tout de suite » n'attend pas les 5 s");
+    await page.waitForTimeout(5200);
+    verifier((await appels(page, "installer_maj")).length === 1, "le compte à rebours ne relance pas une 2e installation");
+    await contexte.close();
+    // 4) Juste après une MAJ : jamais de MAJ auto (pas de boucle), bandeau classique.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__apresMaj = true;"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique"), "juste après une MAJ : pas de MAJ auto (anti-boucle)");
+    await page.waitForTimeout(5300);
+    verifier((await appels(page, "installer_maj")).length === 0, "juste après une MAJ : rien d'installé");
+    await contexte.close();
+    // 5) Version sans zip installable : bandeau classique même si la case est cochée.
+    ({ page, erreurs, contexte } = await ouvrirAuto("window.__majManuelle = true;"));
+    verifier(!(await page.textContent("#banniere-maj")).includes("automatique"), "sans zip joint : pas de MAJ auto");
+    await contexte.close();
+  }
+
   // ---------- Mise à jour vue en fond : pas de re-notification ----------
   console.log("Mise à jour trouvée en fond (toutes les 6 h)");
   {

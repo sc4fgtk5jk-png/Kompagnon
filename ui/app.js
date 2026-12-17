@@ -405,6 +405,7 @@ async function demarrer() {
   });
   $("essai-annonce").addEventListener("click", essayerAnnonce);
   brancherFermeture();
+  brancherMajAuto();
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
@@ -479,7 +480,7 @@ async function demarrer() {
   await actualiser();
   if (config.annonce_tour) prechargerAnnonces();
   chargerAlmanax();
-  annoncerMiseAJour();
+  vientDEtreMisAJour = await annoncerMiseAJour();
   verifierMaj();
   // Si l'appli reste ouverte après minuit, l'almanax du jour se met à jour tout seul.
   let jourCourant = dateLocale(0);
@@ -538,6 +539,22 @@ function mp3Annonce(texte, voix) {
     invoquer("lire_voix_naturelle", { texte, voix }),
     new Promise((_, rejeter) => setTimeout(() => rejeter("délai dépassé"), 6000)),
   ]);
+}
+
+// ---------- Case « mise à jour automatique au lancement » ----------
+
+function brancherMajAuto() {
+  $("maj-auto").checked = config.maj_auto !== false;
+  $("maj-auto").addEventListener("change", async () => {
+    const active = $("maj-auto").checked;
+    config.maj_auto = active;
+    try {
+      await invoke("reglage_maj_auto", { active });
+      message(active ? "Mises à jour automatiques au lancement : activées." : "Mises à jour automatiques coupées : un bandeau te les proposera.");
+    } catch (e) {
+      message(e, "erreur");
+    }
+  });
 }
 
 // ---------- Bouton ✕ : pop-up « Réduire / Quitter » ----------
@@ -772,6 +789,16 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerQuoi
 // Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 6 h).
 let majEnCours = false;
 let majProposee = null;
+// MAJ automatique : seulement dans les premières minutes après l'ouverture (jamais en pleine
+// partie), et pas juste après une MAJ (évite toute boucle si la release est mal étiquetée).
+let vientDEtreMisAJour = false;
+let majAutoFaite = false;
+const DELAI_MAJ_AUTO_S = 5;
+const FENETRE_LANCEMENT_MS = 3 * 60 * 1000;
+function majAutoPossible(maj) {
+  return config.maj_auto !== false && maj.installable && !vientDEtreMisAJour && !majAutoFaite
+    && performance.now() < FENETRE_LANCEMENT_MS;
+}
 // Version pour laquelle on a cliqué « Plus tard » : son bandeau ne revient plus tout seul
 // (même après un redémarrage), seulement un petit lien en haut. Une version plus récente, si.
 function majIgnoree() {
@@ -784,6 +811,7 @@ async function verifierMaj() {
     const maj = await invoke("verifier_maj");
     if (!maj || majEnCours) return;
     majProposee = maj;
+    if (majAutoPossible(maj)) { majAutomatique(maj); return; }
     if (maj.version === majIgnoree()) { rappelMaj(maj); return; }
     // Bandeau déjà là pour cette version (ou confirmation en cours) : on n'y touche pas.
     if (z.style.display !== "none" && z.dataset.version === maj.version) return;
@@ -900,6 +928,39 @@ async function installerMaj(maj) {
   }
 }
 
+// Bandeau « installation automatique dans 5 s » avec Annuler / Installer tout de suite.
+let minuterieMajAuto = null;
+function majAutomatique(maj) {
+  const z = $("banniere-maj");
+  majAutoFaite = true;
+  z.dataset.version = maj.version;
+  z.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.className = "maj-texte";
+  txt.id = "maj-auto-texte";
+  const actions = document.createElement("span");
+  actions.className = "maj-actions";
+  const arreter = () => { clearInterval(minuterieMajAuto); minuterieMajAuto = null; };
+  actions.append(boutonMaj("Installer tout de suite", "principal", () => { arreter(); installerMaj(maj); }));
+  actions.append(boutonMaj("Annuler", "lien", () => {
+    arreter();
+    message("Mise à jour automatique annulée. Tu peux l'installer quand tu veux depuis le bandeau.");
+    bandeauMaj(maj);
+  }));
+  z.append(txt, actions);
+  z.style.display = "flex";
+  let reste = DELAI_MAJ_AUTO_S;
+  const ecrire = () => {
+    txt.textContent = "⬆ Nouvelle version " + maj.version + " : installation automatique dans " + reste + " s…";
+  };
+  ecrire();
+  minuterieMajAuto = setInterval(() => {
+    reste -= 1;
+    if (reste <= 0) { arreter(); installerMaj(maj); return; }
+    ecrire();
+  }, 1000);
+}
+
 function afficherProgressionMaj(p, version) {
   const txt = $("maj-etat");
   const barre = $("maj-progression");
@@ -928,8 +989,10 @@ async function annoncerMiseAJour() {
     if (await invoke("vient_d_etre_mis_a_jour")) {
       // Plus de gros panneau qui s'ouvre tout seul : un message et le point doré sur « Quoi de neuf ».
       message("Kompagnon est à jour : version " + $("version").textContent.replace(/^v/, "") + " installée ✓ (clique sur « Quoi de neuf » en haut)");
+      return true;
     }
   } catch (_) {}
+  return false;
 }
 
 // Date locale (celle du PC) décalée de `offset` jours, au format AAAA-MM-JJ.

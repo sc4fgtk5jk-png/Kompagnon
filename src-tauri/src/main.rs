@@ -797,6 +797,7 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
         nouvelle.fermeture = actuelle.fermeture.clone();
+        nouvelle.maj_auto = actuelle.maj_auto;
         // Cases appliquées tout de suite (reglage_surveillance).
         nouvelle.garde_deco = actuelle.garde_deco;
         nouvelle.anti_veille = actuelle.anti_veille;
@@ -998,6 +999,12 @@ fn reglage_son(app: AppHandle, actif: bool) -> Result<(), String> {
 #[tauri::command]
 fn reglage_annonce_tour(app: AppHandle, active: bool) -> Result<(), String> {
     modifier_config(&app, |c| c.annonce_tour = active).map(|_| ())
+}
+
+/// « Mise à jour automatique au lancement » (case des Réglages, appliquée tout de suite).
+#[tauri::command]
+fn reglage_maj_auto(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.maj_auto = active).map(|_| ())
 }
 
 /// Que faire du bouton ✕ de la fenêtre principale (réglage « Quand je ferme la fenêtre »).
@@ -1352,6 +1359,7 @@ fn main() {
             reglage_cadres,
             couleur_perso,
             reglage_son,
+            reglage_maj_auto,
             reglage_annonce_tour,
             reglage_fermeture,
             choix_fermeture,

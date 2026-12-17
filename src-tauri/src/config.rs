@@ -146,6 +146,10 @@ pub struct Config {
     /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
     #[serde(default = "vrai")]
     pub son_perso_actif: bool,
+    /// Au lancement, si une nouvelle version est publiée, l'installer tout seul (5 s pour annuler).
+    /// Activé par défaut (demande de Kevin, 2026-12-17).
+    #[serde(default = "vrai")]
+    pub maj_auto: bool,
     /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
     /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
     #[serde(default)]
@@ -232,6 +236,7 @@ impl Default for Config {
             voix_guide: false,
             voix_nom: String::new(),
             son_perso_actif: true,
+            maj_auto: true,
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
@@ -390,6 +395,16 @@ pub fn journal(texte: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn maj_auto_activee_par_defaut() {
+        // Ancien config.json sans la case : la MAJ auto est activée.
+        let c: Config = serde_json::from_str(r#"{"persos":[]}"#).unwrap();
+        assert!(c.maj_auto);
+        assert!(Config::default().maj_auto);
+        let c: Config = serde_json::from_str(r#"{"maj_auto":false}"#).unwrap();
+        assert!(!c.maj_auto);
+    }
 
     #[test]
     fn fermeture_demande_par_defaut() {
