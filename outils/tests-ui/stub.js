@@ -15,7 +15,7 @@
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
-    pl_visible: false, chasse_visible: false, disposition: "grille", raccourci_disposition: "Ctrl+Shift+KeyD",
+    pl_visible: false, chasse_visible: false,
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
     maj_url: "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest",
   };
@@ -216,13 +216,6 @@
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;
       case "ouvrir_lien": case "copier": case "journal": case "ouvrir_dossier_config": case "ajuster_barre": case "ajuster_vignettes":
       case "suspendre_raccourcis": case "reprendre_raccourcis": return null;
-      case "disposer_fenetres": {
-        if (window.__dispoEchec) throw "Aucune fenêtre Dofus ouverte à disposer.";
-        config.disposition = a.disposition;
-        const noms = { grille: "grille 2×2", principale: "1 principale + 2", ligne: "en ligne", "plein-ecran": "plein écran" };
-        return a.disposition === "plein-ecran" ? "Fenêtre active en plein écran. « Annuler » remet tout comme avant." : `3 fenêtres disposées : ${noms[a.disposition]}.`;
-      }
-      case "annuler_disposition": return "3 fenêtres remises comme avant.";
       default: return { __inconnue: cmd };
     }
   }

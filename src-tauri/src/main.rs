@@ -14,7 +14,6 @@ mod chasse;
 mod combat;
 mod config;
 mod dofus;
-mod disposition;
 mod dofusdb;
 mod fenetres;
 mod guide;
@@ -47,7 +46,6 @@ enum Action {
     Suivant,
     Precedent,
     Perso(String),
-    Disposition,
     Recherche,
 }
 
@@ -491,9 +489,6 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     for p in c.persos.iter().filter(|p| p.actif && !p.raccourci.trim().is_empty()) {
         v.push((p.raccourci.trim().to_string(), Action::Perso(p.nom.clone()), p.nom.clone()));
     }
-    if !c.raccourci_disposition.trim().is_empty() {
-        v.push((c.raccourci_disposition.trim().to_string(), Action::Disposition, "changer de disposition".to_string()));
-    }
     if !c.raccourci_recherche.trim().is_empty() {
         v.push((c.raccourci_recherche.trim().to_string(), Action::Recherche, "recherche rapide".to_string()));
     }
@@ -564,10 +559,6 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Suivant => changer(app, 1),
         Action::Precedent => changer(app, -1),
         Action::Perso(nom) => aller_vers(app, &nom),
-        Action::Disposition => {
-            disposition::disposition_suivante(app);
-            Ok(())
-        }
         Action::Recherche => basculer_recherche(app),
     };
     if let Err(e) = resultat {
@@ -687,8 +678,6 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.voix_guide = actuelle.voix_guide;
         nouvelle.voix_nom = actuelle.voix_nom.clone();
         nouvelle.annonce_tour = actuelle.annonce_tour;
-        // Choisie par les boutons de disposition ou le raccourci, pas par « Enregistrer ».
-        nouvelle.disposition = actuelle.disposition.clone();
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
         if nouvelle.maj_url.trim().is_empty() {
@@ -1175,8 +1164,6 @@ fn main() {
             ouvrir_lien,
             ouvrir_dossier_config,
             version_actuelle,
-            disposition::disposer_fenetres,
-            disposition::annuler_disposition,
             lire_progression,
             ecrire_progression,
             lire_pl,
@@ -1266,11 +1253,10 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Shift+D et Ctrl+Espace");
-        assert_eq!(voulus[3].1, Action::Disposition);
-        assert_eq!(voulus[4].1, Action::Recherche);
+        assert_eq!(voulus.len(), 4, "F2, F1, Alt+1 et Ctrl+Espace");
+        assert_eq!(voulus[3].1, Action::Recherche);
         c.raccourci_recherche = String::new();
-        assert_eq!(raccourcis_voulus(&c).len(), 4, "recherche sans raccourci");
+        assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }
 

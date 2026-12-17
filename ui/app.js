@@ -169,7 +169,6 @@ function attribuer(valeur, appliquer) {
     const libres = [];
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
-    if (config.raccourci_disposition === valeur) { config.raccourci_disposition = ""; libres.push("changer de disposition"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
@@ -177,7 +176,7 @@ function attribuer(valeur, appliquer) {
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-disposition", "raccourci_disposition"], ["r-recherche", "raccourci_recherche"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -311,42 +310,6 @@ function brancherBoutons() {
   }
 }
 
-// ---------- Disposition des fenêtres ----------
-
-function afficherDisposition() {
-  for (const b of document.querySelectorAll("#dispositions .dispo")) {
-    b.classList.toggle("choisie", b.dataset.disposition === (config.disposition || "grille"));
-  }
-}
-
-async function disposer(disposition, bouton) {
-  if (bouton) bouton.classList.add("en-cours");
-  try {
-    const texte = await invoke("disposer_fenetres", { disposition });
-    config.disposition = disposition;
-    message(texte);
-  } catch (e) {
-    // Le choix est quand même retenu (il servira quand les fenêtres seront ouvertes).
-    config.disposition = disposition;
-    message(e, "erreur");
-  } finally {
-    if (bouton) bouton.classList.remove("en-cours");
-    afficherDisposition();
-  }
-}
-
-function brancherDisposition() {
-  if (!$("dispositions")) return;
-  for (const b of document.querySelectorAll("#dispositions .dispo")) {
-    b.addEventListener("click", () => disposer(b.dataset.disposition, b));
-  }
-  $("annuler-disposition").addEventListener("click", async () => {
-    try { message(await invoke("annuler_disposition")); } catch (e) { message(e, "erreur"); }
-  });
-  brancherCaseRaccourci($("r-disposition"), config.raccourci_disposition, (v) => attribuer(v, (x) => (config.raccourci_disposition = x)));
-  afficherDisposition();
-}
-
 function etat(texte, ok) {
   const e = $("etat-appli");
   e.textContent = texte;
@@ -429,7 +392,6 @@ async function demarrer() {
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
-  brancherDisposition();
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
@@ -439,8 +401,6 @@ async function demarrer() {
     // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
     await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
-    // Le raccourci a changé la disposition.
-    await listen("disposition-faite", (e) => message(e.payload));
     // Une nouvelle version a été trouvée en tâche de fond (vérification au démarrage, puis toutes les 6 h).
     await listen("maj-disponible", () => verifierMaj());
     // L'ordre du combat a été appris : la team est rangée dans le bon ordre.
@@ -468,7 +428,6 @@ async function demarrer() {
     if (e.payload.voix_nom !== undefined) config.voix_nom = e.payload.voix_nom;
     config.annonce_tour = !!e.payload.annonce_tour;
     $("annonce-tour").checked = config.annonce_tour;
-    if (e.payload.disposition) { config.disposition = e.payload.disposition; afficherDisposition(); }
     config.vignettes_visible = e.payload.vignettes_visible;
     config.vignettes_verticale = e.payload.vignettes_verticale;
     config.vignettes_taille = e.payload.vignettes_taille;
@@ -598,13 +557,12 @@ const QUOI_DE_NEUF = [
     "« Quoi de neuf » et le bandeau de mise à jour prennent beaucoup moins de place : petit panneau qui se ferme d'un clic à côté, anciennes versions repliées, notes de la mise à jour derrière « Détails ».",
   ]],
   ["0.50", [
-    "Grosse mise à jour : 9 nouveautés d'un coup !",
+    "Grosse mise à jour : 8 nouveautés d'un coup !",
     "Son seulement sur le perso actif : les autres fenêtres Dofus deviennent muettes (c'est Windows qui coupe, comme le mélangeur de volume). Activé d'office, décochable dans la fenêtre principale.",
     "Cadres de couleur : chaque fenêtre Dofus a un liseré de sa couleur avec le nom du perso. Couleur au choix en cliquant sur la pastille à gauche du nom dans « Ma team ».",
     "Minuteurs (enclos, craft, événement ou le tien : « 12h », « 1h30 »…) qui continuent même Kompagnon fermé, avec une petite alerte au-dessus du jeu. Et un chrono de run dans le carnet PL : record, moyenne, temps par combat.",
     "Annonce du tour : en combat, Kompagnon dit « Tour de Cra » pour le perso qui doit jouer (coupé par défaut, à cocher dans « Raccourcis et affichage »).",
     "Almanax de la semaine : onglet « 7 jours » avec les offrandes et bonus, et un bouton pour copier la liste des offrandes.",
-    "Disposition des fenêtres en un clic : grille 2×2, 1 grande + 3 petites, en ligne ou plein écran. Ctrl + Maj + D les fait défiler, « ↶ Annuler » remet tout comme avant.",
     "Checklist du jour : une colonne par perso (Almanax, Kolizéum, répétables, chasse… et tes propres tâches), remise à zéro chaque jour à minuit, avec une flamme 🔥 pour les séries.",
     "Recherche rapide : Ctrl + Espace, même en jeu. Tape un monstre, un donjon, un PNJ, une zone ou des coordonnées : Entrée copie le /travel.",
     "Vignettes live : un panneau avec une miniature en direct de chaque fenêtre Dofus, clic = tu passes sur ce perso (dessinées par Windows, aucune capture).",
