@@ -159,7 +159,10 @@ function afficherTeam() {
       bouton("↑", "Monter", () => deplacer(rangVisible, -1)),
       bouton("↓", "Descendre", () => deplacer(rangVisible, 1))
     );
+    // Pense-bête du perso (notes.js) : bouton 📝 + ligne de note sous le perso.
+    if (window.__notes) window.__notes.brancher(ligne, p.nom);
     zone.appendChild(ligne);
+    if (window.__notes) { const n = window.__notes.ligneNote(p.nom); if (n) zone.appendChild(n); }
   });
 }
 
@@ -566,7 +569,9 @@ async function choisirFermeture(choix) {
   } catch (e) { message(e, "erreur"); }
 }
 
-async function direAnnonce(texte) {
+// tardif = true : dire le message même si la voix naturelle a mis du temps (alertes du gardien,
+// rappel de pause) ; pour « Tour de … », une annonce en retard ne servirait plus.
+async function direAnnonce(texte, tardif = false) {
   if (!texte) return;
   const numero = ++numeroAnnonce;
   const debut = Date.now();
@@ -576,7 +581,7 @@ async function direAnnonce(texte) {
     try {
       const mp3 = await mp3Annonce(texte, v.naturelle);
       if (numero !== numeroAnnonce) return;            // un autre tour a commencé entre-temps
-      if (Date.now() - debut > 4000) return;           // trop tard : l'annonce ne servirait plus
+      if (!tardif && Date.now() - debut > 4000) return; // trop tard : l'annonce ne servirait plus
       const son = new Audio("data:audio/mpeg;base64," + mp3);
       sonAnnonce = son;
       await son.play();

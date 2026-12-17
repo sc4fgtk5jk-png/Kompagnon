@@ -919,6 +919,99 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Gardien, temps de jeu, anti-veille, pense-bêtes ----------
+  console.log("Gardien, temps de jeu, anti-veille, pense-bêtes");
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
+    await page.waitForTimeout(600);
+    const derniersReglages = async () => { const l = await appels(page, "reglage_surveillance"); return l[l.length - 1]; };
+    // Gardien (onglet Team)
+    verifier(await page.isVisible("#section-gardien"), "gardien dans l'onglet Team");
+    verifier(await page.isChecked("#garde-deco"), "gardien activé par défaut");
+    await page.evaluate(() => window.__declencher("garde-alerte", { perso: "Eni", raison: "deconnecte", heure: "14:32", phrase: "Attention, Eni est déconnecté.", retour: false }));
+    await page.waitForTimeout(60);
+    const nat = await page.evaluate(() => window.__naturelles.map((n) => n.texte));
+    verifier(nat.includes("Attention, Eni est déconnecté."), "l'alerte est dite à voix haute");
+    verifier((await page.textContent("#message")).includes("Eni s'est déconnecté"), "message « Eni s'est déconnecté »");
+    await page.evaluate(() => { window.__alertesGarde = [
+      { perso: "Eni", raison: "deconnecte", heure: "14:35", phrase: "Eni est de retour.", retour: true },
+      { perso: "Eni", raison: "deconnecte", heure: "14:32", phrase: "", retour: false },
+      { perso: "Enu", raison: "fermee", heure: "14:10", phrase: "", retour: false }]; });
+    await page.evaluate(() => window.__surveillance.charger());
+    await page.waitForTimeout(60);
+    const garde = await page.$$eval(".garde-ligne", (e) => e.map((x) => x.textContent));
+    verifier(garde.length === 3 && garde[0].includes("Eni est de retour") && garde[2].includes("fenêtre de Enu s'est fermée"), "historique du gardien (retour, déco, fenêtre fermée)");
+    await page.locator("#section-gardien").screenshot({ path: CAPT + "/21-gardien.png" });
+    await page.click("#garde-effacer");
+    await page.waitForTimeout(60);
+    verifier((await page.$$(".garde-ligne")).length === 0 && await page.isHidden("#garde-effacer"), "« Effacer » vide l'historique");
+    await page.uncheck("#garde-deco");
+    verifier((await derniersReglages()).garde === false, "gardien coupé (enregistré tout de suite)");
+    // Pense-bêtes (onglet Team)
+    verifier((await page.$$(".note-bouton")).length === 3, "un bouton 📝 par perso connecté");
+    await page.click("button[aria-label='Pense-bête de Cra']");
+    await page.fill(".note-perso input", "Finir la quête du Turquoise");
+    await page.press(".note-perso input", "Enter");
+    await page.waitForTimeout(60);
+    let notes = (await appels(page, "ecrire_donnees")).filter((a) => a.nom === "notes");
+    verifier(notes.length && notes[notes.length - 1].valeur.cra.texte === "Finir la quête du Turquoise", "pense-bête de Cra enregistré (notes-persos.json)");
+    verifier((await page.textContent(".note-perso .note-texte")) === "Finir la quête du Turquoise" && (await page.textContent(".note-date")).includes("aujourd'hui"), "la note s'affiche sous Cra, datée");
+    verifier(await page.evaluate(() => document.querySelector(".note-bouton").classList.contains("pleine")), "bouton 📝 allumé quand il y a une note");
+    // La team se redessine pendant la frappe : le texte n'est pas perdu.
+    await page.click("button[aria-label='Pense-bête de Eni']");
+    await page.type(".note-perso.edition input", "Vendre les");
+    await page.evaluate(() => window.__declencher("perso-actif", "Eni"));
+    await page.waitForTimeout(30);
+    await page.type(".note-perso.edition input", " ressources");
+    verifier((await page.inputValue(".note-perso.edition input")) === "Vendre les ressources", "frappe conservée si la team se redessine");
+    await page.press(".note-perso.edition input", "Enter");
+    await page.waitForTimeout(250); await page.locator("#section-team").screenshot({ path: CAPT + "/21-pense-bete.png" });
+    await page.click(".note-perso:has-text('Turquoise') .note-fait");
+    notes = (await appels(page, "ecrire_donnees")).filter((a) => a.nom === "notes");
+    const derniere = notes[notes.length - 1].valeur;
+    verifier(!derniere.cra && derniere.eni.texte === "Vendre les ressources", "✓ efface la note de Cra, celle d'Eni reste");
+    // Temps de jeu (onglet Journée)
+    await onglet(page, "journee");
+    await page.waitForTimeout(60);
+    const lignes = await page.$$eval(".temps-ligne", (e) => e.map((x) => x.textContent));
+    verifier(lignes.length === 3 && lignes[0].startsWith("Cra") && lignes[0].includes("1 h 15 joué") && lignes[0].includes("2 h connecté"), "aujourd'hui : Cra 1 h 15 joué / 2 h connecté, en tête");
+    verifier(lignes[2].startsWith("Enu") && lignes[2].includes("0 min joué"), "Enu connecté mais pas joué");
+    verifier((await page.textContent("#temps-resume")).includes("1 h 45 aujourd'hui") && (await page.textContent("#temps-resume")).includes("session 47 min"), "résumé : 1 h 45 aujourd'hui + session en cours");
+    await page.locator("#section-temps").screenshot({ path: CAPT + "/21-temps-jour.png" });
+    await page.click(".temps-vue[data-vue='semaine']");
+    verifier((await page.$$(".temps-col")).length === 7, "vue 7 jours : 7 colonnes");
+    verifier((await page.$$eval(".temps-ligne", (e) => e[0].textContent)).includes("4 h 05 joué"), "7 jours : Cra 4 h 05 au total");
+    await page.locator("#section-temps").screenshot({ path: CAPT + "/21-temps-semaine.png" });
+    await page.selectOption("#rappel-pause", "120");
+    verifier((await derniersReglages()).pauseMin === 120, "rappel de pause après 2 h enregistré");
+    await page.evaluate(() => window.__declencher("rappel-pause", "Ça fait 2 heures que tu joues sans pause."));
+    await page.waitForTimeout(60);
+    verifier(await page.evaluate(() => window.__naturelles.some((n) => n.texte.startsWith("Ça fait 2 heures"))), "rappel de pause dit à voix haute");
+    // Anti-veille (onglet Réglages)
+    await onglet(page, "reglages");
+    verifier(!(await page.isChecked("#anti-veille")) && await page.isDisabled("#anti-veille-ecran"), "anti-veille coupé par défaut, case écran grisée");
+    await page.check("#anti-veille");
+    await page.waitForTimeout(80);
+    const r = await derniersReglages();
+    verifier(r.antiVeille === true && r.ecran === false && r.garde === false && r.pauseMin === 120, "anti-veille activé sans toucher aux autres réglages");
+    verifier((await page.textContent("#anti-veille-etat")).includes("éveillé") && await page.isEnabled("#anti-veille-ecran"), "état « PC gardé éveillé » affiché");
+    await page.locator("#section-veille").screenshot({ path: CAPT + "/21-anti-veille.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
+  // Temps de jeu vide : message d'accueil.
+  {
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 700 });
+    await page.evaluate(() => { window.__tempsVide = true; });
+    await page.evaluate(() => window.__surveillance.charger());
+    await onglet(page, "journee");
+    await page.waitForTimeout(60);
+    verifier((await page.textContent("#temps-jeu")).includes("le compteur tourne tout seul"), "pas encore de temps : message d'accueil");
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- Recherche rapide (Ctrl+Espace) ----------
   console.log("Recherche rapide");
   {

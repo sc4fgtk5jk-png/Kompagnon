@@ -186,6 +186,19 @@ pub struct Config {
     /// l'horloge) ou « quitter ». Réglé par la case « Se souvenir de mon choix ».
     #[serde(default = "demander")]
     pub fermeture: String,
+    /// Gardien : prévenir (voix + bip) quand un perso se déconnecte ou que sa fenêtre
+    /// Dofus se ferme toute seule, pendant que le reste de la team joue.
+    #[serde(default = "vrai")]
+    pub garde_deco: bool,
+    /// Anti-veille : le PC ne se met pas en veille tant qu'une fenêtre Dofus est ouverte.
+    #[serde(default)]
+    pub anti_veille: bool,
+    /// Anti-veille : garder aussi l'écran allumé.
+    #[serde(default)]
+    pub anti_veille_ecran: bool,
+    /// Rappel de pause après ce nombre de minutes de jeu sans coupure (0 = jamais).
+    #[serde(default)]
+    pub rappel_pause_min: u32,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -222,6 +235,10 @@ impl Default for Config {
             vignettes_taille: taille_vignettes(),
             vignettes_cacher_actif: false,
             fermeture: demander(),
+            garde_deco: true,
+            anti_veille: false,
+            anti_veille_ecran: false,
+            rappel_pause_min: 0,
             maj_url: maj_url_par_defaut(),
         }
     }

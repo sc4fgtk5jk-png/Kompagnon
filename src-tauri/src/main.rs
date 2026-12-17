@@ -23,6 +23,7 @@ mod maj;
 mod minuteurs;
 mod placement;
 mod son;
+mod surveillance;
 mod recherche;
 mod vignettes;
 mod voix;
@@ -685,6 +686,11 @@ fn enregistrer_config(app: AppHandle, etat: State<'_, Etat>, config: Config) -> 
         nouvelle.vignettes_verticale = actuelle.vignettes_verticale;
         nouvelle.vignettes_taille = actuelle.vignettes_taille;
         nouvelle.fermeture = actuelle.fermeture.clone();
+        // Cases appliquées tout de suite (reglage_surveillance).
+        nouvelle.garde_deco = actuelle.garde_deco;
+        nouvelle.anti_veille = actuelle.anti_veille;
+        nouvelle.anti_veille_ecran = actuelle.anti_veille_ecran;
+        nouvelle.rappel_pause_min = actuelle.rappel_pause_min;
         if nouvelle.maj_url.trim().is_empty() {
             nouvelle.maj_url = actuelle.maj_url.clone();
         }
@@ -919,6 +925,7 @@ fn fermer_principale(app: &AppHandle, choix: &str) {
 
 fn quitter_kompagnon(app: &AppHandle) {
     placement::sauver_maintenant(app);
+    surveillance::sauver_maintenant(app);
     config::journal("Fermeture de Kompagnon");
     app.exit(0);
 }
@@ -1013,6 +1020,7 @@ fn ecrire_chasse(app: AppHandle, carnet: Value) -> Result<(), String> {
 fn fichier_de_donnees(nom: &str) -> Result<&'static str, String> {
     match nom {
         "positions" => Ok("positions.json"),
+        "notes" => Ok("notes-persos.json"),
         "checklist" => Ok("checklist.json"),
         _ => Err("Fichier inconnu".into()),
     }
@@ -1094,6 +1102,8 @@ fn demarrer(app: &AppHandle) {
     app.manage(placement::Placements::default());
     app.manage(minuteurs::EtatMinuteurs::default());
     minuteurs::charger(app);
+    app.manage(surveillance::EtatSurveillance::default());
+    surveillance::charger(app);
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -1142,6 +1152,7 @@ fn demarrer(app: &AppHandle) {
 
     maj::surveiller(app.clone());
     minuteurs::surveiller(app.clone(), montrer_alerte);
+    surveillance::demarrer(app.clone());
 }
 
 fn main() {
@@ -1273,12 +1284,16 @@ fn main() {
             choisir_resultat,
             fermer_recherche,
             ajuster_recherche,
+            surveillance::temps_de_jeu,
+            surveillance::reglage_surveillance,
+            surveillance::effacer_alertes,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur au lancement de Kompagnon")
         .run(|app, evenement| {
             if let tauri::RunEvent::Exit = evenement {
                 placement::sauver_maintenant(app);
+                surveillance::sauver_maintenant(app);
                 son::arreter();
             }
         });
