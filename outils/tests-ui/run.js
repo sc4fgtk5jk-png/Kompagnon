@@ -1056,6 +1056,21 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.selectOption("#checklist-remise", "paris");
     c = await dernier();
     verifier(c.remise === "paris" && c.fait.Cra.includes("almanax"), "remise heure de Paris : les cases du jour sont gardées");
+    // Tâches de la semaine : remise le jour choisi (ici dans 3 jours), comptes à rebours.
+    const jourHebdo = String((new Date().getDay() + 3) % 7);
+    await page.selectOption("#checklist-remise-hebdo", jourHebdo);
+    await page.fill("#checklist-nouvelle", "Donjon de guilde");
+    await page.selectOption("#checklist-nouvelle-frequence", "semaine");
+    await page.press("#checklist-nouvelle", "Enter");
+    c = await dernier();
+    verifier(c.remiseHebdo === Number(jourHebdo) && c.taches.some((t) => t.nom === "Donjon de guilde" && t.frequence === "semaine"), "tâche « chaque semaine » ajoutée, remise hebdo réglée");
+    verifier((await page.textContent(".ck-semaine-titre")).includes("Cette semaine") && (await page.$$(".ck-hebdo")).length === 1, "section « 🗓 Cette semaine » avec la tâche");
+    await page.click("button[aria-label='Donjon de guilde pour Cra']");
+    c = await dernier();
+    verifier((c.faitSemaine.Cra || []).length === 1 && !(c.fait.Cra || []).some((id) => c.taches.find((t) => t.id === id && t.frequence === "semaine")), "cochée dans la semaine (pas dans le jour)");
+    verifier((await page.textContent(".ck-perso:nth-child(2) .ck-prog")) === "1/4", "les tâches de la semaine ne comptent pas dans « journée bouclée »");
+    const resets = await page.textContent("#checklist-resets");
+    verifier(/jour : .+ · semaine : (2|3) j/.test(resets), "comptes à rebours du jour et de la semaine → " + resets);
     await page.click("#checklist-gerer");
     await page.locator("#section-checklist").screenshot({ path: CAPT + "/18-checklist.png" });
     // Lendemain : tout se décoche, hier part dans l'historique, la série d'Enu continue.
@@ -1066,6 +1081,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(c.jour !== jour && Object.keys(c.fait).length === 0, "le lendemain tout est décoché");
     verifier(c.historique[jour] && c.historique[jour].Enu[0] === c.historique[jour].Enu[1] - 1, "le bilan d'hier est gardé dans l'historique");
     verifier(await page.evaluate(() => !window.__checklist.remiseAZeroSiBesoin()), "pas de 2e remise à zéro le même jour");
+    verifier((c.faitSemaine.Cra || []).length === 1, "le lendemain, la tâche de la semaine reste cochée");
+    await page.evaluate(() => { const d = new Date(); window.__maintenant = () => new Date(d.getTime() + 4 * 24 * 3600 * 1000); });
+    verifier(await page.evaluate(() => window.__checklist.remiseAZeroSiBesoin()), "jour de la remise hebdo passé → remise");
+    c = await dernier();
+    verifier(Object.keys(c.faitSemaine).length === 0, "après la remise hebdo, les tâches de la semaine sont décochées");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
