@@ -781,6 +781,23 @@ fn reglage_overlay(app: AppHandle, compact: bool, opacite: u32) -> Result<(), St
     .map(|_| ())
 }
 
+/// Détection de donjon : « suggerer », « auto » ou « desactive ».
+#[tauri::command]
+fn reglage_donjon_detection(app: AppHandle, mode: String) -> Result<(), String> {
+    let mode = match mode.as_str() {
+        "auto" | "desactive" => mode,
+        _ => "suggerer".to_string(),
+    };
+    modifier_config(&app, |c| c.donjon_detection = mode).map(|_| ())
+}
+
+/// Ouvre Kompagnon sur la fiche d'un donjon (bouton ⚔ de la barre, bannière de la carte).
+#[tauri::command]
+fn donjon_ouvrir_fiche(app: AppHandle, id: i64) {
+    ouvrir_kompagnon(app.clone(), Some("donjons".into()));
+    let _ = app.emit_to("main", "donjon-ouvrir", id);
+}
+
 /// « Ancienne interface » (temporaire) : tout sur une page, sans onglets.
 #[tauri::command]
 fn reglage_ancienne_interface(app: AppHandle, active: bool) -> Result<(), String> {
@@ -1583,6 +1600,19 @@ fn demarrer(app: &AppHandle) {
 
     maj::surveiller(app.clone());
     donnees::demarrer(app);
+    // Détection de donjon : noms des donjons et de leurs sous-zones (essais espacés si hors ligne).
+    {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            for attente in [15u64, 120, 600, 3600] {
+                tokio::time::sleep(std::time::Duration::from_secs(attente)).await;
+                let etat = app.state::<Etat>();
+                if donjons::preparer_detection(&etat.http, &etat.dofusdb).await {
+                    break;
+                }
+            }
+        });
+    }
     if sur::autorisee("minuteurs") {
         minuteurs::surveiller(app.clone(), montrer_alerte);
     }
@@ -1695,6 +1725,8 @@ fn main() {
             reglage_clic_travers,
             reglage_overlay,
             reglage_ancienne_interface,
+            reglage_donjon_detection,
+            donjon_ouvrir_fiche,
             reglage_barre_options,
             ouvrir_kompagnon,
             reglage_mixeur_perso,

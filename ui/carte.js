@@ -219,6 +219,7 @@
           </details>
         </details>
       </div>
+      <div class="km-donjon" hidden><span class="km-donjon-nom"></span><button class="km-btn km-donjon-ouvrir">Ouvrir la fiche</button><button class="km-btn km-donjon-fermer" title="Masquer">✕</button></div>
       <div class="km-toast" hidden></div>`;
     const q = (s) => racine.querySelector(s);
     const texte = q(".km-texte"), liste = q(".km-resultats"), puces = q(".km-zones");
@@ -1187,6 +1188,21 @@
       reglages.scrollIntoView({ block: "nearest" });
     });
     try { tauri.event.listen("position-joueur", (e) => { if (e.payload && e.payload.source === "ecran") { derniereLectureEcran = Date.now(); derniereFiable = e.payload.fiable !== false; } majBoutonPos(); }); } catch (_) {}
+    // Donjon repéré d'après le nom de zone : simple proposition, la fiche s'ouvre sur un clic.
+    const banDonjon = q(".km-donjon");
+    let donjonVu = null;
+    q(".km-donjon-ouvrir").addEventListener("click", () => {
+      banDonjon.hidden = true;
+      if (donjonVu) invoke("donjon_ouvrir_fiche", { id: donjonVu.id }).catch(() => {});
+    });
+    q(".km-donjon-fermer").addEventListener("click", () => { banDonjon.hidden = true; });
+    try {
+      tauri.event.listen("donjon-detecte", (e) => {
+        donjonVu = e.payload && e.payload.id ? e.payload : null;
+        banDonjon.hidden = !(donjonVu && donjonVu.suggere);
+        if (donjonVu) q(".km-donjon-nom").textContent = "⚔ Donjon repéré : " + donjonVu.nom;
+      });
+    } catch (_) {}
     // Signe de vie de la lecture (toutes les 3 s, même sans changement de case) : le bouton ne
     // passe plus au rouge quand on reste sur place. « pause » = Dofus pas devant : état gardé.
     try {

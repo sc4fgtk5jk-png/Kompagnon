@@ -158,6 +158,8 @@
       case "reglage_overlay": config.overlay_compact = a.compact; config.overlay_opacite = a.opacite; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "reglage_clic_travers": config.overlay_clic_travers = a.actif; declencher("clic-travers", a.actif); return null;
       case "reglage_ancienne_interface": config.ancienne_interface = a.active; return null;
+      case "reglage_donjon_detection": config.donjon_detection = a.mode; return null;
+      case "donjon_ouvrir_fiche": return null;
       case "mode_sur": return JSON.parse(JSON.stringify(window.__modeSur || { incidents: [], rapport: null }));
       case "reactiver_fonction": window.__modeSur = { incidents: (window.__modeSur || { incidents: [] }).incidents.filter((i) => i.cle !== a.cle), rapport: null }; return null;
       case "etat_donnees": return { secours: window.__secours || null };

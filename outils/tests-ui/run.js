@@ -123,7 +123,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.56')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.57')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -231,6 +231,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#ancienne-interface");
     await page.waitForTimeout(120);
     verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).filter((p) => p.offsetParent !== null).length === 1), "décochée : retour aux onglets");
+    verifier((await page.inputValue("#donjon-detection")) === "suggerer", "détection de donjon : « Suggérer » par défaut");
+    await page.selectOption("#donjon-detection", "auto");
+    await page.waitForTimeout(80);
+    verifier(JSON.stringify(await appels(page, "reglage_donjon_detection")) === JSON.stringify([{ mode: "auto" }]), "détection de donjon réglée sur « auto »");
+    await page.selectOption("#donjon-detection", "suggerer");
     // Portails des dimensions (0.56.6) : coller, ancienneté, /travel.
     await onglet(page, "carte");
     verifier((await page.$$(".portail")).length === 4 && (await page.textContent(".portail[data-nom='Enutrosor']")).includes("position inconnue"), "portails : 4 dimensions, position inconnue au départ");
@@ -617,6 +622,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(80);
     verifier(await page.evaluate(() => window.__ouvertKompagnon) === "donjons", "clic ⚔ → Kompagnon s'ouvre sur l'onglet Donjons");
     verifier(!(await page.$eval("#b-donjon", (b) => b.classList.contains("suggere"))), "le clignotement s'arrête après le clic");
+    await page.evaluate(() => window.__declencher("donjon-detecte", { id: 5, nom: "Cour du Bouftou Royal", suggere: true }));
+    await page.waitForTimeout(80);
+    await page.click("#b-donjon");
+    await page.waitForTimeout(80);
+    verifier(JSON.stringify(await appels(page, "donjon_ouvrir_fiche")) === JSON.stringify([{ id: 5 }]), "donjon reconnu : ⚔ ouvre directement sa fiche");
+    await page.evaluate(() => window.__declencher("donjon-detecte", null));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-donjon", (b) => b.disabled), "sortie du donjon : ⚔ grisé");
     // Trois états : normale → étendue (libellés) → réduite (icônes) → normale.
     await page.click("#b-etat");
     await page.waitForTimeout(100);
@@ -1814,6 +1827,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.textContent(".km-toast")).includes("objectif"), "message à l'arrivée sur l'objectif");
     verifier((await page.textContent(".km-suivi")).includes("tu y es"), "« tu y es » dans le suivi");
+    // Donjon repéré : bannière avec « Ouvrir la fiche ».
+    await page.evaluate(() => window.__declencher("donjon-detecte", { id: 7, nom: "Pinacle du Temple", suggere: true }));
+    await page.waitForTimeout(80);
+    verifier(await page.isVisible(".km-donjon") && (await page.textContent(".km-donjon")).includes("Pinacle du Temple"), "carte : bannière « Donjon repéré »");
+    await page.click(".km-donjon-ouvrir");
+    await page.waitForTimeout(80);
+    verifier(JSON.stringify(await appels(page, "donjon_ouvrir_fiche")) === JSON.stringify([{ id: 7 }]) && !(await page.isVisible(".km-donjon")), "bannière : la fiche s'ouvre sur un clic, la bannière se ferme");
     // Objectif dans un autre monde : pas de distance, le nom du monde à la place, /travel quand même copié.
     await autre.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 21, y: 64, monde: 42, texte: "Entrer dans le Pinacle", quete: "Open Source", perso: "Cra" })));
     await page.waitForTimeout(200);

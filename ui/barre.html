@@ -200,7 +200,12 @@
     const d = bouton("donjon", {
       icone: "⚔", lib: donjon ? donjon.nom : "Donjon",
       titre: donjon ? (donjon.suggere ? "Donjon repéré : " + donjon.nom + " (clic pour ouvrir la fiche)" : donjon.nom) : "Pas dans un donjon",
-      clic: () => { donjon && (donjon.suggere = false); afficher(); return invoke("ouvrir_kompagnon", { onglet: "donjons" }); },
+      clic: () => {
+        const id = donjon && donjon.id;
+        donjon && (donjon.suggere = false);
+        afficher();
+        return id ? invoke("donjon_ouvrir_fiche", { id }) : invoke("ouvrir_kompagnon", { onglet: "donjons" });
+      },
     });
     d.disabled = !donjon;
     d.classList.toggle("suggere", !!(donjon && donjon.suggere));

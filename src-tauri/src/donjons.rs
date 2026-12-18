@@ -21,6 +21,9 @@ pub struct ResumeDonjon {
     pub nom: String,
     pub niveau: i64,
     pub boss: Vec<i64>,
+    /// Sous-zone du donjon (nom affiché dans le coin de l'écran quand on y est).
+    #[serde(default)]
+    pub sous_zone: i64,
 }
 
 #[derive(Clone, Debug, Serialize, Default, PartialEq)]
@@ -111,18 +114,23 @@ fn resume_depuis(v: &Value) -> Option<ResumeDonjon> {
         nom: nom_fr(v),
         niveau: entier(&v["optimalPlayerLevel"]).unwrap_or(0),
         boss: liste_entiers(&v["bosses"]),
+        sous_zone: entier(&v["subarea"]).unwrap_or(0),
     })
 }
 
 /// Tous les donjons du jeu (≈ 200), du plus bas au plus haut niveau.
 #[tauri::command]
 pub async fn donjons_liste(etat: State<'_, Etat>) -> Result<Vec<ResumeDonjon>, String> {
+    liste(&etat.http).await
+}
+
+pub async fn liste(client: &reqwest::Client) -> Result<Vec<ResumeDonjon>, String> {
     if let Some(l) = LISTE.lock().unwrap().clone() {
         return Ok(l);
     }
     let mut params: Params = Vec::new();
-    choisir_champs(&mut params, &["id", "name", "optimalPlayerLevel", "bosses"]);
-    let tout = dofusdb::toutes_les_pages(&etat.http, "/dungeons", &params, 600).await?;
+    choisir_champs(&mut params, &["id", "name", "optimalPlayerLevel", "bosses", "subarea"]);
+    let tout = dofusdb::toutes_les_pages(client, "/dungeons", &params, 600).await?;
     let mut liste: Vec<ResumeDonjon> = tout.iter().filter_map(resume_depuis).filter(|d| !d.nom.is_empty()).collect();
     liste.sort_by(|a, b| a.niveau.cmp(&b.niveau).then_with(|| a.nom.cmp(&b.nom)));
     *LISTE.lock().unwrap() = Some(liste.clone());
@@ -183,6 +191,104 @@ pub fn donjons_la_source() -> Value {
     serde_json::from_str(&crate::donnees::texte("la_source.json", include_str!("la_source.json"))).unwrap_or(Value::Null)
 }
 
+// ---------- Détection de donjon (0.57) ----------
+// Le nom de zone lu dans le coin de l'écran (rien d'autre) est comparé aux noms des donjons
+// et de leurs sous-zones. Un changement n'est retenu qu'après 2 lectures identiques. On ne
+// fait que proposer : la fiche s'ouvre sur un clic du joueur (ou seule en mode « auto »).
+
+/// nom normalisé → (id du donjon, nom du donjon)
+static NOMS_DETECTION: Mutex<Vec<(String, i64, String)>> = Mutex::new(Vec::new());
+
+fn ajouter_nom(l: &mut Vec<(String, i64, String)>, nom: &str, id: i64, donjon: &str) {
+    let cle = dofusdb::normaliser(nom);
+    if !cle.is_empty() && !l.iter().any(|(c, _, _)| *c == cle) {
+        l.push((cle, id, donjon.to_string()));
+    }
+}
+
+/// Noms des donjons de La Source intégrés (marche sans Internet).
+fn noms_la_source() -> Vec<(String, i64, String)> {
+    let mut l = Vec::new();
+    if let Some(d) = donjons_la_source()["donjons"].as_array() {
+        for v in d {
+            if let (Some(id), Some(nom)) = (entier(&v["id"]), v["nom"].as_str()) {
+                ajouter_nom(&mut l, nom, id, nom);
+            }
+        }
+    }
+    l
+}
+
+/// Prépare la table des noms (au lancement, en fond ; recommencé en cas d'échec).
+pub async fn preparer_detection(client: &reqwest::Client, caches: &dofusdb::Caches) -> bool {
+    let mut l = noms_la_source();
+    let Ok(donjons) = liste(client).await else {
+        *NOMS_DETECTION.lock().unwrap() = l;
+        return false;
+    };
+    let zones: Vec<i64> = donjons.iter().map(|d| d.sous_zone).filter(|z| *z > 0).collect();
+    let noms_zones = dofusdb::noms(client, caches, "subarea", &zones).await.unwrap_or_default();
+    for d in &donjons {
+        ajouter_nom(&mut l, &d.nom, d.id, &d.nom);
+        if let Some(z) = noms_zones.get(&d.sous_zone) {
+            ajouter_nom(&mut l, z, d.id, &d.nom);
+        }
+    }
+    *NOMS_DETECTION.lock().unwrap() = l;
+    true
+}
+
+fn chercher(table: &[(String, i64, String)], zone: &str) -> Option<(i64, String)> {
+    let cle = dofusdb::normaliser(zone);
+    if cle.is_empty() {
+        return None;
+    }
+    table.iter().find(|(c, _, _)| *c == cle).map(|(_, id, nom)| (*id, nom.clone()))
+}
+
+/// Donjon dont le nom (ou celui de sa sous-zone) est la zone lue.
+pub fn donjon_de_zone(zone: &str) -> Option<(i64, String)> {
+    let t = NOMS_DETECTION.lock().unwrap();
+    if t.is_empty() {
+        drop(t);
+        return chercher(&noms_la_source(), zone);
+    }
+    chercher(&t, zone)
+}
+
+/// Confirme un changement de donjon (ou la sortie) sur 2 lectures de suite.
+#[derive(Default)]
+pub struct Detecteur {
+    candidat: Option<Option<i64>>,
+    vu: u8,
+    actuel: Option<(i64, String)>,
+}
+
+impl Detecteur {
+    /// Une lecture de zone reconnue : Some(nouvel état) quand un changement est confirmé.
+    pub fn lire(&mut self, d: Option<(i64, String)>) -> Option<Option<(i64, String)>> {
+        let id = d.as_ref().map(|v| v.0);
+        if id == self.actuel.as_ref().map(|v| v.0) {
+            self.candidat = None;
+            self.vu = 0;
+            return None;
+        }
+        if self.candidat == Some(id) {
+            self.vu += 1;
+        } else {
+            self.candidat = Some(id);
+            self.vu = 1;
+        }
+        if self.vu < 2 {
+            return None;
+        }
+        self.candidat = None;
+        self.vu = 0;
+        self.actuel = d.clone();
+        Some(d)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -202,6 +308,30 @@ mod tests {
     }
 
     #[test]
+    fn detection_confirmee_sur_deux_lectures() {
+        let mut d = Detecteur::default();
+        let bouftou = Some((1, "Cour du Bouftou Royal".to_string()));
+        assert_eq!(d.lire(bouftou.clone()), None, "1re lecture : rien");
+        assert_eq!(d.lire(bouftou.clone()), Some(bouftou.clone()), "2e lecture : donjon confirmé");
+        assert_eq!(d.lire(bouftou.clone()), None, "déjà dedans : pas de nouvel événement");
+        assert_eq!(d.lire(None), None, "une lecture hors donjon ne suffit pas");
+        assert_eq!(d.lire(bouftou.clone()), None, "lecture isolée oubliée");
+        assert_eq!(d.lire(None), None);
+        assert_eq!(d.lire(None), Some(None), "sortie confirmée");
+    }
+
+    #[test]
+    fn zone_reconnue_comme_donjon() {
+        let mut t = Vec::new();
+        ajouter_nom(&mut t, "Cour du Bouftou Royal", 1, "Cour du Bouftou Royal");
+        ajouter_nom(&mut t, "Antre du Bouftou", 1, "Cour du Bouftou Royal");
+        assert_eq!(chercher(&t, "antre du  bouftou"), Some((1, "Cour du Bouftou Royal".into())));
+        assert_eq!(chercher(&t, "Astrub"), None);
+        assert_eq!(chercher(&t, ""), None);
+        assert!(chercher(&noms_la_source(), "Pinacle du Temple").is_some(), "La Source sans Internet");
+    }
+
+    #[test]
     fn la_source_integree() {
         let v = donjons_la_source();
         let d = v["donjons"].as_array().unwrap();
@@ -218,7 +348,7 @@ mod tests {
     #[test]
     fn resume_ignore_les_champs_absents() {
         let r = resume_depuis(&json!({"id": 1, "name": {"fr": "Cour du Bouftou Royal"}, "optimalPlayerLevel": 30, "bosses": [147]})).unwrap();
-        assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147] });
+        assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147], sous_zone: 0 });
         assert!(resume_depuis(&json!({"name": {"fr": "?"}})).is_none());
     }
 }
