@@ -704,6 +704,62 @@
    "pieges": "Forque fait échanger de place les Tynrils ; Hiffe réduit ta résistance. L'Écorce Putride de l'Abrakleur Sombre blesse celui qui le frappe, l'Écorce Malsaine empoisonne.",
    "compo": "Distance + retrait PM + poussée, plusieurs éléments.",
    "erreurs": "S'approcher des Tynrils ; les laisser se regrouper ; taper un Tynril dans son propre élément."
+  },
+  "15": {
+   "resume": "Donjon niveau 100, 5 salles. Le Meulou commence chaque tour invulnérable : le premier coup de chaque perso ne fait que retirer l'invulnérabilité, donc ouvrez avec un petit sort. Il invoque des Milimeulous et se soigne fortement tous les 6 tours.",
+   "salles": "4 salles de loups (Mulou, Mulounoké, Muloubard, Cocholou, Mergranlou) puis le Meulou avec Muloubard, Mulounoké et Cocholou.",
+   "roles": "Chaque perso lance d'abord un sort à faible coût pour casser l'invulnérabilité, puis tape. Un perso à distance s'occupe du Cocholou (seul vrai tireur). Tuez le Mergranlou tôt dans les salles : il soigne et donne des PA.",
+   "pieges": "À la mort d'un Milimeulou, les monstres gagnent 2 PM et beaucoup de puissance pendant 2 tours : ne le tuez pas n'importe quand. Rage Reconstituante (tour 2 puis tous les 6 tours) soigne beaucoup le boss : gardez votre gros burst pour juste après. Presque tout tape au corps à corps.",
+   "compo": "N'importe quelle équipe ; de la vitalité et des résistances pour le corps à corps, un perso à distance pour le Cocholou.",
+   "erreurs": "Ouvrir avec un gros sort qui se perd sur l'invulnérabilité ; oublier qu'elle revient à chaque tour de perso ; tuer un Milimeulou au mauvais moment."
+  },
+  "8": {
+   "resume": "Premier donjon d'Astrub (niveau 20, 5 salles). Le Tournesol Affamé n'a que 2 PM : il frappe au contact en volant de la vie, soigne ses voisins et appelle un monstre des champs en renfort. Tuez-le vite pour couper les soins et les renforts.",
+   "salles": "4 salles de plantes des champs (Tournesol Sauvage, Rose Démoniaque, Pissenlit Diabolique, Épouvanteur, Gardienne Champêtre), puis le Tournesol Affamé avec Gardiennes, Roses et Pissenlits. On ressort à l'entrée.",
+   "roles": "Les persos qui tapent fort vont sur le boss dès le début ; un autre s'occupe des renforts dès qu'ils arrivent. Ensuite, la Gardienne Champêtre (elle soigne).",
+   "pieges": "Le poison du Tournesol Sauvage se déclenche quand tu dépenses des PA. La Rose retire PA et PM au contact. L'Épouvanteur attire vers lui : garde tes distances. Beaucoup de monstres tapent à distance dans une petite salle.",
+   "compo": "N'importe quelle équipe ; du soin ou des boucliers aident beaucoup à ce niveau.",
+   "erreurs": "Laisser traîner le boss (soins et renforts à répétition) ; se placer trop loin du boss pour atteindre ses invocations."
+  },
+  "19": {
+   "resume": "Donjon niveau 20 de la Calanque d'Astrub, 5 salles de Pichons. Le boss, Mob l'Éponge, tape au contact en volant de la vie et réduit ta portée, se soigne et se débarrasse des malus. Avec des persos à distance, c'est simple.",
+   "salles": "4 salles de Pichons (Blanc, Bleu, Kloune, Orange, Vert), puis Mob l'Éponge avec des Pichons.",
+   "roles": "Tuez le Pichon Bleu en premier (il tire de loin et retire des PM), puis concentrez le boss. Restez à mi-distance des Pichons Blanc et Kloune.",
+   "pieges": "La perte de portée du boss te force à te rapprocher des Pichons. Le Pichon Vert pousse et booste ses alliés, l'Orange les soigne. Le Kloune empoisonne et renvoie une partie des dégâts.",
+   "compo": "Des persos à distance rendent le boss facile ; un Cra est pratique pour le pousser (succès spécial).",
+   "erreurs": "Rester aligné avec le Pichon Bleu ; finir son tour au contact du boss ; ignorer les soins de l'Orange et du boss."
+  },
+  "47": {
+   "resume": "Donjon niveau 40 sous le cimetière d'Amakna (entrée secrète par la dalle en haut à gauche de la carte). Le Chafer Rōnin tape au contact, retire des PM à distance et crée des illusions de lui-même à partir de son troisième tour : il faut trouver le vrai.",
+   "salles": "4 salles de Chafers (Chafer, Fantassin, Draugr, Primitif, Invisible) et de Ribs, puis le Chafer Rōnin avec sa garde.",
+   "roles": "Tapez le Rōnin le plus tôt possible, avant les illusions. Quand elles arrivent, les sorts de zone ou les petits sorts à 1-2 PA servent à les faire disparaître et à repérer le vrai.",
+   "pieges": "Le Chafer Primitif attire de loin s'il est aligné avec toi. Le Draugr repousse loin et pose un glyphe qui empoisonne à chaque PM utilisé. Le Chafer Invisible disparaît 2 tours. Les illusions peuvent tacler.",
+   "compo": "N'importe quelle équipe ; des sorts de zone aident contre les illusions. Évitez de rester au corps à corps.",
+   "erreurs": "Rester au contact des Chafers ; s'aligner avec le Primitif ; perdre ses PA sur des illusions au lieu de chercher le vrai Rōnin."
+  },
+  "41": {
+   "resume": "Donjon niveau 110 d'Otomaï. Silf le Rasboul Majeur est invulnérable tant qu'il n'a pas lancé Hololole, ce qu'il fait une fois monté à 14 PA. Ensuite, tapez-le avec un seul élément : Hololole baisse sa résistance à cet élément et monte les autres.",
+   "salles": "4 salles (Kilibriss, Craqueleur et Craqueboule Polis, Mufafah, Bitouf des Plaines, Kido), puis Silf avec sa garde.",
+   "roles": "Laissez Silf gagner ses PA (les Kilibriss lui en donnent ; tenter de lui en retirer lui en ajoute aussi). Dès qu'il est vulnérable, toute l'équipe tape le même élément. Un perso tue les Rasboul Mineurs qu'il invoque : ils le soignent beaucoup.",
+   "pieges": "Le sort du Kilibriss fait sauter ton prochain tour si tu prends des dégâts. Le Craqueboule Poli te donne de la puissance mais divise tes résistances. Le Kido repousse de 4 cases en ligne. Mufafah, Craqueleur et Bitouf tapent au contact.",
+   "compo": "Une équipe capable de taper fort dans un même élément, et de quoi nettoyer les invocations.",
+   "erreurs": "Taper Silf pendant son invulnérabilité ; changer d'élément une fois qu'il est vulnérable ; laisser les Rasboul Mineurs le soigner."
+  },
+  "39": {
+   "resume": "Donjon niveau 70 d'Otomaï. Gourlo le Terrible a d'énormes résistances partout : il faut le coller à des tonneaux qui baissent ses résistances (le tonneau d'eau fait chuter sa résistance eau). Ses attaques sont en feu, au contact et en zone à distance.",
+   "salles": "4 salles de pirates (Barbroussa, Le Flib, Sparo, Nakunbra, Canondorf, Boomba), puis Gourlo avec Barbroussa, Sparo et Le Flib.",
+   "roles": "Un perso avec des sorts de placement coince Gourlo contre les tonneaux qui correspondent aux éléments de l'équipe (idéalement dans un coin). Les autres tapent dans l'élément affaibli. Si vous ne visez pas Gourlo en premier, commencez par Barbroussa.",
+   "pieges": "Gourlo invoque des tonneaux d'éléments au hasard : un tonneau d'eau n'est pas garanti. Les tonneaux donnent aussi des PA aux monstres collés. Le Flib fait sauter le tour d'une cible au contact et rend les monstres proches invisibles. Barbroussa échange sa place avec toi.",
+   "compo": "Une équipe avec du placement (pousser, attirer, échanger) et des dégâts dans plusieurs éléments.",
+   "erreurs": "Taper Gourlo sans avoir baissé ses résistances ; perdre du temps sur Sparo ; finir son tour au contact du Flib."
+  },
+  "35": {
+   "resume": "Donjon niveau 70 de la Désolation de Sidimote. Nelween retire des PM au contact, vole de la vie et baisse les résistances autour d'elle. Surtout, elle peut intercepter : les dégâts destinés aux monstres proches d'elle sont redirigés, ce qui ralentit tout le combat.",
+   "salles": "4 salles (Croc Gland, Scorbute, Crowneille, Kolérat, Macien), puis Nelween avec Crowneilles, Maciens et Scorbutes.",
+   "roles": "Isolez Nelween de ses alliés avant de la taper, ou tuez d'abord les monstres qu'elle protège en la gardant loin. Tuez vite le Kolérat (il tire de loin) dans les salles.",
+   "pieges": "L'interception de Nelween protège les monstres proches. Exhalation Toxique baisse tes résistances de 30 % autour d'elle. Le Croc Gland retire tes bonus. Les Maciens se régénèrent si vous restez alignés et groupés. Évitez le contact des Scorbutes et Crowneilles.",
+   "compo": "Une équipe avec du placement pour isoler la boss et des dégâts à distance.",
+   "erreurs": "Taper les monstres collés à Nelween (dégâts interceptés) ; rester groupés et alignés ; finir au contact des Scorbutes."
   }
  },
  "alias": {
