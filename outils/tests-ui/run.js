@@ -182,7 +182,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(150);
     verifier(JSON.stringify((await appels(page, "pause_mixeur")).pop()) === JSON.stringify({ pause: true }) && (await page.textContent("#mixeur-pause")).includes("Reprendre"), "⏸ Pause → pause_mixeur(true), bouton « Reprendre »");
     await page.evaluate(() => window.__declencher("mixeur-pause", false));
-    await page.waitForTimeout(100);
+    await page.waitForFunction(() => document.getElementById("mixeur-pause").textContent.includes("Pause"), null, { timeout: 3000 }).catch(() => {});
     verifier((await page.textContent("#mixeur-pause")).includes("Pause"), "reprise depuis l'icône près de l'horloge → bouton revenu à « Pause »");
     await page.click("#mixeur-actif");
     await page.waitForTimeout(150);
@@ -1741,10 +1741,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.screenshot({ path: CAPT + "/25-position-incertaine.png" });
     verifier(await page.evaluate(() => window.__etatPosition()) === "off", "lecture coupée plus haut : bouton « Position manuelle » gris");
     await page.evaluate(() => { const c = document.querySelector(".km-auto"); c.checked = true; c.dispatchEvent(new Event("change")); });
-    await page.waitForTimeout(50);
+    await page.waitForFunction(() => window.__etatPosition() !== "off", null, { timeout: 3000 }).catch(() => {});
     verifier(await page.evaluate(() => window.__etatPosition()) === "doute", "bouton d'état visible : lecture douteuse (orange)");
     await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 9, y: 30, monde: 2, monde_nom: "Incarnam", zone: "Incarnam", confiance: 100, fiable: true, source: "ecran", perso: "Cra", date: 5 }));
-    await page.waitForTimeout(150);
+    // Machine lente (CI) : on attend le changement d'état plutôt qu'un délai fixe.
+    await page.waitForFunction(() => window.__etatPosition() === "ok", null, { timeout: 3000 }).catch(() => {});
     verifier(await page.evaluate(() => window.__etatPosition()) === "ok" && (await page.textContent(".km-pos")).includes("Position auto"), "lecture fiable : bouton « Position auto » vert");
     await page.selectOption(".km-monde", "13");
     await page.waitForTimeout(200);

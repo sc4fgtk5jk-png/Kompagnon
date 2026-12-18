@@ -1066,12 +1066,13 @@
     // rien lu → un clic lance le calibrage. Gris : lecture automatique coupée.
     const boutonPos = q(".km-pos");
     let derniereLectureEcran = 0;
+    let derniereFiable = true;
     let bandeauAutoMontre = false;
     const debutCarte = Date.now();
     function etatPosition() {
       if (!caseAuto.checked) return ["off", "Position manuelle", "Lecture automatique coupée : 📍 puis clic sur ta case, ou rallume-la dans ⚙ Position."];
       const recente = Date.now() - derniereLectureEcran < 20000;
-      if (recente && joueur && joueur.fiable === false) return ["doute", "Position douteuse", "Lecture pas sûre : clique pour calibrer."];
+      if (recente && !derniereFiable) return ["doute", "Position douteuse", "Lecture pas sûre : clique pour calibrer."];
       if (recente) return ["ok", "Position auto", "Position lue dans le coin de l'écran de Dofus."];
       return ["rien", "Position non lue · Calibrer", "Kompagnon ne lit pas ta position : clique ici, puis clique sur ta fenêtre Dofus pendant le calibrage."];
     }
@@ -1094,7 +1095,7 @@
       if (cle === "rien" || cle === "doute") calibrer();
       reglages.scrollIntoView({ block: "nearest" });
     });
-    try { tauri.event.listen("position-joueur", (e) => { if (e.payload && e.payload.source === "ecran") derniereLectureEcran = Date.now(); majBoutonPos(); }); } catch (_) {}
+    try { tauri.event.listen("position-joueur", (e) => { if (e.payload && e.payload.source === "ecran") { derniereLectureEcran = Date.now(); derniereFiable = e.payload.fiable !== false; } majBoutonPos(); }); } catch (_) {}
     caseAuto.addEventListener("change", majBoutonPos);
     setInterval(majBoutonPos, 2000);
     setTimeout(majBoutonPos, 300);
