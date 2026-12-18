@@ -1,6 +1,6 @@
 [package]
 name = "organiseur-dofus"
-version = "0.55.0"
+version = "0.56.0"
 description = "Kompagnon — ton compagnon multi-comptes pour Dofus : change de fenêtre en une touche, sans rien envoyer au jeu"
 edition = "2021"
 

@@ -665,6 +665,16 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56", [
+    "Kompagnon en 5 onglets : Carte, Quêtes, Donjons, Équipe, Outils. (Envie de l'ancienne page unique ? Outils › Affichage › « Ancienne interface ».)",
+    "Mixeur de son : la fenêtre Dofus devant garde son volume, les autres baissent à 15 % en fondu. Profils par perso (« Toujours entendre », niveau à part), pause d'un clic. Onglet Outils.",
+    "Carte multi-monde : Incarnam, Enutrosor, Srambad, Xélorium, Ecaflipus, La Source… Kompagnon reconnaît le monde au nom de la zone, avec un score de confiance (marqueur gris si la lecture est douteuse) et un sélecteur pour corriger.",
+    "Assistant de calibration 🎯 : il essaie plusieurs zones de lecture et garde la meilleure ; il se propose tout seul si la résolution ou l'échelle de Windows change.",
+    "Barre flottante repensée : 3 tailles (◧ réduite, normale, étendue), elle se colle aux bords de l'écran, boutons à choisir et réordonner (Outils › Affichage), pastilles de statut (position, son) et bouton ⚔ Donjon.",
+    "Ctrl+Maj+H cache tout l'overlay d'un coup (et le remontre). Ctrl+Maj+J : clic à travers, la souris passe vers le jeu (👻 sur la barre pour le couper).",
+    "Fenêtres en jeu : mode compact et opacité commune pour le guide, le PL, la chasse et la carte.",
+    "Mode sûr 🛡 : si une fonction plante, Kompagnon la coupe et continue de tourner ; un rapport est prêt à copier dans Outils › Dépannage (rien n'est envoyé).",
+  ]],
   ["0.55", [
     "Mise à jour automatique au lancement : quand une nouvelle version sort, Kompagnon l'installe tout seul (petit bandeau de 5 s pour annuler). Décochable dans Réglages › Mises à jour.",
     "Filet de sécurité : tes réglages sont sauvegardés avant chaque mise à jour, et « ↩ Revenir à cette version » dans les Réglages remet la version d'avant si la nouvelle te plaît pas.",
