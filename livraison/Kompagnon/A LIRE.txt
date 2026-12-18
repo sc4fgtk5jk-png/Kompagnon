@@ -1,7 +1,10 @@
-KOMPAGNON v0.59.5
+KOMPAGNON v0.59.6
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.5 :
+NOUVEAU dans la 0.59.6 :
+- Donjons : filtre par mode (normal, Aventure, Expéditions, avec stratégie rédigée ✍).
+
+Dans la 0.59.5 :
 - Calculateurs (Outils) : coût d'un craft avec tes prix, dégâts après résistances.
 - Second écran : envoie les fenêtres d'aide sur ton autre écran en un clic.
 

@@ -168,7 +168,9 @@
         { id: 2, nom: "Château Ensablé", niveau: 40, boss: [229] },
         { id: 3, nom: "Antre du Kralamoure Géant", niveau: 140, boss: [423] },
         { id: 220, nom: "Échos Hiératiques", niveau: 200, boss: [8378] },
+        { id: 211, nom: "Arène Vitrifiée (Aventure)", niveau: 30, boss: [8383] },
       ];
+      case "donjons_rediges": return [1, 211];
       case "donjon_fiche": if (a.id === 220) throw "Impossible de joindre DofusDB : vérifie ta connexion internet."; return {
         id: a.id, nom: "Cour du Bouftou Royal", niveau: 30, niveau_min: 20, salles: 5, entree: [-4, -2],
         cle: [[1568, "Clef du Donjon des Bouftous", 1]],
