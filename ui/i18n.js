@@ -1,0 +1,52 @@
+// FR/EN : traduit les textes fixes de la fenêtre principale quand la langue est l'anglais.
+// Choix gardé dans localStorage « langue » ; changer de langue recharge la fenêtre.
+(function () {
+  const langue = localStorage.getItem("langue") === "en" ? "en" : "fr";
+  document.documentElement.lang = langue;
+  const choix = document.getElementById("langue");
+  if (choix) {
+    choix.value = langue;
+    choix.addEventListener("change", () => {
+      localStorage.setItem("langue", choix.value === "en" ? "en" : "fr");
+      location.reload();
+    });
+  }
+  const dico = window.KOMPAGNON_EN || {};
+  if (langue !== "en") return;
+
+  const ATTRS = ["title", "placeholder", "aria-label"];
+  const normal = (s) => s.replace(/\s+/g, " ").trim();
+  function traduireTexte(n) {
+    const brut = n.nodeValue;
+    if (!brut || !brut.trim()) return;
+    const t = dico[normal(brut)];
+    if (t === undefined) return;
+    const debut = brut.match(/^\s*/)[0], fin = brut.match(/\s*$/)[0];
+    n.nodeValue = debut + t + fin;
+  }
+  function traduireElement(el) {
+    for (const a of ATTRS) {
+      const v = el.getAttribute && el.getAttribute(a);
+      if (v && dico[normal(v)] !== undefined) el.setAttribute(a, dico[normal(v)]);
+    }
+  }
+  function traduire(racine) {
+    if (racine.nodeType === 3) return traduireTexte(racine);
+    if (racine.nodeType !== 1) return;
+    if (racine.closest && racine.closest("script,style,textarea")) return;
+    traduireElement(racine);
+    const w = document.createTreeWalker(racine, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    let n;
+    while ((n = w.nextNode())) n.nodeType === 3 ? traduireTexte(n) : traduireElement(n);
+  }
+  traduire(document.body);
+  document.title = dico[document.title] || document.title;
+  // Les textes ajoutés plus tard qui reprennent une phrase connue sont traduits aussi.
+  new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) traduire(n);
+  }).observe(document.body, { childList: true, subtree: true });
+  window.__traduire = traduire;
+})();
