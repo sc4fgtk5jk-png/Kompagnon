@@ -1,7 +1,17 @@
-KOMPAGNON v0.56
+KOMPAGNON v0.56.1
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56 :
+NOUVEAU dans la 0.56.1 :
+
+- Position automatique corrigée (la capture du coin sortait blanche). Refais
+  "🎯 Calibrer" une fois dans la carte.
+- Carte : sous-zones de l'Enutrosor, Srambad, Xélorium, Ecaflipus, Osavora, Incarnam.
+- Onglet Donjons : fiches des donjons (ta stratégie, défis et succès, boss,
+  résistances, faiblesse, clé, entrée en /travel).
+- DofusDB en panne : 3 essais puis données gardées sur le PC, bouton Réessayer.
+- Histoire de Zabelle : chapitre 8 (code ONION).
+
+Dans la 0.56 :
 
 - 5 onglets : Carte, Quêtes, Donjons, Équipe, Outils ("Ancienne interface" dans
   Outils > Affichage pour revenir à la page unique, option temporaire).

@@ -33,18 +33,155 @@ pub fn choisir_champs(params: &mut Params, champs: &[&str]) {
     }
 }
 
-pub async fn get(client: &Client, chemin: &str, params: &[(String, String)]) -> Result<Value, String> {
+/// Un seul appel, sans relance ni cache. Err((message, vaut la peine de réessayer)).
+async fn get_une_fois(client: &Client, chemin: &str, params: &[(String, String)]) -> Result<Value, (String, bool)> {
     let url = format!("{}{}", base().trim_end_matches('/'), chemin);
     let reponse = client.get(&url).query(params).send().await.map_err(|e| {
         crate::config::journal(&format!("DofusDB injoignable ({chemin}) : {e}"));
-        ERR_RESEAU.to_string()
+        (ERR_RESEAU.to_string(), true)
     })?;
     let statut = reponse.status();
     if !statut.is_success() {
         crate::config::journal(&format!("DofusDB a répondu {statut} pour {chemin}"));
-        return Err(format!("DofusDB a répondu une erreur ({}).", statut.as_u16()));
+        // 5xx et 429 : DofusDB a un raté passager, on réessaie ; 4xx : inutile.
+        let reessayer = statut.is_server_error() || statut.as_u16() == 429;
+        return Err((format!("DofusDB a répondu une erreur ({}).", statut.as_u16()), reessayer));
     }
-    reponse.json::<Value>().await.map_err(|_| ERR_ILLISIBLE.to_string())
+    reponse.json::<Value>().await.map_err(|_| (ERR_ILLISIBLE.to_string(), true))
+}
+
+/// Délais entre les essais (feuille de route 0.56 : 3 essais espacés de 1, 2 puis 4 s).
+pub const DELAIS_ESSAIS_MS: [u64; 3] = [1000, 2000, 4000];
+
+/// Appel à DofusDB avec relances et cache disque :
+/// - réponse reçue → gardée sur le disque (donnees-cache\) avec sa date ;
+/// - panne réseau ou erreur 5xx → 3 nouveaux essais (1 s, 2 s, 4 s) ;
+/// - toujours en panne → la dernière réponse gardée, et l'événement « donnees-secours » prévient
+///   l'interface (bandeau avec la date des données et un bouton Réessayer).
+pub async fn get(client: &Client, chemin: &str, params: &[(String, String)]) -> Result<Value, String> {
+    let cle = cle_cache(chemin, params);
+    let mut derniere = String::new();
+    for essai in 0..=DELAIS_ESSAIS_MS.len() {
+        if essai > 0 {
+            if !RELANCES.load(std::sync::atomic::Ordering::Relaxed) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(DELAIS_ESSAIS_MS[essai - 1])).await;
+        }
+        match get_une_fois(client, chemin, params).await {
+            Ok(v) => {
+                cache::ecrire(&cle, &v);
+                return Ok(v);
+            }
+            Err((message, reessayer)) => {
+                derniere = message;
+                if !reessayer {
+                    break;
+                }
+            }
+        }
+    }
+    if let Some((v, date)) = cache::lire(&cle) {
+        crate::config::journal(&format!("DofusDB en panne pour {chemin} : données gardées du {date} utilisées"));
+        cache::signaler_secours(&date);
+        return Ok(v);
+    }
+    Err(derniere)
+}
+
+/// Les tests coupent les relances (sinon 7 s d'attente par appel raté).
+pub static RELANCES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+fn cle_cache(chemin: &str, params: &[(String, String)]) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    chemin.hash(&mut h);
+    params.hash(&mut h);
+    format!("{:016x}", h.finish())
+}
+
+/// Cache disque des réponses DofusDB (dossier des réglages\donnees-cache).
+pub mod cache {
+    use serde_json::{json, Value};
+    use std::path::PathBuf;
+    use std::sync::{Mutex, OnceLock};
+
+    static DOSSIER: OnceLock<PathBuf> = OnceLock::new();
+    static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
+    static SECOURS: Mutex<Option<String>> = Mutex::new(None);
+    /// Au-delà, on retire les plus anciennes réponses.
+    const MAX_FICHIERS: usize = 4000;
+    const MAX_OCTETS: usize = 2 * 1024 * 1024;
+
+    pub fn installer(app: &tauri::AppHandle, dossier: PathBuf) {
+        let d = dossier.join("donnees-cache");
+        let _ = std::fs::create_dir_all(&d);
+        let _ = DOSSIER.set(d);
+        let _ = APP.set(app.clone());
+        std::thread::spawn(menage);
+    }
+
+    pub fn dossier_de_test(d: PathBuf) {
+        let _ = std::fs::create_dir_all(&d);
+        let _ = DOSSIER.set(d);
+    }
+
+    pub fn ecrire(cle: &str, v: &Value) {
+        let Some(d) = DOSSIER.get() else { return };
+        let date = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
+        let texte = json!({ "date": date, "valeur": v }).to_string();
+        if texte.len() <= MAX_OCTETS {
+            let _ = std::fs::write(d.join(format!("{cle}.json")), texte);
+        }
+        // Une réponse fraîche : on n'est plus en mode secours.
+        *SECOURS.lock().unwrap() = None;
+    }
+
+    pub fn lire(cle: &str) -> Option<(Value, String)> {
+        let d = DOSSIER.get()?;
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(d.join(format!("{cle}.json"))).ok()?).ok()?;
+        let date = v["date"].as_str().unwrap_or("?").to_string();
+        Some((v["valeur"].take(), date))
+    }
+
+    pub fn signaler_secours(date: &str) {
+        let mut s = SECOURS.lock().unwrap();
+        // La date la plus ancienne des données servies, pour être honnête.
+        if s.as_deref().map(|d| date < d).unwrap_or(true) {
+            *s = Some(date.to_string());
+        }
+        if let Some(app) = APP.get() {
+            use tauri::Emitter;
+            let _ = app.emit("donnees-secours", s.clone());
+        }
+    }
+
+    pub fn secours() -> Option<String> {
+        SECOURS.lock().unwrap().clone()
+    }
+
+    fn menage() {
+        let Some(d) = DOSSIER.get() else { return };
+        let Ok(lecture) = std::fs::read_dir(d) else { return };
+        let mut fichiers: Vec<(std::time::SystemTime, PathBuf)> = lecture
+            .filter_map(|e| e.ok())
+            .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+            .collect();
+        if fichiers.len() <= MAX_FICHIERS {
+            return;
+        }
+        fichiers.sort();
+        let trop = fichiers.len() - MAX_FICHIERS;
+        for (_, f) in fichiers.into_iter().take(trop) {
+            let _ = std::fs::remove_file(f);
+        }
+    }
+}
+
+/// État des données (bandeau de secours) : None = tout est frais.
+#[tauri::command]
+pub fn etat_donnees() -> Value {
+    serde_json::json!({ "secours": cache::secours() })
 }
 
 /// Une page de liste : (éléments, total).
@@ -341,5 +478,19 @@ mod tests {
         assert_eq!(nom_fr(&json!({"name": {"fr": "Assistante d'Otomaï", "en": "x"}})), "Assistante d'Otomaï");
         assert_eq!(entier(&json!("12")), Some(12));
         assert_eq!(liste_entiers(&json!([1, "2", null])), vec![1, 2]);
+    }
+
+    #[test]
+    fn cache_disque_aller_retour() {
+        let d = std::env::temp_dir().join(format!("kompagnon-cache-{}", std::process::id()));
+        cache::dossier_de_test(d);
+        let cle = cle_cache("/dungeons", &[p("id", 1)]);
+        assert_eq!(cle, cle_cache("/dungeons", &[p("id", 1)]), "même appel = même clé");
+        assert_ne!(cle, cle_cache("/dungeons", &[p("id", 2)]));
+        cache::ecrire(&cle, &json!({"data": [{"id": 1}]}));
+        let (v, date) = cache::lire(&cle).unwrap();
+        assert_eq!(v["data"][0]["id"], 1);
+        assert!(date.starts_with("20"));
+        assert!(cache::lire("inconnu").is_none());
     }
 }

@@ -16,7 +16,7 @@
         "id": 9065,
         "recompense": "Costume de Welsh + livre « Histoire de Zabelle – Intégrale » (données du jeu), pour les 12 quêtes finies."
       },
-      "fiabilite": "Codes BARLEY à MINT : recoupés sur dofuspourlesnoobs.com et guidactik.com (BARLEY et WHEAT aussi sur gamingcommunity.org). CORN : Dofus pour les Noobs seulement. Cases des chapitres 1 et 2 : recoupées sur dofuspourlesnoobs.com et gamingcommunity.org. Chapitres 3 à 7 : une seule source pour la case exacte, chaque case contrôlée dans les données du jeu (elle tombe dans la bonne zone). Kerubim Crépin [3,-17] : donné par le jeu. Chapitres 8 à 12 : ajoutés quand leurs codes sortiront.",
+      "fiabilite": "Codes BARLEY à MINT : recoupés sur dofuspourlesnoobs.com et guidactik.com (BARLEY et WHEAT aussi sur gamingcommunity.org). CORN et ONION (chapitre 8) : Dofus pour les Noobs seulement (site + compte X), pas encore repris ailleurs. Cases des chapitres 1 et 2 : recoupées sur dofuspourlesnoobs.com et gamingcommunity.org. Chapitres 3 à 8 : une seule source pour la case exacte, chaque case contrôlée dans les données du jeu (elle tombe dans la bonne zone). Kerubim Crépin [3,-17] : donné par le jeu. Chapitres 9 à 12 : ajoutés quand leurs codes sortiront.",
       "quetes": [
         {
           "ch": 1,
@@ -83,9 +83,9 @@
           "ch": 8,
           "id": 2560,
           "nom": "La peste soit des chachas noirs !",
-          "code": "",
+          "code": "ONION",
           "sortie": "2026-12-17T20:00",
-          "sources": 0
+          "sources": 1
         },
         {
           "ch": 9,
@@ -229,6 +229,21 @@
           "cartes": [ [-17, -49]
           ],
           "note": "Mine de Kobalte : l'affiche devant le chariot. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19555": {
+          "cartes": [ [-32, -59]
+          ],
+          "note": "Bonta, Cœur immaculé : la chroniqueuse sportive à l'entrée de l'arène. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19593": {
+          "cartes": [ [-4, 25]
+          ],
+          "note": "Village des Dragoeufs : Syn Jorge. (case donnée par une seule source, zone confirmée par les données du jeu)"
+        },
+        "19594": {
+          "cartes": [ [11, 16]
+          ],
+          "note": "Cimetière d'Amakna : Vid Cheber. (case donnée par une seule source, zone confirmée par les données du jeu)"
         }
       }
     }

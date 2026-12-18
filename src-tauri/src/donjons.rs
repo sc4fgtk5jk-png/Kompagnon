@@ -1,0 +1,201 @@
+//! Fiches de donjon (feuille de route 0.56), onglet Donjons.
+//!
+//! Tout vient des données du jeu publiées par DofusDB (licence LPNC-IA 1.0) : niveau, salles,
+//! entrée, clé, boss (points de vie, résistances, faiblesse), monstres, défis et succès du
+//! donjon (affichés pour information, rien n'est coché ni validé à la place du joueur).
+//! Aucun texte de guide n'est repris : la partie « stratégie » est écrite par le joueur
+//! lui-même (gardée sur son PC), avec un lien vers un guide s'il en veut un.
+
+use crate::dofusdb::{self, choisir_champs, entier, liste_entiers, nom_fr, p, texte_fr, Params};
+use crate::Etat;
+use serde::Serialize;
+use serde_json::Value;
+use std::sync::Mutex;
+use tauri::State;
+
+static LISTE: Mutex<Option<Vec<ResumeDonjon>>> = Mutex::new(None);
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct ResumeDonjon {
+    pub id: i64,
+    pub nom: String,
+    pub niveau: i64,
+    pub boss: Vec<i64>,
+}
+
+#[derive(Clone, Debug, Serialize, Default, PartialEq)]
+pub struct Resistances {
+    pub neutre: i64,
+    pub terre: i64,
+    pub feu: i64,
+    pub eau: i64,
+    pub air: i64,
+}
+
+impl Resistances {
+    fn depuis(grade: &Value) -> Self {
+        let r = |k: &str| entier(&grade[k]).unwrap_or(0);
+        Resistances {
+            neutre: r("reductionNeutral"),
+            terre: r("reductionEarth"),
+            feu: r("reductionFire"),
+            eau: r("reductionWater"),
+            air: r("reductionAir"),
+        }
+    }
+
+    /// Élément(s) le(s) moins résisté(s) : la faiblesse du monstre.
+    pub fn faiblesses(&self) -> Vec<&'static str> {
+        let tous = [("neutre", self.neutre), ("terre", self.terre), ("feu", self.feu), ("eau", self.eau), ("air", self.air)];
+        let min = tous.iter().map(|t| t.1).min().unwrap_or(0);
+        tous.iter().filter(|t| t.1 == min).map(|t| t.0).collect()
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Boss {
+    pub id: i64,
+    pub nom: String,
+    pub image: String,
+    pub niveau: i64,
+    pub pv: i64,
+    pub pa: i64,
+    pub pm: i64,
+    pub resistances: Resistances,
+    pub faiblesses: Vec<&'static str>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Succes {
+    pub id: i64,
+    pub nom: String,
+    pub description: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Fiche {
+    pub id: i64,
+    pub nom: String,
+    pub niveau: i64,
+    pub niveau_min: i64,
+    pub salles: usize,
+    pub entree: Option<(i64, i64)>,
+    pub cle: Vec<(i64, String, i64)>,
+    pub boss: Vec<Boss>,
+    pub monstres: Vec<(i64, String)>,
+    pub succes: Vec<Succes>,
+}
+
+/// Dernier grade d'un monstre (celui des donjons au niveau conseillé).
+fn boss_depuis(v: &Value) -> Option<Boss> {
+    let id = entier(&v["id"])?;
+    let grades = v["grades"].as_array()?;
+    let g = grades.last()?;
+    let resistances = Resistances::depuis(g);
+    Some(Boss {
+        id,
+        nom: nom_fr(v),
+        image: v["img"].as_str().unwrap_or("").to_string(),
+        niveau: entier(&g["level"]).unwrap_or(0),
+        pv: entier(&g["lifePoints"]).unwrap_or(0),
+        pa: entier(&g["actionPoints"]).unwrap_or(0),
+        pm: entier(&g["movementPoints"]).unwrap_or(0),
+        faiblesses: resistances.faiblesses(),
+        resistances,
+    })
+}
+
+fn resume_depuis(v: &Value) -> Option<ResumeDonjon> {
+    Some(ResumeDonjon {
+        id: entier(&v["id"])?,
+        nom: nom_fr(v),
+        niveau: entier(&v["optimalPlayerLevel"]).unwrap_or(0),
+        boss: liste_entiers(&v["bosses"]),
+    })
+}
+
+/// Tous les donjons du jeu (≈ 200), du plus bas au plus haut niveau.
+#[tauri::command]
+pub async fn donjons_liste(etat: State<'_, Etat>) -> Result<Vec<ResumeDonjon>, String> {
+    if let Some(l) = LISTE.lock().unwrap().clone() {
+        return Ok(l);
+    }
+    let mut params: Params = Vec::new();
+    choisir_champs(&mut params, &["id", "name", "optimalPlayerLevel", "bosses"]);
+    let tout = dofusdb::toutes_les_pages(&etat.http, "/dungeons", &params, 600).await?;
+    let mut liste: Vec<ResumeDonjon> = tout.iter().filter_map(resume_depuis).filter(|d| !d.nom.is_empty()).collect();
+    liste.sort_by(|a, b| a.niveau.cmp(&b.niveau).then_with(|| a.nom.cmp(&b.nom)));
+    *LISTE.lock().unwrap() = Some(liste.clone());
+    Ok(liste)
+}
+
+/// Fiche complète d'un donjon.
+#[tauri::command]
+pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, String> {
+    let client = &etat.http;
+    let params: Params = vec![p("id", id)];
+    let (data, _) = dofusdb::liste(client, "/dungeons", &params).await?;
+    let d = data.into_iter().next().ok_or("Donjon introuvable dans DofusDB.")?;
+    let bosses = liste_entiers(&d["bosses"]);
+    let monstres_ids: Vec<i64> = liste_entiers(&d["monsters"]).into_iter().filter(|m| !bosses.contains(m)).collect();
+    let cles: Vec<(i64, i64)> = d["requiredObjects"]
+        .as_array()
+        .map(|a| a.iter().filter_map(|o| Some((entier(&o["id"])?, entier(&o["quantity"]).unwrap_or(1)))).collect())
+        .unwrap_or_default();
+
+    let boss_v = dofusdb::par_ids(client, "/monsters", &bosses, &["id", "name", "img", "grades"]).await?;
+    let mut boss: Vec<Boss> = boss_v.iter().filter_map(boss_depuis).collect();
+    boss.sort_by_key(|b| bosses.iter().position(|x| *x == b.id));
+
+    let noms_monstres = dofusdb::noms(client, &etat.dofusdb, "monster", &monstres_ids).await.unwrap_or_default();
+    let noms_cles = dofusdb::noms(client, &etat.dofusdb, "item", &cles.iter().map(|c| c.0).collect::<Vec<_>>()).await.unwrap_or_default();
+    let succes_ids = liste_entiers(&d["achievements"]);
+    let succes_v = dofusdb::par_ids(client, "/achievements", &succes_ids, &["id", "name", "description"]).await.unwrap_or_default();
+    let mut succes: Vec<Succes> = succes_v
+        .iter()
+        .filter_map(|v| Some(Succes { id: entier(&v["id"])?, nom: nom_fr(v), description: texte_fr(&v["description"]) }))
+        .collect();
+    succes.sort_by_key(|s| succes_ids.iter().position(|x| *x == s.id));
+
+    let entree_id = entier(&d["entranceMapId"]).unwrap_or(0);
+    let entree = dofusdb::positions_cartes(client, &etat.dofusdb, &[entree_id]).await.ok().and_then(|m| m.get(&entree_id).copied());
+
+    Ok(Fiche {
+        id,
+        nom: nom_fr(&d),
+        niveau: entier(&d["optimalPlayerLevel"]).unwrap_or(0),
+        niveau_min: entier(&d["minLevel"]).unwrap_or(0),
+        salles: d["mapIds"].as_array().map(|a| a.len()).unwrap_or(0),
+        entree,
+        cle: cles.iter().map(|(i, q)| (*i, noms_cles.get(i).cloned().unwrap_or_default(), *q)).collect(),
+        boss,
+        monstres: monstres_ids.iter().map(|m| (*m, noms_monstres.get(m).cloned().unwrap_or_default())).collect(),
+        succes,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn boss_et_faiblesse_du_dernier_grade() {
+        let v = json!({"id": 147, "name": {"fr": "Bouftou Royal"}, "img": "x.png", "grades": [
+            {"level": 30, "lifePoints": 610, "actionPoints": 7, "movementPoints": 5,
+             "reductionNeutral": 35, "reductionEarth": 20, "reductionFire": 20, "reductionWater": 25, "reductionAir": 5},
+            {"level": 40, "lifePoints": 800, "actionPoints": 8, "movementPoints": 5,
+             "reductionNeutral": 35, "reductionEarth": 10, "reductionFire": 20, "reductionWater": 25, "reductionAir": 10}
+        ]});
+        let b = boss_depuis(&v).unwrap();
+        assert_eq!((b.niveau, b.pv, b.pa), (40, 800, 8));
+        assert_eq!(b.faiblesses, vec!["terre", "air"], "égalité : les deux éléments");
+    }
+
+    #[test]
+    fn resume_ignore_les_champs_absents() {
+        let r = resume_depuis(&json!({"id": 1, "name": {"fr": "Cour du Bouftou Royal"}, "optimalPlayerLevel": 30, "bosses": [147]})).unwrap();
+        assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147] });
+        assert!(resume_depuis(&json!({"name": {"fr": "?"}})).is_none());
+    }
+}

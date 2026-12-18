@@ -1,5 +1,5 @@
 {
-"source": "DofusDB (api.dofusdb.fr) : /worlds, /super-areas, /areas, /subareas, relevé le 2026-12-18. Données sous licence LPNC-IA 1.0, attribution DofusDB.",
+"source": "DofusDB (api.dofusdb.fr) : /worlds, /super-areas, /areas, /subareas (dont toutes les sous-zones des dimensions divines et d'Osavora), relevé le 2026-12-18. Données sous licence LPNC-IA 1.0, attribution DofusDB.",
 "mondes": [
 [
 1,
@@ -1081,6 +1081,240 @@
 1118,
 "Hall de guilde astrubien",
 18,
+-1
+],
+[
+820,
+"Creuset des Fortunés",
+53,
+13
+],
+[
+821,
+"Carrière Aurifère",
+53,
+13
+],
+[
+822,
+"Retraite des Éternels",
+53,
+13
+],
+[
+823,
+"Fabrique de Malléfisk",
+53,
+13
+],
+[
+824,
+"Galerie du Phossile",
+53,
+13
+],
+[
+825,
+"Palais du roi Nidas",
+53,
+13
+],
+[
+826,
+"Fort Thune",
+53,
+13
+],
+[
+827,
+"Ruelles des Eaux-Suaires",
+54,
+14
+],
+[
+828,
+"Catacombres",
+54,
+14
+],
+[
+829,
+"Hauts Ténébreux",
+54,
+14
+],
+[
+830,
+"Ring du Capitaine Ekarlatte",
+54,
+14
+],
+[
+831,
+"Cave du Toxoliath",
+54,
+14
+],
+[
+832,
+"Trône de la Cour Sombre",
+54,
+14
+],
+[
+833,
+"Quartier des Conquérants",
+54,
+14
+],
+[
+836,
+"Chemins d'hier",
+55,
+15
+],
+[
+837,
+"Jour présent",
+55,
+15
+],
+[
+838,
+"Lendemains incertains",
+55,
+15
+],
+[
+839,
+"Mégalithe de Fraktale",
+55,
+15
+],
+[
+840,
+"Horologium de XLII",
+55,
+15
+],
+[
+841,
+"Œil de Vortex",
+55,
+15
+],
+[
+852,
+"Miausolée du Pounicheur",
+59,
+16
+],
+[
+853,
+"Plateau de Ush",
+59,
+16
+],
+[
+854,
+"Défi du Chalœil",
+59,
+16
+],
+[
+855,
+"Pierres de l'élévation",
+59,
+16
+],
+[
+856,
+"Lande Poilue",
+59,
+16
+],
+[
+857,
+"Temple de Kerubim",
+59,
+16
+],
+[
+1039,
+"Temple de Gargandyas",
+96,
+34
+],
+[
+1040,
+"Osavane",
+96,
+34
+],
+[
+1041,
+"Toorbz Boorzzbz",
+96,
+34
+],
+[
+1042,
+"Réserve Touffue",
+96,
+34
+],
+[
+1043,
+"Village Rhoarim",
+96,
+34
+],
+[
+1044,
+"Poste de contrôle du Supervizœuf",
+96,
+34
+],
+[
+1045,
+"Breuil du Vénérable",
+96,
+34
+],
+[
+1046,
+"Autel de la Déchireuse",
+96,
+34
+],
+[
+1047,
+"Queue de Gargandyas",
+96,
+34
+],
+[
+441,
+"Rocher du Phénix",
+45,
+-1
+],
+[
+447,
+"Crypte de Kardorim",
+45,
+-1
+],
+[
+450,
+"Route des âmes",
+45,
+-1
+],
+[
+815,
+"Queue du Dragon",
+45,
 -1
 ]
 ]

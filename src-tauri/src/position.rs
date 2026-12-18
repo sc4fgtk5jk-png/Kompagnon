@@ -286,6 +286,13 @@ pub fn agrandir(img: &Image) -> Image {
     Image { l: l2 as u32, h: (h * 2) as u32, bgra: sortie }
 }
 
+/// Le rectangle couvre-t-il plus de 60 % de l'image ? (on ne blanchit pas tout le coin)
+pub fn couvre_presque_tout(l: i32, h: i32, x0: i32, y0: i32, x1: i32, y1: i32) -> bool {
+    let (x0, y0, x1, y1) = (x0.clamp(0, l), y0.clamp(0, h), x1.clamp(0, l), y1.clamp(0, h));
+    let aire = ((x1 - x0).max(0) as i64) * ((y1 - y0).max(0) as i64);
+    aire * 10 > (l as i64) * (h as i64) * 6
+}
+
 /// Peint en blanc un rectangle de l'image (coordonnées de l'image, bornées).
 pub fn blanchir(img: &mut Image, x0: i32, y0: i32, x1: i32, y1: i32) {
     let (l, h) = (img.l as i32, img.h as i32);
@@ -466,13 +473,59 @@ fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) ->
         *moteur = Some(imp::Moteur::nouveau()?);
     }
     let m = moteur.as_ref().unwrap();
-    // 1er essai : texte clair isolé ; 2e : image brute agrandie.
-    let t1 = m.lire(&texte_clair_en_noir(&img, 170)).unwrap_or_default();
-    if lire_coordonnees(&t1).is_some() {
-        return Ok((t1, img));
+    // Plusieurs préparations, de la plus sûre à la plus large ; on garde la 1re qui donne des
+    // coordonnées. (Avant la 0.56.1 : 2 essais seulement, et sur un grand écran l'image dépassait
+    // la taille maximale de la reconnaissance de Windows, 2 600 px : rien n'était lu.)
+    let mut premier = String::new();
+    for (i, variante) in variantes(&img).into_iter().enumerate() {
+        let t = m.lire(&dans_la_limite(variante)).unwrap_or_default();
+        if lire_coordonnees(&t).is_some() {
+            if i > 0 {
+                crate::config::journal(&format!("Position : coordonnées lues à la préparation n°{}", i + 1));
+            }
+            return Ok((t, img));
+        }
+        if premier.trim().is_empty() {
+            premier = t;
+        }
     }
-    let t2 = m.lire(&agrandir(&img)).unwrap_or_default();
-    Ok((if t2.trim().is_empty() { t1 } else { t2 }, img))
+    Ok((premier, img))
+}
+
+/// Taille maximale d'image acceptée par la reconnaissance de texte de Windows.
+pub const OCR_MAX_PX: u32 = 2600;
+
+/// Préparations essayées dans l'ordre : texte clair isolé (3 seuils), image brute ×2, ×1.
+pub fn variantes(img: &Image) -> Vec<Image> {
+    vec![
+        texte_clair_en_noir(img, 170),
+        texte_clair_en_noir(img, 200),
+        texte_clair_en_noir(img, 135),
+        agrandir(img),
+        img.clone(),
+    ]
+}
+
+/// Réduit l'image (moitié par moitié) tant qu'elle dépasse la limite de la reconnaissance.
+pub fn dans_la_limite(mut img: Image) -> Image {
+    while img.l > OCR_MAX_PX || img.h > OCR_MAX_PX {
+        img = reduire_moitie(&img);
+    }
+    img
+}
+
+pub fn reduire_moitie(img: &Image) -> Image {
+    let (l, h) = ((img.l / 2).max(1) as usize, (img.h / 2).max(1) as usize);
+    let src_l = img.l as usize;
+    let mut sortie = vec![0u8; l * h * 4];
+    for y in 0..h {
+        for x in 0..l {
+            let i = ((y * 2) * src_l + x * 2) * 4;
+            let j = (y * l + x) * 4;
+            sortie[j..j + 4].copy_from_slice(&img.bgra[i..i + 4]);
+        }
+    }
+    Image { l: l as u32, h: h as u32, bgra: sortie }
 }
 
 pub fn demarrer(app: AppHandle) {
@@ -820,7 +873,7 @@ mod imp {
     };
     use windows_sys::Win32::System::Memory::{GlobalLock, GlobalUnlock};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClientRect, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+        EnumWindows, GetClassNameW, GetClientRect, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
     };
 
     const CF_UNICODETEXT: u32 = 13;
@@ -899,7 +952,13 @@ mod imp {
             // pour ne jamais prendre ses propres coordonnées pour celles du jeu.
             let zone = RECT { left: origine.x, top: origine.y, right: origine.x + l, bottom: origine.y + ha };
             for r in nos_fenetres() {
-                super::blanchir(&mut img, r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
+                let (x0, y0, x1, y1) = (r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
+                if super::couvre_presque_tout(l, ha, x0, y0, x1, y1) {
+                    // Une fenêtre qui couvre tout le coin n'est pas une fenêtre posée dessus
+                    // (fenêtre principale ouverte en grand, calque transparent…) : on n'efface rien.
+                    continue;
+                }
+                super::blanchir(&mut img, x0, y0, x1, y1);
             }
             Some(img)
         }
@@ -909,6 +968,15 @@ mod imp {
         let liste = &mut *(lparam as *mut Vec<RECT>);
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, &mut pid);
+        // Les cadres de couleur (classe « KompagnonCadre… ») entourent toute la fenêtre de jeu
+        // avec un centre transparent : ils ne cachent pas le coin. Avant la 0.56.1, ils étaient
+        // blanchis comme les autres fenêtres et la capture devenait un rectangle blanc.
+        let mut classe = [0u16; 64];
+        let n = GetClassNameW(hwnd, classe.as_mut_ptr(), classe.len() as i32);
+        let nom = String::from_utf16_lossy(&classe[..n.max(0) as usize]);
+        if nom.starts_with("Kompagnon") {
+            return 1;
+        }
         if pid == GetCurrentProcessId() && IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 {
             let mut r: RECT = std::mem::zeroed();
             if GetWindowRect(hwnd, &mut r) != 0 && r.right > r.left && r.bottom > r.top {
@@ -1027,6 +1095,25 @@ mod imp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn une_fenetre_qui_couvre_tout_le_coin_n_est_pas_effacee() {
+        assert!(couvre_presque_tout(800, 300, -10, -10, 2000, 1200), "cadre autour de toute la fenêtre de jeu");
+        assert!(!couvre_presque_tout(800, 300, 600, 0, 900, 120), "barre posée dans un coin");
+        assert!(!couvre_presque_tout(800, 300, 0, 0, 0, 0));
+    }
+
+    #[test]
+    fn image_ramenee_sous_la_limite_de_l_ocr() {
+        // Coin d'une fenêtre 4K (42 % × 26 %) agrandi ×2 : 3 226 px, trop grand pour Windows.
+        let img = Image { l: 3226, h: 1124, bgra: vec![200; 3226 * 1124 * 4] };
+        let r = dans_la_limite(img);
+        assert!(r.l <= OCR_MAX_PX && r.h <= OCR_MAX_PX, "{}×{}", r.l, r.h);
+        assert_eq!((r.l, r.h), (1613, 562));
+        let petite = Image { l: 800, h: 300, bgra: vec![0; 800 * 300 * 4] };
+        assert_eq!(dans_la_limite(petite).l, 800, "petite image : inchangée");
+        assert_eq!(variantes(&Image { l: 10, h: 10, bgra: vec![0; 400] }).len(), 5);
+    }
 
     #[test]
     fn lit_les_coordonnees_du_coin() {
