@@ -57,7 +57,7 @@ mod tests {
         let q = z["quetes"].as_array().unwrap();
         assert_eq!(q.len(), 12);
         let codes: Vec<&str> = q.iter().filter_map(|x| x["code"].as_str()).filter(|c| !c.is_empty()).collect();
-        assert_eq!(codes, ["BARLEY", "WHEAT", "MALT", "HOP", "CLOVER", "MINT", "CORN"]);
+        assert_eq!(codes, ["BARLEY", "WHEAT", "MALT", "HOP", "CLOVER", "MINT", "CORN", "ONION"]);
         assert!(z["positions"].as_object().unwrap().len() >= 20);
     }
 
