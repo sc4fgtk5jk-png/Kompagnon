@@ -16,6 +16,7 @@ mod combat;
 mod config;
 mod dofus;
 mod dofusdb;
+mod donjons;
 mod evenements;
 mod fenetres;
 mod guide;
@@ -1504,6 +1505,9 @@ fn demarrer(app: &AppHandle) {
     config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
     // Mode sûr : crochet de panique + fonctions coupées après deux plantages de suite.
     sur::installer(app);
+    if let Ok(d) = config::dossier(app) {
+        dofusdb::cache::installer(app, d);
+    }
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
@@ -1673,6 +1677,9 @@ fn main() {
             reglage_mixeur,
             reglage_barre_etat,
             sur::mode_sur,
+            donjons::donjons_liste,
+            donjons::donjon_fiche,
+            dofusdb::etat_donnees,
             sur::reactiver_fonction,
             reglage_clic_travers,
             reglage_overlay,

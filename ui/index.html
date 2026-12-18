@@ -99,7 +99,15 @@
     </section>
     <section id="section-donjons">
       <h2>Fiches de donjon</h2>
-      <p class="aide">Bientôt ici : boss, stratégie en 3 lignes, défis et succès à connaître avant le combat, d'après les données de DofusDB.</p>
+      <div id="donjons-secours" class="secours" hidden></div>
+      <div class="donjons-barre">
+        <input id="donjons-cherche" type="search" placeholder="Nom du donjon ou du boss, ou un niveau (ex. 120)…" autocomplete="off">
+      </div>
+      <div class="donjons-grille">
+        <ul id="donjons-liste" class="donjons-liste"></ul>
+        <article id="donjon-fiche" class="donjon-fiche" hidden></article>
+      </div>
+      <p class="aide">Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Kompagnon ne coche rien à ta place. Ta stratégie, c'est toi qui l'écris (gardée sur ton PC).</p>
     </section>
   </div>
 
@@ -380,6 +388,7 @@
 <script src="mixeur.js"></script>
   <script src="barre-reglages.js"></script>
   <script src="mode-sur.js"></script>
+  <script src="donjons.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

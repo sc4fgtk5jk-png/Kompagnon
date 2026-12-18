@@ -415,6 +415,14 @@ mod tests {
         assert_eq!(m("La Source, Jardin Ocre"), Some(("Jardin Ocre".into(), 42)), "sous-zone sans carte → celle de la zone");
         assert_eq!(m("Égouts d'Astrub"), Some(("Égouts d'Astrub".into(), 3)));
         assert_eq!(m("Plan Astral"), Some(("Plan Astral".into(), 0)), "plan sans carte du monde");
+        // Bug de Kevin (2026-12-18) : dans l'Enutrosor, le jeu n'écrit que le nom de la sous-zone.
+        // Sans la table complète téléchargée, la carte restait sur Astrub.
+        assert_eq!(m("Carrière Aurifère\n-3,2"), Some(("Carrière Aurifère".into(), 13)));
+        assert_eq!(m("Fort Thune"), Some(("Fort Thune".into(), 13)));
+        assert_eq!(m("Catacombres"), Some(("Catacombres".into(), 14)));
+        assert_eq!(m("Temple de Kerubim"), Some(("Temple de Kerubim".into(), 16)));
+        assert_eq!(m("Village Rhoarim"), Some(("Village Rhoarim".into(), 34)));
+        assert_eq!(m("Route des âmes"), Some(("Route des âmes".into(), 2)));
     }
 
     #[test]

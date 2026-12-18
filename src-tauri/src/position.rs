@@ -466,13 +466,59 @@ fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) ->
         *moteur = Some(imp::Moteur::nouveau()?);
     }
     let m = moteur.as_ref().unwrap();
-    // 1er essai : texte clair isolé ; 2e : image brute agrandie.
-    let t1 = m.lire(&texte_clair_en_noir(&img, 170)).unwrap_or_default();
-    if lire_coordonnees(&t1).is_some() {
-        return Ok((t1, img));
+    // Plusieurs préparations, de la plus sûre à la plus large ; on garde la 1re qui donne des
+    // coordonnées. (Avant la 0.56.1 : 2 essais seulement, et sur un grand écran l'image dépassait
+    // la taille maximale de la reconnaissance de Windows, 2 600 px : rien n'était lu.)
+    let mut premier = String::new();
+    for (i, variante) in variantes(&img).into_iter().enumerate() {
+        let t = m.lire(&dans_la_limite(variante)).unwrap_or_default();
+        if lire_coordonnees(&t).is_some() {
+            if i > 0 {
+                crate::config::journal(&format!("Position : coordonnées lues à la préparation n°{}", i + 1));
+            }
+            return Ok((t, img));
+        }
+        if premier.trim().is_empty() {
+            premier = t;
+        }
     }
-    let t2 = m.lire(&agrandir(&img)).unwrap_or_default();
-    Ok((if t2.trim().is_empty() { t1 } else { t2 }, img))
+    Ok((premier, img))
+}
+
+/// Taille maximale d'image acceptée par la reconnaissance de texte de Windows.
+pub const OCR_MAX_PX: u32 = 2600;
+
+/// Préparations essayées dans l'ordre : texte clair isolé (3 seuils), image brute ×2, ×1.
+pub fn variantes(img: &Image) -> Vec<Image> {
+    vec![
+        texte_clair_en_noir(img, 170),
+        texte_clair_en_noir(img, 200),
+        texte_clair_en_noir(img, 135),
+        agrandir(img),
+        img.clone(),
+    ]
+}
+
+/// Réduit l'image (moitié par moitié) tant qu'elle dépasse la limite de la reconnaissance.
+pub fn dans_la_limite(mut img: Image) -> Image {
+    while img.l > OCR_MAX_PX || img.h > OCR_MAX_PX {
+        img = reduire_moitie(&img);
+    }
+    img
+}
+
+pub fn reduire_moitie(img: &Image) -> Image {
+    let (l, h) = ((img.l / 2).max(1) as usize, (img.h / 2).max(1) as usize);
+    let src_l = img.l as usize;
+    let mut sortie = vec![0u8; l * h * 4];
+    for y in 0..h {
+        for x in 0..l {
+            let i = ((y * 2) * src_l + x * 2) * 4;
+            let j = (y * l + x) * 4;
+            sortie[j..j + 4].copy_from_slice(&img.bgra[i..i + 4]);
+        }
+    }
+    Image { l: l as u32, h: h as u32, bgra: sortie }
 }
 
 pub fn demarrer(app: AppHandle) {
@@ -1027,6 +1073,18 @@ mod imp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn image_ramenee_sous_la_limite_de_l_ocr() {
+        // Coin d'une fenêtre 4K (42 % × 26 %) agrandi ×2 : 3 226 px, trop grand pour Windows.
+        let img = Image { l: 3226, h: 1124, bgra: vec![200; 3226 * 1124 * 4] };
+        let r = dans_la_limite(img);
+        assert!(r.l <= OCR_MAX_PX && r.h <= OCR_MAX_PX, "{}×{}", r.l, r.h);
+        assert_eq!((r.l, r.h), (1613, 562));
+        let petite = Image { l: 800, h: 300, bgra: vec![0; 800 * 300 * 4] };
+        assert_eq!(dans_la_limite(petite).l, 800, "petite image : inchangée");
+        assert_eq!(variantes(&Image { l: 10, h: 10, bgra: vec![0; 400] }).len(), 5);
+    }
 
     #[test]
     fn lit_les_coordonnees_du_coin() {

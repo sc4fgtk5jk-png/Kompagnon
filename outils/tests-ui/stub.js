@@ -159,6 +159,20 @@
       case "reglage_ancienne_interface": config.ancienne_interface = a.active; return null;
       case "mode_sur": return JSON.parse(JSON.stringify(window.__modeSur || { incidents: [], rapport: null }));
       case "reactiver_fonction": window.__modeSur = { incidents: (window.__modeSur || { incidents: [] }).incidents.filter((i) => i.cle !== a.cle), rapport: null }; return null;
+      case "etat_donnees": return { secours: window.__secours || null };
+      case "donjons_liste": return [
+        { id: 1, nom: "Cour du Bouftou Royal", niveau: 30, boss: [147] },
+        { id: 2, nom: "Château Ensablé", niveau: 40, boss: [229] },
+        { id: 3, nom: "Antre du Kralamoure Géant", niveau: 140, boss: [423] },
+      ];
+      case "donjon_fiche": return {
+        id: a.id, nom: "Cour du Bouftou Royal", niveau: 30, niveau_min: 20, salles: 5, entree: [-4, -2],
+        cle: [[1568, "Clef du Donjon des Bouftous", 1]],
+        boss: [{ id: 147, nom: "Bouftou Royal", image: "", niveau: 50, pv: 1300, pa: 8, pm: 5,
+          resistances: { neutre: 35, terre: 20, feu: 20, eau: 25, air: 5 }, faiblesses: ["air"] }],
+        monstres: [[101, "Bouftou"], [134, "Boufton blanc"]],
+        succes: [{ id: 37, nom: "Cour du Bouftou Royal", description: "Vaincre le Bouftou Royal." }, { id: 658, nom: "Premier", description: "Tuer le Bouftou Royal en premier." }],
+      };
       case "ouvrir_kompagnon": window.__ouvertKompagnon = a.onglet || "principale"; return null;
       case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "reglage_vignettes":
