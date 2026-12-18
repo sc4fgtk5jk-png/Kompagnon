@@ -1002,7 +1002,16 @@
           const d = await invoke("position_diagnostic");
           res.textContent = (d.coordonnees ? "✔ Lu : [" + d.coordonnees[0] + "," + d.coordonnees[1] + "]" : "✖ Pas de coordonnées trouvées") +
             (d.zone ? "\nZone : " + d.zone.nom + " (" + nomMonde(d.zone.monde) + ")" : "\nZone : pas reconnue") +
-            "\nTexte vu : " + (d.texte || "(rien)").replace(/\n/g, " | ") + "\nCapture : " + d.image;
+            "\nTexte vu : " + (d.texte || "(rien)").replace(/\n/g, " | ") + "\nCapture : " + d.image +
+            (d.essais && d.essais.length ? "\n\nEssais :\n" + d.essais.map((e, i) => (i + 1) + ". " + e).join("\n") : "");
+          // Bouton pour copier tout le diagnostic (à coller dans la discussion).
+          const copie = document.createElement("button");
+          copie.className = "lien";
+          copie.textContent = "📋 Copier le diagnostic";
+          const texte = res.textContent;
+          copie.addEventListener("click", () => { try { navigator.clipboard.writeText(texte); copie.textContent = "✔ Copié"; } catch (_) {} });
+          res.appendChild(document.createElement("br"));
+          res.appendChild(copie);
         } catch (e) { res.textContent = "✖ " + String(e); }
       };
       tic();

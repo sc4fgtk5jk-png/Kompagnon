@@ -1,7 +1,11 @@
-KOMPAGNON v0.56.2
+KOMPAGNON v0.56.3
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.2 :
+NOUVEAU dans la 0.56.3 :
+
+- Position : diagnostic détaillé dans "Tester maintenant" (bouton Copier).
+
+Dans la 0.56.2 :
 
 - Mises à jour quasi instantanées : Kompagnon est prévenu dès qu'une version
   sort et te propose de l'installer (sinon il revérifie toutes les 15 minutes).
