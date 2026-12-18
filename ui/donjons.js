@@ -89,6 +89,14 @@
       });
       tete.appendChild(b);
     }
+    if (window.__soiree) {
+      const s = document.createElement("button");
+      s.className = "lien df-soiree";
+      const maj = () => { s.textContent = window.__soiree.contient(f.id) ? "🌙 Retirer de ma soirée" : "🌙 Ajouter à ma soirée"; };
+      maj();
+      s.addEventListener("click", () => { window.__soiree.basculer(f.id, f.nom); maj(); });
+      tete.appendChild(s);
+    }
     a.appendChild(tete);
 
     // 1. Stratégie (en premier, écrite par le joueur).

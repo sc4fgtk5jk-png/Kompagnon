@@ -400,6 +400,7 @@
         butins: [{ id: 1, nom: "Bourse du Bandit", taux_min: 20, taux_max: 30 }],
         zones: [[10, "Plaine des Bouftous"]],
       };
+      case "parcours_soiree": return (a.ids || []).slice().reverse().map((id, i) => ({ id, nom: "Donjon " + id, niveau: 50, entree: [i, -i], monde: 1, zaap: i ? [5, -18] : null, marche: 3, a_pied: !i }));
       case "carte_reperes": return [
         { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },
         { genre: "zaapi", nom: "Zaapi", x: 4, y: -18, monde: 1 },

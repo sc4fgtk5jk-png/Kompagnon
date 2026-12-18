@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.57.0", "version affichée v0.57.0");
+    verifier((await page.textContent("#version")) === "v0.57.1", "version affichée v0.57.1");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -291,6 +291,24 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#donjon-fiche .df-travel");
     await page.waitForTimeout(80);
     verifier(await page.evaluate(() => window.__copie) === "/travel -4,-2", "entrée du donjon : /travel copié");
+    // Parcours d'une soirée (0.57).
+    verifier(await page.$eval("#soiree", (d) => d.hidden), "soirée vide : bloc caché");
+    await page.click("#donjon-fiche .df-soiree");
+    await page.waitForTimeout(150);
+    verifier(!(await page.$eval("#soiree", (d) => d.hidden)) && (await page.textContent("#soiree-compte")) === "(1/3)", "🌙 donjon ajouté à la soirée");
+    verifier((await page.textContent("#donjon-fiche .df-soiree")).includes("Retirer"), "bouton devient « Retirer de ma soirée »");
+    await page.evaluate(() => { window.__soiree.basculer(2, "B"); window.__soiree.basculer(3, "C"); window.__soiree.basculer(4, "D"); });
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#soiree-compte")) === "(3/3)", "3 donjons au plus");
+    const ordreSoiree = await page.$$eval("#soiree-liste li b", (l) => l.map((x) => x.textContent));
+    verifier(JSON.stringify(ordreSoiree) === JSON.stringify(["Donjon 3", "Donjon 2", "Donjon 1"]), "ordre calculé affiché → " + JSON.stringify(ordreSoiree));
+    verifier((await page.textContent("#soiree-liste")).includes("zaap [5,-18]") && (await page.textContent("#soiree-liste")).includes("à pied"), "zaap proche et marche affichés");
+    await page.click("#soiree-liste li:nth-child(2) b");
+    await page.waitForTimeout(80);
+    verifier(await page.evaluate(() => window.__copie) === "/travel 1,-1", "clic sur une étape : /travel de l'entrée copié → " + await page.evaluate(() => window.__copie));
+    await page.click("#soiree-vider");
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#soiree", (d) => d.hidden), "soirée vidée");
     await page.evaluate(() => window.__declencher("donnees-secours", "2026-12-17 21:00"));
     await page.waitForTimeout(80);
     verifier(!(await page.$eval("#donjons-secours", (d) => d.hidden)) && (await page.textContent("#donjons-secours")).includes("2026-12-17 21:00"), "DofusDB en panne : bandeau avec la date des données gardées");
@@ -461,7 +479,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.57.0 installée"), "après une mise à jour : « version 0.57.0 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.57.1 installée"), "après une mise à jour : « version 0.57.1 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -995,6 +1013,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(r && r.x === -25 && r.y === -36 && r.direction === "droite", "résolution demandée avec la bonne position et direction → " + JSON.stringify(r));
     const rep = await page.textContent("#rep");
     verifier(rep.includes("2 cartes") && rep.includes("[-23,-36]"), "réponse : 2 cartes [-23,-36]");
+    const ch = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-chasse") || "null"));
+    verifier(ch && JSON.stringify(ch.depart) === "[-25,-36]" && JSON.stringify(ch.candidats) === "[[-23,-36],[-20,-36]]", "cartes candidates envoyées à la mini-map → " + JSON.stringify(ch));
     await page.screenshot({ path: CAPT + "/11-chasse-indice.png", fullPage: true });
     await page.click("#rep button:has-text('Copier /travel')");
     await page.waitForTimeout(100);
@@ -1002,6 +1022,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("button:has-text(\"C'est bon\")");
     await page.waitForTimeout(300);
     verifier((await page.textContent("#contenu")).includes("[-23,-36]"), "position avancée sur l'indice trouvé");
+    const ch2 = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-chasse") || "null"));
+    verifier(ch2 && JSON.stringify(ch2.depart) === "[-23,-36]" && ch2.candidats.length === 0, "indice validé : la mini-map montre le nouveau départ");
     // indice inconnu
     await page.click("button.fleche:has-text('haut')");
     await page.waitForTimeout(200);
@@ -1827,6 +1849,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.textContent(".km-toast")).includes("objectif"), "message à l'arrivée sur l'objectif");
     verifier((await page.textContent(".km-suivi")).includes("tu y es"), "« tu y es » dans le suivi");
+    // Chasse au trésor : la carte se place sur le départ et la carte candidate.
+    await autre.evaluate(() => localStorage.setItem("carte-chasse", JSON.stringify({ depart: [-25, -36], candidats: [[-23, -36], [-20, -36]], nom: "Théière" })));
+    await page.waitForTimeout(200);
+    e = await etat();
+    verifier(Math.abs(e.camera.cx + 24) <= 1.5 && Math.abs(e.camera.cy + 36) <= 1.5, "chasse : la carte montre le départ et la carte candidate → " + e.camera.cx + "," + e.camera.cy);
+    await page.screenshot({ path: CAPT + "/22b-carte-chasse.png" });
+    await autre.evaluate(() => localStorage.removeItem("carte-chasse"));
     // Donjon repéré : bannière avec « Ouvrir la fiche ».
     await page.evaluate(() => window.__declencher("donjon-detecte", { id: 7, nom: "Pinacle du Temple", suggere: true }));
     await page.waitForTimeout(80);
