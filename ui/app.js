@@ -270,6 +270,7 @@ async function enregistrer() {
   config.chasse_visible = $("chasse-visible").checked;
   config.carte_visible = $("carte-visible").checked;
   config.overlays_par_perso = $("overlays-par-perso").checked;
+  if ($("suivi-perso")) config.suivi_perso = $("suivi-perso").value;
   config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
   config.ordre_auto = $("ordre-auto").checked;
@@ -348,6 +349,10 @@ async function demarrer() {
   $("guide-visible").checked = !!config.guide_visible;
   $("chasse-visible").checked = !!config.chasse_visible;
   $("overlays-par-perso").checked = config.overlays_par_perso !== false;
+  if ($("suivi-perso")) {
+    $("suivi-perso").value = config.suivi_perso || "auto";
+    $("suivi-perso").addEventListener("change", () => enregistrer());
+  }
   $("overlays-par-perso").addEventListener("change", async () => {
     await enregistrer();
     message($("overlays-par-perso").checked
@@ -665,6 +670,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.57.2", [
+    "👥 Vue Écart (onglet Quêtes) : combien de quêtes chaque perso a terminées, sa quête en cours, et la liste des quêtes faites par un autre perso qu'il lui reste à rattraper (clic : ouverte dans le guide).",
+    "Barre de persos en haut du guide : un clic pour suivre un autre perso. Nouveau réglage « Le guide suit le perso » (Outils) : Automatique (comme avant), Suggestion (la puce du perso passé devant clignote, tu cliques si tu veux) ou Manuel.",
+    "◈ Nouvelles couches sur la carte : 🚪 passages et accès cachés (passages secrets, échelles, ascenseurs…), ⛩ temples de classe, 🔨 ateliers, ⚖ hôtels de vente, 🏦 banques, milices et enclos. Survole une case pour voir le nom.",
+  ]],
   ["0.57.1", [
     "🌙 Parcours d'une soirée (onglet Donjons) : sur une fiche, « Ajouter à ma soirée » (3 donjons au plus). Kompagnon les remet dans l'ordre le plus court depuis ta position : le zaap le plus proche de chaque entrée et le nombre de cartes à marcher, ou « à pied » quand c'est plus court. Clic sur une étape : /travel de l'entrée copié.",
     "🧭 Chasse au trésor assistée sur la mini-map : quand un indice est trouvé, la carte se place dessus, la carte la plus probable est surlignée en or et les autres possibilités en pointillés, avec ton point de départ.",

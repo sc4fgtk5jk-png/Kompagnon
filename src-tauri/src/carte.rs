@@ -418,6 +418,24 @@ pub fn genre_repere(categorie: i64, nom: &str) -> Option<&'static str> {
         Some("zaap")
     } else if categorie == 6 {
         Some("donjon")
+    } else if categorie == 1 {
+        Some("temple")
+    } else if categorie == 2 {
+        Some("hdv")
+    } else if categorie == 3 {
+        Some("atelier")
+    } else if categorie == 4 {
+        // Divers : on ne garde que les services utiles et les passages (accès cachés compris).
+        const SERVICES: [&str; 6] = ["banque", "milice", "bibliotheque", "hotel de ville", "enclos", "taverne"];
+        const PASSAGES: [&str; 7] = ["passage", "vers ", "escalier", "ascenseur", "echelle", "entree", "portail"];
+        let s = dofusdb::sans_accents(&n);
+        if SERVICES.iter().any(|m| s.starts_with(m)) {
+            Some("service")
+        } else if PASSAGES.iter().any(|m| s.starts_with(m)) {
+            Some("passage")
+        } else {
+            None
+        }
     } else {
         None
     }
@@ -474,11 +492,18 @@ mod tests_reperes {
         assert_eq!(genre_repere(9, "Zaap"), Some("zaap"));
         assert_eq!(genre_repere(9, "Zaapi"), Some("zaapi"));
         assert_eq!(genre_repere(6, "Donjon des Tofus"), Some("donjon"));
-        assert_eq!(genre_repere(3, "Atelier des alchimistes"), None);
+        assert_eq!(genre_repere(3, "Atelier des alchimistes"), Some("atelier"));
+        assert_eq!(genre_repere(1, "Temple Crâ"), Some("temple"));
+        assert_eq!(genre_repere(2, "Hôtel de vente des runes"), Some("hdv"));
+        assert_eq!(genre_repere(4, "Banque"), Some("service"));
+        assert_eq!(genre_repere(4, "Bibliothèque"), Some("service"));
+        assert_eq!(genre_repere(4, "Passage secret des Roublards"), Some("passage"));
+        assert_eq!(genre_repere(4, "Échelle vers la ruelle des Eaux-Suaires"), Some("passage"));
+        assert_eq!(genre_repere(4, "Attitude \"Peur\""), None);
         let l = vec![
             serde_json::json!({"id": 2843, "categoryId": 9, "x": 5, "y": -18, "worldMapId": 1, "name": {"fr": "Zaap"}}),
             serde_json::json!({"id": 3351, "categoryId": 9, "x": 3, "y": 0, "worldMapId": 2, "name": {"fr": "Zaap"}}),
-            serde_json::json!({"id": 1, "categoryId": 4, "x": 5, "y": -6, "worldMapId": 1, "name": {"fr": "Milice"}}),
+            serde_json::json!({"id": 1, "categoryId": 4, "x": 5, "y": -6, "worldMapId": 1, "name": {"fr": "Attitude \"Rire\""}}),
         ];
         let r = reperes_depuis(&l);
         assert_eq!(r.len(), 2);

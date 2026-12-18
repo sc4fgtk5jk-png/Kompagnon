@@ -25,6 +25,10 @@ fn adresse_perimee(url: &str) -> bool {
     u.is_empty() || u.contains("script.google.com") || u.contains("script.googleusercontent.com")
 }
 
+fn suivi_perso_par_defaut() -> String {
+    "auto".into()
+}
+
 fn detection_donjon_par_defaut() -> String {
     "suggerer".into()
 }
@@ -187,6 +191,10 @@ pub struct Config {
     /// (la fiche s'ouvre seule) ou « desactive ».
     #[serde(default = "detection_donjon_par_defaut")]
     pub donjon_detection: String,
+    /// Le guide suit le perso au premier plan : « auto » (défaut), « suggestion » (propose de
+    /// passer sur lui) ou « manuel » (seulement par la barre de persos du guide).
+    #[serde(default = "suivi_perso_par_defaut")]
+    pub suivi_perso: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -352,6 +360,7 @@ impl Default for Config {
             raccourci_clic_travers: clic_travers_par_defaut(),
             ancienne_interface: false,
             donjon_detection: detection_donjon_par_defaut(),
+            suivi_perso: suivi_perso_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,

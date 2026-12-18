@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.57.1", "version affichée v0.57.1");
+    verifier((await page.textContent("#version")) === "v0.57.2", "version affichée v0.57.2");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -76,6 +76,18 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.evaluate(() => JSON.parse(localStorage.getItem("guide-ouvrir-quete")))).id === 2574, "clic sur une quête de La Source → ouverte dans le guide");
     await page.locator("#section-la-source").screenshot({ path: CAPT + "/31-la-source.png" });
+    // Vue Écart (0.57) : quêtes faites par un perso mais pas par l'autre.
+    await page.evaluate(async () => {
+      await window.__TAURI__.core.invoke("ecrire_progression", { progression: {
+        Cra: { terminees: [2551, 2552, 10], quete: { id: 2568, nom: "La fureur de la protectrice" }, etape: 1, faits: [], historique: [] },
+        Eni: { terminees: [2551], faits: [], historique: [] } } });
+      await window.__ecart.rafraichir();
+    });
+    await page.waitForTimeout(150);
+    const ecart = await page.textContent("#ecart");
+    verifier(ecart.includes("Cra · 3 quêtes terminées 🏆") && ecart.includes("en cours : La fureur de la protectrice (étape 2)"), "écart : quêtes faites et quête en cours par perso");
+    verifier(ecart.includes("À rattraper : 2 quêtes") && ecart.includes("Quête 10 · faite par Cra") && ecart.includes("À jour : rien à rattraper"), "écart : quêtes à rattraper pour Eni, Cra à jour");
+    await page.locator("#section-ecart").screenshot({ path: CAPT + "/32-ecart.png" });
     await page.evaluate(() => window.__TAURI__.core.invoke("ecrire_progression", { progression: {} }));
     // Almanax de la semaine : un seul appel, 7 lignes, copie de la liste.
     await page.click(".alma-onglet:has-text('7 jours')");
@@ -479,7 +491,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.57.1 installée"), "après une mise à jour : « version 0.57.1 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.57.2 installée"), "après une mise à jour : « version 0.57.2 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -828,6 +840,20 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.evaluate(() => window.__declencher("perso-actif", "Cra"));
     await page.waitForTimeout(200);
     verifier((await page.evaluate(() => window.__naturelles.length)) === avantCoche, "pas relu sur un simple réaffichage");
+    // Barre de persos + mode Suggestion (0.57).
+    verifier(await page.isVisible("#barre-persos") && (await page.$$("#barre-persos .puce-perso")).length >= 2 && (await page.textContent("#barre-persos .puce-perso.actif")) .includes("Cra"), "guide : barre de persos, Cra actif");
+    await page.evaluate(() => window.__TAURI__.core.invoke("lire_config").then((c) => window.__declencher("config-maj", Object.assign(c, { suivi_perso: "suggestion" }))));
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.__declencher("perso-actif", "Eni"));
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#perso")) === "Cra" && (await page.$$("#barre-persos .puce-perso.propose")).length === 1, "mode Suggestion : Eni devant → proposé, le guide reste sur Cra");
+    await page.click("#barre-persos .puce-perso.propose");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#perso")) === "Eni", "clic sur la puce : le guide passe sur Eni");
+    await page.evaluate(() => { window.__persoDevant = "Cra"; });
+    await page.click("#barre-persos .puce-perso:has-text('Cra')");
+    await page.evaluate(() => window.__TAURI__.core.invoke("lire_config").then((c) => window.__declencher("config-maj", Object.assign(c, { suivi_perso: "auto" }))));
+    await page.waitForTimeout(150);
     // Pas d'Internet : repli sur la voix Windows, alerte orange, puis retour à la normale.
     await page.evaluate(() => { window.__naturellePanne = true; });
     await page.click("#relire");
@@ -1951,10 +1977,18 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(await page.isVisible(".km-couches") && await page.isChecked(".km-couches [data-couche='zaap']") && !(await page.isChecked(".km-couches [data-couche='donjon']")), "◈ ouvre les couches : zaaps cochés, donjons non");
     await page.check(".km-couches [data-couche='donjon']");
     verifier(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem("carte-couches")))) === JSON.stringify({ zaap: true, donjon: true }), "couche donjons gardée");
+    await page.check(".km-couches [data-couche='passage']");
+    await page.click(".km-couches-btn");
     const [zx, zy] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(5, -18); return [r.left + x, r.top + y]; });
     await page.mouse.move(zx, zy);
     await page.waitForTimeout(100);
-    verifier((await page.textContent(".km-bulle")).includes("🌀 Zaap"), "survol de [5,-18] : « 🌀 Zaap » dans la bulle");
+    verifier((await page.textContent(".km-bulle")).includes("🌀 Zaap"), "survol de [5,-18] : « 🌀 Zaap » dans la bulle → " + await page.textContent(".km-bulle"));
+    const [px6, py6] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(6, -18); return [r.left + x, r.top + y]; });
+    await page.mouse.move(px6, py6);
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".km-bulle")).includes("🚪 Passage secret des Roublards"), "couche passages : accès caché dans la bulle");
+    await page.click(".km-couches-btn");
+    await page.uncheck(".km-couches [data-couche='passage']");
     await page.click(".km-couches-btn");
     // « Corriger » en 2 clics, calibration, journal.
     verifier(await page.isVisible(".km-corriger"), "« Corriger » proposé sous une position lue à l'écran");
