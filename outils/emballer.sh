@@ -6,6 +6,8 @@
 set -euo pipefail
 racine="$(cd "$(dirname "$0")/.." && pwd)"
 sortie="${1:-$racine/sortie}"
+mkdir -p "$sortie"
+sortie="$(cd "$sortie" && pwd)"
 version="$(grep -m1 '^version' "$racine/src-tauri/Cargo.toml" | cut -d'"' -f2)"
 build="$racine/src-tauri/target/x86_64-pc-windows-gnu/release"
 nom="Kompagnon-$version"
