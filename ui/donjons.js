@@ -113,6 +113,32 @@
       s.addEventListener("click", () => { window.__soiree.basculer(f.id, f.nom); maj(); });
       tete.appendChild(s);
     }
+    // Signaler une erreur sur la fiche (0.59.7) : part chez le créateur de Kompagnon.
+    if (window.__envoyerAvis) {
+      const zoneS = document.createElement("div");
+      zoneS.className = "df-signaler";
+      const bS = document.createElement("button");
+      bS.className = "lien";
+      bS.textContent = "⚠ Signaler une erreur sur cette fiche";
+      bS.addEventListener("click", () => {
+        if (zoneS.querySelector("textarea")) return;
+        const t = document.createElement("textarea");
+        t.rows = 2;
+        t.placeholder = "Qu'est-ce qui est faux ou qui manque ?";
+        const ok = document.createElement("button");
+        ok.textContent = "Envoyer";
+        const etat = document.createElement("span");
+        etat.className = "aide";
+        ok.addEventListener("click", async () => {
+          try { await window.__envoyerAvis("donjon", 0, t.value, f.nom); t.remove(); ok.remove(); etat.textContent = " ✔ Merci, c'est envoyé !"; }
+          catch (e) { etat.textContent = " ✖ " + e; }
+        });
+        zoneS.append(t, ok, etat);
+        t.focus();
+      });
+      zoneS.appendChild(bS);
+      tete.appendChild(zoneS);
+    }
     a.appendChild(tete);
 
     // 1. Stratégie (en premier) : remplie toute seule (données du jeu + conseils rédigés pour

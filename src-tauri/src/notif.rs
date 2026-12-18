@@ -122,3 +122,70 @@ mod tests {
         assert_eq!(c["priority"], 4);
     }
 }
+
+// ---------- Avis et suggestions (0.59.7) ----------
+// Bouton « Donner mon avis » : l'avis part sur un sujet ntfy fixe que Kevin suit dans son appli
+// ntfy. On envoie seulement ce que le joueur a écrit, la note, l'éventuel donjon et la version
+// de Kompagnon : rien d'autre (pas de nom de perso ni de compte).
+
+/// Sujet ntfy où arrivent les avis (Kevin s'y abonne dans l'appli ntfy).
+pub const SUJET_AVIS: &str = "kompagnon-avis-r8t3w6zq";
+const ECART_AVIS: Duration = Duration::from_secs(30);
+static DERNIER_AVIS: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// Titre et message de l'avis, prêts pour ntfy. Err si l'avis est vide ou trop long.
+pub fn message_avis(genre: &str, note: u8, texte: &str, donjon: Option<&str>, version: &str) -> Result<(String, String), String> {
+    let texte = texte.trim();
+    if texte.chars().count() < 3 && note == 0 {
+        return Err("Écris quelques mots ou mets une note.".into());
+    }
+    if texte.chars().count() > 2000 {
+        return Err("Avis trop long (2000 caractères au plus).".into());
+    }
+    let etoiles = if note > 0 { format!("{} ", "★".repeat(note.min(5) as usize) + &"☆".repeat(5 - note.min(5) as usize)) } else { String::new() };
+    let titre = match (genre, donjon) {
+        ("donjon", Some(d)) => format!("Fiche de donjon à corriger : {d}"),
+        ("bug", _) => "Kompagnon : problème signalé".to_string(),
+        ("idee", _) => "Kompagnon : suggestion".to_string(),
+        _ => "Kompagnon : avis".to_string(),
+    };
+    let message = format!("{etoiles}{texte}\n— Kompagnon v{version}").trim().to_string();
+    Ok((titre, message))
+}
+
+#[tauri::command]
+pub async fn envoyer_avis(app: AppHandle, genre: String, note: u8, texte: String, donjon: Option<String>) -> Result<(), String> {
+    {
+        let mut d = DERNIER_AVIS.lock().unwrap();
+        if d.is_some_and(|t| t.elapsed() < ECART_AVIS) {
+            return Err("Avis déjà envoyé il y a quelques secondes : attends un petit peu.".into());
+        }
+        *d = Some(Instant::now());
+    }
+    let version = app.package_info().version.to_string();
+    let r = async {
+        let (titre, message) = message_avis(&genre, note, &texte, donjon.as_deref(), &version)?;
+        let client = app.state::<Etat>().http.clone();
+        poster(&client, corps(SUJET_AVIS, &titre, &message, if genre == "bug" { "warning" } else { "speech_balloon" }, 3)).await
+    }
+    .await;
+    if r.is_err() {
+        *DERNIER_AVIS.lock().unwrap() = None;
+    }
+    r
+}
+
+#[cfg(test)]
+mod tests_avis {
+    use super::*;
+    #[test]
+    fn avis() {
+        let (t, m) = message_avis("general", 4, "Super appli", None, "0.59.7").unwrap();
+        assert_eq!(t, "Kompagnon : avis");
+        assert!(m.starts_with("★★★★☆ Super appli") && m.ends_with("Kompagnon v0.59.7"));
+        let (t, _) = message_avis("donjon", 0, "Le boss a changé", Some("Klime"), "0.59.7").unwrap();
+        assert_eq!(t, "Fiche de donjon à corriger : Klime");
+        assert!(message_avis("general", 0, " ", None, "1").is_err());
+        assert!(sujet_valide(SUJET_AVIS));
+    }
+}

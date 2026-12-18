@@ -17,7 +17,6 @@ mod config;
 mod dofus;
 mod dofusdb;
 mod bestiaire;
-mod classes;
 mod conseils;
 mod equipe;
 mod soiree;
@@ -836,6 +835,20 @@ pub fn aimanter(x: i32, y: i32, l: i32, h: i32, ecran: (i32, i32, i32, i32), seu
 }
 
 static BARRE_DEPLACEMENT: AtomicU64 = AtomicU64::new(0);
+/// Moment (ms) du dernier changement de sens de la barre (bouton ⇅ ou aimant). Pendant 2 s
+/// ensuite, les déplacements dus au redimensionnement ne relancent pas l'aimant : avant la
+/// 0.59.7, la barre basculait vertical / horizontal en boucle (vu par Kevin).
+static BARRE_SENS_CHANGE: AtomicU64 = AtomicU64::new(0);
+const BARRE_SENS_PAUSE_MS: u64 = 2000;
+
+fn maintenant_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// L'aimant peut-il agir maintenant ? (pas juste après un changement de sens)
+pub fn aimant_permis(maintenant: u64, dernier_changement_sens: u64) -> bool {
+    maintenant.saturating_sub(dernier_changement_sens) >= BARRE_SENS_PAUSE_MS
+}
 
 /// La barre vient de bouger : 400 ms après le dernier mouvement, on la colle au bord le plus
 /// proche (s'il est tout près) et elle se met dans le bon sens (verticale sur les côtés).
@@ -848,6 +861,9 @@ fn barre_deplacee(app: &AppHandle) {
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(400));
         if BARRE_DEPLACEMENT.load(Ordering::SeqCst) != n {
+            return;
+        }
+        if !aimant_permis(maintenant_ms(), BARRE_SENS_CHANGE.load(Ordering::SeqCst)) {
             return;
         }
         let Some(f) = app.get_webview_window("barre") else { return };
@@ -871,6 +887,7 @@ fn barre_deplacee(app: &AppHandle) {
         let verticale = bord == "gauche" || bord == "droite";
         let change = app.state::<Etat>().config.lock().unwrap().barre_verticale != verticale;
         if change {
+            BARRE_SENS_CHANGE.store(maintenant_ms(), Ordering::SeqCst);
             let _ = modifier_config(&app, |c| c.barre_verticale = verticale);
         }
     });
@@ -1150,6 +1167,7 @@ fn reglage_vignettes(app: AppHandle, verticale: bool, taille: u32, cacher_actif:
 
 #[tauri::command]
 fn reglage_barre(app: AppHandle, compacte: bool, verticale: bool) -> Result<(), String> {
+    BARRE_SENS_CHANGE.store(maintenant_ms(), Ordering::SeqCst);
     modifier_config(&app, |c| {
         c.barre_compacte = compacte;
         c.barre_verticale = verticale;
@@ -1734,8 +1752,6 @@ fn main() {
             reglage_donjon_detection,
             donjon_ouvrir_fiche,
             soiree::parcours_soiree,
-            classes::classes_liste,
-            classes::classe_fiche,
             equipe::equipe_etat,
             equipe::equipe_creer,
             equipe::equipe_rejoindre,
@@ -1826,6 +1842,7 @@ fn main() {
             recherche::recherche_objets,
             placement::ecrans_liste,
             donjons::donjons_rediges,
+            notif::envoyer_avis,
             placement::envoyer_sur_ecran,
             recherche::position_resultat,
             ouvrir_recherche,
@@ -1863,6 +1880,8 @@ mod tests {
         assert_eq!(aimanter(800, 5, 300, 40, ecran, 24), Some((800, 0, "haut")));
         assert_eq!(aimanter(800, 990, 300, 40, ecran, 24), Some((800, 1000, "bas")));
         assert_eq!(aimanter(800, 400, 300, 40, ecran, 24), None, "loin des bords : on n'y touche pas");
+        assert!(!aimant_permis(10_500, 10_000), "juste après un changement de sens : pas d'aimant");
+        assert!(aimant_permis(12_000, 10_000));
         // Deuxième écran à droite.
         assert_eq!(aimanter(1930, 300, 300, 40, (1920, 0, 2560, 1400), 24), Some((1920, 300, "gauche")));
     }
