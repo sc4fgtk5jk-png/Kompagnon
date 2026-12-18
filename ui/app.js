@@ -670,6 +670,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.5", [
+    "🧮 Calculateurs (onglet Outils) : coût d'un craft (cherche l'objet, la recette du jeu s'affiche, mets tes prix et Kompagnon calcule le coût, le prix par objet et ton bénéfice ; tes prix sont retenus) et dégâts après résistances (% et fixes, plafond de 50 % pour un joueur).",
+    "🖥 Second écran (Outils › Affichage) : un clic envoie le guide, le PL, la chasse, la mini-map et les vignettes sur ton autre écran. La barre reste près du jeu.",
+    "🧭 20 stratégies de donjon de plus (88 en tout), arrivées par la mise à jour des données.",
+  ]],
   ["0.59.4", [
     "🧭 Stratégies détaillées rédigées pour près de 70 donjons : les 7 de La Source (avec leurs versions Aventure), Frigost 3 (Harebourg, Klime, Missiz Frizz, Nileza, Sylargh), Koutoulou, Baleine, Dantinéa, Solar, Bethel, Dazak, Tal Kasha… et les classiques (Bouftou Royal, Scarafeuilles, Tofus, Forgerons, Bworks, Kimbo, Obsidiantre…). Pour chacun : l'astuce pour battre le boss, les salles, qui fait quoi, les pièges, la compo et les erreurs à éviter.",
     "Les Expéditions (Audace, Bravoure) reprennent la fiche du donjon d'origine.",

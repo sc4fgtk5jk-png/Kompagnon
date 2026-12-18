@@ -1,7 +1,11 @@
-KOMPAGNON v0.59.4
+KOMPAGNON v0.59.5
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.4 :
+NOUVEAU dans la 0.59.5 :
+- Calculateurs (Outils) : coût d'un craft avec tes prix, dégâts après résistances.
+- Second écran : envoie les fenêtres d'aide sur ton autre écran en un clic.
+
+Dans la 0.59.4 :
 - Stratégies détaillées pour près de 70 donjons (La Source, Frigost 3, fin de jeu et classiques) : comment battre le boss, pièges, compo, erreurs à éviter.
 
 Dans la 0.59.3 :

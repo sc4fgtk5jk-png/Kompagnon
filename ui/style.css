@@ -539,3 +539,16 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .df-particularites { font-size: 0.93em; color: #e3b23c; margin: 3px 0; }
 .df-monstres { margin: 4px 0 0 18px; padding: 0; font-size: 0.93em; }
 .df-notes summary, .df-sorts summary, .df-plan summary { cursor: pointer; opacity: 0.9; }
+
+/* Calculateurs (0.59.5) */
+.calc-ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.calc-ligne label { display: flex; gap: 6px; align-items: center; }
+.calc-ligne input[type=number] { width: 90px; }
+#calc-objet { flex: 1; min-width: 220px; }
+.calc-resultats { list-style: none; padding: 0; margin: 4px 0; }
+.calc-resultats li { margin: 2px 0; }
+.calc-table { border-collapse: collapse; margin: 6px 0; }
+.calc-table td { padding: 2px 8px 2px 0; }
+.calc-prix { width: 90px; }
+.calc-sous-total { opacity: .8; font-variant-numeric: tabular-nums; }
+.calc-resultat { font-weight: 600; margin: 6px 0; }

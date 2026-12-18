@@ -324,6 +324,16 @@ async fn objets(etat: &Etat, texte: &str) -> Vec<Resultat> {
     trier(v, texte, 5)
 }
 
+/// Calculateur de craft (0.59.5) : objets dont le nom contient le texte.
+#[tauri::command]
+pub async fn recherche_objets(etat: State<'_, Etat>, texte: String) -> Result<Vec<Resultat>, String> {
+    let t = texte.trim();
+    if t.chars().count() < 3 {
+        return Ok(Vec::new());
+    }
+    Ok(objets(&etat, t).await)
+}
+
 // ---------- Commandes de la barre ----------
 
 #[tauri::command]

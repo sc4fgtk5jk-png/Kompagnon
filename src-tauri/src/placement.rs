@@ -82,6 +82,11 @@ pub fn restaurer(app: &AppHandle, fenetre: &WebviewWindow, avec_taille: bool) ->
 /// le bord droit de l'écran principal pour les autres.
 pub fn placer_par_defaut(app: &AppHandle, fenetre: &WebviewWindow, decalage: i32) {
     let Ok(Some(ecran)) = app.primary_monitor() else { return };
+    placer_sur(fenetre, &ecran, decalage);
+}
+
+/// Même placement que par défaut, mais sur l'écran donné (second écran, 0.59.5).
+pub fn placer_sur(fenetre: &WebviewWindow, ecran: &tauri::Monitor, decalage: i32) {
     let (ex, ey) = (ecran.position().x, ecran.position().y);
     let (el, eh) = (ecran.size().width as i32, ecran.size().height as i32);
     let taille = fenetre.outer_size().unwrap_or(PhysicalSize::new(400, 500));
@@ -157,5 +162,76 @@ mod tests {
         assert!(!visible_sur(&p(-500, 100), &ecrans));
         assert!(!position_valable(-32000, -32000));
         assert!(position_valable(-8, -8));
+    }
+}
+
+// ---------- Second écran (feuille de route 0.59+) ----------
+// Les fenêtres d'aide (guide, carnet PL, chasse, mini-map, vignettes) peuvent être envoyées
+// d'un clic sur un autre écran que celui du jeu. Ensuite chacune retient sa place comme avant.
+
+#[derive(Serialize, Clone, Debug)]
+pub struct InfoEcran {
+    pub index: usize,
+    pub nom: String,
+    pub largeur: u32,
+    pub hauteur: u32,
+    pub principal: bool,
+}
+
+/// Fenêtres qu'on envoie sur l'autre écran (la barre reste près du jeu).
+pub const FENETRES_AIDE: [&str; 5] = ["guide", "pl", "chasse", "carte", "vignettes"];
+
+pub fn decrire_ecrans(liste: &[(String, u32, u32, bool)]) -> Vec<InfoEcran> {
+    liste
+        .iter()
+        .enumerate()
+        .map(|(i, (nom, l, h, p))| {
+            let nom = if nom.trim().is_empty() { format!("Écran {}", i + 1) } else { format!("Écran {} ({})", i + 1, nom.trim().trim_start_matches("\\\\.\\")) };
+            InfoEcran { index: i, nom, largeur: *l, hauteur: *h, principal: *p }
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn ecrans_liste(app: AppHandle) -> Vec<InfoEcran> {
+    let principal = app.primary_monitor().ok().flatten().map(|m| *m.position());
+    let liste: Vec<(String, u32, u32, bool)> = app
+        .available_monitors()
+        .unwrap_or_default()
+        .iter()
+        .map(|m| (m.name().cloned().unwrap_or_default(), m.size().width, m.size().height, Some(*m.position()) == principal))
+        .collect();
+    decrire_ecrans(&liste)
+}
+
+/// Envoie les fenêtres d'aide ouvertes (et la principale si `avec_principale`) sur l'écran `index`.
+#[tauri::command]
+pub fn envoyer_sur_ecran(app: AppHandle, index: usize, avec_principale: bool) -> Result<usize, String> {
+    let ecrans = app.available_monitors().map_err(|e| e.to_string())?;
+    let ecran = ecrans.get(index).ok_or("Cet écran n'est plus branché.")?;
+    let mut n = 0;
+    let mut labels: Vec<&str> = FENETRES_AIDE.to_vec();
+    if avec_principale {
+        labels.push("main");
+    }
+    for (i, label) in labels.iter().enumerate() {
+        if let Some(f) = app.get_webview_window(label) {
+            placer_sur(&f, ecran, (i as i32) * 30);
+            n += 1;
+        }
+    }
+    Ok(n)
+}
+
+#[cfg(test)]
+mod tests_ecrans {
+    use super::*;
+    #[test]
+    fn noms_des_ecrans() {
+        let l = decrire_ecrans(&[(r"\\.\DISPLAY1".into(), 1920, 1080, true), ("".into(), 2560, 1440, false)]);
+        assert_eq!(l[0].nom, "Écran 1 (DISPLAY1)");
+        assert!(l[0].principal);
+        assert_eq!(l[1].nom, "Écran 2");
+        assert_eq!((l[1].largeur, l[1].hauteur), (2560, 1440));
     }
 }

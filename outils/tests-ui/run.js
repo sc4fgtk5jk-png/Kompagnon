@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.59.4", "version affichée v0.59.4");
+    verifier((await page.textContent("#version")) === "v0.59.5", "version affichée v0.59.5");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -374,6 +374,27 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent("#farm-rythme")).includes("36 / h") && (await page.textContent("#farm-rythme")).includes("720 k / h"), "farm : rythme à l'heure et kamas à l'heure → " + await page.textContent("#farm-rythme"));
     await page.click("#farm-finir");
     verifier((await page.textContent("#farm-archives")).includes("Frêne : 18") && await page.isVisible("#farm-nom"), "farm : session gardée dans le carnet");
+    // Calculateurs (0.59.5) : craft (recette × prix retenus) et dégâts après résistances.
+    await page.fill("#calc-objet", "potion");
+    await page.waitForSelector("#calc-resultats button", { timeout: 3000 }).catch(() => {});
+    await page.click("#calc-resultats button");
+    await page.waitForSelector("#calc-recette tr[data-id]", { timeout: 3000 }).catch(() => {});
+    verifier((await page.$$("#calc-recette tr[data-id]")).length === 2, "calcul de craft : 2 ingrédients de la recette");
+    await page.fill("#calc-nombre", "2");
+    await page.fill("#calc-recette tr[data-id='289'] .calc-prix", "100");
+    await page.fill("#calc-recette tr[data-id='311'] .calc-prix", "50");
+    await page.fill("#calc-recette .calc-ligne .calc-prix", "800");
+    const tot = await page.textContent("#calc-total");
+    verifier(tot.includes("1\u202f100 k") || tot.includes("1 100 k") || tot.includes("1100 k"), "craft : 2 × (5 × 100 + 1 × 50) = 1 100 k → " + tot);
+    verifier(tot.includes("bénéfice"), "craft : bénéfice avec le prix de vente");
+    verifier(JSON.parse(await page.evaluate(() => localStorage.getItem("prix-hdv")))["289"] === 100, "craft : prix retenus pour la prochaine fois");
+    await page.fill("#calc-degats", "1000"); await page.fill("#calc-res-pc", "70"); await page.fill("#calc-res-fixe", "100");
+    verifier((await page.textContent("#calc-degats-resultat")).includes("Dégâts reçus : 450") && (await page.textContent("#calc-degats-resultat")).includes("plafonnée"), "dégâts : (1000 − 100) × 50 % = 450, plafond joueur");
+    // Second écran (0.59.5) : l'autre écran est proposé par défaut.
+    verifier((await page.$eval("#ecran-cible", (s) => s.value)) === "1", "second écran : l'écran non principal est choisi par défaut");
+    await page.click("#ecran-envoyer");
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => window.__envoiEcran && window.__envoiEcran.index)) === 1 && (await page.textContent("#message")).includes("4 fenêtre(s) envoyée(s) sur Écran 2"), "second écran : fenêtres envoyées sur l'écran 2");
     await page.evaluate(() => window.__declencher("donnees-maj", { version: "2026-12-19-def" }));
     await page.waitForTimeout(150);
     verifier((await page.textContent("#message")).includes("Nouvelles données Kompagnon (2026-12-19-def)"), "alerte « nouvelles données » quand un paquet arrive en fond");
@@ -559,7 +580,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.59.4 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.59.5 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

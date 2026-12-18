@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.4</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.5</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -308,6 +308,26 @@
       <p id="farm-vide" class="aide">Tes sessions finies apparaîtront ici, avec le rythme à l'heure (🏆 = ton record sur cette ressource).</p>
     </section>
 
+    <section id="section-calculateurs">
+      <h2>🧮 Calculateurs</h2>
+      <h3>Coût d'un craft</h3>
+      <div class="calc-ligne">
+        <input id="calc-objet" placeholder="Objet à fabriquer (3 lettres min.)" autocomplete="off" spellcheck="false">
+        <input id="calc-nombre" type="number" min="1" value="1" title="Combien d'exemplaires">
+      </div>
+      <ul id="calc-resultats" class="calc-resultats"></ul>
+      <div id="calc-recette" hidden></div>
+      <p class="aide">Recette : données du jeu (DofusDB, licence LPNC-IA 1.0). Les prix, c'est toi qui les mets (ceux de ton serveur) ; Kompagnon s'en souvient pour les prochains calculs.</p>
+      <h3>Dégâts après résistances</h3>
+      <div class="calc-ligne">
+        <label>Dégâts du coup <input id="calc-degats" type="number" min="0" value="1000"></label>
+        <label>Résistance % <input id="calc-res-pc" type="number" value="20"></label>
+        <label>Résistance fixe <input id="calc-res-fixe" type="number" value="0"></label>
+        <label class="case"><input type="checkbox" id="calc-joueur" checked> Cible = joueur (plafond 50 %)</label>
+      </div>
+      <p id="calc-degats-resultat" class="calc-resultat"></p>
+    </section>
+
     <section id="section-raccourcis">
       <h2>Raccourcis</h2>
       <div class="reglages">
@@ -353,6 +373,13 @@
           </select></label>
         <span></span>
       </div>
+      <h3 class="sous-titre">Second écran</h3>
+      <div class="calc-ligne" id="second-ecran">
+        <select id="ecran-cible" title="Écran où envoyer les fenêtres d'aide"></select>
+        <label class="case"><input type="checkbox" id="ecran-principale"> avec cette fenêtre</label>
+        <button id="ecran-envoyer">🖥 Envoyer le guide, le PL, la chasse, la carte et les vignettes sur cet écran</button>
+      </div>
+      <p class="aide" id="ecran-aide">Pratique avec deux écrans : le jeu sur l'un, l'aide sur l'autre. Ensuite chaque fenêtre retient sa place comme d'habitude. La barre reste près du jeu.</p>
       <h3 class="sous-titre">Barre flottante</h3>
       <div class="reglages" id="barre-reglages">
         <label for="barre-repli">Se replier toute seule</label>
@@ -489,6 +516,7 @@
   <script src="ecart.js"></script>
   <script src="equipe.js"></script>
   <script src="farm.js"></script>
+  <script src="calculateurs.js"></script>
   <script src="classes.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
