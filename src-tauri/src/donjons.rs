@@ -24,6 +24,9 @@ pub struct ResumeDonjon {
     /// Sous-zone du donjon (nom affiché dans le coin de l'écran quand on y est).
     #[serde(default)]
     pub sous_zone: i64,
+    /// Carte d'entrée (identifiant de carte du jeu).
+    #[serde(default)]
+    pub entree_carte: i64,
 }
 
 #[derive(Clone, Debug, Serialize, Default, PartialEq)]
@@ -115,6 +118,7 @@ fn resume_depuis(v: &Value) -> Option<ResumeDonjon> {
         niveau: entier(&v["optimalPlayerLevel"]).unwrap_or(0),
         boss: liste_entiers(&v["bosses"]),
         sous_zone: entier(&v["subarea"]).unwrap_or(0),
+        entree_carte: entier(&v["entranceMapId"]).unwrap_or(0),
     })
 }
 
@@ -129,7 +133,7 @@ pub async fn liste(client: &reqwest::Client) -> Result<Vec<ResumeDonjon>, String
         return Ok(l);
     }
     let mut params: Params = Vec::new();
-    choisir_champs(&mut params, &["id", "name", "optimalPlayerLevel", "bosses", "subarea"]);
+    choisir_champs(&mut params, &["id", "name", "optimalPlayerLevel", "bosses", "subarea", "entranceMapId"]);
     let tout = dofusdb::toutes_les_pages(client, "/dungeons", &params, 600).await?;
     let mut liste: Vec<ResumeDonjon> = tout.iter().filter_map(resume_depuis).filter(|d| !d.nom.is_empty()).collect();
     liste.sort_by(|a, b| a.niveau.cmp(&b.niveau).then_with(|| a.nom.cmp(&b.nom)));
@@ -348,7 +352,7 @@ mod tests {
     #[test]
     fn resume_ignore_les_champs_absents() {
         let r = resume_depuis(&json!({"id": 1, "name": {"fr": "Cour du Bouftou Royal"}, "optimalPlayerLevel": 30, "bosses": [147]})).unwrap();
-        assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147], sous_zone: 0 });
+        assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147], sous_zone: 0, entree_carte: 0 });
         assert!(resume_depuis(&json!({"name": {"fr": "?"}})).is_none());
     }
 }

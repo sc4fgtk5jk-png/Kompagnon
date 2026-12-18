@@ -665,6 +665,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.57.1", [
+    "🌙 Parcours d'une soirée (onglet Donjons) : sur une fiche, « Ajouter à ma soirée » (3 donjons au plus). Kompagnon les remet dans l'ordre le plus court depuis ta position : le zaap le plus proche de chaque entrée et le nombre de cartes à marcher, ou « à pied » quand c'est plus court. Clic sur une étape : /travel de l'entrée copié.",
+  ]],
   ["0.57.0", [
     "🌊 Onglet Quêtes › La Source : les 9 quêtes de La Source dans l'ordre, de « Open Source » à « Le nouveau gardien », avec l'avancement de chaque perso (✔ terminée, ▶ en cours, ◎ prochaine) et le suivi du succès « Le héraut des siècles » qui donne le Dofus de la Source.",
     "🎯 Le drapeau d'objectif sait dans quel monde il est : il n'apparaît plus au mauvais endroit quand tu es dans une dimension, à Incarnam ou à La Source. Si l'objectif est dans un autre monde, la carte affiche ce monde au lieu d'une distance, et le /travel se copie quand même.",

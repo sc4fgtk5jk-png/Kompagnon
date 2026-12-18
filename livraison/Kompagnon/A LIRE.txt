@@ -1,7 +1,10 @@
-KOMPAGNON v0.57.0
+KOMPAGNON v0.57.1
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.57.0 :
+NOUVEAU dans la 0.57.1 :
+- Parcours d'une soirée (onglet Donjons) : 3 donjons remis dans l'ordre le plus court, avec le zaap le plus proche de chaque entrée et la marche restante.
+
+Dans la 0.57.0 :
 - Onglet Quêtes > La Source : les 9 quêtes dans l'ordre, l'avancement de chaque perso et le suivi du Dofus de la Source.
 - Le drapeau d'objectif s'affiche dans le bon monde (dimensions, Incarnam, La Source) ; objectif dans un autre monde = nom du monde affiché, /travel copié quand même.
 - Donjon repéré d'après le nom de zone : le bouton ⚔ clignote, la carte propose d'ouvrir la fiche (réglage Suggérer / Auto / Désactivé dans Outils > Affichage).

@@ -17,6 +17,7 @@ mod config;
 mod dofus;
 mod dofusdb;
 mod bestiaire;
+mod soiree;
 mod donjons;
 mod donnees;
 mod evenements;
@@ -1727,6 +1728,7 @@ fn main() {
             reglage_ancienne_interface,
             reglage_donjon_detection,
             donjon_ouvrir_fiche,
+            soiree::parcours_soiree,
             reglage_barre_options,
             ouvrir_kompagnon,
             reglage_mixeur_perso,

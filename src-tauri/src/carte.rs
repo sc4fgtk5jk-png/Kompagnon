@@ -448,12 +448,16 @@ fn cache_reperes() -> &'static Mutex<Option<Vec<Repere>>> {
 /// Zaaps, zaapis et donjons à dessiner sur la carte (une fois par lancement).
 #[tauri::command]
 pub async fn carte_reperes(etat: State<'_, Etat>) -> Result<Vec<Repere>, String> {
+    reperes(&etat.http).await
+}
+
+pub async fn reperes(client: &reqwest::Client) -> Result<Vec<Repere>, String> {
     if let Some(r) = cache_reperes().lock().unwrap().clone() {
         return Ok(r);
     }
     let mut params: Params = Vec::new();
     choisir_champs(&mut params, &["id", "categoryId", "x", "y", "worldMapId", "name"]);
-    let liste = dofusdb::toutes_les_pages(&etat.http, "/hints", &params, 3000).await?;
+    let liste = dofusdb::toutes_les_pages(client, "/hints", &params, 3000).await?;
     let r = reperes_depuis(&liste);
     if !r.is_empty() {
         *cache_reperes().lock().unwrap() = Some(r.clone());
