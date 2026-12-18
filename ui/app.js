@@ -665,6 +665,14 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.1", [
+    "Position automatique corrigée : la capture du coin de l'écran sortait toute blanche (les cadres de couleur de Kompagnon étaient pris pour une fenêtre posée sur le jeu). Refais « 🎯 Calibrer » une fois.",
+    "Lecture plus solide : 5 façons de préparer l'image au lieu de 2, et les grands écrans (2K, 4K) ne dépassent plus la limite de la lecture de Windows.",
+    "Carte multi-monde : Kompagnon reconnaît maintenant les sous-zones de l'Enutrosor, Srambad, Xélorium, Ecaflipus, Osavora et Incarnam même sans le nom du monde.",
+    "Onglet Donjons : fiches des ~200 donjons (DofusDB) avec ta stratégie à toi en premier, les défis et succès (pour info), le boss (PV, résistances, faiblesse), la clé, les monstres et l'entrée en /travel.",
+    "DofusDB en panne : 3 nouveaux essais (1, 2 puis 4 s), puis les données gardées sur ton PC avec leur date, et un bouton Réessayer.",
+    "Histoire de Zabelle : chapitre 8, code ONION, avec ses cases.",
+  ]],
   ["0.56", [
     "Kompagnon en 5 onglets : Carte, Quêtes, Donjons, Équipe, Outils. (Envie de l'ancienne page unique ? Outils › Affichage › « Ancienne interface ».)",
     "Mixeur de son : la fenêtre Dofus devant garde son volume, les autres baissent à 15 % en fondu. Profils par perso (« Toujours entendre », niveau à part), pause d'un clic. Onglet Outils.",

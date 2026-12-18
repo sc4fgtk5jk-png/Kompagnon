@@ -286,6 +286,13 @@ pub fn agrandir(img: &Image) -> Image {
     Image { l: l2 as u32, h: (h * 2) as u32, bgra: sortie }
 }
 
+/// Le rectangle couvre-t-il plus de 60 % de l'image ? (on ne blanchit pas tout le coin)
+pub fn couvre_presque_tout(l: i32, h: i32, x0: i32, y0: i32, x1: i32, y1: i32) -> bool {
+    let (x0, y0, x1, y1) = (x0.clamp(0, l), y0.clamp(0, h), x1.clamp(0, l), y1.clamp(0, h));
+    let aire = ((x1 - x0).max(0) as i64) * ((y1 - y0).max(0) as i64);
+    aire * 10 > (l as i64) * (h as i64) * 6
+}
+
 /// Peint en blanc un rectangle de l'image (coordonnées de l'image, bornées).
 pub fn blanchir(img: &mut Image, x0: i32, y0: i32, x1: i32, y1: i32) {
     let (l, h) = (img.l as i32, img.h as i32);
@@ -866,7 +873,7 @@ mod imp {
     };
     use windows_sys::Win32::System::Memory::{GlobalLock, GlobalUnlock};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClientRect, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+        EnumWindows, GetClassNameW, GetClientRect, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
     };
 
     const CF_UNICODETEXT: u32 = 13;
@@ -945,7 +952,13 @@ mod imp {
             // pour ne jamais prendre ses propres coordonnées pour celles du jeu.
             let zone = RECT { left: origine.x, top: origine.y, right: origine.x + l, bottom: origine.y + ha };
             for r in nos_fenetres() {
-                super::blanchir(&mut img, r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
+                let (x0, y0, x1, y1) = (r.left - zone.left, r.top - zone.top, r.right - zone.left, r.bottom - zone.top);
+                if super::couvre_presque_tout(l, ha, x0, y0, x1, y1) {
+                    // Une fenêtre qui couvre tout le coin n'est pas une fenêtre posée dessus
+                    // (fenêtre principale ouverte en grand, calque transparent…) : on n'efface rien.
+                    continue;
+                }
+                super::blanchir(&mut img, x0, y0, x1, y1);
             }
             Some(img)
         }
@@ -955,6 +968,15 @@ mod imp {
         let liste = &mut *(lparam as *mut Vec<RECT>);
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, &mut pid);
+        // Les cadres de couleur (classe « KompagnonCadre… ») entourent toute la fenêtre de jeu
+        // avec un centre transparent : ils ne cachent pas le coin. Avant la 0.56.1, ils étaient
+        // blanchis comme les autres fenêtres et la capture devenait un rectangle blanc.
+        let mut classe = [0u16; 64];
+        let n = GetClassNameW(hwnd, classe.as_mut_ptr(), classe.len() as i32);
+        let nom = String::from_utf16_lossy(&classe[..n.max(0) as usize]);
+        if nom.starts_with("Kompagnon") {
+            return 1;
+        }
         if pid == GetCurrentProcessId() && IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 {
             let mut r: RECT = std::mem::zeroed();
             if GetWindowRect(hwnd, &mut r) != 0 && r.right > r.left && r.bottom > r.top {
@@ -1073,6 +1095,13 @@ mod imp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn une_fenetre_qui_couvre_tout_le_coin_n_est_pas_effacee() {
+        assert!(couvre_presque_tout(800, 300, -10, -10, 2000, 1200), "cadre autour de toute la fenêtre de jeu");
+        assert!(!couvre_presque_tout(800, 300, 600, 0, 900, 120), "barre posée dans un coin");
+        assert!(!couvre_presque_tout(800, 300, 0, 0, 0, 0));
+    }
 
     #[test]
     fn image_ramenee_sous_la_limite_de_l_ocr() {
