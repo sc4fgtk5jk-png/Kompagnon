@@ -63,7 +63,7 @@ pub struct Archimonstre {
 pub fn fiches() -> &'static Vec<FicheDofus> {
     static FICHES: OnceLock<Vec<FicheDofus>> = OnceLock::new();
     FICHES.get_or_init(|| {
-        let v: Value = serde_json::from_str(include_str!("dofus_connus.json")).unwrap_or(Value::Null);
+        let v: Value = serde_json::from_str(&crate::donnees::texte("dofus_connus.json", include_str!("dofus_connus.json"))).unwrap_or(Value::Null);
         serde_json::from_value(v["dofus"].clone()).unwrap_or_default()
     })
 }

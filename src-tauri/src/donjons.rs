@@ -180,7 +180,7 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
 /// entrées marchent même sans réseau, et chaque donjon sait dans quel monde est son entrée.
 #[tauri::command]
 pub fn donjons_la_source() -> Value {
-    serde_json::from_str(include_str!("la_source.json")).unwrap_or(Value::Null)
+    serde_json::from_str(&crate::donnees::texte("la_source.json", include_str!("la_source.json"))).unwrap_or(Value::Null)
 }
 
 #[cfg(test)]

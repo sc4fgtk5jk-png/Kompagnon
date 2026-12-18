@@ -18,6 +18,7 @@ mod dofus;
 mod dofusdb;
 mod bestiaire;
 mod donjons;
+mod donnees;
 mod evenements;
 mod fenetres;
 mod guide;
@@ -1510,6 +1511,8 @@ fn demarrer(app: &AppHandle) {
     if let Ok(d) = config::dossier(app) {
         dofusdb::cache::installer(app, d);
     }
+    // Paquet de données téléchargé (positions, événements, mondes…) : avant toute lecture.
+    donnees::installer(app);
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
@@ -1579,6 +1582,7 @@ fn demarrer(app: &AppHandle) {
     });
 
     maj::surveiller(app.clone());
+    donnees::demarrer(app);
     if sur::autorisee("minuteurs") {
         minuteurs::surveiller(app.clone(), montrer_alerte);
     }
@@ -1682,6 +1686,10 @@ fn main() {
             donjons::donjons_liste,
             donjons::donjon_fiche,
             donjons::donjons_la_source,
+            donnees::donnees_etat,
+            donnees::donnees_verifier,
+            donnees::donnees_revenir,
+            donnees::donnees_integrees,
             dofusdb::etat_donnees,
             sur::reactiver_fonction,
             reglage_clic_travers,

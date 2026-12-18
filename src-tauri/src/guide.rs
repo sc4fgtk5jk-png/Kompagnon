@@ -372,7 +372,7 @@ pub fn analyser_positions(texte: &str) -> HashMap<i64, PositionConnue> {
 pub fn positions_connues() -> &'static HashMap<i64, PositionConnue> {
     static POSITIONS: OnceLock<HashMap<i64, PositionConnue>> = OnceLock::new();
     POSITIONS.get_or_init(|| {
-        let mut m = analyser_positions(include_str!("positions_connues.json"));
+        let mut m = analyser_positions(&crate::donnees::texte("positions_connues.json", include_str!("positions_connues.json")));
         // Quêtes d'événements : gardées dans leur propre fichier, ajoutées ici pour le guide.
         m.extend(analyser_positions(&crate::evenements::positions_json().to_string()));
         m

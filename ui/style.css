@@ -469,3 +469,6 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .donjons-barre:not(.bestiaire-barre) { display: flex; gap: 8px; }
 #donjons-source.actif { border-color: #5fb8e0; color: #9fdcff; background: rgba(95, 184, 224, .15); }
 .df-source { color: #9fdcff; }
+
+/* Paquet de données (0.56.10) */
+.donnees-maj { display: grid; gap: 4px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--bord, #323743); border-radius: 6px; }

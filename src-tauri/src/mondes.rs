@@ -331,7 +331,7 @@ fn table() -> &'static Mutex<Table> {
 }
 
 fn base_integree() -> Value {
-    serde_json::from_str(include_str!("mondes_dofusdb.json")).unwrap_or(Value::Null)
+    serde_json::from_str(&crate::donnees::texte("mondes_dofusdb.json", include_str!("mondes_dofusdb.json"))).unwrap_or(Value::Null)
 }
 
 /// Corrections du joueur (bouton « Corriger ») : zone → monde, prioritaires sur la table.
