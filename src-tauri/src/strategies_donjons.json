@@ -544,6 +544,166 @@
    "pieges": "Dakhma peut rendre Misère invulnérable 1 tour. Tue les monstres loin des autres pour qu'ils ne mangent pas les dépouilles.",
    "compo": "Entrave + dégâts + soin.",
    "erreurs": "Taper Misère au tour 1 ; laisser des dépouilles près des monstres ; laisser les monstres accumuler des stats."
+  },
+  "133": {
+   "resume": "Le Roi Imagami, à 80 %, 50 % et 25 % de ses PV, devient invulnérable et enraciné pendant 5 tours, invoque la Reine Amirukam (contrôlée par le joueur le plus proche) et donne 13 500 PV à ses monstres. Prévois beaucoup de dégâts au total (de l'ordre de 69 000 à 4 joueurs).",
+   "salles": "Une salle d'accueil (la Reine au fond ouvre la salle de combat), puis la salle du Roi Imagami.",
+   "roles": "Frappeurs pour passer les paliers, un perso qui profite de la Reine contrôlée, un perso qui gère les alter ego des Yokianzhi.",
+   "pieges": "Ne laisse pas l'alter ego d'un Yokianzhi en vie plus de 2 tours (ça remet le combat à zéro). Roque Papier Ciseaux téléporte avec malus, Kami no Jishin retire 3 PM, Piège de Miura donne Pesanteur.",
+   "compo": "Gros dégâts sur la durée, de quoi résister aux retraits PM.",
+   "erreurs": "Laisser traîner un alter ego ; gaspiller ses sorts pendant les 5 tours d'invulnérabilité."
+  },
+  "134": {
+   "resume": "La Reine Amirukam, à 80 %, 50 % et 25 % de ses PV, devient invulnérable et enracinée 5 tours, invoque le Roi Imagami (contrôlable) et ses monstres gagnent 13 500 PV. Elle se soigne entièrement à chaque palier : la rendre Insoignable aide beaucoup.",
+   "salles": "Une salle de transition (parler à la personne au fond), puis la salle de la Reine.",
+   "roles": "Frappeurs, un perso anti-soin (Insoignable), un perso qui joue le Roi invoqué.",
+   "pieges": "Chôjû Giga de Tsunam (piège Eau), glyphe du Pli de la Montagne de Rokoram, Brouillard d'encre d'Amirukam.",
+   "compo": "Gros dégâts + anti-soin.",
+   "erreurs": "La laisser se soigner à chaque palier ; frapper pendant son invulnérabilité."
+  },
+  "50": {
+   "resume": "Le Tofu Royal a énormément de PM, esquive beaucoup et fuit : il faut le coincer (tacle, obstacles, retrait PM). Son retrait de PA en zone peut faire très mal.",
+   "salles": "5 salles de Tofus. Entre les salles 2 et 3 il n'y a pas de combat, mais il faut traverser sans tomber dans les trous (sinon combat et retour au début).",
+   "roles": "Tacleurs et perso qui retire les PM pour bloquer le boss, distance pour finir.",
+   "pieges": "Le Tofutoflamme devient invisible, le Tofuzmo retire de la portée, le Tofu Dodu érode et baisse l'agilité.",
+   "compo": "Protection ou distance, du tacle.",
+   "erreurs": "Courir derrière le boss ; sous-estimer ses dégâts."
+  },
+  "11": {
+   "resume": "Donjon niveau 60 (près du lac de Cania, clé requise). Au bout, on choisit un Blop Royal ; chacun a une faiblesse élémentaire (en général l'élément opposé à sa couleur) : frappe dans cet élément. Il peut invoquer un Gloutoblop à éliminer vite.",
+   "salles": "4 salles (Blopignon, Tronkoblop, Gloutoblop, Blops) puis le Blop Royal choisi.",
+   "roles": "Frappeurs dans l'élément faible du boss, un perso qui tue le Gloutoblop.",
+   "pieges": "Les Biblops deviennent invisibles ; le Gloutoblop avale alliés et ennemis.",
+   "compo": "Au moins un perso dans l'élément faible du Blop choisi.",
+   "erreurs": "Taper dans l'élément de la couleur du Blop ; laisser vivre le Gloutoblop."
+  },
+  "49": {
+   "resume": "Donjon niveau 120, accessible après avoir battu un Blop Royal. Le Blop Multicolore Royal tape dans les 4 éléments en volant de la vie, et Blopagation rend Insoignable toute l'équipe. Blopacification augmente ses dégâts et ceux de ses alliés.",
+   "salles": "Une salle : le Blop Multicolore Royal avec les 4 Blops Royaux, Tronkoblop et Blopignon.",
+   "roles": "Frappeurs de plusieurs éléments, un perso qui protège (boucliers, réduction) plutôt que soigner.",
+   "pieges": "Sous Insoignable, ne reste pas au contact ; gère ta vie à l'avance.",
+   "compo": "Résistances dans tous les éléments, protection.",
+   "erreurs": "Compter sur les soins pendant Insoignable ; rester au contact."
+  },
+  "3": {
+   "resume": "16 salles, mais pas besoin de toutes les combattre : Virgil, présent dans chaque salle, indique où trouver le Capsaaloocke (mini-boss), dont la salle change. Un combat contre des Renarbos fait passer à la salle de droite, contre des Buveurs à celle du dessous. Le Maître Corbac se fige et renvoie les dégâts pendant sa Carapace d'Ailes.",
+   "salles": "Navigation guidée par Virgil, puis le Maître Corbac avec Horace, Kapotie et Rono.",
+   "roles": "Frappeurs qui tapent le boss hors Carapace et nettoient ses alliés pendant qu'il renvoie.",
+   "pieges": "Attirances et poussées fréquentes ; Rono retire des résistances.",
+   "compo": "Placement + dégâts, un soin.",
+   "erreurs": "Taper le Corbac pendant la Carapace ; finir au contact d'un ennemi ; combattre toutes les salles pour rien."
+  },
+  "25": {
+   "resume": "Donjon niveau 50 (Plage de Corail, Otomaï, [-59,15], clé requise). Le Corailleur Magistral tue au corps à corps avec sa Frappe de Corail Magistrale et vole PM et agilité à distance : ne reste jamais à son contact.",
+   "salles": "5 salles de Palmifleurs, Crustorails et Corailleurs, puis le boss.",
+   "roles": "Distance avant tout ; tue les Palmifleurs en priorité.",
+   "pieges": "Les Palmifleurs lancent Décapsulation (résistances réduites de 100 %, grande portée). Crustorails et Corailleurs n'attaquent qu'au contact.",
+   "compo": "Distance (Crâ, Enutrof, Sadida).",
+   "erreurs": "Finir au contact du boss ; laisser vivre les Palmifleurs."
+  },
+  "34": {
+   "resume": "Donjon niveau 40 (Foire du Trool, zaap de Cania, clé dans le trousseau ou à fabriquer). Le Boostache invoque et ressuscite des zombis : tue-le en premier, et achève les zombis à chaque tour.",
+   "salles": "4 salles puis le Boostache dans la 5e.",
+   "roles": "Burst sur le boss, un perso qui nettoie les zombis.",
+   "pieges": "Les Frayeurs repoussent et empoisonnent, l'Ashi-magari immobilise, Noeul et Kwoan retirent de la portée.",
+   "compo": "Dégâts rapides.",
+   "erreurs": "Laisser le Boostache en vie ; finir son tour à côté d'un allié."
+  },
+  "32": {
+   "resume": "Donjon niveau 50. Les résistances du Kwakwa sont tirées au hasard au début du combat : prends des persos qui couvrent tous les éléments et regarde ses résistances avant de taper.",
+   "salles": "5 salles de Kwaks, Bwaks et Kwakere, puis le Kwakwa.",
+   "roles": "Frappeurs multi-éléments ; tue les acolytes d'abord.",
+   "pieges": "Les monstres fuient : ne t'épuise pas à les poursuivre.",
+   "compo": "Plusieurs éléments dans l'équipe.",
+   "erreurs": "Taper dans un élément résistant sans vérifier."
+  },
+  "54": {
+   "resume": "Donjon niveau 120 (Frigost, quête d'accès). Le Royalmouth est invulnérable tant qu'on ne le pousse pas ; une poussée sur lui tue les ennemis alignés avec lui. Garde-le pour la fin et tiens les autres monstres à distance.",
+   "salles": "6 salles, la 5e sert de passage vers le boss.",
+   "roles": "Un pousseur pour le finish, des persos qui tiennent les monstres loin. En petit groupe, tue d'abord le Boufmouth de Guerre et le Légendaire.",
+   "pieges": "Le Boufmouth Légendaire peut te pousser sur le boss. Trop d'invocations saturent le terrain. La résistance Feu aide.",
+   "compo": "Pousseurs (Iop, Pandawa, Roublard), distance.",
+   "erreurs": "S'aligner avec le Royalmouth quand il est poussé ; remplir le terrain d'invocations."
+  },
+  "114": {
+   "resume": "Torkélonia (niveau 220) est invulnérable : un globe au centre crée un glyphe qui tourne à chaque tour. Place-toi dessus et attaque le monstre visé ; il est vulnérable jusqu'à la fin de ton tour. Frapper le globe fait avancer le glyphe. Elle tue celui qui l'achève : garde au moins deux survivants.",
+   "salles": "4 salles puis Torkélonia (zaap [-83,-15], clé du sanctuaire).",
+   "roles": "Un tank en appât, des frappeurs qui jouent sur le glyphe, un soigneur.",
+   "pieges": "Tuer un monstre donne son bonus lunaire aux autres. Kashkaille attire, Alashasss soigne ses alliés, Cronnibal frappe aussi ses propres alliés.",
+   "compo": "Tank + soins + dégâts.",
+   "erreurs": "Finir le combat à un seul survivant ; frapper hors du glyphe."
+  },
+  "55": {
+   "resume": "Donjon niveau 140 de Frigost. Le Mansot Royal est invulnérable : place un allié BLESSÉ à son contact et soigne-le (soigner un allié à pleine vie ne lève rien). Chaque soin déclenche Mansodah, qui blesse les alliés autour du perso soigné.",
+   "salles": "4 salles puis le Mansot Royal dans la 5e.",
+   "roles": "Un soigneur qui dose ses soins, un perso au contact du boss, des frappeurs. Protéger vaut mieux que soigner.",
+   "pieges": "Si le boss meurt trop tôt, les Mamansots le ressuscitent. Un allié tué par les soins renforce le boss.",
+   "compo": "Un soigneur, des protections (Féca), des frappeurs.",
+   "erreurs": "Soigner à tout va (Mansodah) ; soigner un allié à pleine vie en espérant ouvrir le boss ; tuer le boss avant les Mamansots en grand groupe."
+  },
+  "81": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours ; clé à fabriquer). Le Capitaine Ekarlatte change de place chaque fois qu'il prend des dégâts, attire ses ennemis et se téléporte.",
+   "salles": "Salle unique à vagues.",
+   "roles": "Frappeurs qui tuent vite chaque vague ; vise d'abord les Kartouche (leur Tir Progressif monte en dégâts).",
+   "pieges": "Dansorcellement retire des PM et échange les positions.",
+   "compo": "Dégâts rapides, un soin.",
+   "erreurs": "Se laisser submerger par les vagues ; laisser les Kartouche tirer plusieurs tours."
+  },
+  "17": {
+   "resume": "Donjon niveau 80 (Îlot de la Couronne, [24,-13]). Le Wa Wobot invoque des Wobots Tamponneurs, attire un ennemi de 12 cases et échange les positions.",
+   "salles": "4 salles puis le Wa Wobot.",
+   "roles": "Des persos qui encaissent les poussées, des frappeurs, un perso qui tue les invocations.",
+   "pieges": "Beaucoup de dégâts de poussée : éloigne-toi des murs et des coins. Le Black Wo Wabbit t'empêche de partir si tu restes trop près ; le Tiwobot pousse vers les coins.",
+   "compo": "Résistance à la poussée, dégâts.",
+   "erreurs": "Rester dans un coin ; s'approcher du Black Wo Wabbit."
+  },
+  "77": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours ; Enutrosor [-6,-2], clé à fabriquer). Sous 50 % de vie, Mallefisk gagne 500 de bouclier à chaque coup reçu : prépare un gros burst pour le finir. Son sort Feu grandit avec son érosion.",
+   "salles": "Salle unique à vagues, taille selon le nombre de joueurs.",
+   "roles": "Burst pour la fin du boss ; tue vite les Mimikados, retire des PM aux Trésantènes et Précieux.",
+   "pieges": "Les Berserkoffres sont rendus invulnérables par un allié, attirent et retirent des PA ; le Boursoin soigne.",
+   "compo": "Gros dégâts concentrés, retrait PM.",
+   "erreurs": "Le taper par petits coups sous 50 % (boucliers) ; érosion trop tôt."
+  },
+  "72": {
+   "resume": "Donjon niveau 100 (Île de Kartonpath, [21,7]). Dramak est invulnérable tant qu'un allié collé à lui n'est pas frappé par ton ARME (un compagnon ne compte pas : il faut au moins 2 joueurs). Il retire tous les PA et PM tous les 3 tours.",
+   "salles": "5 salles ; puzzle de leviers en salle 3 (ordre 2, 1, 4, 3) pour l'attitude Jongler. Le Maître des Pantins, lui, devient vulnérable 2 tours si ses Marionnettes meurent en moins de 5 tours.",
+   "roles": "Un perso qui se colle à Dramak, un autre qui le frappe à l'arme pour ouvrir, puis tout le monde tape.",
+   "pieges": "Les Marionnettes échangent leur place avec tes persos ; les murs deviennent dangereux.",
+   "compo": "Au moins 2 joueurs ; Sram, Féca, Ouginak sont utiles.",
+   "erreurs": "Venir seul avec compagnons ; frapper l'allié avec un sort au lieu de l'arme."
+  },
+  "116": {
+   "resume": "Donjon niveau 70. Draegnerys invoque des Dragoeufs et booste ses alliés : élimine-la vite pour couper ses bonus.",
+   "salles": "4 salles puis Draegnerys.",
+   "roles": "Burst sur la boss, distance contre les Dragoeufs.",
+   "pieges": "Les Dragoeufs évoluent (Audacieux puis Intrépide) et prennent de la vitalité s'ils sont protégés par Draegnerys. Knout repousse de 2 cases.",
+   "compo": "Dégâts rapides, distance.",
+   "erreurs": "Rester au contact des Dragoeufs ; laisser la boss les booster."
+  },
+  "93": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours ; Ecaflipus [3,-9], clé à fabriquer). Le Pounicheur renvoie les dégâts : aligne ses 3 Puces sur le même état (I, II ou III) pour couper le renvoi. Frapper une Puce monte son état et baisse celui des autres ; tout se remet à zéro à chaque tour du boss.",
+   "salles": "Salle unique à vagues.",
+   "roles": "Un perso qui règle les Puces juste avant que les frappeurs tapent le boss.",
+   "pieges": "La Gériatique retire des résistances, le Morcac échange sa place avec toi, le Pikbul immobilise au corps à corps.",
+   "compo": "Dégâts répartis + un perso précis pour les Puces.",
+   "erreurs": "Taper le Pounicheur sans avoir aligné les Puces."
+  },
+  "91": {
+   "resume": "Donjon niveau 90 (zaap [35,12]). Le Chouque échange sa place avec ses alliés, leur donne de la puissance et réduit la tienne.",
+   "salles": "5 salles (Boomba, Canondorf, Ivremor, Ricanif, Nakunbra), le Chouque dans la 5e.",
+   "roles": "Tue l'Ivremor tôt (il gagne de l'intelligence à chaque gorgée de rhum). Un soigneur pour rester au-dessus de 50 % de vie.",
+   "pieges": "Le Nakunbra tue net si ta vitalité passe sous 50 % : reste haut en vie. Le Ricanif retire des PM à chaque coup.",
+   "compo": "Soigneur + dégâts.",
+   "erreurs": "Descendre sous 50 % de vie près du Nakunbra ; laisser l'Ivremor boire."
+  },
+  "51": {
+   "resume": "Donjon niveau 140. Le boss, ce sont 4 Tynrils liés chacun à un élément : Ahuri (Terre), Consterné (Air), Perfide (Feu), Déconcerté (Eau). Ils frappent au corps à corps et se soignent quand ils sont collés entre eux : garde-les séparés et loin de toi.",
+   "salles": "4 salles d'Abrakleurs puis les 4 Tynrils.",
+   "roles": "Persos qui retirent des PM et repoussent, frappeurs capables de taper dans plusieurs éléments (chaque Tynril résiste à son élément).",
+   "pieges": "Forque fait échanger de place les Tynrils ; Hiffe réduit ta résistance. L'Écorce Putride de l'Abrakleur Sombre blesse celui qui le frappe, l'Écorce Malsaine empoisonne.",
+   "compo": "Distance + retrait PM + poussée, plusieurs éléments.",
+   "erreurs": "S'approcher des Tynrils ; les laisser se regrouper ; taper un Tynril dans son propre élément."
   }
  },
  "alias": {
