@@ -181,7 +181,7 @@
           <button class="km-btn km-cadrer" title="Recadrer sur les marqueurs">⌖</button>
           <button class="km-btn km-suivre" title="Suivre ma position">◎</button>
           <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
-          <button class="km-btn km-couches-btn" title="Couches : zaaps, zaapis, donjons, portails">◈</button>
+          <button class="km-btn km-couches-btn" title="Couches : zaaps, donjons, temples, ateliers, hôtels de vente, banques, passages, portails">◈</button>
         </div>
         <div class="km-ou" hidden></div>
         <div class="km-corriger" hidden>
@@ -193,6 +193,11 @@
           <label><input type="checkbox" data-couche="zaapi"> ◦ Zaapis</label>
           <label><input type="checkbox" data-couche="donjon"> 🏰 Donjons</label>
           <label><input type="checkbox" data-couche="portail"> ✨ Portails notés</label>
+          <label><input type="checkbox" data-couche="passage"> 🚪 Passages et accès cachés</label>
+          <label><input type="checkbox" data-couche="temple"> ⛩ Temples de classe</label>
+          <label><input type="checkbox" data-couche="atelier"> 🔨 Ateliers</label>
+          <label><input type="checkbox" data-couche="hdv"> ⚖ Hôtels de vente</label>
+          <label><input type="checkbox" data-couche="service"> 🏦 Banques, milices, enclos…</label>
         </div>
         <div class="km-calibration" hidden>
           <span class="km-calibration-texte">Nouvel écran : vérifions la lecture de ta position.</span>
@@ -1024,7 +1029,7 @@
     }
     // ---------- Couches (zaaps, zaapis, donjons, portails) ----------
     const CLE_COUCHES = "carte-couches";
-    const ICONES_COUCHES = { zaap: "🌀", zaapi: "◦", donjon: "🏰", portail: "✨" };
+    const ICONES_COUCHES = { zaap: "🌀", zaapi: "◦", donjon: "🏰", portail: "✨", passage: "🚪", temple: "⛩", atelier: "🔨", hdv: "⚖", service: "🏦" };
     let couches = lireJSON(CLE_COUCHES, { zaap: true });
     let reperes = [];
     let reperesDemandes = false;

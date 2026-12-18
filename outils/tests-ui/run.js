@@ -850,6 +850,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#barre-persos .puce-perso.propose");
     await page.waitForTimeout(150);
     verifier((await page.textContent("#perso")) === "Eni", "clic sur la puce : le guide passe sur Eni");
+    await page.evaluate(() => { window.__persoDevant = "Cra"; });
     await page.click("#barre-persos .puce-perso:has-text('Cra')");
     await page.evaluate(() => window.__TAURI__.core.invoke("lire_config").then((c) => window.__declencher("config-maj", Object.assign(c, { suivi_perso: "auto" }))));
     await page.waitForTimeout(150);
@@ -1976,10 +1977,18 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(await page.isVisible(".km-couches") && await page.isChecked(".km-couches [data-couche='zaap']") && !(await page.isChecked(".km-couches [data-couche='donjon']")), "◈ ouvre les couches : zaaps cochés, donjons non");
     await page.check(".km-couches [data-couche='donjon']");
     verifier(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem("carte-couches")))) === JSON.stringify({ zaap: true, donjon: true }), "couche donjons gardée");
+    await page.check(".km-couches [data-couche='passage']");
+    await page.click(".km-couches-btn");
     const [zx, zy] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(5, -18); return [r.left + x, r.top + y]; });
     await page.mouse.move(zx, zy);
     await page.waitForTimeout(100);
-    verifier((await page.textContent(".km-bulle")).includes("🌀 Zaap"), "survol de [5,-18] : « 🌀 Zaap » dans la bulle");
+    verifier((await page.textContent(".km-bulle")).includes("🌀 Zaap"), "survol de [5,-18] : « 🌀 Zaap » dans la bulle → " + await page.textContent(".km-bulle"));
+    const [px6, py6] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(6, -18); return [r.left + x, r.top + y]; });
+    await page.mouse.move(px6, py6);
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".km-bulle")).includes("🚪 Passage secret des Roublards"), "couche passages : accès caché dans la bulle");
+    await page.click(".km-couches-btn");
+    await page.uncheck(".km-couches [data-couche='passage']");
     await page.click(".km-couches-btn");
     // « Corriger » en 2 clics, calibration, journal.
     verifier(await page.isVisible(".km-corriger"), "« Corriger » proposé sous une position lue à l'écran");

@@ -673,6 +673,7 @@ const QUOI_DE_NEUF = [
   ["0.57.2", [
     "👥 Vue Écart (onglet Quêtes) : combien de quêtes chaque perso a terminées, sa quête en cours, et la liste des quêtes faites par un autre perso qu'il lui reste à rattraper (clic : ouverte dans le guide).",
     "Barre de persos en haut du guide : un clic pour suivre un autre perso. Nouveau réglage « Le guide suit le perso » (Outils) : Automatique (comme avant), Suggestion (la puce du perso passé devant clignote, tu cliques si tu veux) ou Manuel.",
+    "◈ Nouvelles couches sur la carte : 🚪 passages et accès cachés (passages secrets, échelles, ascenseurs…), ⛩ temples de classe, 🔨 ateliers, ⚖ hôtels de vente, 🏦 banques, milices et enclos. Survole une case pour voir le nom.",
   ]],
   ["0.57.1", [
     "🌙 Parcours d'une soirée (onglet Donjons) : sur une fiche, « Ajouter à ma soirée » (3 donjons au plus). Kompagnon les remet dans l'ordre le plus court depuis ta position : le zaap le plus proche de chaque entrée et le nombre de cartes à marcher, ou « à pied » quand c'est plus court. Clic sur une étape : /travel de l'entrée copié.",

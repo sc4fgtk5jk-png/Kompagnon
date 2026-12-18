@@ -3,7 +3,7 @@
   const appels = [];
   window.__appels = appels;
   const ecouteurs = {};
-  const declencher = (nom, payload) => { for (const cb of ecouteurs[nom] || []) cb({ event: nom, payload }); };
+  const declencher = (nom, payload) => { if (nom === "perso-actif" && payload) window.__persoDevant = payload; for (const cb of ecouteurs[nom] || []) cb({ event: nom, payload }); };
   window.__declencher = declencher;
   let config = {
     persos: [
@@ -144,7 +144,7 @@
         { hwnd: 1002, titre: "Eni - Eniripsa - 3.4.1 - Release", jeu: "Dofus" },
         { hwnd: 1003, titre: "Enu - Enutrof - 3.4.1 - Release", jeu: "Dofus" },
       ];
-      case "perso_devant": return "Cra";
+      case "perso_devant": return window.__persoDevant || "Cra";
       case "aller_a": declencher("perso-actif", a.nom); return null;
       case "classer_selon_combat": return "Team classée selon le combat : Cra → Eni";
       case "reglage_cadres": config.cadres_visibles = a.visibles; if (a.position) config.nom_cadres = a.position; declencher("config-maj", config); return null;
@@ -405,6 +405,7 @@
         { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },
         { genre: "zaapi", nom: "Zaapi", x: 4, y: -18, monde: 1 },
         { genre: "donjon", nom: "Donjon des Tofus", x: 5, y: -16, monde: 1 },
+        { genre: "passage", nom: "Passage secret des Roublards", x: 6, y: -18, monde: 1 },
         { genre: "zaap", nom: "Zaap", x: 3, y: 0, monde: 2 },
       ];
       case "presse_papier_coordonnees": return window.__pressePapier || null;
