@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.57.3</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.58.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -167,6 +167,12 @@
         <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
         <button id="ranger-ini" title="Range la team de la plus forte à la plus faible initiative">⟳ Ranger par initiative</button>
       </div>
+    </section>
+
+    <section id="section-equipe-code">
+      <h2>👥 Équipe par code</h2>
+      <p class="aide">Joue avec tes amis : chacun voit qui est en ligne, sur quel perso, à quelle étape de quête (celles que tu valides dans le guide), et peut donner un rendez-vous. Relais : ntfy.sh (gratuit). Rien n'est lu ni envoyé au jeu.</p>
+      <div id="equipe-code"></div>
     </section>
 
     <section id="section-fenetres">
@@ -453,6 +459,7 @@
   <script src="donnees.js"></script>
   <script src="la-source.js"></script>
   <script src="ecart.js"></script>
+  <script src="equipe.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

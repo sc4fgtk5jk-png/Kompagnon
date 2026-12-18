@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.57.3", "version affichée v0.57.3");
+    verifier((await page.textContent("#version")) === "v0.58.0", "version affichée v0.58.0");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -135,7 +135,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.57')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.58')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -370,6 +370,34 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
     verifier(enr[0].config.mixeur_actif === true && enr[0].config.mixeur_niveau === 30 && enr[0].config.mixeur_fondu_ms === 250, "Enregistrer garde les réglages du mixeur");
     verifier(enr[0].config.mixeur_persos.Eni.niveau === 0 && !enr[0].config.mixeur_persos.Enu, "Enregistrer garde les profils de son");
+    // Équipe par code (0.58).
+    verifier(await page.isVisible("#equipe-code-saisi") && await page.isVisible("#equipe-pseudo-creer"), "équipe : créer ou rejoindre avec un code");
+    await page.fill("#equipe-code-saisi", "k7m2o9qxp");
+    verifier((await page.inputValue("#equipe-code-saisi")) === "K7M2-9QXP", "saisie du code : majuscules, tiret, O retiré");
+    await page.fill("#equipe-pseudo-creer", "Kevin");
+    await page.click("button:has-text('Créer et avoir un code')");
+    await page.waitForTimeout(200);
+    verifier(JSON.stringify((await appels(page, "equipe_creer")).pop()) === JSON.stringify({ nom: "Kevin", perso: "Cra", dureeH: 24, limite: 8 }), "créer : pseudo, perso, code valable 24 h, 8 membres");
+    verifier((await page.textContent(".equipe-le-code")) === "K7M2-9QXP" && (await page.textContent(".equipe-demandes")).includes("Lou (Eni)"), "code affiché + demande de Lou à valider");
+    await page.click(".equipe-demande button:has-text('Accepter')");
+    await page.waitForTimeout(200);
+    const membres = await page.$$eval(".equipe-membre", (l) => l.map((x) => x.textContent));
+    verifier(membres.length === 2 && membres[1].includes("Lou") && membres[1].includes("L'éveil du Tofu · étape 2/3"), "vue Groupe : Lou accepté, son étape affichée → " + JSON.stringify(membres));
+    const drapeaux = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-objectifs-equipe") || "[]"));
+    verifier(drapeaux.length === 1 && drapeaux[0].x === 3 && drapeaux[0].perso === "Lou", "drapeaux croisés : objectif de Lou envoyé à la mini-map");
+    await page.click(".equipe-messages button:has-text('Je suis prêt.')");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "equipe_message")).pop()) === JSON.stringify({ genre: "msg", texte: "Je suis prêt." }), "message préfabriqué envoyé");
+    await page.check("#equipe-pause");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "equipe_pause")).pop()) === JSON.stringify({ pause: true }), "Pause du partage");
+    await page.locator("#section-equipe-code").screenshot({ path: CAPT + "/33-equipe.png" });
+    await page.click(".equipe-expulser");
+    await page.waitForTimeout(150);
+    verifier((await page.$$(".equipe-membre")).length === 1, "admin : membre retiré");
+    await page.click(".equipe-outils button:has-text('Quitter')");
+    await page.waitForTimeout(150);
+    verifier(await page.isVisible("#equipe-code-saisi"), "équipe quittée : retour à l'accueil");
     // Cadres de couleur (v0.42).
     verifier(enr[0].config.cadres_visibles === true && enr[0].config.nom_cadres === "haut", "Enregistrer garde les cadres de couleur (activés, nom en haut)");
     verifier(await page.isChecked("#cadres"), "case « Cadre de couleur » cochée par défaut");
@@ -498,7 +526,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.57.3 installée"), "après une mise à jour : « version 0.57.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.58.0 installée"), "après une mise à jour : « version 0.58.0 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

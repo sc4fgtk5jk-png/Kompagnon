@@ -1469,8 +1469,21 @@
   function publierObjectif(q, s) {
     const couleurs = couleursQuetes();
     const c = cibleDe(q, s);
+    partagerEquipe(q, s, c);
     ecrireLocal("carte-objectif", c ? { ...c, quete: q.nom, quete_id: q.id, perso: perso || "", couleur: couleurs[String(q.id)] } : null);
     publierTeam(couleurs);
+  }
+  // Équipe par code (0.58) : l'étape où tu en es, validée par toi dans le guide, partagée
+  // avec ton équipe (rien si tu n'as pas d'équipe ou si le partage est en pause).
+  let dernierPartage = "";
+  function partagerEquipe(q, s, c) {
+    if (!q || !s) return;
+    const e = { quete: q.nom, quete_id: q.id, etape: (s.etape || 0) + 1, etapes: q.etapes.length, perso: perso || "" };
+    if (c) Object.assign(e, { texte: c.texte, x: c.x, y: c.y, monde: c.monde || 1 });
+    const k = JSON.stringify(e);
+    if (k === dernierPartage) return;
+    dernierPartage = k;
+    invoke("equipe_etape", { etape: e }).catch(() => {});
   }
   // Les 🎯 des autres persos de la team (chacun sa quête, chacun sa couleur).
   async function publierTeam(couleurs) {

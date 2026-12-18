@@ -20,7 +20,8 @@
   const CLE_TRAVEL = "carte-dernier-travel";
   const CLE_OBJECTIF = "carte-objectif";
   const CLE_SUIVRE = "carte-suivre";
-  const CLE_TEAM = "carte-objectifs-team";      // 🎯 des autres persos (écrit par le guide)
+  const CLE_TEAM = "carte-objectifs-team";
+  const CLE_EQUIPE = "carte-objectifs-equipe";  // objectifs des membres de l'équipe par code (0.58)      // 🎯 des autres persos (écrit par le guide)
   const CLE_CHASSE = "carte-chasse";            // cartes candidates de l'indice de chasse (écrit par la chasse)
   const CLE_FAIT = "carte-objectif-fait";       // ✓ cliqué sur la carte (lu par le guide)
   const CLE_COULEURS_QUETES = "couleurs-quetes"; // couleurs choisies à la main, par quête
@@ -243,7 +244,9 @@
     let resultats = [], choix = 0, numero = 0;
     let modeTuiles = true, animation = 0;
     let joueur = null, objectif = lireJSON(CLE_OBJECTIF, null), placer = false;
-    let team = lireJSON(CLE_TEAM, []) || [];
+    // 🚩 de tes autres persos (guide) + ceux des membres de l'équipe par code.
+    const lireTeam = () => (lireJSON(CLE_TEAM, []) || []).concat(lireJSON(CLE_EQUIPE, []) || []);
+    let team = lireTeam();
     let tournee = !!lireJSON(CLE_TOURNEE, false);
     let suivre = lireJSON(CLE_SUIVRE, true);
     let arriveSignale = "";
@@ -843,8 +846,8 @@
         // Nouvel indice résolu : on montre le départ et la carte la plus probable.
         if (chasse && chasse.candidats && chasse.candidats.length) cadrerSur([chasse.depart].concat(chasse.candidats.slice(0, 1)).filter(Boolean), 3);
         dessiner();
-      } else if (e.key === CLE_TEAM) {
-        team = lireJSON(CLE_TEAM, []) || [];
+      } else if (e.key === CLE_TEAM || e.key === CLE_EQUIPE) {
+        team = lireTeam();
         afficherSuivi();
         dessiner();
       } else if (e.key === CLE_OBJECTIF) {

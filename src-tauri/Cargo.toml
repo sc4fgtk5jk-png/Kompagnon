@@ -1,6 +1,6 @@
 [package]
 name = "organiseur-dofus"
-version = "0.57.3"
+version = "0.58.0"
 description = "Kompagnon — ton compagnon multi-comptes pour Dofus : change de fenêtre en une touche, sans rien envoyer au jeu"
 edition = "2021"
 
@@ -25,6 +25,8 @@ webpki-roots = "1"
 base64 = "0.22"
 # Vérification du paquet de données téléchargé (SHA-256).
 sha2 = "0.10"
+# Codes d'équipe et identifiants (hasard du système).
+getrandom = "0.2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [

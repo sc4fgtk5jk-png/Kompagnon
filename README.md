@@ -34,6 +34,8 @@ conditions d'utilisation de Dofus :
 - **Guides des Dofus** et suivi de l'Archidex.
 - **Almanax** du jour (via [api.dofusdu.de](https://api.dofusdu.de)).
 - **Assistant de chasse au trésor** (via l'API publique de [DofusDB](https://dofusdb.fr)).
+- **Équipe par code** : présence, étapes de quête validées par chacun, rendez-vous et messages
+  entre amis, relayés par le service gratuit [ntfy.sh](https://ntfy.sh) (canal tiré du code).
 - **Narration des quêtes** avec des voix naturelles de Microsoft (service de lecture à voix
   haute d'Edge ; seul le texte de l'étape est envoyé), voix Windows sans Internet.
 - **Carnet PL** pour suivre ses sessions de montée en niveau, avec un chrono de run (record,
