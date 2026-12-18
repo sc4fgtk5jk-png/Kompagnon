@@ -1,4 +1,762 @@
 {
-  "_info": "Stratégies de donjon rédigées pour Kompagnon (pas de copier-coller de sites) à partir d'informations publiques recoupées sur au moins 2 sources. Clé = id du donjon DofusDB. Champs : resume, salles, roles, pieges, compo, erreurs.",
-  "donjons": {}
+ "_info": "Stratégies de donjon rédigées pour Kompagnon avec nos propres mots (aucun copier-coller) à partir d'informations publiques recoupées sur au moins 2 sources (données du jeu DofusDB + guides de joueurs). Clé = id du donjon DofusDB. Champs : resume, salles, roles, pieges, compo, erreurs. « alias » : versions Aventure qui reprennent la fiche du mode normal.",
+ "donjons": {
+  "212": {
+   "resume": "Donjon à 3 vagues dans une seule salle (tours 1, 6 et 11, ou plus tôt si la vague est vidée). Les Charbosaures alternent entre « Éteint » (très résistants, seule forme où ils peuvent mourir) et « Enflammé » (vulnérables mais bloqués à 1 PV). Le boss, immobile au fond, inverse leur état à chaque début de tour à partir du tour 2.",
+   "salles": "Une salle unique, 3 vagues. Les monstres d'une nouvelle vague sont intouchables jusqu'à la fin de leur premier tour : prépare tes boosts au lieu de taper dans le vide.",
+   "roles": "1 ou 2 gros frappeurs Eau (élément le moins résisté par le boss), 1 perso qui retire des PM pour tenir les Charbosaures loin, 1 soutien/soin. Le rythme : frapper les monstres quand ils sont Enflammés pour les descendre à 1 PV, puis les achever au tour où ils redeviennent Éteints.",
+   "pieges": "Les Braises au sol enflamment les monstres et brûlent le joueur qui marche dessus. La mort d'un Charbosaure explose en zone de feu. Le boss touche toute la carte sans ligne de vue et repousse en ligne : ne finis jamais ton tour aligné avec lui, et reste à 12 cases ou plus.",
+   "compo": "Résistance Feu au maximum (quasiment tout tape Feu), dégâts Eau, retrait PM. Un Éliotrope aide à frapper le boss sans s'exposer.",
+   "erreurs": "Taper au Feu (le boss y résiste le plus) ; rester dans la ligne du boss ; marcher dans les Braises ; vouloir tuer un Charbosaure Enflammé (il reste à 1 PV) ; tuer le boss trop tôt alors qu'il sert à faire tourner les formes."
+  },
+  "216": {
+   "resume": "3 salles de Mandragons qui changent de forme (Coniféroce → Scorbois → Dracinaire → Troncaille) à 50 % de PV, après un retrait PA/PM/PO ou quand une Syncrise les touche. Plus il y a de monstres dans la même forme, plus ils prennent cher (seul : dégâts divisés par 2 ; 3 identiques : ×2 ; 5 et plus : ×4).",
+   "salles": "3 salles, boss dans la dernière avec un monstre de plus que d'habitude. Le boss copie les stats du monstre le plus proche à chaque tour et se soigne d'environ 480 PV par allié qu'il voit.",
+   "roles": "Frappeurs pour tuer le boss en premier, un perso qui le met Insoignable ou réduit ses soins avant le tour 2, un perso qui éloigne le boss (retrait PM / placement). Garde les deux derniers monstres pour les tuer presque en même temps.",
+   "pieges": "Syncrise en début de tour si un autre monstre a la même forme : forme I tape en croix, II en diagonale, III attire de 3 cases, IV échange de place. Ne finis pas ton tour dans la ligne (forme I) ou la diagonale (forme II) d'un Mandragon. Le Scorbois vole des PA en zone.",
+   "compo": "Dégâts en zone pour profiter des formes identiques, un anti-soin, un placeur. Un bouclier de début de combat (Prygen/Prymune) aide au tour 1.",
+   "erreurs": "Laisser le boss se soigner en gardant ses alliés en vue ; se grouper dans les zones des monstres ; finir un monstre isolé (il encaisse 2 fois moins) ; retirer des PA/PM sans penser que ça change sa forme."
+  },
+  "214": {
+   "resume": "Les Zéphyvernes sont intouchables à distance tant qu'ils ont « Vents d'Émeraude » (et taper à distance repousse l'attaquant de 2 cases). On retire l'état par un coup au corps à corps ou des dégâts de poussée, et le monstre le récupère au début de son tour. Le boss repousse tout ce qu'il voit en début de tour (de 4 à 8 cases selon ses PV, plus rien sous 30 %).",
+   "salles": "3 salles, au moins 7 ennemis au départ (boss + 6 monstres à 4 joueurs, 8 monstres à 8). Au début, le boss pousse ses propres monstres contre les obstacles : ils perdent leur état jusqu'à leur tour, profites-en sur les Plumosaures (initiative la plus basse).",
+   "roles": "Un perso qui retire l'état (corps à corps ou poussée) juste APRÈS le tour du monstre visé, puis les frappeurs Terre ou Feu le punissent pendant un tour complet. Un tank si vous jouez le contact.",
+   "pieges": "Énormément de dégâts de poussée : éloigne-toi des murs et des obstacles derrière toi. Glyphe vert « Cage aux oiseaux » qui explose au tour suivant (plus fort sous 50 % PV) : sors-en. Melancholia ajoute de l'érosion. Le boss est plus dangereux sous 50 % : finis-le vite.",
+   "compo": "Terre ou Feu (les monstres résistent fort à l'Air), 30 % de résistance Air ou plus, résistance à la poussée, une classe qui pousse.",
+   "erreurs": "Taper à distance un monstre encore protégé (aucun dégât + tu recules) ; finir son tour collé à un mur ou dans la ligne de vue du boss ; rester dans le glyphe vert ; jouer Air."
+  },
+  "210": {
+   "resume": "Donjon à 3 vagues dans une seule salle (tours 1, 6 et 11, ou plus tôt si la vague est vidée). Le boss n'arrive qu'à la 3e vague. Chaque Ombrâme mort laisse un glyphe « Amalgâme » : un monstre qui marche dessus devient plus fort (+20 % vitalité, vol de vie), un joueur y gagne +2 PA et une réduction de dégâts.",
+   "salles": "Une salle, 3 vagues. Les monstres arrivent intouchables jusqu'à la fin de leur premier tour. Tue les monstres loin de leur point de départ pour que leurs glyphes ne soient pas sur leur chemin.",
+   "roles": "Frappeurs à distance, un perso qui ralentit (l'Ékocâtrix donne des PM à ses alliés : c'est la cible n°1), un anti-soin pour le boss (il soigne un allié de 900 PV deux fois par tour mais ne peut pas se soigner lui-même).",
+   "pieges": "« Résonance » : quand un Ombrâme lance ce sort, les autres à bonne distance de la cible le relancent aussi : reste hors de portée. À sa mort, le boss donne Amalgâme à tous les monstres encore vivants : nettoie les monstres avant de le finir. Destin macabre (érosion + grosse croix).",
+   "compo": "Dégâts Neutre bienvenus (les Ombrâmes y sont faibles), contrôle à distance, réduction de soins / Insoignable.",
+   "erreurs": "Laisser l'Ékocâtrix en vie ; laisser les monstres marcher sur les glyphes Amalgâme ; se mettre à portée de plusieurs Ombrâmes en même temps ; tuer le boss alors qu'il reste des monstres."
+  },
+  "218": {
+   "resume": "Les Prismantiques commencent en « Statue » (immobiles, 50 % de résistance partout). Frappés, ils se réveillent, foncent vers l'attaquant et posent une aura en étoile de 2 tours qui enlève 50 % de résistance dans leur élément. Le boss résiste à 100 % tant qu'il n'est pas dans les 4 auras à la fois ou dans une aura prismatique (lumière des 4 couleurs).",
+   "salles": "3 salles, boss + un monstre par joueur. Couleurs : Albâtrix = Air (vert), Marbragon = Terre (jaune), Nacréléon = Feu (rouge), Tortivoire = Eau (bleu). À partir du tour 4, le boss invoque les 4 monstres de la zone (ils meurent au bout de 2 tours).",
+   "roles": "Un placeur (Pandawa, attirances) pour amener le boss dans les auras, des frappeurs qui profitent des 2 tours où il perd ses résistances. Plan conseillé : tuer le boss avant le tour 4, puis les monstres.",
+   "pieges": "Les auras touchent aussi tes persos : ne finis pas ton tour dedans. Miroir de Psyché (dès le tour 2) renvoie 50 % des dégâts pendant 1 tour : ne tape pas le boss à ce moment. Face cachée de la Lune réduit ta portée.",
+   "compo": "Placement + gros dégâts en zone. Le retrait PM sert peu ici (la plupart des sorts tapent d'abord, ce qui réveille le monstre).",
+   "erreurs": "Taper le boss alors qu'il est encore à 100 % de résistance ; réveiller tous les monstres d'un coup ; finir son tour dans une aura ; laisser passer le tour 4 sans plan."
+  },
+  "220": {
+   "resume": "Tous les persos font -50 % de dégâts à distance pendant tout le combat (pas les invocations). Se tenir sur un « Écho » rend +50 % de dégâts à distance. Mais un Écho posé par un monstre explose au début du tour de ce monstre (croix autour de la case) : +25 % de dégâts subis et dégâts Eau à 20 % des PV actuels.",
+   "salles": "3 salles, boss Tiama + autant de monstres que de joueurs. Frapper un monstre pose un Écho sous lui (jamais sous Tiama). Tiama tourne sur 4 tours : attire tout le monde de 2, repousse de 2, renvoie chacun à sa case de début de tour, puis échange le plus proche et le plus éloigné.",
+   "roles": "Corps à corps (pas de malus, et sur un Écho le coup touche aussi les monstres adjacents) ou distance placée sur un Écho. Un placeur pour sortir un allié marqué par Clairvoyance (Tiama pose un Écho sous lui à 6 cases).",
+   "pieges": "Ne finis pas ton tour à moins de 2 cases d'un Écho ni dans sa croix. Ressac : tape tous ceux que Tiama voit puis les attire : cache-toi derrière un obstacle. Le tour « Reflet » (3e du cycle) annule ton déplacement.",
+   "compo": "Résistance Eau (tous les monstres tapent Eau), au moins un bon corps à corps, du placement. Ordre conseillé : Reptikal, Scorpioche, Dralamet, Murhaine, puis Tiama.",
+   "erreurs": "Jouer tout à distance sans Écho (dégâts divisés par 2) ; finir son tour près d'un Écho de monstre ; rester à 6 cases de Tiama sans protection ; oublier que le 3e tour du cycle te remet à ta case de départ."
+  },
+  "208": {
+   "resume": "Combat unique contre Zuhul, le gardien de La Source. Zuhul est invulnérable : il faut tuer le Dard d'Ivoire (qui creuse et ressurgit) pour pouvoir le vaincre. Ses grosses attaques (Turquoise, Pourpre, Émeraude, Ocre, Ébène) sont annoncées un tour à l'avance par des zones marquées au sol.",
+   "salles": "Une seule arène, on y monte en parlant à Zuhul devant le Temple Bellaphone [21,64]. Pas de clé.",
+   "roles": "Frappeurs sur le Dard d'Ivoire (il prend plus au corps à corps), un perso mobile pour sortir des zones annoncées, et pour la phase Ébène une moitié du groupe au contact et l'autre à distance.",
+   "pieges": "Zones annoncées : regarde où tu seras poussé avant de dépenser ton dernier PM. Ouragan Émeraude repousse de 10 cases, Geyser Ocre retire tous tes PM pour 1 tour, Éruption Pourpre laisse un glyphe de feu. Ébène coupe l'arène en îlots reliés par des téléporteurs, avec deux fragments à casser : l'un immunisé au corps à corps, l'autre à la distance. Quand le Dard va mourir, sors des cases blanches.",
+   "compo": "Équipe complète, mélange corps à corps / distance, de la mobilité. Combat récent : les détails peuvent encore bouger après les patchs.",
+   "erreurs": "Taper Zuhul tant que le Dard vit ; finir son tour dans une zone annoncée ; prendre un téléporteur Ébène sans savoir où il mène ; mettre tout le groupe du même côté pendant la phase Ébène."
+  },
+  "71": {
+   "resume": "Le Comte Harebourg est invulnérable. Il devient vulnérable quand il échange sa place avec un allié (perso, compagnon ou invocation). Tes sorts sont déviés selon tes PV en début de tour (rouge 100-75 %, bleu 75-25 %, vert sous 25 %) : vise en tenant compte de la déviation.",
+   "salles": "4 salles de monstres (Granduk, Cycloïde, Strigide, Sinistrofu, Nocturlabe), puis le Comte. Frappé un tour pair, il se déplace en symétrie par rapport à toi : place-toi sur l'axe entre lui et l'allié avec qui il doit échanger.",
+   "roles": "Un perso qui prépare l'échange (placement, invocation au bon endroit), des frappeurs prêts à taper dès qu'il est vulnérable, un soin.",
+   "pieges": "Glyphe « Mi-temps » mortel au contact. Si le Comte ou toi êtes téléportés sur une case noire ou un obstacle, toute l'équipe meurt : vérifie la case d'arrivée avant chaque téléportation. Le Nocturlabe renvoie les dégâts au corps à corps, le Granduk érode.",
+   "compo": "Classes de placement (Xélor, Sram avec double, Osamodas, Roublard), un soigneur. En duo : un Sram et un soigneur.",
+   "erreurs": "Frapper le Nocturlabe au contact ; se faire isoler par le Cycloïde ou le Granduk ; oublier la déviation des sorts ; téléporter le Comte sur une case interdite."
+  },
+  "68": {
+   "resume": "Klime est invulnérable : pousse un allié (perso, compagnon ou invocation) contre lui pour lui infliger des dégâts de poussée, il reste alors vulnérable jusqu'à ton prochain tour. À partir du tour 3, des glyphes apparaissent sous les cases de départ et d'arrivée des monstres : finis ton tour sur un glyphe sinon tu es Pacifiste au tour suivant.",
+   "salles": "4 salles de monstres puis Klime. Moins il reste de monstres, moins il y a de glyphes : nettoie vite les petits.",
+   "roles": "Pousseurs (Iop, Pandawa, Roublard, Féca), un tank, un soin. Prévois qui pousse qui sur Klime à chaque tour.",
+   "pieges": "Tuer un monstre collé à un allié tue aussi l'allié. Cuirboule frappe si on se détache de lui et se soigne ; Grodruche rend indéplaçable (Pesanteur) ; Harrogant renvoie les dégâts dans un rayon de 5 cases ; Peunch frappe plus fort quand il a peu de PV.",
+   "compo": "Au moins deux classes qui poussent fort, une source d'invocations à pousser, un soigneur.",
+   "erreurs": "Tuer un monstre au contact d'un allié ; finir son tour hors glyphe (Pacifiste) ; se faire mettre en Pesanteur par le Grodruche ; taper près de l'Harrogant."
+  },
+  "69": {
+   "resume": "Missiz Frizz est invulnérable : pousse un de ses monstres pour la rendre vulnérable pendant un tour. Au début de ton tour, des congères apparaissent autour de toi ; les traverser te repousse ainsi que ce qui est aligné ou en diagonale. Un tour sur deux tu es Intaclable. Elle frappe plus fort en perdant des PV : érode-la et finis-la vite.",
+   "salles": "4 salles d'Armutins (dont le Frimar), puis Missiz Frizz et ses Armutins dans la 5e.",
+   "roles": "Pousseurs pour activer la vulnérabilité, frappeurs, un perso qui retire des PM ou soigne.",
+   "pieges": "Le Stalak renvoie les dégâts reçus à distance ; le Karkanik retire des PM de loin ; le Verglasseur réduit ta vitalité ; le Ventrublion frappe Air au contact. Anticipe la direction des poussées avant de bouger les monstres.",
+   "compo": "Classes qui poussent (Iop, Pandawa, Roublard), dégâts constants, érosion bienvenue.",
+   "erreurs": "Finir son tour sans PM ou au contact ; placer un allié dans la trajectoire d'une poussée ; taper le Stalak à distance sans précaution."
+  },
+  "70": {
+   "resume": "Nileza échange sa place avec quiconque l'attaque à distance (Ovagodra), et les dégâts renvoyés touchent tout dans un rayon de 2 cases. Un joueur collé à un allié peut mourir d'un coup (Chifouchimie). Aux tours 3, 5, 7 et 9, les alliés trop éloignés deviennent Pacifistes.",
+   "salles": "4 salles de monstres (Dodox, Drosérâle, Krakal, Nessil, Termystique) puis Nileza.",
+   "roles": "Deux façons : frapper Nileza au corps à corps pendant ses tours calmes (3, 6, 9) en restant à 3 cases de tes alliés, ou désactiver son invulnérabilité et tirer à distance sans allié à moins de 4 cases.",
+   "pieges": "Ne finis jamais ton tour collé à un allié. Ne tire pas à distance si un allié est près de toi (l'échange le met en danger). Surveille la distance avec l'équipe aux tours de Pacifisme.",
+   "compo": "Enutrof, Zobal, une classe qui invoque un bloqueur (Pandawa, Sram avec double).",
+   "erreurs": "Finir son tour près d'un allié ; tirer alors qu'un allié est trop proche ; s'éloigner du groupe aux tours 3/5/7/9."
+  },
+  "67": {
+   "resume": "Sylargh est invulnérable : il faut faire exploser ses monstres mécaniques à 5-10 cases de lui pour le rendre vulnérable un tour. Un monstre tué est réinvoqué par le suivant à jouer ; c'est en le tuant une 2e fois qu'il explose (les explosions peuvent s'enchaîner).",
+   "salles": "4 salles de monstres mécaniques puis Sylargh.",
+   "roles": "Frappeurs à distance, un perso qui gère où meurent les monstres (placement), un soin. Il faut avoir MOINS de 90 % de ses PV pour blesser Sylargh.",
+   "pieges": "L'explosion rend Pacifistes les persos de la zone qui ont plus de 89 % de PV. Les monstres mécaniques retirent des PM et collent au corps à corps.",
+   "compo": "Distance + placement, un soigneur mesuré (rester un peu blessé est utile).",
+   "erreurs": "Être soigné au-dessus de 90 % avant de taper Sylargh ; tuer un monstre trop loin ou trop près de lui (hors 5-10 cases) ; se laisser coller au corps à corps."
+  },
+  "73": {
+   "resume": "Merkator n'est pas invulnérable mais réduit de 50 % les dégâts à distance : frappe-le au corps à corps. Chaque PM que tu perds t'inflige de gros dégâts Feu, et la moitié soigne le boss : évite de perdre des PM.",
+   "salles": "4 salles de monstres puis Merkator dans la 5e.",
+   "roles": "Frappeurs au corps à corps, un perso qui protège ou soigne (résistance Feu utile), un tank.",
+   "pieges": "L'Eskoglyphe tue celui qui finit son tour sur son glyphe ; le Krabouilleur renvoie son attaquant à sa case de début de tour ; le Cyclophandre prend un bouclier si on le tape au contact pendant « Cycloporte ». Évite les alignements/diagonales avec les monstres et les bords de carte (dégâts de poussée).",
+   "compo": "Corps à corps solides (Iop, Sacrieur, Zobal), un soigneur, de la résistance Feu.",
+   "erreurs": "Finir son tour sur un glyphe ; perdre des PM sans protection ; taper un Cyclophandre en Cycloporte au contact ; jouer tout à distance sur le boss."
+  },
+  "84": {
+   "resume": "Les Krobes sont invulnérables : au début, une Malamibe apparaît et encaisse tout. Elle a 2000 PV par adversaire vivant et doit mourir en moins de 2 tours, sinon toute l'équipe meurt. Chaque monstre a sa propre condition pour disparaître (tenue 5 tours de suite). Le Protozorreur se bat en l'attirant sur le glyphe violet, 10 tours de suite.",
+   "salles": "4 salles de Krobes puis le Protozorreur. Conditions de disparition : Bacterrib à plus de 6 cases de tout le monde, Pataugerme touché par tous les éléments, Tabacille jamais soigné, Verminocule toujours au contact, Virustine sans jamais perdre de PM.",
+   "roles": "Gros dégâts pour tuer chaque Malamibe à temps, un perso qui attire (aligné avec le boss, une attirance par tour) pour le ramener sur le glyphe, un soin/protection.",
+   "pieges": "La Malamibe revient après chaque mort de monstre : garde du burst pour elle. Ne te laisse pas coller par la Virustine.",
+   "compo": "Pandawa ou Osamodas pour déplacer, plusieurs éléments pour le Pataugerme, soins et protections (un Eniripsa seul ne suffit pas).",
+   "erreurs": "Rater la Malamibe en 2 tours (mort de l'équipe) ; casser la condition d'un monstre en cours ; oublier d'attirer le boss sur le glyphe un tour."
+  },
+  "97": {
+   "resume": "Contre le Capitaine Meno, des vagues de monstres invulnérables arrivent à chaque tour et disparaissent au bout de 3 tours : inutile de les taper. Tes persos gagnent 20 % de puissance par tour : il faut temporiser (fuite, retrait, poussée) puis frapper le capitaine quand vous êtes assez forts.",
+   "salles": "4 salles (Crabe Yoloniste, Gambaf, Mantaze, Mol Usk, Tilamproie) puis Meno.",
+   "roles": "Des persos mobiles qui survivent, un perso qui éloigne ou ralentit, puis tout le monde sur le boss.",
+   "pieges": "Les glyphes de cristal donnent 1000 de bouclier mais blessent les alliés alignés au début du tour. Traînée Collante (Mol Usk) vide les PM ; Piège Parasite (Tilamproie) te téléporte au contact. Ne laisse pas la Mantaze cumuler « Conducteur ».",
+   "compo": "Mobilité et contrôle (Xélor, Sram, Crâ, Éliotrope), un soigneur.",
+   "erreurs": "Finir son tour au contact d'un ennemi ; s'aligner avec un allié sur un glyphe ; s'acharner sur les monstres invulnérables."
+  },
+  "98": {
+   "resume": "La Larve de Koutoulou téléporte à son contact tout adversaire qu'elle voit en début de tour : cache-toi derrière un obstacle ou une invocation. Chaque coup que tu donnes échange ta place avec l'entité la plus proche ; deux échanges avec le même monstre le rendent invulnérable jusqu'à ton prochain tour.",
+   "salles": "4 salles de monstres puis la Larve. Ordre conseillé : Klûtiste (zone + retrait PM), puis Shokkoth (clones).",
+   "roles": "Frappeurs au corps à corps, un perso qui pose des obstacles (invocations), un soigneur pour la Folie.",
+   "pieges": "Jauge de Folie sur 10 niveaux : soins réduits dès 4, dégâts subis doublés dès 6, mort à 10. Elle redescend quand tu n'es pas attaqué. Permutation Inquiétante échange le boss avec ses alliés.",
+   "compo": "Dégâts au corps à corps, invocateurs (Osamodas, Sadida) pour casser les lignes de vue, un soin.",
+   "erreurs": "Rester en ligne de vue du boss ; finir son tour collé à un monstre après un échange ; se coller à un mur ; laisser grimper la Folie."
+  },
+  "99": {
+   "resume": "Dantinéa est invulnérable tant que les coquillages ne sont pas détruits. Tous les 5 tours, chaque perso reçoit le sien (1000 PV, dégâts reçus divisés par 2). Si ton coquillage est encore en vie à la réinvocation suivante, tu meurs. Chaque tour avec un coquillage vivant te coûte 1 PM.",
+   "salles": "4 salles (Poulpée, Tourthon, Tryde, Diondin, Rilur) puis Dantinéa. Clé nécessaire (craftable).",
+   "roles": "Chacun casse son coquillage vite, puis tout le monde frappe le boss pendant sa vulnérabilité.",
+   "pieges": "Le Tryde devient invisible et monte en dégâts ; Poulpée et Tourthon rendent Pacifiste ; le Rilur charge en ligne droite. Attention aux coquillages cachés derrière des obstacles.",
+   "compo": "Dégâts réguliers pour chaque perso (chacun doit pouvoir casser 1000 PV), un perso qui révèle les invisibles.",
+   "erreurs": "Laisser un coquillage en vie à la réinvocation ; laisser le Tryde invisible trop longtemps ; rester dans la ligne des monstres."
+  },
+  "107": {
+   "resume": "Il ne faut pas tuer Ilyzaelle : fais-la descendre par paliers de 25 % sous 50 %. À chaque palier elle passe dans ton camp pendant 2 tours et pose un glyphe à +400 % de dégâts. Déplacer un monstre ou lui retirer des PM te donne « Brûlure » et lui permet de lancer un sort spécial sur toi.",
+   "salles": "4 salles de monstres puis Ilyzaelle.",
+   "roles": "Frappeurs dosés pour gérer les paliers, un perso qui protège (le premier tour sous contrôle des Brûlâmes elle est invulnérable).",
+   "pieges": "Vers les ténèbres attire de 10 cases (reste derrière un obstacle) ; Lance de l'effroi rend Pacifiste ; Hantâme érode. Ne laisse pas le Feutôme approcher.",
+   "compo": "Dégâts maîtrisés et un perso de soin/protection ; évite de jouer trop de déplacements et de retraits PM.",
+   "erreurs": "Déplacer les monstres sans réfléchir (Brûlure) ; la taper pendant son invulnérabilité ; vouloir la tuer au lieu de gérer les paliers."
+  },
+  "103": {
+   "resume": "Taper un monstre fait perdre 2 PM à son allié le plus proche et divise par 2 tes dégâts à distance contre ce monstre jusqu'à ton prochain tour (les dégâts de poussée annulent cet effet). Tal Kasha est invulnérable : place-la sur des glyphes DIFFÉRENTS laissés par les monstres morts ; une fois vulnérable, elle le reste.",
+   "salles": "4 salles (Chakanoubis, Bandleth, Griffotep, Rykaon, Momistik) puis Tal Kasha et ses sbires.",
+   "roles": "Un placeur (Pandawa, Roublard, Iop) pour déplacer Tal Kasha sur les glyphes, des frappeurs, un perso Pesanteur pour l'empêcher de se téléporter ensuite.",
+   "pieges": "Tal Kasha frappe à travers ses alliés : ne finis jamais ton tour aligné avec eux. On ne peut pas réutiliser le même glyphe, ni tuer et placer au même tour. Momistik change d'élément selon tes attaques, les poussées du Griffotep montent en puissance.",
+   "compo": "Placement + poussée, dégâts mixtes, un perso qui applique Pesanteur.",
+   "erreurs": "S'aligner avec Tal Kasha et ses alliés ; remettre le boss sur un glyphe déjà utilisé ; taper à distance un monstre déjà touché ce tour."
+  },
+  "108": {
+   "resume": "Bethel Akarna est invulnérable aux joueurs : seul le Dagon des Profondeurs peut le blesser. Casse le Monolithe (seulement au corps à corps) pour que le Dagon passe dans ton camp, puis amène-le au contact de Bethel, et recommence.",
+   "salles": "4 salles de Submergés (Crânonier, Funespadon, Macrab, Tournoyé, Zombruth) puis Bethel.",
+   "roles": "Un perso au corps à corps pour le Monolithe, un placeur pour amener le Dagon sur Bethel, des persos qui tiennent les Submergés.",
+   "pieges": "Un Submergé tué revient sauf si on lance Nécronyx dessus avant (ça finit ton tour et érode de 30 %). Finir à plus de 6 cases des monstres les renforce. Glyphes au bord du terrain qui vident tes PM.",
+   "compo": "Un corps à corps, un placeur (Pandawa, Iop, Roublard), un soigneur.",
+   "erreurs": "Rester trop loin des monstres ; tuer un Submergé sans Nécronyx ; garder le Dagon allié collé à soi ; marcher sur les glyphes du bord."
+  },
+  "109": {
+   "resume": "Solar n'est vulnérable qu'en état « Nadir » ; il change d'état tous les 3 tours (Aurore, Zénith, Crépuscule, Nadir), et Nécronyx lancé sur lui force le changement. Amène-le en Nadir puis vide tout pendant ces 3 tours. ATTENTION : tuer Solar sans Nécronyx juste avant met toute l'équipe KO.",
+   "salles": "5 salles de Calcinés puis Solar.",
+   "roles": "Frappeurs qui gardent leurs gros sorts pour le Nadir, un pousseur pour tenir Solar à distance, un perso qui gère Nécronyx.",
+   "pieges": "Les Calcinés renvoient une partie des dégâts autour d'eux et reviennent si on ne lance pas Nécronyx avant de les tuer. Glyphes au sol avec des malus selon l'état. Finir à plus de 6 cases de Solar te repousse.",
+   "compo": "Gros dégâts en burst, de la poussée, un soin.",
+   "erreurs": "Tuer Solar sans Nécronyx ; gaspiller ses sorts hors Nadir ; tuer un Calciné sans Nécronyx."
+  },
+  "110": {
+   "resume": "Dazak est presque invulnérable au début. Quand un Nimbos atteint « Nimpatience 3 », chaque poussée ou attirance sur Dazak lui retire 5 % de résistances pour tout le combat (les dégâts de poussée, eux, lui en redonnent). Tu as 2 tours après le stade 3 pour en profiter.",
+   "salles": "5 salles (Kasrok, Vatenbière, Boufbos, Barbélier, Tanklume) puis Dazak.",
+   "roles": "Des persos qui poussent/attirent Dazak sans dégâts de poussée, des frappeurs, un perso qui tient les monstres à distance.",
+   "pieges": "Empalement royal (érosion, baisse de résistances) ; au stade 3, le Tanklume téléporte ses ennemis à son contact ; le Boufbos fait très mal à distance ; le Barbélier réduit la vitalité.",
+   "compo": "Pousseurs/attireurs (Pandawa, Iop, Crâ), retrait PM, grosse frappe.",
+   "erreurs": "Pousser Dazak contre un obstacle (il regagne des résistances) ; laisser vivre le Boufbos et le Tanklume ; rater la fenêtre de 2 tours."
+  },
+  "106": {
+   "resume": "Anerice réduit tes dégâts de 90 %, et cette réduction baisse de 10 % par allié transformé en Goule par son sort Goulification (portée 1 à 3). Autre option : l'éroder à distance. Elle peut échanger sa place avec une Goule et se téléporter à ton contact un tour sur deux.",
+   "salles": "5 salles de 8 monstres, Anerice dans la dernière.",
+   "roles": "Distance + retrait PM, un perso de protection, un désenvoûteur. Tuer la Kérigoule en premier (elle partage les dégâts).",
+   "pieges": "Chaque première attaque sur une Goule la rapproche d'une case. Gouligane rend Pacifiste, Goultime soigne, Goulafre frappe au contact. Ne te fais pas attirer au milieu des ennemis.",
+   "compo": "Crâ, Féca, retrait PM ; un Iop pour tuer le boss en premier.",
+   "erreurs": "Aller au contact du boss sans calcul ; négliger le désenvoûtement ; laisser la Kérigoule en vie."
+  },
+  "111": {
+   "resume": "Le premier monstre à jouer invoque un Éclat Kao qui le rend invulnérable et réduit de 50 % les dégâts sur les autres monstres : tue l'Éclat pour lever la protection. La Prêtresse est invulnérable jusqu'à 3 Éclats tués, puis vulnérable pour tout le combat (mais plus forte à chaque palier).",
+   "salles": "4 salles (Pralicienne, Torréfactueur, Cabosseur, Chocoligarque, Températurge) puis la Prêtresse avec 7 monstres.",
+   "roles": "Frappeurs sur les Éclats, un tank. Tue les 3 monstres qui accompagnent la Prêtresse avant de casser les Éclats.",
+   "pieges": "État Chocolathée : double les dégâts des sorts, ne le donne qu'à un seul perso. Reste loin du Cabosseur, le Températurge pose un glyphe de Pesanteur, Glaçage de la Pralicienne donne des PM aux monstres.",
+   "compo": "Équipe orientée corps à corps avec un soigneur.",
+   "erreurs": "Taper les monstres protégés au lieu de l'Éclat ; mettre Chocolathée sur plusieurs persos ; casser 3 Éclats avant d'avoir nettoyé la salle."
+  },
+  "76": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours, ou tout de suite si la vague est vidée). Le Roi Nidas échange sa place avec la Boubourse et réduit ses dégâts de 50 % pendant un tour. Dans ton camp, la Boubourse donne 500 de bouclier à l'équipe ; si un monstre la tue, elle passe chez l'ennemi.",
+   "salles": "Salle unique à vagues ; le nombre de monstres dépend du nombre de joueurs au départ.",
+   "roles": "Un Pandawa ou un placeur pour protéger la Boubourse, des dégâts à distance, de l'entrave.",
+   "pieges": "Zizanie frappe en zone au tour suivant : sors de la zone. Décoffrage tue la Boubourse au corps à corps. Le Barbétoal monte en dégâts à chaque coup reçu dans le même tour. Le Lévitrof marque le premier qui le frappe : si quelqu'un d'autre le touche en premier ensuite, le marqué meurt au tour suivant.",
+   "compo": "Pandawa, distance, retrait PM.",
+   "erreurs": "Laisser la Boubourse mourir sous les coups des monstres ; taper le Barbétoal par petits coups ; frapper le Lévitrof sans que le joueur marqué ouvre."
+  },
+  "83": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours). La Reine des Voleurs pose « Mort en sursis » (la cible meurt en 3 tours si elle n'est pas soignée), devient invisible (Brume) et empoisonne. Une Bonbombe apparaît chaque tour et explose plus tard en ligne jusqu'à 10 cases ; une bombe en diagonale d'une explosion devient bleue et soigne 750 PV en retirant Mort en sursis.",
+   "salles": "Salle unique à vagues. Chaque bombe en jeu réduit les dégâts de la Reine de 10 %. Sa mort donne +50 % de dégâts subis à ses alliés.",
+   "roles": "Un perso qui gère le placement des bombes (le plus important dès les vagues 4-5), des frappeurs pour un kill rapide de la Reine.",
+   "pieges": "Ne reste pas aligné avec une bombe sur le point d'exploser. Tue vite le Terristocrate (Bombe Illicale) et la Doublure avant son tour ; attention au piège du Mâchassin et à l'attirance du Bourôliste.",
+   "compo": "Enutrof, Roublard ou Iop pour tuer la Reine en 3-4 tours ; un placeur.",
+   "erreurs": "Jouer seulement la survie au lieu de placer les bombes ; oublier de retirer Mort en sursis ; s'aligner avec les bombes."
+  },
+  "87": {
+   "resume": "Une seule salle, 5 vagues espacées de 5 tours. Chaque monstre doit mourir DEUX fois, à l'heure indiquée par l'Auroraire (invulnérable, qui tourne avec les tours et les glyphes) : le 1er kill le relève en zombie à moitié PV, le 2e le fige. Vortex se bat en dernier.",
+   "salles": "Salle unique à vagues ; le nombre de monstres dépend du nombre de joueurs.",
+   "roles": "Un placeur (Pandawa, Xélor) pour amener les monstres à la bonne heure, des frappeurs qui attendent le bon moment.",
+   "pieges": "Vortex se téléporte vers l'Auroraire à certains tours quand il est vulnérable : ne reste pas sur cette case. « En temps et en heure » frappe les persos alignés avec lui. Poison de la Harpille, Pacifiste du Méjaire, Neutralisation du Brabuzar.",
+   "compo": "Roublard + Pandawa (mur de bombes), Xélor ; un Éliotrope à 6.",
+   "erreurs": "Tuer un monstre à la mauvaise heure ; rester près de Vortex quand il se téléporte ; laisser les monstres passer par les portails."
+  },
+  "95": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours). Le Chaloeil est invulnérable jusqu'au tour 21 : en attendant, survis et nettoie les vagues. Il échange sa place avec les persos et donne des bonus selon les cases.",
+   "salles": "Salle unique à vagues.",
+   "roles": "Un perso très résistant (ou un double de Sram) pour encaisser le Chaloeil, du retrait PM régulier, des frappeurs pour les vagues puis pour le boss après le tour 21.",
+   "pieges": "Des dés au sol donnent des états : un monstre qui commence son tour sur une case du même état inflige 200-300 dégâts Neutre et 20 % d'érosion. Les glyphes blancs soignent.",
+   "compo": "Sram, retrait PM, soigneur.",
+   "erreurs": "Taper le Chaloeil avant le tour 21 ; finir son tour au contact d'un ennemi."
+  },
+  "60": {
+   "resume": "Kolosso est invulnérable : une INVOCATION doit le frapper pour lever l'état pendant un tour complet. Son attaque au contact touche en cône infini derrière la cible. Le Professeur Xa bloque les soins classiques (seuls les soins en % de vie passent) et relève un allié mort à 25 %.",
+   "salles": "4 salles (Blérice, Blérom, Wolvero, Croleur, Blérauve, Fleuro) puis Kolosso et le Professeur Xa.",
+   "roles": "Un invocateur (ses invocations ouvrent la fenêtre), des frappeurs, un désenvoûteur (le Blérom intercepte les dégâts de ses alliés).",
+   "pieges": "Un Blérice qui touche au corps à corps retire 100 PM à tout le monde : tiens-le loin. Ne te mets pas derrière un allié qui risque le cône de Kolosso.",
+   "compo": "Osamodas ou autre invocateur, retrait PM / poussée, désenvoûtement.",
+   "erreurs": "Laisser un Blérice au contact ; oublier de désenvoûter le Blérom ; s'aligner derrière un allié face à Kolosso."
+  },
+  "61": {
+   "resume": "Le Glourséleste est invulnérable : frappe-le au corps à corps pour lever l'état pendant ton tour (un petit sort pas cher suffit). Ce coup repousse de 4 cases les entités alignées à 4 cases ou moins. Ne le pousse/attire/retire jamais : ça relève les monstres déjà tués, à pleine vie.",
+   "salles": "4 salles de Gloursons puis le Glourséleste.",
+   "roles": "Corps à corps pour ouvrir, puis tout le monde frappe ; un perso qui gère les monstres Taclours.",
+   "pieges": "État Taclours : se détacher d'un monstre au corps à corps tue le joueur et ceux à son contact (sauf fuite à 100 %). Les dégâts de poussée tuent le perso lié. Le Méliglours intercepte les dégâts, le Glouragan attire les alignés quand il est frappé, le Glourmand pousse : évite les murs.",
+   "compo": "Équipe orientée corps à corps, un désenvoûteur.",
+   "erreurs": "Pousser le boss ; taper un Glouragan aligné avec le boss ; se détacher d'un monstre Taclours ; rester contre un mur."
+  },
+  "62": {
+   "resume": "Grolloum est invulnérable. Tue un monstre : Grolloum le relève avec « Gelée Blanche ». Amène ce monstre au contact du boss et tue-le là pour retirer l'invulnérabilité, puis frappe. Recommence si besoin.",
+   "salles": "4 salles de monstres puis Grolloum.",
+   "roles": "Un placeur pour coller le monstre relevé au boss, des frappeurs au corps à corps.",
+   "pieges": "Le Gobus tue tout ennemi sur ses lignes, à portée infinie et à travers les obstacles : garde-le pour la fin et ne reste jamais aligné. Le Perkü invoque des Gobus, le Sapeur se téléporte et échange de place.",
+   "compo": "Corps à corps + placement.",
+   "erreurs": "Retirer trop de PM au boss (il gagne des résistances) ; jouer à distance ; rester sur les lignes du Gobus."
+  },
+  "74": {
+   "resume": "Ombre est invulnérable. À la fin de chaque tour, le Globilum pose un glyphe : place la Silhouette dedans (une seule fois par tour). Tant qu'elle y est, Ombre peut être frappé.",
+   "salles": "4 salles (Panterreur, Brutopak, Caznoar, Noctulule, Sombléro) puis Ombre.",
+   "roles": "Un placeur ou tacleur pour la Silhouette, des frappeurs ; nettoie les sbires avant de taper Ombre.",
+   "pieges": "Le Sombléro inflige des dégâts Neutre autour des monstres à chaque coup qu'il reçoit. Ne laisse pas les monstres s'approcher.",
+   "compo": "Placement (Pandawa, Roublard, Iop), un tacleur, des frappeurs.",
+   "erreurs": "Taper Ombre avant ses sbires ; oublier que la Silhouette ne bouge qu'une fois par tour."
+  },
+  "104": {
+   "resume": "Le Comte Razof a des résistances si fortes qu'on ne peut pas le blesser directement : chaque invocation mobile sur le terrain les baisse. Il tue les invocations à son contact et gagne alors PM et puissance.",
+   "salles": "4 salles puis le Comte Razof.",
+   "roles": "Un invocateur qui garde un maximum d'invocations en vie et loin du Comte, des frappeurs.",
+   "pieges": "Le Nemroz pose un piège invisible (perte de PA). Pelliste et Chevrotine retirent des PM et donnent Pesanteur. Ne reste pas groupé face au Brokouillon.",
+   "compo": "Osamodas (ou autre invocateur), frappeurs.",
+   "erreurs": "Laisser les invocations aller au contact du Comte ; jouer sans invocations."
+  },
+  "14": {
+   "resume": "Ne va pas au corps à corps du Bworker : dégâts Neutre élevés et Fauchoir repousse de 2 cases. La Mama Bwork soigne une cible à fond et l'immobilise 3 tours : elle est à tuer en premier.",
+   "salles": "4 salles mélangeant élémentaires, Cybwork et Mama Bwork ; boss avec 3 Cybwork, 2 Mama Bwork et 2 Bwork Feu.",
+   "roles": "Distance, entrave (retrait PM), protection et soin.",
+   "pieges": "Les flammèches bloquent chemins et lignes de vue. Élémentaires : Air entrave, Eau donne Insoignable et Pesanteur, Terre érode, Feu retire des PA.",
+   "compo": "Crâ, Enutrof, un soigneur/protecteur.",
+   "erreurs": "Se faire toucher au corps à corps ; laisser la Mama Bwork en vie."
+  },
+  "59": {
+   "resume": "Le Korriandre n'est pas invulnérable, mais à chaque début de tour un glyphe apparaît sous les pieds de chaque joueur et reste jusqu'à la fin du combat : commencer ou finir son tour dessus tue. Le terrain se remplit vite, il faut tuer rapidement.",
+   "salles": "4 salles (Abrazif, Mérulette, Fongeur, Dramanite, Fistulor) puis le Korriandre.",
+   "roles": "Frappeurs pour un combat court, des persos mobiles qui ont toujours une case libre où finir.",
+   "pieges": "Bouge à chaque tour pour quitter ton glyphe ; la Sporakne repousse d'une case (attention à ne pas être poussé sur un glyphe). La Mérulette renvoie tous les joueurs à leur case de départ si on l'attaque à distance. Le Fongeur tape plus fort quand il perd des PV.",
+   "compo": "Gros dégâts rapides, de la mobilité. Le couloir de gauche aide à contenir les monstres.",
+   "erreurs": "Finir son tour sur un glyphe ; taper la Mérulette à distance ; laisser le Korriandre presque mort au milieu de l'équipe."
+  },
+  "82": {
+   "resume": "Une seule salle, 5 vagues qui s'enchaînent quand la précédente est vidée. Le Toxoliath n'est pas invulnérable, mais chaque coup que tu lui donnes te pose un poison proportionnel aux PM que tu utilises avant et après le coup (2 tours, cumulable) : ne bouge pas les tours où tu le frappes.",
+   "salles": "Salle unique à vagues ; clé à fabriquer.",
+   "roles": "Des persos qui frappent sans bouger (attends que tout le monde ait la ligne de vue avant d'attaquer), un soutien, de l'entrave.",
+   "pieges": "Pinsecte du Lucrane (-50 % PV), Langagement du Puceronde (Pesanteur), poison incurable du Scoliopode, Venin Salvateur (dégâts subis à 150 %).",
+   "compo": "Éliotrope (frappe sans se déplacer), soutien, retrait PM.",
+   "erreurs": "Bouger en frappant le boss ; finir son tour à côté d'un allié ; laisser le Puceronde en vie."
+  },
+  "58": {
+   "resume": "Le Tengu Givrefoux commence invulnérable. Dans un même tour : mets le Yokaï en diagonale du Tengu, place le Yomi aligné avec lui, puis frappe le Yomi au corps à corps. Le Tengu perd alors son invulnérabilité à son tour.",
+   "salles": "4 salles (Kami, Maho, Soryo, Yokaï, Yomi) puis le Tengu, seul ou avec la Fuji.",
+   "roles": "Un ou deux placeurs (Pandawa, Iop, Roublard) pour la combinaison, des frappeurs à distance.",
+   "pieges": "Activer le Yomi sans le Yokaï bien placé tue deux alliés au corps à corps. Ne tue ni le Yokaï ni le Yomi avant le Tengu. Évite les diagonales du Kami et de la Fuji, reste à plus de 3 cases du Maho.",
+   "compo": "Placement + distance.",
+   "erreurs": "Tuer un monstre clé trop tôt ; frapper le Yomi avant que tout soit en place."
+  },
+  "86": {
+   "resume": "Une seule salle, 5 vagues (tous les 5 tours ou dès que la vague est vidée) ; les nouveaux monstres sont intouchables jusqu'à leur premier tour. Au début, l'Auroraire réduit tes dégâts à 40 %, puis tu gagnes 10 % par tour. Elle disparaît avec XLII : tue-le vite.",
+   "salles": "Salle unique à vagues.",
+   "roles": "Frappeurs, un perso qui retire les menaces de ligne, un Éliotrope pour les portails.",
+   "pieges": "XLII peut échanger sa place avec un Hordémon s'il a été déplacé ; Souffle démoniaque rend Pacifiste. Vindeux (Pesanteur), Trezz (Insoignable au corps à corps), Seith (attire d'une case). Sors des lignes de Trezz et Vindeux.",
+   "compo": "Dégâts constants, un Éliotrope ou un placeur.",
+   "erreurs": "Rester dans la ligne du Trezz ; le laisser à petite vie ; négliger la première vague."
+  },
+  "1": {
+   "resume": "Premier donjon classique (niveau 30, 5 salles). Le Bouftou Royal frappe au contact, se soigne d'environ 60 PV jusqu'à 2 fois par tour et peut réduire de 30 % les dégâts d'un allié : concentre-toi sur une cible à la fois.",
+   "salles": "4 salles de Bouftous puis le Bouftou Royal dans la 5e.",
+   "roles": "Tout le monde tape la même cible et la finit avant le tour du boss ; un perso à distance s'occupe du Bouftou Noir (seul monstre qui tape de loin).",
+   "pieges": "Reste à plus de 3 cases des Bouftons Blanc et Noir. Le Chef de Guerre booste ses alliés : tue-le tôt. Garde des PM pour ne pas rester taclé.",
+   "compo": "N'importe quelle équipe ; de la distance aide.",
+   "erreurs": "Disperser ses coups ; finir au contact de plusieurs Bouftous ; ne plus avoir de PM pour fuir."
+  },
+  "45": {
+   "resume": "Donjon niveau 40, 5 salles. Le Scarabosse Doré repousse ceux qui le collent, tape tous les éléments à courte portée, retire PO/PM/PA avec son brouillard, invoque des Scarafeuilles et soigne ses alliés à 2 cases ou moins.",
+   "salles": "4 salles de Scarafeuilles puis le Scarabosse Doré.",
+   "roles": "Jouer à distance : la plupart des monstres ne frappent qu'au contact. Éloigne les monstres du boss pour qu'il ne les soigne pas.",
+   "pieges": "Chaque Scarafeuille résiste à sa couleur : tape dans l'élément qui ne correspond pas à sa couleur.",
+   "compo": "Distance (Crâ, Enutrof, Sadida) ; un soigneur aide.",
+   "erreurs": "Rester au contact des monstres ; taper un Scarafeuille dans l'élément de sa couleur ; laisser le boss soigner ses voisins."
+  },
+  "33": {
+   "resume": "Donjon niveau 50, minimum 2 joueurs. Dans plusieurs salles (2, 3, 7, 8) l'équipe doit se séparer pour activer des leviers. La Shin Larve repousse de 4 cases, retire les PM et invoque des larves.",
+   "salles": "Plusieurs salles avec leviers, boss Shin Larve à la fin. Entrée avec l'Œuf de Larve Dorée.",
+   "roles": "Tue les invocations avant qu'elles s'accumulent, un perso qui retire des PM, des frappeurs.",
+   "pieges": "Ne te laisse pas bloquer au contact d'un monstre qu'on ne peut pas pousser. Les larves ont des résistances différentes selon leur couleur.",
+   "compo": "Équipe d'au moins 2, de la distance.",
+   "erreurs": "Laisser le boss invoquer trop de larves ; venir seul (2 joueurs minimum)."
+  },
+  "48": {
+   "resume": "Donjon niveau 40, 6 salles. Le Batofu invoque un Tofu noir, lance des Tofus qui repoussent, repousse ceux qui le collent et tape Air.",
+   "salles": "Salle 2 en labyrinthe (les monstres attaquent à 2 cases, un trou mène à une cave de Tofus). Salles 4 à 6 : les groupes ennemis ont un monstre de moins que vous.",
+   "roles": "Jouer à distance, cibler d'abord Tofounes et Tofukaz ; un soigneur aide.",
+   "pieges": "Les Tofus sont rapides et fuyants : ne cours pas derrière eux, laisse-les venir.",
+   "compo": "Distance + soin.",
+   "erreurs": "Poursuivre le Batofu au corps à corps ; s'acharner sur son invocation (pas obligatoire)."
+  },
+  "21": {
+   "resume": "Donjon niveau 50, 5 salles avec un embranchement après la 3e. Le Coffre des Forgerons fait des dégâts liés à ses PV manquants aux ennemis à plus de 3 cases et renforce ses alliés proches ; au contact, il vole de la vie et retire 4 PA. Il tacle fort (20).",
+   "salles": "Salles de Mineurs et Bandits, boss dans la dernière. Clé via trousseau ou fabrication.",
+   "roles": "Tue le boss en un tour (burst) ou use-le à l'érosion ; évite le corps à corps.",
+   "pieges": "Mineur Sombre au contact, Gaucherie de Masse, le Bandit tire en ligne : sors de sa ligne.",
+   "compo": "Gros dégâts en un tour, de la distance.",
+   "erreurs": "Le laisser à moitié PV longtemps (il tape plus fort quand il est blessé) ; se coller à lui."
+  },
+  "13": {
+   "resume": "Donjon niveau 50, 5 salles. La Bworkette lance une grosse attaque Neutre tous les 5 tours et soigne un allié (qui devient ensuite insoignable 3 tours).",
+   "salles": "4 salles de Bwork Archers, Bworks et Bwork Mages, puis la Bworkette.",
+   "roles": "Tuer vite les Archers (ils tirent sans ligne de vue) et les Mages (retrait PM). Un Zobal ou un perso qui rend Insoignable gêne ses soins.",
+   "pieges": "Prépare-toi à l'attaque des 5 tours (soins/boucliers prêts).",
+   "compo": "Dégâts rapides, un anti-soin.",
+   "erreurs": "Finir son tour collé à un allié ; laisser la Bworkette se soigner."
+  },
+  "18": {
+   "resume": "Donjon niveau 70. Le Craqueleur Légendaire invoque des Craqueleurs, réduit les dégâts qu'il subit, tape en zone Feu et peut retirer tous les PA de celui qui le frappe.",
+   "salles": "5 salles puis le boss. Entre les salles 4 et 5, pas de combat : traverse le vide en suivant le chemin du milieu.",
+   "roles": "Frappeurs pour tuer les invocations vite, un perso qui protège ou soigne. Prévois des PA/PM en réserve contre les entraves.",
+   "pieges": "Craqueleurs et Craqueboules retirent PA et PM ; évite le Craqueboule au corps à corps. Les Craqueleurs résistent bien à la Terre.",
+   "compo": "Dégâts Feu/Eau/Air, un soigneur.",
+   "erreurs": "Sous-estimer les retraits PA/PM ; laisser les invocations s'accumuler."
+  },
+  "27": {
+   "resume": "Donjon niveau 60, 5 salles de Kannibouls. Kanniboul Ebil soigne ou renforce ses alliés tous les 4 tours, invoque une Poupée et lance Bouboule (dégâts Neutre sur tous les adversaires + état Maudit).",
+   "salles": "4 salles de Kannibouls puis Ebil dans la 5e.",
+   "roles": "Frappeurs à distance, un soigneur pour encaisser Bouboule. Tue les monstres avant son tour de soin/boost.",
+   "pieges": "Les monstres de la Forêt des Masques autour peuvent t'agresser en chemin.",
+   "compo": "Équipe équilibrée avec un soigneur.",
+   "erreurs": "Laisser traîner le combat (boost tous les 4 tours) ; ignorer la Poupée."
+  },
+  "30": {
+   "resume": "Donjon niveau 100 (entrée [-17,8], Canyon Sauvage). Le Koulosse attire sa cible, la transforme en Boufcoul et lui retire tous ses PA.",
+   "salles": "4 salles de Koalaks puis le Koulosse et des Bouftous des Cavernes.",
+   "roles": "Distance, retrait PM pour garder le Koulosse loin ; un monstre à la fois.",
+   "pieges": "Ne reste pas au contact ni à portée d'attirance du Koulosse.",
+   "compo": "Distance + entrave (Crâ, Enutrof, Sram).",
+   "erreurs": "Rester au contact du Koulosse (transformation, plus de PA)."
+  },
+  "10": {
+   "resume": "Donjon niveau 140. Le Chêne Mou tape Terre à distance (retire 2 PA), Air au contact (repousse), t'enracine au contact (tour perdu) et attire les ennemis vers lui.",
+   "salles": "4 salles (Abrakne, Abraknydes, Araknotron, Branches) puis le Chêne Mou.",
+   "roles": "Tuer vite les Branches, surtout la Branche Soignante ; jouer à distance hors de son alignement.",
+   "pieges": "Le Champa Bleu invoqué par l'Abrakne peut tuer en un coup ; Racine Paralysante empoisonne ; Complicité booste ses alliés. Ne frappe pas un monstre si un allié est aligné ou en diagonale derrière.",
+   "compo": "Distance, un désenvoûteur/soigneur.",
+   "erreurs": "Rester aligné avec le Chêne Mou ; aller à son contact ; laisser la Soignante régénérer."
+  },
+  "4": {
+   "resume": "Labyrinthe de 25 salles avec leviers et grilles pour atteindre la salle 13 ; il faut les reliques du Mominotor et du Déminoboule pour entrer chez le boss. Le Minotoror (niveau 120) invoque des Tofus et inflige des dégâts de poussée au corps à corps.",
+   "salles": "Si un autre joueur active le premier levier, tout le labyrinthe se réinitialise. Boss : Minotoror, Mominotor, Déminoboule, Gamino, Serpiplume, Scaratos.",
+   "roles": "Distance et un perso qui gère les Tofus invoqués.",
+   "pieges": "Ne reste pas collé au boss (poussées).",
+   "compo": "Distance + soin.",
+   "erreurs": "Se coller au boss ; activer les leviers dans le désordre."
+  },
+  "53": {
+   "resume": "Version niveau 160 au bout du labyrinthe du Minotoror. Le Minotot soigne son équipe si on ne le désenvoûte pas régulièrement, et Destinos te transforme en Tofu en retirant tous tes PA.",
+   "salles": "Même labyrinthe que le Minotoror. Boss : Minotot, Minotoror, Mominotor, Déminoboule, Gamino, Scaratos.",
+   "roles": "Un désenvoûteur obligatoire, des frappeurs à distance.",
+   "pieges": "Garde tes persos espacés (5 cases conseillées) pour limiter les zones.",
+   "compo": "Désenvoûtement (Enutrof, Sram, Zobal...), distance.",
+   "erreurs": "Oublier de désenvoûter le Minotot ; rester collé aux boss."
+  },
+  "6": {
+   "resume": "Donjon niveau 100. Le Dragon Cochon lance un poison sur toute l'équipe qui blesse pour chaque PA dépensé, pendant 2 tours ; le tuer retire l'effet.",
+   "salles": "5 salles (Cochon de Farle, Porsalu, Don Dorgan, Don Duss Ang), la Gorgouille en mini-boss salle 5, puis le Dragon Cochon.",
+   "roles": "Gros dégâts pour finir vite, un soigneur. Joue peu de PA sous poison.",
+   "pieges": "Le Don Dorgan baisse tes caractéristiques si tu t'approches ; la Gorgouille pousse dans les glyphes au bord de la carte. Reste plutôt sur la partie droite de la carte.",
+   "compo": "Burst + soin.",
+   "erreurs": "Dépenser tous ses PA sous poison ; se laisser pousser dans les glyphes."
+  },
+  "28": {
+   "resume": "Donjon niveau 160. Le Kimbo garde ses résistances tant qu'il n'est pas sur une case glyphée. Son Disciple, invoqué au tour 1, pose un damier de glyphes (cases paires / impaires) et gagne 1 PM à chaque déclenchement.",
+   "salles": "4 salles puis le Kimbo et son Disciple.",
+   "roles": "Un perso qui gère la parité des cases pour toute l'équipe, des frappeurs qui attendent que le Kimbo soit sur un glyphe, un placeur.",
+   "pieges": "Contre un Kimbo Feu ou Air, évite les cases impaires ; contre Terre ou Eau, reste sur les paires. Après chaque déplacement, recompte la parité (décale-toi d'un nombre impair de cases). Un glyphe du Disciple peut tuer net ; celui du Kaskargo tue si tu commences ton tour dessus.",
+   "compo": "Placement + distance.",
+   "erreurs": "Taper le Kimbo hors glyphe ; aller au contact du Disciple ; oublier la parité après un déplacement."
+  },
+  "57": {
+   "resume": "L'Obsidiantre est invulnérable tant qu'on ne pousse pas un allié contre lui ; ça le rend vulnérable 3 tours. Ses dégâts augmentent quand ses PV baissent : une fois vulnérable, finis-le vite.",
+   "salles": "4 salles (Crapeur, Mofette, Fumrirolle, Atomystique, Solfataré) puis l'Obsidiantre avec ces mêmes monstres.",
+   "roles": "Un pousseur (un Zobal peut se pousser lui-même), des frappeurs ; l'Atomystique en priorité (il relève les monstres morts).",
+   "pieges": "La Pougnette explose au 5e tour et tue les ennemis à plus de 7 cases d'elle : reste proche ou tue-la avant.",
+   "compo": "Classes qui poussent (Iop, Pandawa, Zobal, Roublard), gros dégâts.",
+   "erreurs": "Laisser l'Atomystique en vie ; être loin de la Pougnette au tour 5 ; laisser le boss bas en PV trop longtemps."
+  },
+  "75": {
+   "resume": "Kanigroula n'est pas invulnérable, mais le tuer en premier déclenche Sauvagerie qui renforce les monstres restants : garde-le pour la fin. Chaque monstre lance en début de tour un sort qui booste les ennemis proches.",
+   "salles": "4 salles (Orfélin, Kaniblou, Panthègros, Félygiène, Kanihilan) puis Kanigroula.",
+   "roles": "Dégâts et entrave de zone ; tue le Kaniblou tôt (il se soigne beaucoup).",
+   "pieges": "Ne commence pas ton tour au corps à corps des monstres.",
+   "compo": "Féca, Sram, Iop.",
+   "erreurs": "Tuer Kanigroula trop tôt ; laisser le Kaniblou se soigner."
+  },
+  "94": {
+   "resume": "Une seule salle, 5 vagues (une tous les 4 tours, elles ne s'adaptent pas si des joueurs meurent). Ush Galesh existe en rouge et en noir ; chaque coup change l'état de la cible : rouge se frappe au contact, noir à distance (2 cases et plus). Négativisme transfère les états à l'autre Ush.",
+   "salles": "Salle unique à vagues.",
+   "roles": "Un perso placeur ou avec de la fuite ; corps à corps pour le rouge, distance pour le noir.",
+   "pieges": "Ush Rouge tacle très fort : prévois de la fuite.",
+   "compo": "Mélange corps à corps / distance, un placeur.",
+   "erreurs": "Sous-estimer le tacle d'Ush Rouge ; taper un Ush dans le mauvais mode."
+  },
+  "44": {
+   "resume": "Sphincter Cell a des résistances énormes. Une tortue au contact du boss en début de tour baisse une résistance de 200 % pendant 3 tours (Raphaela : Eau, Donatella : Air, Michelangela : Terre, Leonardawa : Feu).",
+   "salles": "4 salles puis Sphincter Cell avec Rat Blanc, Rat Noir, Ramane et des rats. Entrée avec la clé, en [5,-8].",
+   "roles": "Un placeur (Pandawa) qui colle le boss à la tortue de ton élément, un allié qui tacle la tortue, des frappeurs dans l'élément baissé.",
+   "pieges": "Kackitu du Rat Noir tue une cible adjacente ; le Rat Fraîchi baisse tes résistances.",
+   "compo": "Placeur + frappeurs du même élément que la tortue choisie.",
+   "erreurs": "Taper le boss sans tortue au contact ; rester adjacent au Rat Noir."
+  },
+  "79": {
+   "resume": "Une seule salle, 5 vagues (une tous les 5 tours, sans pause). Le Phossile gagne en puissance quand ses PV baissent : garde-le à distance et achève-le vite une fois entamé.",
+   "salles": "Salle unique à vagues ; le nombre de monstres est fixé au nombre de joueurs du départ.",
+   "roles": "Distance, retrait PM, des frappeurs pour le finish.",
+   "pieges": "Abîme tue les joueurs dans un cercle de 4 cases tous les 4 tours : sors-en. Le glyphe rouge augmente les dégâts subis de 30 %. Le Métaphorreur rend la distance inefficace un tour ; le Père Phorreur peut t'attirer au contact.",
+   "compo": "Distance + entrave ; Pandawa, Roublard ou Sacrieur pour regrouper si besoin.",
+   "erreurs": "Rester dans la zone d'Abîme ; laisser le Phossile à moitié PV trop longtemps."
+  },
+  "102": {
+   "resume": "Le Père Ver est immobile et invulnérable à distance : il faut le frapper au corps à corps. Chaque monstre tué lui retire 10 % de résistances, mais chaque mort dans la salle inflige à toute l'équipe -1 PA, -1 PM, 50 % d'érosion pendant un tour et environ 500 dégâts.",
+   "salles": "4 salles de 8 monstres (Cycloporth, Masticroc, Morsquale, Pikténia, Trémorse) puis le Père Ver.",
+   "roles": "Corps à corps solides, un soigneur pour encaisser les morts de monstres. Étale les kills pour ne pas cumuler les malus.",
+   "pieges": "Te faire toucher par le Père Ver baisse tes résistances. Si tu le tues avant les autres, les monstres restants gagnent des bonus à chaque tour.",
+   "compo": "Corps à corps (Iop, Sacrieur, Zobal), un soigneur.",
+   "erreurs": "Taper le boss à distance ; tuer plusieurs monstres d'un coup sans soin prêt ; tuer le boss alors qu'il reste beaucoup de monstres."
+  },
+  "56": {
+   "resume": "Ben le Ripate est invulnérable. Invoque le Hamrack (sort « Tore tue ») et amène-le au contact du boss : il explose et retire l'invulnérabilité pendant 4 tours. Il n'a que 2 PM, donne-lui des PM, et ne le tacle pas.",
+   "salles": "4 salles (Harpirate, Fantomalamère, Fantômat, Fantimonier, Fancrôme, Vigie Pirate) puis Ben le Ripate.",
+   "roles": "Un perso qui escorte/booste le Hamrack, des frappeurs prêts pour la fenêtre de 4 tours, un soigneur.",
+   "pieges": "La Fantomalamère peut tuer les persos autour d'elle ; le Fantômat repousse et retire des PM ; la Vigie Pirate devient plus forte quand tu perds de la vie : tue-la en priorité.",
+   "compo": "Soins + placement, frappeurs.",
+   "erreurs": "Laisser la Vigie Pirate en vie ; tacler le Hamrack ; ne pas prévoir de soins."
+  },
+  "7": {
+   "resume": "Donjon niveau 120. Crocabulia invoque des monstres du donjon, renvoie des dégâts vers ses alliés et prépare une coquille qui explose au bout de 5 tours : garde du burst pour ce moment.",
+   "salles": "4 salles de Dragoss, Dragoeufs et Dragueuses, puis Crocabulia.",
+   "roles": "Frappeurs (la Terre marche bien sur elle), un perso qui tue vite le Dragoeuf Volant (il échange sa place avec un perso).",
+   "pieges": "La Dragueuse retire beaucoup de PA. Évite de tuer un ennemi collé à un allié. En petit groupe, ne te laisse pas encercler ni séparer.",
+   "compo": "Dégâts Terre, un soigneur.",
+   "erreurs": "Laisser le Dragoeuf Volant en vie ; ignorer la coquille des 5 tours."
+  },
+  "52": {
+   "resume": "Donjon niveau 60. Le Wa Wabbit retire des caractéristiques élémentaires à tous ses ennemis, réduit ses dégâts subis et invoque une Cawotte qui soigne.",
+   "salles": "4 salles de Wabbits puis le Wa Wabbit avec Grands Pa Wabbits et Wo Wabbits.",
+   "roles": "Tuer vite les Grands Pa (retrait PA/PM en zone) et les Wo Wabbits (invocations), puis la Cawotte et le boss.",
+   "pieges": "Le Tiwabbit Kiafin empoisonne toute la carte pendant 4 tours. Prévois de quoi résister au retrait de PM.",
+   "compo": "Dégâts rapides, un soigneur.",
+   "erreurs": "Laisser les invocations s'accumuler ; négliger la Cawotte ; sous-estimer le malus du Wa Wabbit."
+  },
+  "46": {
+   "resume": "Le Skeunk est invulnérable grâce à la Poupée Affamée : nourris-la d'invocations chaque tour ; à 8 PA elle explose (Feu sur toute la carte) et le boss perd sa protection.",
+   "salles": "4 salles (Diamantine, Émeraude, Rubise, Saphira, Koalaks, Poupées) puis le Skeunk avec les 4 gemmes et la Poupée Affamée.",
+   "roles": "Un invocateur pour nourrir la Poupée, des frappeurs, un perso Pesanteur sur Émeraude.",
+   "pieges": "Poupée Mortelle et Fauchalak tuent au corps à corps ; au contact de Rubise tu passes un tour ; Diamantine ne se laisse pas approcher par les sorts de déplacement. Prépare-toi à l'explosion Feu de la Poupée.",
+   "compo": "Osamodas ou autre invocateur, frappeurs.",
+   "erreurs": "Rester au contact d'un monstre tueur ; oublier de nourrir la Poupée."
+  },
+  "131": {
+   "resume": "Koumiho est invulnérable : tue ses deux Kitsounebis dans le MÊME tour. Dès le tour 2 ils deviennent invisibles ; la Lanterne des Spiritueurs les révèle dans sa zone, et marcher sur leur glyphe échange Koumiho avec eux.",
+   "salles": "4 salles (Bakazako, Kaonashi, Madura, Onigori, Tsume-bozu) puis Koumiho.",
+   "roles": "Deux frappeurs synchronisés pour les Kitsounebis, un perso qui révèle les invisibles. Tue Madura puis Bakazako (ils partagent les dégâts) avant de chercher les Kitsounebis.",
+   "pieges": "À partir du tour 2, les monstres gagnent des bonus s'ils te voient : coupe les lignes de vue. Ne tue pas l'invocation du Kaonashi.",
+   "compo": "Dégâts répartis, révélation des invisibles.",
+   "erreurs": "Tuer un seul Kitsounebi par tour ; tuer l'invocation du Kaonashi ; rester en vue des monstres."
+  },
+  "132": {
+   "resume": "Le Shogun Tofugawa est invulnérable dès le début : invoque la Lanterne des Spiritueurs près de lui pour le rendre vulnérable 2 tours. Une brume rend les monstres invisibles (les sorts de détection ne marchent pas dessous).",
+   "salles": "4 salles (Jiangshi-Nobi, Onabu-Geisha, Tsukinochi, Tambouraï, Kabushido) puis le Shogun.",
+   "roles": "Un perso qui pose la Lanterne au bon moment, des frappeurs prêts pour les 2 tours de fenêtre ; tue vite les Kabushido (gros dégâts).",
+   "pieges": "Les Jiangshi-Nobi attirent ceux qui les frappent à distance. Si la fenêtre est ratée, attends 2 tours avant de relancer la Lanterne.",
+   "compo": "Burst + un perso résistant.",
+   "erreurs": "Gaspiller ses sorts hors fenêtre ; compter sur la détection sous la brume ; laisser les Kabushido en vie."
+  },
+  "42": {
+   "resume": "Donjon niveau 110. Le Rat Blanc prend 50 % de résistance dans l'élément que tu frappes pendant 2 tours (Rascasse) : varie les éléments. On peut le désenvoûter.",
+   "salles": "4 salles (Rat Croc, Rat Basher, Rat Bajoie) puis le Rat Blanc.",
+   "roles": "Frappeurs de plusieurs éléments, un désenvoûteur, un soigneur. Tue le Rat Basher (il soigne ses alliés).",
+   "pieges": "Raclée retire de l'esquive PA/PM ; Ravage touche une ligne de 3 cases.",
+   "compo": "Multi-éléments + soin/protection.",
+   "erreurs": "Taper avec un seul élément ; négliger soin et protection."
+  },
+  "43": {
+   "resume": "Donjon niveau 110 (Égouts de Brâkmar, [-26,31]). La Peste Noire du Rat Noir inflige de gros dégâts Air ; si un allié en est atteint, le prochain ennemi qui le frappe le tue d'un coup. Parades : désenvoûter l'allié, ou entraver le Rat Noir (retrait PM, poussée, tacle). Le tuer tôt est conseillé.",
+   "salles": "4 salles de rats puis le Rat Noir.",
+   "roles": "Un désenvoûteur, un perso qui entrave le Rat Noir, des frappeurs pour le tuer vite.",
+   "pieges": "Ne laisse jamais un allié touché par la Peste Noire à portée des ennemis.",
+   "compo": "Désenvoûtement + entrave + burst.",
+   "erreurs": "Laisser un allié pestiféré exposé ; laisser le Rat Noir libre de ses mouvements."
+  },
+  "38": {
+   "resume": "Donjon de Nowel ([-34,-89], il faut la liste de jouets). Le Père Fwetar attire sa cible de 4 cases puis la frappe au contact ; il tape aussi à distance (portée minimale 8). Après certains dégâts, il se soigne entièrement et invoque un Poutch Ingball (1500 PV) qui devient une marionnette au tour suivant : tue-le avant.",
+   "salles": "Boss avec 2 Yetis et 4 Glutins Farceurs à éliminer vite.",
+   "roles": "Frappeurs pour casser le Poutch à temps, un perso qui gère la distance (ni trop près, ni à 8 cases et plus).",
+   "pieges": "Ne reste pas dans la portée d'attirance puis de Gobage.",
+   "compo": "Dégâts rapides ; un Osamodas est pratique.",
+   "erreurs": "Laisser le Poutch Ingball se transformer ; ignorer les Glutins."
+  },
+  "119": {
+   "resume": "Misère est invulnérable jusqu'au début de son 2e tour. Les monstres volent des stats (cumulable), gagnent +4 PM à chaque tour, et dévorent les dépouilles des combattants vaincus (alliés ou ennemis) pour regagner 1500 PV.",
+   "salles": "4 salles de monstres puis Misère.",
+   "roles": "Frappeurs, un perso qui retire des PM / bloque, un soigneur pour éviter les morts (une dépouille alliée nourrit les monstres).",
+   "pieges": "Dakhma peut rendre Misère invulnérable 1 tour. Tue les monstres loin des autres pour qu'ils ne mangent pas les dépouilles.",
+   "compo": "Entrave + dégâts + soin.",
+   "erreurs": "Taper Misère au tour 1 ; laisser des dépouilles près des monstres ; laisser les monstres accumuler des stats."
+  }
+ },
+ "alias": {
+  "211": "212",
+  "215": "216",
+  "213": "214",
+  "209": "210",
+  "217": "218",
+  "219": "220",
+  "221": "208",
+  "144": {
+   "cible": "1",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "145": {
+   "cible": "10",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "146": {
+   "cible": "21",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "147": {
+   "cible": "7",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "148": {
+   "cible": "4",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "152": {
+   "cible": "43",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "153": {
+   "cible": "13",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "154": {
+   "cible": "18",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "155": {
+   "cible": "42",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "158": {
+   "cible": "30",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "161": {
+   "cible": "45",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "162": {
+   "cible": "6",
+   "note": "Version Expédition (niveau 200) : mêmes mécaniques que le donjon d'origine, monstres bien plus forts."
+  },
+  "169": {
+   "cible": "68",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "170": {
+   "cible": "69",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "171": {
+   "cible": "71",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "172": {
+   "cible": "73",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "177": {
+   "cible": "84",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "179": {
+   "cible": "97",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "180": {
+   "cible": "98",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "181": {
+   "cible": "99",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "182": {
+   "cible": "107",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "183": {
+   "cible": "109",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "184": {
+   "cible": "110",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "168": {
+   "cible": "62",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "173": {
+   "cible": "74",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "166": {
+   "cible": "14",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "176": {
+   "cible": "82",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "178": {
+   "cible": "86",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "167": {
+   "cible": "53",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "174": {
+   "cible": "75",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "175": {
+   "cible": "79",
+   "note": "Expédition de l'Audace : mêmes mécaniques de base que le donjon d'origine, avec des contraintes en plus."
+  },
+  "188": {
+   "cible": "110",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "189": {
+   "cible": "109",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "190": {
+   "cible": "107",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "191": {
+   "cible": "99",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "192": {
+   "cible": "98",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "193": {
+   "cible": "97",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "195": {
+   "cible": "84",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "200": {
+   "cible": "73",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "201": {
+   "cible": "71",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "202": {
+   "cible": "69",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "203": {
+   "cible": "68",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "199": {
+   "cible": "74",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "204": {
+   "cible": "62",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "186": {
+   "cible": "14",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "196": {
+   "cible": "82",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "194": {
+   "cible": "86",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "205": {
+   "cible": "53",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "198": {
+   "cible": "75",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "197": {
+   "cible": "79",
+   "note": "Expédition de la Bravoure : mêmes mécaniques de base que le donjon d'origine, version la plus dure."
+  },
+  "222": "208",
+  "223": "208",
+  "224": "208",
+  "225": "208"
+ }
 }

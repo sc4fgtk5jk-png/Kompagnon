@@ -1,7 +1,10 @@
-KOMPAGNON v0.59.3
+KOMPAGNON v0.59.4
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.3 :
+NOUVEAU dans la 0.59.4 :
+- Stratégies détaillées pour près de 70 donjons (La Source, Frigost 3, fin de jeu et classiques) : comment battre le boss, pièges, compo, erreurs à éviter.
+
+Dans la 0.59.3 :
 - Fiches de donjon remplies toutes seules : stratégie, défis avec conseil de placement, sorts et particularités du boss, monstres avec faiblesses.
 
 Dans la 0.59.2 :
