@@ -139,7 +139,22 @@
         declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "effacer_alertes": window.__alertesGarde = []; return null;
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
-      case "lister_fenetres": return [
+      case "fm_chercher": return /bouf/i.test(a.texte) ? [{ id: 2411, nom: "Coiffe du Bouftou", niveau: 20, image: null }] : [];
+      case "fm_objet": return { id: a.id, nom: "Coiffe du Bouftou", niveau: 20, image: null, lignes: [
+        { effet: 118, nom: "Force", min: 16, max: 20, poids: 1, carac: 10 },
+        { effet: 126, nom: "Intelligence", min: 16, max: 20, poids: 1, carac: 15 },
+        { effet: 125, nom: "Vitalité", min: 21, max: 30, poids: 0.2, carac: 11 },
+        { effet: 115, nom: "% Critique", min: 1, max: 3, poids: 10, carac: 18 },
+        { effet: 157, nom: "Force", min: 1, max: 5, poids: -0.5, carac: 10 } ] };
+      case "metiers_liste": return [{ id: 28, nom: "Paysan" }, { id: 11, nom: "Forgeron" }];
+      case "metier_detail": return { id: a.id, recettes: [
+        { id: 468, nom: "Pain d'Incarnam", niveau: 1, ingredients: [{ id: 289, nom: "Blé", quantite: 4 }] },
+        { id: 399, nom: "Huile de Sésame", niveau: 1, ingredients: [{ id: 287, nom: "Sésame", quantite: 3 }] },
+        { id: 1, nom: "Pain aux Céréales", niveau: 20, ingredients: [{ id: 400, nom: "Orge", quantite: 2 }, { id: 289, nom: "Blé", quantite: 2 }] },
+        { id: 2, nom: "Pain de Seigle", niveau: 40, ingredients: [{ id: 533, nom: "Seigle", quantite: 5 }] } ],
+        recoltes: [{ niveau: 1, id: 289, nom: "Blé" }, { niveau: 20, id: 400, nom: "Orge" }, { niveau: 40, id: 533, nom: "Seigle" }] };
+      case "reponses_dialogue": window.__appelsRepliques = (window.__appelsRepliques || []).concat([a]); return /Bob/.test(a.pnj) ? ["Je cherche mon Tofu", "Il est parti par là"] : [];
+      case "lister_fenetres": return window.__fenetres || [
         { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },
         { hwnd: 1002, titre: "Eni - Eniripsa - 3.4.1 - Release", jeu: "Dofus" },
         { hwnd: 1003, titre: "Enu - Enutrof - 3.4.1 - Release", jeu: "Dofus" },

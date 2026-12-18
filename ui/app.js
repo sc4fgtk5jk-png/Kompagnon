@@ -670,6 +670,15 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.60.0", [
+    "📜 Guide de quêtes : la barre des persos ne montre plus que ceux dont la fenêtre Dofus est ouverte.",
+    "💬 Dialogues : la bonne réplique à choisir s'affiche directement sous l'objectif (d'après Dofus pour les Noobs, source citée). Plus besoin de la taper.",
+    "✨ Étapes plus aérées : chaque objectif est une carte, avec ses aides (répliques, objets, lieu, dialogue) rangées dedans, et une frise montre où tu en es dans la quête.",
+    "🥚 Guide des Dofus complet (onglet Quêtes) : Ocre, Émeraude, Pourpre, Turquoise, Ébène, Ivoire, Ambre, Élémentaires, Vulbis, avec la toute première quête bien en vue (« Le réceptacle des Dofus ») et ton avancement par perso.",
+    "🔮 Forgemagie (onglet Outils) : choisis un vrai équipement du jeu, l'assistant te dit quelle rune passer et dans quel ordre, avec les chances estimées et le puits. Mode Simulateur pour t'entraîner sans risque.",
+    "📈 Métiers 1 → 200 (onglet Outils) : quoi fabriquer ou récolter à ton niveau, jusqu'à quand, et le parcours complet.",
+    "📖 3 fiches de donjon de plus : 106 au total.",
+  ]],
   ["0.59.9", [
     "⚙ Nouvel onglet Réglages : les vrais outils (minuteurs, carnet de farm, calculateurs, second écran) restent dans 🧰 Outils, tous les paramètres (son, raccourcis, affichage, barre, mises à jour, dépannage, avis) passent dans Réglages (Ctrl+6).",
     "Moins de défilement : chaque rubrique est repliée avec une ligne de résumé, un clic sur son titre l'ouvre. Kompagnon retient celles que tu laisses ouvertes.",

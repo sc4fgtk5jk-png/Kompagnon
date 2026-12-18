@@ -174,6 +174,8 @@ h2, .quete-nom { font-family: var(--titre-police); color: var(--or-clair); lette
 /* Cartes */
 .objectif { background: linear-gradient(180deg, #141f36, #0f1729); border-color: var(--bord); }
 .objectif:hover { border-color: rgba(111, 168, 255, 0.35); }
+.carte-obj { background: linear-gradient(180deg, #141f36, #0f1729); border-color: var(--bord); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.carte-obj:hover { border-color: rgba(111, 168, 255, 0.35); }
 .edition, .suivi-carte.cible, .suivi-carte.termine { border-color: rgba(139, 108, 217, 0.6); }
 
 /* Coordonnées : petite gemme */

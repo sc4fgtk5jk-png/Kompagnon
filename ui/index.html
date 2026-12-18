@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.9</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.60.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -72,6 +72,12 @@
         <button id="ouvrir-chasse" data-case="chasse-visible" title="Affiche ou cache l'assistant de chasse au trésor">🧭 Chasse au trésor</button>
         <button id="ouvrir-pl" data-case="pl-visible" title="Affiche ou cache le carnet PL">📒 Carnet PL</button>
       </div>
+    </section>
+    <section id="section-dofus">
+      <div class="entete-section"><h2>🥚 Guide des Dofus</h2><select id="dofus-perso" title="Perso dont on montre l'avancement"></select></div>
+      <p class="aide" id="dofus-resume"></p>
+      <div id="dofus-liste" class="dofus-liste"></div>
+      <p class="aide">Toutes les séries de quêtes qui mènent aux Dofus, dans l'ordre. Clic sur une quête : ouverte dans le guide. L'avancement vient des quêtes que tu coches dans le guide. Quêtes et prérequis : DofusDB (LPNC-IA 1.0), recoupés avec JeuxOnline.</p>
     </section>
     <section id="section-la-source">
       <h2>🌊 La Source : Dofus de la Source</h2>
@@ -288,6 +294,21 @@
       <p id="farm-vide" class="aide">Tes sessions finies apparaîtront ici, avec le rythme à l'heure (🏆 = ton record sur cette ressource).</p>
     </section>
 
+    <section id="section-forgemagie" data-resume="Choisis un vrai équipement : l'assistant te dit quelle rune passer, le simulateur te laisse essayer sans risque.">
+      <h2>🔮 Forgemagie</h2>
+      <p class="note">L'assistant te dit quelle rune passer et dans quel ordre, avec les chances estimées. En mode Simulateur, tu t'entraînes sans risque. Tu passes toujours les runes toi-même en jeu.</p>
+      <input id="fm-recherche" class="fm-recherche" placeholder="Équipement (ex. Coiffe du Bouftou)" autocomplete="off" spellcheck="false">
+      <ul id="fm-resultats" class="fm-resultats"></ul>
+      <div id="fm-objet" class="fm-objet"></div>
+    </section>
+    <section id="section-metiers" data-resume="Quoi fabriquer ou récolter à ton niveau, et le parcours complet de 1 à 200.">
+      <h2>📈 Métiers 1 → 200</h2>
+      <div class="metier-choix">
+        <select id="metier-choix" aria-label="Métier"><option value="">— Métier —</option></select>
+        <label>Niveau <input id="metier-niveau" type="number" min="1" max="200" value="1"></label>
+      </div>
+      <div id="metier-guide" class="metier-guide"></div>
+    </section>
     <section id="section-calculateurs" data-resume="Coût d'un craft, dégâts après résistances.">
       <h2>🧮 Calculateurs</h2>
       <h3>Coût d'un craft</h3>
@@ -489,6 +510,8 @@
         <li>Données du jeu (quêtes, monstres, zones, mondes, cartes) : <strong>DofusDB</strong> (api.dofusdb.fr), licence LPNC-IA 1.0.</li>
         <li>Almanax : <strong>dofusdu.de</strong>.</li>
         <li>Stratégies de donjon : rédigées pour Kompagnon avec nos propres mots (aucun texte recopié), à partir d'informations publiques recoupées (données du jeu DofusDB, guides de la communauté comme JeuxOnline, Lothorn et Dofus pour les Noobs).</li>
+        <li>Bonnes répliques des dialogues de quête : <strong>Dofus pour les Noobs</strong> (dofuspourlesnoobs.com). Seule la réplique à choisir est reprise, au moment où tu ouvres l'objectif, et la source est affichée dessous.</li>
+        <li>Forgemagie et métiers : poids des caractéristiques, équipements et recettes tirés des données du jeu (DofusDB) ; règles (puits, limite d'over, exo, XP des recettes) recoupées sur <strong>JeuxOnline</strong> et <strong>Gamosaurus</strong>, réécrites avec nos mots. Les chances de forgemagie sont des estimations.</li>
         <li>Dofus est une marque d'Ankama Games. Kompagnon n'est ni affilié ni approuvé par Ankama.</li>
       </ul>
     </section>
@@ -539,10 +562,13 @@
   <script src="bestiaire.js"></script>
   <script src="donnees.js"></script>
   <script src="la-source.js"></script>
+  <script src="dofus-guide.js"></script>
   <script src="ecart.js"></script>
   <script src="equipe.js"></script>
   <script src="farm.js"></script>
   <script src="calculateurs.js"></script>
+  <script src="forgemagie.js"></script>
+  <script src="metiers.js"></script>
   <script src="avis.js"></script>
 <script src="replis.js"></script>
 <script src="onglets.js"></script>
