@@ -17,6 +17,8 @@ mod config;
 mod dofus;
 mod dofusdb;
 mod dpln;
+mod forgemagie;
+mod metiers;
 mod bestiaire;
 mod conseils;
 mod equipe;
@@ -1796,6 +1798,10 @@ fn main() {
             copier,
             ouvrir_lien,
             dpln::reponses_dialogue,
+            forgemagie::fm_chercher,
+            forgemagie::fm_objet,
+            metiers::metiers_liste,
+            metiers::metier_detail,
             ouvrir_dossier_config,
             version_actuelle,
             lire_progression,

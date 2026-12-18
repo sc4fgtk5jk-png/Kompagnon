@@ -46,7 +46,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.59.9", "version affichée v0.59.9");
+    verifier((await page.textContent("#version")) === "v0.60.0", "version affichée v0.60.0");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -98,6 +98,41 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     });
     verifier((await page.textContent('.dofus-carte[data-serie="intro"] .dofus-suivante')).includes("Le réceptacle des Dofus"), "perso neuf : la toute première quête est « Le réceptacle des Dofus »");
     await page.locator("#section-dofus").screenshot({ path: CAPT + "/42-guide-dofus.png" });
+    // Forgemagie (0.60) : vrai équipement, prochaine rune conseillée, simulateur.
+    await onglet(page, "outils");
+    await page.fill("#fm-recherche", "bouftou");
+    await page.waitForSelector(".fm-resultat", { timeout: 3000 }).catch(() => {});
+    await page.click(".fm-resultat");
+    await page.waitForSelector(".fm-ligne", { timeout: 3000 }).catch(() => {});
+    verifier((await page.$$(".fm-ligne")).length === 5 && (await page.textContent(".fm-tete")).includes("Coiffe du Bouftou"), "Forgemagie : l'équipement choisi et ses 5 lignes (jets DofusDB)");
+    verifier((await page.textContent(".fm-etape")).includes("% Critique") && (await page.textContent(".fm-etape")).includes("Cri"), "assistant : la ligne la plus lourde d'abord (Cri) → " + (await page.textContent(".fm-etape")));
+    verifier((await page.$$(".fm-chance")).length === 3 && (await page.textContent(".fm-chances")).includes("%"), "chances estimées affichées (critique / neutre / échec)");
+    const runesVi = await page.$$eval(".fm-ligne:has-text('Vitalité') .fm-rune", (l) => l.map((b) => b.textContent));
+    verifier(runesVi.join() === "Vi,Pa Vi,Ra Vi", "runes de la Vitalité : Vi, Pa Vi, Ra Vi → " + runesVi.join());
+    verifier((await page.$$(".fm-ligne.malus .fm-rune")).length === 0, "malus : pas de rune proposée");
+    await page.click(".fm-mode button:has-text('Simulateur')");
+    await page.evaluate(() => { for (let i = 0; i < 6; i++) window.__forgemagie.passer(118, 0); });
+    verifier((await page.$$(".fm-historique li")).length === 6, "simulateur : chaque rune passée est notée dans l'historique");
+    await page.click(".fm-exos button:has-text('PA')");
+    verifier((await page.$$(".fm-ligne.exo")).length === 1, "exo PA ajouté en ligne pointillée");
+    await page.click(".fm-actions button:has-text('Jet parfait')");
+    verifier((await page.$$(".fm-ligne.exo")).length === 0 && (await page.inputValue(".fm-ligne:has-text('Force') input")) === "20", "jet parfait : toutes les lignes au max");
+    await page.locator("#section-forgemagie").screenshot({ path: CAPT + "/43-forgemagie.png" });
+    // Métiers 1 → 200 (0.60) : quoi faire à son niveau, parcours complet.
+    await page.selectOption("#metier-choix", "28");
+    await page.fill("#metier-niveau", "25");
+    await page.evaluate(() => window.__metiers.afficher());
+    await page.waitForSelector(".metier-recette", { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent(".metier-maintenant")).includes("Pain aux Céréales") && (await page.textContent(".metier-phrase")).includes("jusqu'au niveau 40"), "Métiers : au niveau 25, la recette de niveau 20 jusqu'au niveau 40");
+    verifier((await page.textContent(".metier-maintenant")).includes("Orge") && (await page.textContent(".metier-maintenant")).includes("prochaine : Seigle au niveau 40"), "Métiers : ressource à récolter et la prochaine");
+    verifier((await page.$$(".metier-parcours")).length === 2 && (await page.textContent(".metier-parcours li.courant")).includes("20"), "Métiers : parcours complet, palier actuel surligné");
+    await page.fill("#metier-niveau", "1");
+    await page.evaluate(() => window.__metiers.afficher());
+    verifier((await page.textContent(".metier-recette.principale")).includes("Huile de Sésame"), "niveau 1 : la recette la moins chère en ressources d'abord (3 Sésame)");
+    await page.fill("#metier-niveau", "25");
+    await page.evaluate(() => window.__metiers.afficher());
+    await page.locator("#section-metiers").screenshot({ path: CAPT + "/44-metiers.png" });
+    await onglet(page, "quetes");
     // Vue Écart (0.57) : quêtes faites par un perso mais pas par l'autre.
     await page.evaluate(async () => {
       await window.__TAURI__.core.invoke("ecrire_progression", { progression: {
@@ -652,7 +687,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.59.9 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.60.0 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

@@ -1,7 +1,14 @@
-KOMPAGNON v0.59.9
+KOMPAGNON v0.60.0
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.9 :
+NOUVEAU dans la 0.60.0 :
+- Guide : seulement les persos dont la fenêtre Dofus est ouverte, bonne réplique des dialogues affichée, étapes plus aérées.
+- Guide des Dofus complet (Ocre, Émeraude, Pourpre, Turquoise, Ébène, Ivoire, Ambre, Élémentaires, Vulbis).
+- Forgemagie : assistant pas à pas + simulateur avec les vrais équipements.
+- Métiers : guide de montée 1 → 200.
+- 106 fiches de donjon.
+
+Dans la 0.59.9 :
 - Onglet Réglages séparé des Outils, rubriques repliables : beaucoup moins de défilement.
 - 103 fiches de donjon avec stratégie rédigée.
 

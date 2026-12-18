@@ -228,6 +228,35 @@
   .puce-perso.propose { animation: puce-clignote 1s ease-in-out infinite; }
   .puce-quete { margin-left: 3px; color: #e6b450; }
   @keyframes puce-clignote { 50% { box-shadow: 0 0 0 2px rgba(95,224,200,0.8); } }
+    /* 0.60 : étape aérée. Chaque objectif = une carte, ses aides rangées dedans. */
+    .frise-etapes { display: flex; gap: 3px; margin: -2px 0 10px; }
+    .frise-etapes span { flex: 1; height: 3px; border-radius: 2px; background: var(--carte-2); }
+    .frise-etapes span.faite { background: var(--ok); opacity: .7; }
+    .frise-etapes span.courante { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .carte-obj { margin-bottom: 9px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); overflow: hidden; transition: border-color .15s, opacity .15s; }
+    .carte-obj:hover { border-color: rgba(224, 162, 74, .45); }
+    .carte-obj.fait { opacity: .5; }
+    .carte-obj.fait .obj-corps { display: none; }
+    .carte-obj > .objectif { margin: 0; border: none; border-radius: 0; background: none; padding: 9px 10px; align-items: center; }
+    .carte-obj > .objectif .texte { font-size: 13px; line-height: 1.45; }
+    .carte-obj > .objectif input { margin-top: 0; width: 15px; height: 15px; }
+    .obj-corps { display: flex; flex-direction: column; gap: 7px; padding: 0 10px 10px 33px; }
+    .obj-corps:empty { display: none; }
+    .obj-corps > * { margin: 0 !important; }
+    .obj-corps .aide-objectif { display: flex; flex-direction: column; gap: 7px; }
+    .obj-corps .aide-objectif > * { margin: 0 !important; }
+    .obj-corps .aide-objectif:empty, .obj-corps > div:empty { display: none; }
+    .obj-corps .indice { font-size: 12px; color: var(--texte-2); line-height: 1.4; }
+    .obj-corps .indice.donjon { color: var(--accent); }
+    .obj-corps .autres-pos .aide { margin: 0; }
+    .obj-corps .objets-requis { border-radius: 8px; padding: 7px 9px; background: rgba(0, 0, 0, .18); }
+    .obj-corps .repliques { border-radius: 8px; }
+    .obj-corps .note-pos { font-size: 12px; }
+    .carte-obj .saisie-pos { margin: 0 10px 10px 33px; }
+    .solutions { margin-top: 12px; padding: 9px 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); border: 1px dashed var(--bord); }
+    .solutions .aide { width: 100%; margin: 0 0 2px; }
+    .actions { margin-top: 12px; }
+    main details > p { line-height: 1.55; background: rgba(0, 0, 0, .15); border-radius: 8px; padding: 8px 10px; }
 </style>
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
@@ -1223,11 +1252,21 @@
     const tete = el("div", "etape-tete");
     tete.append(el("span", "etape-nom", propre(etape.nom) || "Étape " + (s.etape + 1)), el("span", "compteur", "Étape " + (s.etape + 1) + " / " + n));
     zone.append(tete);
+    if (n > 1) {
+      // Frise des étapes : on voit d'un coup d'œil où on en est dans la quête.
+      const frise = el("div", "frise-etapes");
+      for (let i = 0; i < n; i++) frise.append(el("span", i < s.etape ? "faite" : i === s.etape ? "courante" : ""));
+      zone.append(frise);
+    }
     // Narration : seulement quand on vient de changer d'étape ou de quête (pas à chaque coche ni changement de perso).
     if (aLire) { const avecQuete = aLire === "quete"; aLire = null; parler(texteEtape(q, s, etape, avecQuete)); }
 
     const faits = new Set(s.faits || []);
     for (const o of etape.objectifs) {
+      // Une carte par objectif : la ligne à cocher en haut, tout ce qui l'aide (répliques, objets,
+      // lieu, dialogue) rangé dessous dans la même carte, pour que l'étape reste lisible (0.60).
+      const carte = el("div", "carte-obj" + (faits.has(o.id) ? " fait" : ""));
+      const corps = el("div", "obj-corps");
       const ligne = el("div", "objectif" + (faits.has(o.id) ? " fait" : ""));
       const coche = el("input");
       coche.type = "checkbox";
@@ -1271,24 +1310,25 @@
         ajouter.addEventListener("click", () => saisirPosition(ligne, o, null));
         ligne.append(ajouter);
       }
-      zone.append(ligne);
-      if (!aPosition && perso_ && perso_.note) zone.append(el("div", "note-pos saisie-pos", perso_.note));
+      carte.append(ligne, corps);
+      zone.append(carte);
+      if (!aPosition && perso_ && perso_.note) corps.append(el("div", "note-pos", "📝 " + perso_.note));
       // Où trouver le monstre : utile même quand l'objectif a une position (celle du PNJ à qui rendre l'âme).
       // Plusieurs cartes vérifiées pour un même objectif (ex. « Récupérer 4 paquetages »).
       if (o.positions && o.positions.length > 1) {
         const autres = el("div", "autres-pos");
         autres.append(el("span", "aide", "Les " + o.positions.length + " cartes :"));
         for (const p of o.positions) autres.append(boutonPosition(p[0], p[1], "guide"));
-        zone.append(autres);
+        corps.append(autres);
       }
       const rep = blocReponse(q, etape, o);
-      if (rep) zone.append(rep);
-      if (o.donjon) zone.append(el("div", "indice donjon", /^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon));
-      else if (o.indice) zone.append(el("div", "indice", o.indice));
+      if (rep) corps.append(rep);
+      if (o.donjon) corps.append(el("div", "indice donjon", "🏰 " + (/^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon)));
+      else if (o.indice) corps.append(el("div", "indice", "📍 " + o.indice));
       // Objets à apporter / fabriquer : la recette et où les trouver, sans chercher sur internet.
-      if ((o.objets || []).length) zone.append(blocObjets(o.objets.map((x) => [x.id, x.quantite]), "À avoir pour cet objectif"));
+      if ((o.objets || []).length) corps.append(blocObjets(o.objets.map((x) => [x.id, x.quantite]), "À avoir pour cet objectif"));
       // Ce que le jeu ne liste pas : le dialogue du PNJ et les objets qu'il cite (« 5 de ces pépites »).
-      if (!faits.has(o.id)) zone.append(blocAide(o, q));
+      if (!faits.has(o.id)) corps.append(blocAide(o, q));
     }
 
     publierObjectif(q, s);
