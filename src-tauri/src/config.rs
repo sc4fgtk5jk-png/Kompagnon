@@ -58,6 +58,17 @@ fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
 }
 
+fn clic_travers_par_defaut() -> String {
+    "Ctrl+Shift+KeyJ".to_string()
+}
+fn overlay_par_defaut() -> String {
+    "Ctrl+Shift+KeyH".to_string()
+}
+/// Boutons possibles de la barre flottante.
+pub const BOUTONS_BARRE: [&str; 7] = ["carte", "quetes", "chasse", "pl", "vignettes", "son", "kompagnon"];
+fn boutons_barre_par_defaut() -> Vec<String> {
+    ["carte", "quetes", "chasse", "pl", "son", "kompagnon"].iter().map(|s| s.to_string()).collect()
+}
 fn objectif_par_defaut() -> String {
     "Ctrl+Shift+KeyO".to_string()
 }
@@ -138,6 +149,36 @@ pub struct Config {
     /// Touche « objectif fait » : coche le 🎯 du guide sans quitter le jeu.
     #[serde(default = "objectif_par_defaut")]
     pub raccourci_objectif: String,
+    /// Touche qui cache / remontre d'un coup toutes les fenêtres par-dessus le jeu.
+    #[serde(default = "overlay_par_defaut")]
+    pub raccourci_overlay: String,
+    /// Barre flottante : « reduite » (icônes seules), « normale » ou « etendue » (avec libellés).
+    #[serde(default)]
+    pub barre_etat: String,
+    /// Repli automatique de la barre après N secondes sans survol (0 = jamais).
+    #[serde(default)]
+    pub barre_repli_s: u32,
+    /// Boutons de la barre, dans l'ordre (ceux absents sont masqués).
+    #[serde(default = "boutons_barre_par_defaut")]
+    pub barre_boutons: Vec<String>,
+    /// La barre se colle au bord de l'écran quand on la lâche près d'un bord.
+    #[serde(default = "vrai")]
+    pub barre_aimantee: bool,
+    /// Overlay compact : guide, PL, chasse et carte plus serrés (aides cachées, marges réduites).
+    #[serde(default)]
+    pub overlay_compact: bool,
+    /// Opacité commune des fenêtres en jeu (guide, PL, chasse, carte), 20 à 100 %.
+    #[serde(default = "cent")]
+    pub overlay_opacite: u32,
+    /// Clic à travers : les fenêtres en jeu laissent passer la souris vers Dofus.
+    #[serde(default)]
+    pub overlay_clic_travers: bool,
+    /// Touche qui active / coupe le clic à travers.
+    #[serde(default = "clic_travers_par_defaut")]
+    pub raccourci_clic_travers: String,
+    /// « Ancienne interface » (temporaire) : tout sur une seule page, sans onglets.
+    #[serde(default)]
+    pub ancienne_interface: bool,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -292,6 +333,16 @@ impl Default for Config {
             raccourci_precedent: "F1".into(),
             raccourci_recherche: recherche_par_defaut(),
             raccourci_objectif: objectif_par_defaut(),
+            raccourci_overlay: overlay_par_defaut(),
+            barre_etat: String::new(),
+            barre_repli_s: 0,
+            barre_boutons: boutons_barre_par_defaut(),
+            barre_aimantee: true,
+            overlay_compact: false,
+            overlay_opacite: 100,
+            overlay_clic_travers: false,
+            raccourci_clic_travers: clic_travers_par_defaut(),
+            ancienne_interface: false,
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
@@ -380,6 +431,19 @@ impl Config {
             self.nom_cadres = haut();
         }
         self.epaisseur_cadres = self.epaisseur_cadres.clamp(1, 12);
+        // Barre : état connu (repris de l'ancienne case « noms » au besoin), boutons connus.
+        if !["reduite", "normale", "etendue"].contains(&self.barre_etat.as_str()) {
+            self.barre_etat = if self.barre_compacte { "reduite".into() } else { "normale".into() };
+        }
+        self.barre_compacte = self.barre_etat == "reduite";
+        self.barre_repli_s = self.barre_repli_s.min(120);
+        self.overlay_opacite = self.overlay_opacite.clamp(20, 100);
+        let mut vus: Vec<String> = Vec::new();
+        self.barre_boutons.retain(|b| {
+            let ok = BOUTONS_BARRE.contains(&b.as_str()) && !vus.contains(b);
+            vus.push(b.clone());
+            ok
+        });
         // Mixeur : niveaux dans les bornes, profils sans nom ni réglage retirés.
         self.mixeur_niveau = self.mixeur_niveau.min(crate::son::NIVEAU_MAX);
         self.mixeur_fondu_ms = self.mixeur_fondu_ms.clamp(crate::son::FONDU_MIN, crate::son::FONDU_MAX);
@@ -603,5 +667,18 @@ mod tests {
         assert!(c.mixeur_persos["Eni"].jamais_baisser);
         let texte = serde_json::to_string(&c).unwrap();
         assert!(!texte.contains("son_perso_actif") && texte.contains("mixeur_actif"));
+    }
+
+    #[test]
+    fn barre_reprend_l_ancien_reglage() {
+        let mut c: Config = serde_json::from_str(r#"{"barre_compacte":true}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.barre_etat, "reduite");
+        assert_eq!(c.barre_boutons, vec!["carte", "quetes", "chasse", "pl", "son", "kompagnon"]);
+        assert_eq!(c.raccourci_overlay, "Ctrl+Shift+KeyH");
+        let mut c2: Config = serde_json::from_str(r#"{"barre_etat":"etendue","barre_boutons":["son","inconnu","son","carte"],"barre_repli_s":999}"#).unwrap();
+        c2.reparer();
+        assert_eq!((c2.barre_etat.as_str(), c2.barre_compacte, c2.barre_repli_s), ("etendue", false, 120));
+        assert_eq!(c2.barre_boutons, vec!["son", "carte"]);
     }
 }

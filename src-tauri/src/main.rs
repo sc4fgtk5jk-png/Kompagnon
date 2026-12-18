@@ -38,7 +38,7 @@ use config::{Config, Perso};
 use fenetres::FenetreDofus;
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -55,6 +55,8 @@ enum Action {
     Perso(String),
     Recherche,
     Objectif,
+    Overlay,
+    ClicTravers,
 }
 
 /// Tout ce que l'appli garde en mémoire pendant qu'elle tourne.
@@ -617,6 +619,12 @@ fn raccourcis_voulus(c: &Config) -> Vec<(String, Action, String)> {
     if !c.raccourci_objectif.trim().is_empty() {
         v.push((c.raccourci_objectif.trim().to_string(), Action::Objectif, "objectif fait".to_string()));
     }
+    if !c.raccourci_overlay.trim().is_empty() {
+        v.push((c.raccourci_overlay.trim().to_string(), Action::Overlay, "cacher / montrer l'overlay".to_string()));
+    }
+    if !c.raccourci_clic_travers.trim().is_empty() {
+        v.push((c.raccourci_clic_travers.trim().to_string(), Action::ClicTravers, "clic à travers".to_string()));
+    }
     v
 }
 
@@ -687,9 +695,192 @@ fn sur_raccourci(app: &AppHandle, raccourci: &Shortcut, evenement: ShortcutEvent
         Action::Recherche => basculer_recherche(app),
         // Le guide coche son 🎯 (il connaît la quête et l'objectif) ; rien n'est envoyé au jeu.
         Action::Objectif => app.emit("objectif-fait-touche", ()).map_err(|e| e.to_string()),
+        Action::Overlay => {
+            basculer_overlay(app);
+            Ok(())
+        }
+        Action::ClicTravers => {
+            let actif = !app.state::<Etat>().config.lock().unwrap().overlay_clic_travers;
+            changer_clic_travers(app, actif)
+        }
     };
     if let Err(e) = resultat {
         let _ = app.emit("erreur", e);
+    }
+}
+
+// ---------- Overlay : tout cacher / tout remontrer d'une touche ----------
+
+/// Fenêtres par-dessus le jeu cachées par la touche (pour les remontrer à l'identique).
+static OVERLAY_CACHE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+const FENETRES_OVERLAY: [&str; 6] = ["barre", "guide", "pl", "chasse", "carte", "vignettes"];
+
+/// Cache toutes les fenêtres en jeu ouvertes, ou remontre celles qu'on avait cachées.
+/// Action de Kompagnon seulement : rien n'est envoyé au jeu. Les réglages ne changent pas.
+fn basculer_overlay(app: &AppHandle) {
+    let mut cache = OVERLAY_CACHE.lock().unwrap();
+    if cache.is_empty() {
+        for label in FENETRES_OVERLAY {
+            if let Some(f) = app.get_webview_window(label) {
+                if f.is_visible().unwrap_or(false) {
+                    let _ = f.hide();
+                    cache.push(label.to_string());
+                }
+            }
+        }
+        let _ = app.emit("overlay-cache", true);
+    } else {
+        for label in cache.drain(..) {
+            if let Some(f) = app.get_webview_window(&label) {
+                let _ = f.show();
+            }
+        }
+        let _ = app.emit("overlay-cache", false);
+    }
+}
+
+// ---------- Overlay compact, opacité, clic à travers ----------
+
+/// Fenêtres qui laissent passer la souris en mode « clic à travers ». La barre reste cliquable :
+/// c'est par elle (bouton 👻), la touche ou l'icône près de l'horloge qu'on le coupe.
+const FENETRES_TRAVERSABLES: [&str; 5] = ["guide", "pl", "chasse", "carte", "vignettes"];
+
+fn appliquer_clic_travers(app: &AppHandle, actif: bool) {
+    for label in FENETRES_TRAVERSABLES {
+        if let Some(f) = app.get_webview_window(label) {
+            let _ = f.set_ignore_cursor_events(actif);
+        }
+    }
+}
+
+fn changer_clic_travers(app: &AppHandle, actif: bool) -> Result<(), String> {
+    appliquer_clic_travers(app, actif);
+    modifier_config(app, |c| c.overlay_clic_travers = actif)?;
+    let _ = app.emit("clic-travers", actif);
+    Ok(())
+}
+
+/// Clic à travers (case de l'onglet Outils, bouton 👻 de la barre).
+#[tauri::command]
+fn reglage_clic_travers(app: AppHandle, actif: bool) -> Result<(), String> {
+    changer_clic_travers(&app, actif)
+}
+
+/// Overlay compact et opacité commune des fenêtres en jeu (appliqués tout de suite).
+#[tauri::command]
+fn reglage_overlay(app: AppHandle, compact: bool, opacite: u32) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.overlay_compact = compact;
+        c.overlay_opacite = opacite.clamp(20, 100);
+    })
+    .map(|_| ())
+}
+
+/// « Ancienne interface » (temporaire) : tout sur une page, sans onglets.
+#[tauri::command]
+fn reglage_ancienne_interface(app: AppHandle, active: bool) -> Result<(), String> {
+    modifier_config(&app, |c| c.ancienne_interface = active).map(|_| ())
+}
+
+// ---------- Barre flottante : aimant des bords ----------
+
+/// Où coller la barre lâchée à (x, y) de taille (l, h) sur un écran (ex, ey, el, eh) :
+/// nouvelle position et bord touché, si elle est à moins de `seuil` pixels d'un bord.
+pub fn aimanter(x: i32, y: i32, l: i32, h: i32, ecran: (i32, i32, i32, i32), seuil: i32) -> Option<(i32, i32, &'static str)> {
+    let (ex, ey, el, eh) = ecran;
+    let gauche = x - ex;
+    let droite = ex + el - (x + l);
+    let haut = y - ey;
+    let bas = ey + eh - (y + h);
+    let min = gauche.min(droite).min(haut).min(bas);
+    if min > seuil {
+        return None;
+    }
+    let cx = x.clamp(ex, (ex + el - l).max(ex));
+    let cy = y.clamp(ey, (ey + eh - h).max(ey));
+    Some(if min == gauche {
+        (ex, cy, "gauche")
+    } else if min == droite {
+        (ex + el - l, cy, "droite")
+    } else if min == haut {
+        (cx, ey, "haut")
+    } else {
+        (cx, ey + eh - h, "bas")
+    })
+}
+
+static BARRE_DEPLACEMENT: AtomicU64 = AtomicU64::new(0);
+
+/// La barre vient de bouger : 400 ms après le dernier mouvement, on la colle au bord le plus
+/// proche (s'il est tout près) et elle se met dans le bon sens (verticale sur les côtés).
+fn barre_deplacee(app: &AppHandle) {
+    if !app.state::<Etat>().config.lock().unwrap().barre_aimantee {
+        return;
+    }
+    let n = BARRE_DEPLACEMENT.fetch_add(1, Ordering::SeqCst) + 1;
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        if BARRE_DEPLACEMENT.load(Ordering::SeqCst) != n {
+            return;
+        }
+        let Some(f) = app.get_webview_window("barre") else { return };
+        let (Ok(pos), Ok(taille)) = (f.outer_position(), f.outer_size()) else { return };
+        let Some(ecran) = f.current_monitor().ok().flatten() else { return };
+        let zone = ecran.work_area();
+        let seuil = (24.0 * ecran.scale_factor()) as i32;
+        let r = aimanter(
+            pos.x,
+            pos.y,
+            taille.width as i32,
+            taille.height as i32,
+            (zone.position.x, zone.position.y, zone.size.width as i32, zone.size.height as i32),
+            seuil,
+        );
+        let Some((x, y, bord)) = r else { return };
+        if (x, y) != (pos.x, pos.y) {
+            BARRE_DEPLACEMENT.fetch_add(1, Ordering::SeqCst); // notre propre déplacement ne relance pas l'aimant
+            let _ = f.set_position(tauri::PhysicalPosition::new(x, y));
+        }
+        let verticale = bord == "gauche" || bord == "droite";
+        let change = app.state::<Etat>().config.lock().unwrap().barre_verticale != verticale;
+        if change {
+            let _ = modifier_config(&app, |c| c.barre_verticale = verticale);
+        }
+    });
+}
+
+/// État de la barre (réduite / normale / étendue), choisi depuis la barre.
+#[tauri::command]
+fn reglage_barre_etat(app: AppHandle, etat: String) -> Result<(), String> {
+    if !["reduite", "normale", "etendue"].contains(&etat.as_str()) {
+        return Err("État de barre inconnu.".into());
+    }
+    modifier_config(&app, |c| {
+        c.barre_compacte = etat == "reduite";
+        c.barre_etat = etat;
+    })
+    .map(|_| ())
+}
+
+/// Options de la barre (onglet Outils) : repli automatique, boutons et leur ordre, aimant.
+#[tauri::command]
+fn reglage_barre_options(app: AppHandle, repli_s: u32, boutons: Vec<String>, aimantee: bool) -> Result<(), String> {
+    modifier_config(&app, |c| {
+        c.barre_repli_s = repli_s;
+        c.barre_boutons = boutons;
+        c.barre_aimantee = aimantee;
+        c.reparer();
+    })
+    .map(|_| ())
+}
+
+/// Bouton ☰ de la barre : ouvre la fenêtre principale, sur un onglet précis si demandé.
+#[tauri::command]
+fn ouvrir_kompagnon(app: AppHandle, onglet: Option<String>) {
+    montrer_principale(&app);
+    if let Some(o) = onglet {
+        let _ = app.emit_to("main", "ouvrir-onglet", o);
     }
 }
 
@@ -1235,13 +1426,14 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
     let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
     let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
     let mixeur = MenuItem::with_id(app, "mixeur", "Pause / reprise du mixeur de son", true, None::<&str>)?;
+    let travers = MenuItem::with_id(app, "clic-travers", "Clic à travers l'overlay (oui / non)", true, None::<&str>)?;
     let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
     let separateur1 = PredefinedMenuItem::separator(app)?;
     let separateur2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
-        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &mixeur, &dossier, &separateur2, &quitter],
+        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &mixeur, &travers, &dossier, &separateur2, &quitter],
     )?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
@@ -1261,6 +1453,12 @@ fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
             }
             "quitter" => quitter_kompagnon(app),
             "mixeur" => changer_pause_mixeur(app, !son::en_pause()),
+            "clic-travers" => {
+                let actif = !app.state::<Etat>().config.lock().unwrap().overlay_clic_travers;
+                if let Err(e) = changer_clic_travers(app, actif) {
+                    config::journal(&e);
+                }
+            }
             label @ ("barre" | "guide" | "pl" | "chasse" | "carte" | "vignettes") => {
                 let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
                 if let Err(e) = basculer(app, label, visible) {
@@ -1316,6 +1514,9 @@ fn demarrer(app: &AppHandle) {
     // fenêtre principale pouvait demander ses réglages pendant que les 8 autres se créaient,
     // l'état n'existait pas encore, et elle affichait « ● Problème » (v0.53, 9 fenêtres).
     creer_fenetres(app);
+    if config.overlay_clic_travers {
+        appliquer_clic_travers(app, true);
+    }
     recharger_ordre(app);
 
     if let Err(e) = appliquer_raccourcis(app, &config) {
@@ -1421,6 +1622,10 @@ fn main() {
                 let _ = fenetre.hide();
             }
             WindowEvent::Moved(_) | WindowEvent::Resized(_) if fenetre.label() == "recherche" => {}
+            WindowEvent::Moved(_) if fenetre.label() == "barre" => {
+                placement::noter(fenetre.app_handle(), fenetre);
+                barre_deplacee(fenetre.app_handle());
+            }
             WindowEvent::Moved(_) | WindowEvent::Resized(_) => placement::noter(fenetre.app_handle(), fenetre),
             _ => {}
         })
@@ -1451,6 +1656,12 @@ fn main() {
             reglage_cadres,
             couleur_perso,
             reglage_mixeur,
+            reglage_barre_etat,
+            reglage_clic_travers,
+            reglage_overlay,
+            reglage_ancienne_interface,
+            reglage_barre_options,
+            ouvrir_kompagnon,
             reglage_mixeur_perso,
             pause_mixeur,
             etat_mixeur,
@@ -1545,6 +1756,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn barre_aimantee_au_bord_le_plus_proche() {
+        let ecran = (0, 0, 1920, 1040);
+        assert_eq!(aimanter(10, 400, 300, 40, ecran, 24), Some((0, 400, "gauche")));
+        assert_eq!(aimanter(1600, 400, 300, 40, ecran, 24), Some((1620, 400, "droite")));
+        assert_eq!(aimanter(800, 5, 300, 40, ecran, 24), Some((800, 0, "haut")));
+        assert_eq!(aimanter(800, 990, 300, 40, ecran, 24), Some((800, 1000, "bas")));
+        assert_eq!(aimanter(800, 400, 300, 40, ecran, 24), None, "loin des bords : on n'y touche pas");
+        // Deuxième écran à droite.
+        assert_eq!(aimanter(1930, 300, 300, 40, (1920, 0, 2560, 1400), 24), Some((1920, 300, "gauche")));
+    }
+
+    #[test]
     fn choix_de_fermeture_connus() {
         assert_eq!(choix_de_fermeture("reduire"), Ok("reduire"));
         assert_eq!(choix_de_fermeture("quitter"), Ok("quitter"));
@@ -1603,11 +1826,14 @@ mod tests {
         c.persos[1].raccourci = "Alt+Digit2".into();
         c.persos[1].actif = false;
         let voulus = raccourcis_voulus(&c);
-        assert_eq!(voulus.len(), 5, "F2, F1, Alt+1, Ctrl+Espace, objectif fait");
+        assert_eq!(voulus.len(), 7, "F2, F1, Alt+1, Ctrl+Espace, objectif fait, overlay, clic à travers");
         assert_eq!(voulus[3].1, Action::Recherche);
         assert_eq!(voulus[4].1, Action::Objectif);
+        assert_eq!(voulus[5].1, Action::Overlay);
         c.raccourci_recherche = String::new();
         c.raccourci_objectif = String::new();
+        c.raccourci_overlay = String::new();
+        c.raccourci_clic_travers = String::new();
         assert_eq!(raccourcis_voulus(&c).len(), 3, "recherche et objectif sans raccourci");
         assert_eq!(voulus[2].1, Action::Perso("Cra".into()));
     }

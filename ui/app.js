@@ -174,13 +174,15 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     if (config.raccourci_objectif === valeur) { config.raccourci_objectif = ""; libres.push("objectif fait"); }
+    if (config.raccourci_overlay === valeur) { config.raccourci_overlay = ""; libres.push("cacher l'overlay"); }
+    if (config.raccourci_clic_travers === valeur) { config.raccourci_clic_travers = ""; libres.push("clic à travers"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"], ["r-overlay", "raccourci_overlay"], ["r-clic-travers", "raccourci_clic_travers"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -401,6 +403,7 @@ async function demarrer() {
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
   brancherCaseRaccourci($("r-objectif"), config.raccourci_objectif, (v) => attribuer(v, (x) => (config.raccourci_objectif = x)));
+  if ($("r-overlay")) brancherCaseRaccourci($("r-overlay"), config.raccourci_overlay, (v) => attribuer(v, (x) => (config.raccourci_overlay = x)));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 

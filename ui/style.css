@@ -415,3 +415,16 @@ main { position: relative; }
 /* Onglets 0.55 : boutons qui ouvrent les fenêtres en jeu, crédits. */
 button[data-case].actif { border-color: var(--accent); color: var(--accent); background: var(--accent-fond); }
 .credits { margin: 0; padding-left: 18px; color: var(--texte-2); font-size: 12.5px; line-height: 1.6; }
+
+/* Réglages de la barre flottante : liste des boutons à cocher / réordonner. */
+.sous-titre { font-size: 13px; margin: 14px 0 6px; color: var(--or-clair, #f3d58a); }
+.liste-boutons { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; max-width: 360px; }
+.liste-boutons li { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; border: 1px solid var(--bord, #323743); border-radius: 6px; }
+.liste-boutons li.masque { opacity: 0.55; }
+.liste-boutons .fleches button { padding: 0 4px; }
+.liste-boutons .fleches button:disabled { opacity: 0.25; cursor: default; }
+
+/* « Ancienne interface » (temporaire) : toutes les rubriques sur une page, sans barre d'onglets. */
+body.ancienne-interface #onglets { display: none; }
+body.ancienne-interface .panneau[data-panneau] { display: block !important; }
+body.ancienne-interface .panneau[hidden] { display: block !important; }

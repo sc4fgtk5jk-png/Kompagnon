@@ -25,6 +25,8 @@
     window.scrollTo(0, 0);
   }
   window.choisirOnglet = choisir;
+  // La barre flottante peut demander un onglet (bouton Donjon, Carte…).
+  try { window.__TAURI__.event.listen("ouvrir-onglet", (e) => choisir(String(e.payload || ""))); } catch (_) {}
 
   for (const b of boutons) b.addEventListener("click", () => choisir(b.dataset.onglet));
 

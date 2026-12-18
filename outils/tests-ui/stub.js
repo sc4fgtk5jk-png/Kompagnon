@@ -11,7 +11,7 @@
       { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
       { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", raccourci_overlay: "Ctrl+Shift+KeyH", raccourci_clic_travers: "Ctrl+Shift+KeyJ", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
     mixeur_actif: true, mixeur_niveau: 15, mixeur_fondu_ms: 200, mixeur_persos: { Enu: { jamais_baisser: true, niveau: null } },
@@ -152,6 +152,12 @@
       case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
+      case "reglage_barre_etat": config.barre_etat = a.etat; config.barre_compacte = a.etat === "reduite"; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_barre_options": config.barre_repli_s = a.repliS; config.barre_boutons = a.boutons; config.barre_aimantee = a.aimantee; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_overlay": config.overlay_compact = a.compact; config.overlay_opacite = a.opacite; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_clic_travers": config.overlay_clic_travers = a.actif; declencher("clic-travers", a.actif); return null;
+      case "reglage_ancienne_interface": config.ancienne_interface = a.active; return null;
+      case "ouvrir_kompagnon": window.__ouvertKompagnon = a.onglet || "principale"; return null;
       case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "reglage_vignettes":
         config.vignettes_verticale = a.verticale; config.vignettes_taille = a.taille; config.vignettes_cacher_actif = a.cacherActif;

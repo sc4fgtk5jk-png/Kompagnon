@@ -233,6 +233,8 @@
         <input class="raccourci" id="r-precedent" readonly>
         <label title="Coche l'objectif 🎯 en cours du guide sans quitter le jeu ; le 🎯 passe au suivant (et Ariane le lit si la voix est allumée).">Objectif du guide fait</label>
         <input class="raccourci" id="r-objectif" readonly title="Efface la touche pour désactiver.">
+        <label title="Cache d'un coup toutes les fenêtres de Kompagnon posées sur le jeu (barre, guide, PL, chasse, carte, vignettes). Rappuie pour les remontrer.">Cacher / montrer l'overlay</label>
+        <input class="raccourci" id="r-overlay" readonly title="Efface la touche pour désactiver.">
       </div>
       <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Les raccourcis de la recherche rapide (onglet Outils) se règle à sa place.</p>
     </section>
@@ -250,6 +252,31 @@
         <label for="opacite">Opacité de la barre : <strong id="opacite-valeur">100 %</strong></label>
         <input type="range" id="opacite" min="20" max="100" step="5">
       </div>
+      <h3 class="sous-titre">Fenêtres en jeu (guide, PL, chasse, carte)</h3>
+      <div class="reglages" id="overlay-reglages">
+        <label class="case" title="Marges réduites, aides cachées : prend moins de place sur le jeu"><input type="checkbox" id="overlay-compact"> Overlay compact</label>
+        <span></span>
+        <label for="overlay-opacite">Opacité des fenêtres en jeu : <strong id="overlay-opacite-valeur">100 %</strong></label>
+        <input type="range" id="overlay-opacite" min="20" max="100" step="5">
+        <label class="case" title="La souris passe à travers le guide, le PL, la chasse, la carte et les vignettes, vers Dofus. La barre reste cliquable (bouton 👻 pour couper)."><input type="checkbox" id="overlay-clic"> Clic à travers</label>
+        <input class="raccourci" id="r-clic-travers" readonly title="Touche pour activer / couper le clic à travers. Efface la touche pour désactiver.">
+        <label class="case" title="Option temporaire : toutes les rubriques sur une seule page, comme avant la refonte en onglets"><input type="checkbox" id="ancienne-interface"> Ancienne interface (tout sur une page)</label>
+        <span></span>
+      </div>
+      <h3 class="sous-titre">Barre flottante</h3>
+      <div class="reglages" id="barre-reglages">
+        <label for="barre-repli">Se replier toute seule</label>
+        <select id="barre-repli" title="Sans la survoler, la barre passe en mode réduit ; elle revient quand la souris passe dessus">
+          <option value="0">Jamais</option>
+          <option value="5">Après 5 s</option>
+          <option value="10">Après 10 s</option>
+          <option value="30">Après 30 s</option>
+        </select>
+        <label class="case" title="Lâchée près d'un bord de l'écran, elle s'y colle ; sur les côtés elle passe en vertical"><input type="checkbox" id="barre-aimant"> Coller la barre aux bords de l'écran</label>
+        <span></span>
+      </div>
+      <p class="aide">Boutons de la barre (coche ceux à garder, flèches pour l'ordre). Le bouton ⚔ Donjon est toujours là : grisé hors donjon, il clignote quand un donjon est repéré.</p>
+      <ul id="barre-boutons" class="liste-boutons"></ul>
     </section>
 
     <section id="section-maj">
@@ -345,6 +372,7 @@
 <script src="surveillance.js"></script>
 <script src="notes.js"></script>
 <script src="mixeur.js"></script>
+  <script src="barre-reglages.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

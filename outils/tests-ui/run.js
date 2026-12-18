@@ -189,6 +189,34 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await appels(page, "reglage_mixeur")).pop().actif === false && (await page.textContent("#message")).includes("coupé"), "décocher le mixeur → reglage_mixeur(actif false) + message");
     await page.click("#mixeur-actif");
     await page.waitForTimeout(150);
+    // Barre flottante et fenêtres en jeu (onglet Outils, section Affichage).
+    const lignes = await page.$$eval("#barre-boutons li", (l) => l.map((x) => x.dataset.bouton + (x.querySelector("input").checked ? "+" : "-")));
+    verifier(JSON.stringify(lignes) === JSON.stringify(["carte+", "quetes+", "chasse+", "pl+", "son+", "kompagnon+", "vignettes-"]), "boutons de la barre : 6 gardés, vignettes en option → " + JSON.stringify(lignes));
+    await page.click("#barre-boutons li[data-bouton='son'] .haut");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_barre_options")).pop().boutons) === JSON.stringify(["carte", "quetes", "chasse", "son", "pl", "kompagnon"]), "▲ sur Son → monte d'un cran");
+    await page.click("#barre-boutons li[data-bouton='vignettes'] input");
+    await page.waitForTimeout(120);
+    verifier((await appels(page, "reglage_barre_options")).pop().boutons.slice(-1)[0] === "vignettes", "cocher Vignettes → ajouté au bout de la barre");
+    await page.selectOption("#barre-repli", "10");
+    await page.waitForTimeout(120);
+    verifier((await appels(page, "reglage_barre_options")).pop().repliS === 10, "repli automatique après 10 s");
+    await page.click("#overlay-compact");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_overlay")).pop()) === JSON.stringify({ compact: true, opacite: 100 }), "overlay compact coché → reglage_overlay");
+    await page.click("#overlay-clic");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_clic_travers")).pop()) === JSON.stringify({ actif: true }), "clic à travers coché → reglage_clic_travers(true)");
+    verifier(await page.$eval("#r-clic-travers", (r) => r.value.includes("J")), "touche du clic à travers affichée (Ctrl + Shift + J)");
+    await page.locator("#section-affichage").screenshot({ path: CAPT + "/26-reglages-barre.png" });
+    await page.click("#overlay-clic");
+    await page.waitForTimeout(80);
+    await page.click("#ancienne-interface");
+    await page.waitForTimeout(120);
+    verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).every((p) => p.offsetParent !== null)), "ancienne interface : toutes les rubriques sur une page");
+    await page.click("#ancienne-interface");
+    await page.waitForTimeout(120);
+    verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).filter((p) => p.offsetParent !== null).length === 1), "décochée : retour aux onglets");
     await onglet(page, "equipe");
     await page.click("#enregistrer");
     await page.waitForTimeout(200);
@@ -465,12 +493,51 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.getAttribute("#persos .perso:nth-child(2)", "class")).includes("actif"), "Eni passe en surbrillance");
     verifier((await appels(page, "ajuster_barre")).length >= 1, "la barre demande sa taille");
     await page.screenshot({ path: CAPT + "/3-barre.png" });
-    await page.click("#b-noms");
+    // Boutons dans l'ordre par défaut, puis ⚔ Donjon (grisé hors donjon), ◧ état et ⇅ sens.
+    const ids = await page.$$eval("#outils .outil", (l) => l.map((b) => b.id));
+    verifier(JSON.stringify(ids) === JSON.stringify(["b-carte", "b-quetes", "b-chasse", "b-pl", "b-son", "b-kompagnon", "b-donjon", "b-etat", "b-sens"]), "barre : boutons dans l'ordre → " + JSON.stringify(ids));
+    verifier(await page.$eval("#b-donjon", (b) => b.disabled), "⚔ Donjon grisé hors donjon");
+    // Pastilles de statut : position fiable = vert, incertaine = orange.
+    await page.evaluate(() => window.__declencher("position-joueur", { x: 4, y: -18, fiable: true }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-carte .point", (p) => p.className) === "point ok", "position fiable → pastille verte sur la carte");
+    await page.evaluate(() => window.__declencher("position-joueur", { x: 4, y: -18, fiable: false }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-carte .point", (p) => p.className) === "point doute", "position incertaine → pastille orange");
+    // Donjon repéré : le bouton s'allume et clignote ; un clic ouvre l'onglet Donjons.
+    await page.evaluate(() => window.__declencher("donjon-detecte", { nom: "Donjon des Bworks", suggere: true }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-donjon", (b) => !b.disabled && b.classList.contains("suggere")), "donjon repéré → ⚔ actif et clignotant");
+    await page.screenshot({ path: CAPT + "/26-barre-donjon.png" });
+    await page.click("#b-donjon");
+    await page.waitForTimeout(80);
+    verifier(await page.evaluate(() => window.__ouvertKompagnon) === "donjons", "clic ⚔ → Kompagnon s'ouvre sur l'onglet Donjons");
+    verifier(!(await page.$eval("#b-donjon", (b) => b.classList.contains("suggere"))), "le clignotement s'arrête après le clic");
+    // Trois états : normale → étendue (libellés) → réduite (icônes) → normale.
+    await page.click("#b-etat");
     await page.waitForTimeout(100);
-    verifier(JSON.stringify((await appels(page, "reglage_barre"))[0]) === JSON.stringify({ compacte: true, verticale: false }), "bouton A → barre compacte");
-    await page.click("#b-guide");
-    verifier(JSON.stringify((await appels(page, "afficher_guide"))[0]) === JSON.stringify({ visible: false }), "bouton G → cache le guide (il était visible)");
+    verifier(JSON.stringify((await appels(page, "reglage_barre_etat"))[0]) === JSON.stringify({ etat: "etendue" }), "◧ → barre étendue");
+    verifier(await page.$eval("#b-carte .lib", (l) => getComputedStyle(l).display !== "none"), "étendue : les libellés s'affichent");
+    await page.screenshot({ path: CAPT + "/26-barre-etendue.png" });
+    await page.click("#b-etat");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "reglage_barre_etat"))[1].etat === "reduite", "◧ → barre réduite");
+    verifier(await page.$eval("#b-carte", (b) => getComputedStyle(b).display === "none") && await page.$eval("#b-donjon", (b) => getComputedStyle(b).display !== "none"), "réduite : outils cachés sauf ⚔ et ◧");
     await page.screenshot({ path: CAPT + "/3-barre-compacte.png" });
+    await page.click("#b-etat");
+    await page.waitForTimeout(100);
+    await page.click("#b-quetes");
+    verifier(JSON.stringify((await appels(page, "afficher_guide"))[0]) === JSON.stringify({ visible: false }), "bouton G → cache le guide (il était visible)");
+    // Son : pause du mixeur, pastille rouge.
+    await page.click("#b-son");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "pause_mixeur"))[0]) === JSON.stringify({ pause: true }), "bouton 🔉 → pause du mixeur");
+    verifier(await page.$eval("#b-son", (b) => b.textContent.includes("🔇")), "le bouton passe en 🔇");
+    // Ordre choisi dans Kompagnon : la barre suit.
+    await page.evaluate(() => window.__declencher("config-maj", Object.assign({}, window.__config || {}, { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }], barre_boutons: ["son", "carte"] })));
+    await page.waitForTimeout(100);
+    const ids2 = await page.$$eval("#outils .outil", (l) => l.map((b) => b.id));
+    verifier(JSON.stringify(ids2) === JSON.stringify(["b-son", "b-carte", "b-donjon", "b-etat", "b-sens"]), "ordre perso (son, carte) appliqué → " + JSON.stringify(ids2));
     // Taille des fenêtres en jeu : la barre rétrécit et redemande sa taille.
     const avant = (await appels(page, "ajuster_barre")).slice(-1)[0];
     await page.evaluate(() => window.__declencher("taille-jeu", 0.8));
