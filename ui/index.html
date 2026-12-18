@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.57.1</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.57.2</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -53,6 +53,12 @@
         <span></span>
         <label class="case"><input type="checkbox" id="carte-visible"> Mini-map (zones des monstres → /travel)</label>
         <label class="case" title="Le guide et la chasse ouverts sur un perso ne s'affichent que sur lui. En passant sur un autre perso, l'overlay reprend l'état de celui-ci : libre s'il n'avait rien ouvert."><input type="checkbox" id="overlays-par-perso"> Guide et chasse propres à chaque perso</label>
+        <label title="Quand tu passes sur une autre fenêtre Dofus, le guide peut changer de perso tout seul, te le proposer, ou attendre que tu cliques sur le perso dans sa barre.">Le guide suit le perso :
+          <select id="suivi-perso">
+            <option value="auto">Automatique (perso devant)</option>
+            <option value="suggestion">Suggestion (il te le propose)</option>
+            <option value="manuel">Manuel (barre de persos du guide)</option>
+          </select></label>
         <span></span>
         <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
         <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
@@ -77,6 +83,11 @@
       <table id="source-tableau" class="source-tableau"></table>
       <p class="aide" id="source-resume"></p>
       <p class="aide">✔ terminée (cochée par toi dans le guide) · ▶ ouverte dans le guide · ◎ prochaine à faire. Clic sur une quête : ouverte dans le guide. Données du jeu : DofusDB (LPNC-IA 1.0).</p>
+    </section>
+    <section id="section-ecart">
+      <h2>👥 Écart entre tes persos</h2>
+      <div id="ecart"></div>
+      <p class="aide">D'après les quêtes que tu as marquées terminées dans le guide. Clic sur une quête : ouverte dans le guide.</p>
     </section>
     <section id="section-almanax">
       <div class="entete-section"><h2 id="titre-almanax">Almanax du jour</h2></div>
@@ -441,6 +452,7 @@
   <script src="bestiaire.js"></script>
   <script src="donnees.js"></script>
   <script src="la-source.js"></script>
+  <script src="ecart.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

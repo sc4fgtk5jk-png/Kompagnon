@@ -211,7 +211,14 @@
     .recents { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .puce-recente { background: var(--carte-2); color: var(--texte); border: 1px solid var(--bord); border-radius: 12px; padding: 3px 10px; font: inherit; font-size: 11.5px; cursor: pointer; }
     .puce-recente:hover { border-color: var(--accent); color: var(--accent); }
-  </style>
+    .barre-persos { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 8px; }
+  .barre-persos[hidden] { display: none; }
+  .puce-perso { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(230,180,80,0.35); background: rgba(0,0,0,0.25); color: inherit; cursor: pointer; }
+  .puce-perso.actif { border-color: #e6b450; background: rgba(230,180,80,0.25); font-weight: 600; }
+  .puce-perso.propose { animation: puce-clignote 1s ease-in-out infinite; }
+  .puce-quete { margin-left: 3px; color: #e6b450; }
+  @keyframes puce-clignote { 50% { box-shadow: 0 0 0 2px rgba(95,224,200,0.8); } }
+</style>
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
@@ -225,6 +232,7 @@
     <button class="petit-bouton" id="voix" title="Narration : lire les étapes à voix haute (désactivée)">🔇</button>
     <button class="petit-bouton" id="fermer" title="Cacher le guide (il revient depuis Kompagnon ou l'icône près de l'horloge)">✕</button>
   </header>
+  <div id="barre-persos" class="barre-persos" hidden></div>
   <div id="barre-voix" class="barre-voix" style="display:none">
     <span>Voix :</span>
     <select id="choix-voix" title="Voix de la narration (Ariane naturelle conseillée)"></select>
@@ -1128,8 +1136,34 @@
     return quetes[id];
   }
 
+  // ---------- Barre de persos (0.57) : choisir à la main le perso suivi par le guide ----------
+  let modeSuivi = "auto";       // auto | suggestion | manuel
+  let persoPropose = null;      // perso passé devant, en mode suggestion
+  function dessinerPersos() {
+    const b = $("barre-persos");
+    if (!b) return;
+    const noms = equipe || [];
+    b.hidden = noms.length < 2;
+    b.innerHTML = "";
+    for (const nom of noms) {
+      const s = progression[nom];
+      const c = el("button", "puce-perso" + (nom === perso ? " actif" : "") + (nom === persoPropose ? " propose" : ""), nom);
+      c.title = (s && s.quete ? s.quete.nom + " · étape " + ((s.etape || 0) + 1) : "Pas de quête suivie") + (nom === persoPropose ? " · il est devant : clic pour le suivre" : "");
+      if (s && s.quete) c.append(el("span", "puce-quete", "•"));
+      c.addEventListener("click", () => { perso = nom; persoPropose = null; afficher(); });
+      b.append(c);
+    }
+  }
+  // Un autre perso est passé au premier plan.
+  function persoDevant(nom) {
+    if (!nom || nom === perso) { if (persoPropose) { persoPropose = null; dessinerPersos(); } return; }
+    if (modeSuivi === "auto" || !perso) { perso = nom; persoPropose = null; afficher(); return; }
+    if (modeSuivi === "suggestion" && persoPropose !== nom) { persoPropose = nom; dessinerPersos(); }
+  }
+
   async function afficher() {
     $("perso").textContent = perso || "aucun perso";
+    dessinerPersos();
     const s = suivi();
     if (!s || !s.quete) { aLire = null; publierObjectif(null, null); afficherRecherche(); return; }
 
@@ -1738,6 +1772,7 @@
     dessinerVoix();
     try { progression = await invoke("lire_progression"); } catch (_) {}
     try { positionsPerso = await invoke("lire_donnees", { nom: "positions" }); } catch (_) {}
+    try { const c = await invoke("lire_config"); equipe = (c.persos || []).map((p) => p.nom); modeSuivi = c.suivi_perso || "auto"; } catch (_) {}
     try { perso = await invoke("perso_devant"); } catch (_) {}
     afficher();
     chargerAlmaGuide();
@@ -1749,17 +1784,14 @@
     }, 60000);
 
     // Le guide suit le perso actif : chaque perso a sa propre quête et son étape.
-    listen("perso-actif", (e) => {
-      if (e.payload && e.payload !== perso) {
-        perso = e.payload;
-        afficher();
-      }
-    }).catch(() => {});
+    listen("perso-actif", (e) => persoDevant(e.payload)).catch(() => {});
     // Touche « objectif fait » (réglée dans la fenêtre principale) : coche le 🎯 en cours.
     listen("objectif-fait-touche", () => objectifFaitTouche()).catch(() => {});
     listen("config-maj", (e) => {
       opacite(e.payload.opacite_guide);
       if (Array.isArray(e.payload.persos)) equipe = e.payload.persos.map((p) => p.nom);
+      if (e.payload.suivi_perso) modeSuivi = e.payload.suivi_perso;
+      dessinerPersos();
       const active = !!e.payload.voix_guide;
       const nom = normaliserNom(e.payload.voix_nom || "");
       if (active !== voixActive || nom !== voixNom) {
@@ -1773,7 +1805,7 @@
     setInterval(async () => {
       try {
         const devant = await invoke("perso_devant");
-        if (devant && devant !== perso) { perso = devant; afficher(); }
+        persoDevant(devant);
       } catch (_) {}
     }, 1500);
   }
