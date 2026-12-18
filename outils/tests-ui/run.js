@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.6", "version affichée v0.56.6");
+    verifier((await page.textContent("#version")) === "v0.56.7", "version affichée v0.56.7");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -406,7 +406,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.6 installée"), "après une mise à jour : « version 0.56.6 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.7 installée"), "après une mise à jour : « version 0.56.7 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -788,6 +788,41 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
       const c = await appels(page, "copier");
       verifier(c.some((x) => x.texte === "/travel 3,-5"), "clic → « /travel 3,-5 » copié → " + JSON.stringify(c));
     }
+    // Objets cités par l'objectif ou le PNJ (le jeu ne les liste pas) + dialogue repliable.
+    await page.waitForTimeout(200);
+    const vueAide = await page.textContent("#contenu");
+    verifier(vueAide.includes("À récupérer (d'après le jeu)") && vueAide.includes("Pépite aurifère") && vueAide.includes("Phossile (Mine de Sakaï)"), "objet cité par le PNJ : affiché avec les monstres et leur zone");
+    verifier(vueAide.includes("💬 Ce que dit le PNJ") && !(await page.isVisible(".pnj-texte")), "dialogue du PNJ disponible, replié par défaut");
+    await page.click("details.pnj summary");
+    verifier(await page.isVisible(".pnj-texte"), "clic → le dialogue du PNJ se déplie");
+    await page.screenshot({ path: CAPT + "/5e-guide-aide-pnj.png", fullPage: true });
+    const aide = (await page.evaluate(() => window.__aides || [])).find((x) => /paquetages/.test(x.texte));
+    verifier(aide && Array.isArray(aide.sousZones) && "niveau" in aide && Array.isArray(aide.deja), "aide demandée avec le texte, les zones et le niveau de la quête");
+    // Objets demandés : prérequis de la quête (butins) et objectif à fabriquer (recette).
+    const avantQuete = await page.textContent("#contenu");
+    verifier(avantQuete.includes("Objets à avoir sur toi") && avantQuete.includes("3 ×") && avantQuete.includes("Lâché par : Tofu · Tofu Royal"), "prérequis : objet à avoir + monstres qui le lâchent");
+    await page.click("#pied button:has-text('Suivante')");
+    await page.waitForTimeout(400);
+    const vueObjets = await page.textContent("#contenu");
+    verifier(vueObjets.includes("À avoir pour cet objectif") && vueObjets.includes("Potion de Tofu"), "objectif « apporter » : l'objet demandé est affiché sous l'étape");
+    verifier(vueObjets.includes("Se fabrique : Alchimiste niv. 20") && vueObjets.includes("pour 2"), "recette : métier, niveau, pour la quantité demandée");
+    verifier(vueObjets.includes("10 ×") && vueObjets.includes("Plume de Tofu") && vueObjets.includes("2 ×"), "ingrédients multipliés par la quantité (5×2 plumes, 1×2 eaux)");
+    verifier(vueObjets.includes("DofusDB (LPNC-IA 1.0)"), "source DofusDB citée (LPNC-IA 1.0)");
+    const nbDemandes = await page.evaluate(() => window.__detailsDemandes);
+    await page.click(".recette .deplier");
+    await page.waitForTimeout(200);
+    verifier((await page.textContent("#contenu")).includes("Fiole vide"), "▸ recette : la recette de l'ingrédient (Eau potable) se déplie");
+    await page.click(".objet-req .nom-objet:has-text('Potion de Tofu')");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "copier")).some((x) => x.texte === "Potion de Tofu"), "clic sur l'objet → nom copié (pour l'HDV)");
+    await page.screenshot({ path: CAPT + "/5d-guide-objets.png", fullPage: true });
+    await page.click("#pied button:has-text('Précédente')");
+    await page.waitForTimeout(300);
+    await page.click("#pied button:has-text('Suivante')");
+    await page.waitForTimeout(300);
+    verifier((await page.evaluate(() => window.__detailsDemandes)) === nbDemandes + 1, "détails des objets gardés en mémoire (pas redemandés au retour sur l'étape)");
+    await page.click("#pied button:has-text('Précédente')");
+    await page.waitForTimeout(300);
     // Parcours complet
     const parcours = await page.$("button:has-text('Parcours')");
     verifier(!!parcours, "bouton « Parcours complet »");
