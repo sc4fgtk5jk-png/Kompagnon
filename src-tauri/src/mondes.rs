@@ -19,6 +19,7 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
 pub const MONDE_DOUZE: u32 = 1;
+pub const MONDE_INCARNAM: u32 = 2;
 /// Fichier des sous-zones téléchargées (dossier des réglages).
 pub const FICHIER_ZONES: &str = "mondes-zones.json";
 /// Les sous-zones sont retéléchargées au plus une fois par semaine.
@@ -76,6 +77,10 @@ struct NomZone {
     cle: String,
     monde: u32,
     sous_zone: bool,
+    /// Nom relevé à la main dans la base intégrée : jamais écrasé par la table téléchargée.
+    base: bool,
+    /// Même nom dans deux mondes différents (hors base) : on ne peut pas trancher, ignoré.
+    ambigu: bool,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -169,6 +174,9 @@ impl Table {
             let (Some(nom), Some(zone)) = (s[1].as_str(), s[2].as_i64()) else { continue };
             t.ajouter_sous_zone(nom, zone, s[3].as_i64().unwrap_or(-1));
         }
+        for n in &mut t.noms {
+            n.base = true;
+        }
         t
     }
 
@@ -178,10 +186,14 @@ impl Table {
             return;
         }
         if let Some(n) = self.noms.iter_mut().find(|n| n.cle == c && n.sous_zone == sous_zone) {
-            n.monde = monde;
+            // Avant la 0.56.5, le dernier nom lu écrasait le monde du précédent : une sous-zone
+            // homonyme d'un autre monde pouvait déplacer une zone connue.
+            if !n.base && n.monde != monde {
+                n.ambigu = true;
+            }
             return;
         }
-        self.noms.push(NomZone { nom: nom.to_string(), cle: c, monde, sous_zone });
+        self.noms.push(NomZone { nom: nom.to_string(), cle: c, monde, sous_zone, base: false, ambigu: false });
     }
 
     /// Ajoute une sous-zone : sa propre carte si elle en a une, sinon celle de sa zone.
@@ -217,12 +229,8 @@ impl Table {
     /// Le nom le plus long gagne, une sous-zone passe avant une zone ; sinon on tolère
     /// une ou deux lettres mal lues sur un morceau de ligne.
     pub fn detecter(&self, texte: &str) -> Option<ZoneLue> {
-        let lignes: Vec<String> = texte
-            .lines()
-            .filter(|l| crate::position::lire_coordonnees(l).is_none())
-            .map(cle)
-            .filter(|l| l.chars().count() >= 4)
-            .collect();
+        let brutes = lignes_de_zone(texte);
+        let lignes: Vec<String> = brutes.iter().map(|l| cle(l)).filter(|l| l.chars().count() >= 4).collect();
         if lignes.is_empty() {
             return None;
         }
@@ -231,7 +239,7 @@ impl Table {
             l.contains(&format!(" {nom} "))
         };
         let mut meilleur: Option<&NomZone> = None;
-        for n in &self.noms {
+        for n in self.noms.iter().filter(|n| !n.ambigu) {
             if lignes.iter().any(|l| entoure(l, &n.cle)) {
                 let mieux = match meilleur {
                     None => true,
@@ -245,7 +253,7 @@ impl Table {
         if meilleur.is_none() {
             // Tolérance : morceaux de ligne (séparés par , ( ) -) comparés lettre à lettre.
             let mut morceaux: Vec<String> = Vec::new();
-            for l in texte.lines().filter(|l| crate::position::lire_coordonnees(l).is_none()) {
+            for l in &brutes {
                 for m in l.split([',', '(', ')', '-', ':', '|']) {
                     let c = cle(m);
                     if c.chars().count() >= 5 {
@@ -254,7 +262,7 @@ impl Table {
                 }
             }
             let mut ecart_min = usize::MAX;
-            for n in &self.noms {
+            for n in self.noms.iter().filter(|n| !n.ambigu) {
                 let tolere = (n.cle.chars().count() / 8).clamp(1, 2);
                 for m in &morceaux {
                     let e = ecart(m, &n.cle);
@@ -267,6 +275,33 @@ impl Table {
         }
         meilleur.map(|n| ZoneLue { nom: n.nom.clone(), monde: n.monde })
     }
+}
+
+/// Lignes où peut se trouver le nom de zone. Dans Dofus, il est écrit juste au-dessus des
+/// coordonnées : on ne regarde que les 2 lignes d'avant (et le texte collé à la paire,
+/// « Bonta 14,-58 »). Avant la 0.56.5, tout le coin comptait : un autre texte (fenêtre posée
+/// dessus, quête suivie…) pouvait donner une zone d'un autre monde (bug « Labyrinthe du
+/// Minotoror » vu dans l'Enutrosor). Sans coordonnées lisibles : les 2 premières lignes.
+fn lignes_de_zone(texte: &str) -> Vec<String> {
+    let toutes: Vec<&str> = texte.lines().filter(|l| !l.trim().is_empty()).collect();
+    let coord = toutes.iter().position(|l| crate::position::lire_coordonnees(l).is_some());
+    let mut garde: Vec<String> = Vec::new();
+    match coord {
+        Some(k) => {
+            for l in &toutes[k.saturating_sub(2)..k] {
+                if crate::position::lire_coordonnees(l).is_none() {
+                    garde.push(l.to_string());
+                }
+            }
+            // Zone et coordonnées sur la même ligne : on retire les chiffres.
+            let meme: String = toutes[k].chars().filter(|c| !c.is_ascii_digit() && !matches!(c, '-' | '−' | ',' | ';' | '.')).collect();
+            if meme.trim().chars().filter(|c| c.is_alphabetic()).count() >= 4 {
+                garde.push(meme);
+            }
+        }
+        None => garde.extend(toutes.iter().take(2).map(|l| l.to_string())),
+    }
+    garde
 }
 
 /// Distance d'édition (lettres ajoutées, retirées ou changées).
@@ -438,6 +473,35 @@ mod tests {
         assert_eq!(t.detecter("Bonjour tout le monde"), None);
         // « Bonta » ne doit pas être trouvé dans « Bontarien » (mot entier).
         assert_eq!(t.detecter("Bontariens").map(|z| z.nom), None);
+    }
+
+    #[test]
+    fn zone_lue_juste_au_dessus_des_coordonnees() {
+        let mut t = t();
+        let liste = vec![
+            serde_json::json!({"id": 319, "name": {"fr": "Labyrinthe du Minotoror"}, "areaId": 30, "customWorldMapId": 4}),
+        ];
+        t.ajouter_sous_zones_dofusdb(&liste);
+        assert_eq!(t.detecter("Labyrinthe du Minotoror\n-2,3").map(|z| z.monde), Some(4), "le vrai labyrinthe");
+        // Bug de Kevin (2026-12-18) : dans l'Enutrosor, un autre texte du coin donnait le labyrinthe.
+        let z = t.detecter("Carrière Aurifère\n-3,2\nNiveau 120\nQuête : Labyrinthe du Minotoror").unwrap();
+        assert_eq!((z.nom.as_str(), z.monde), ("Carrière Aurifère", 13));
+        assert_eq!(t.detecter("Fort Thune\n2,-4\nLabyrinthe du Minotoror").map(|z| z.monde), Some(13));
+        assert_eq!(t.detecter("Bonta 14,-58").map(|z| z.nom), Some("Bonta".into()), "zone sur la ligne des coordonnées");
+        assert_eq!(t.detecter("Ligne 1\nLigne 2\nLabyrinthe du Minotoror"), None, "sans coordonnées : 2 premières lignes");
+    }
+
+    #[test]
+    fn homonymes_telecharges_ignores() {
+        let mut t = t();
+        let liste = vec![
+            serde_json::json!({"id": 1, "name": {"fr": "Salle Commune Test"}, "areaId": 53, "customWorldMapId": -1}),
+            serde_json::json!({"id": 2, "name": {"fr": "Salle Commune Test"}, "areaId": 0, "customWorldMapId": -1}),
+            serde_json::json!({"id": 3, "name": {"fr": "Carrière Aurifère"}, "areaId": 0, "customWorldMapId": -1}),
+        ];
+        t.ajouter_sous_zones_dofusdb(&liste);
+        assert_eq!(t.detecter("Salle Commune Test\n1,1"), None, "deux mondes possibles : on ne devine pas");
+        assert_eq!(t.detecter("Carrière Aurifère\n1,1").map(|z| z.monde), Some(13), "la base intégrée n'est pas écrasée");
     }
 
     #[test]

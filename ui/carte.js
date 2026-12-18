@@ -199,6 +199,10 @@
           <button class="km-btn km-test">Tester maintenant</button>
           <button class="km-btn km-calibrer" title="Essaie plusieurs tailles de zone sur ta fenêtre Dofus et garde la meilleure">🎯 Calibrer</button>
           <div class="km-test-res"></div>
+          <details class="km-corrections">
+            <summary>Mes corrections de monde</summary>
+            <div class="km-corrections-liste"></div>
+          </details>
           <details class="km-journal">
             <summary>Journal des 50 dernières lectures</summary>
             <div class="km-journal-liste"></div>
@@ -1025,10 +1029,28 @@
       if (!id || !joueur) return;
       const zone = joueur.zone || "";
       invoke("position_corriger", { zone, monde: id })
-        .then(() => annoncer("✔ " + (zone ? "« " + zone + " » est maintenant rattachée à " : "Monde corrigé : ") + nomMonde(id) + "."))
+        .then(() => { annoncer("✔ " + (zone ? "« " + zone + " » est maintenant rattachée à " : "Monde corrigé : ") + nomMonde(id) + ". (⚙ Position › Mes corrections pour annuler)"); if (q(".km-corrections").open) afficherCorrections(); })
         .catch((e) => annoncer(String(e), "erreur"))
         .finally(() => { corrigerMonde.value = ""; });
     });
+    // « Mes corrections » : chaque zone rattachée à la main, avec ✕ pour l'oublier (0.56.5).
+    async function afficherCorrections() {
+      const zone = q(".km-corrections-liste");
+      let l = {};
+      try { l = (await invoke("position_corrections")) || {}; } catch (_) {}
+      zone.replaceChildren();
+      const noms = Object.keys(l);
+      if (!noms.length) { zone.append(el("div", "km-vide", "Aucune correction.")); return; }
+      for (const z of noms) {
+        const ligne = el("div", "km-correction", "« " + z + " » → " + nomMonde(l[z]) + " ");
+        const x = el("button", "lien", "✕ oublier");
+        x.title = "Oublier cette correction";
+        x.addEventListener("click", () => invoke("position_oublier_correction", { zone: z }).then(afficherCorrections).then(() => annoncer("✔ Correction oubliée.")).catch((e) => annoncer(String(e), "erreur")));
+        ligne.append(x);
+        zone.append(ligne);
+      }
+    }
+    q(".km-corrections").addEventListener("toggle", () => { if (q(".km-corrections").open) afficherCorrections(); });
     // Assistant de calibration : 3 s pour cliquer sur Dofus, puis essais de plusieurs zones.
     const boiteCalib = q(".km-calibration");
     function calibrer() {
@@ -1096,6 +1118,16 @@
       reglages.scrollIntoView({ block: "nearest" });
     });
     try { tauri.event.listen("position-joueur", (e) => { if (e.payload && e.payload.source === "ecran") { derniereLectureEcran = Date.now(); derniereFiable = e.payload.fiable !== false; } majBoutonPos(); }); } catch (_) {}
+    // Signe de vie de la lecture (toutes les 3 s, même sans changement de case) : le bouton ne
+    // passe plus au rouge quand on reste sur place. « pause » = Dofus pas devant : état gardé.
+    try {
+      tauri.event.listen("position-lecture", (e) => {
+        const d = e.payload || {};
+        if (d.pause) { if (Date.now() - derniereLectureEcran < 20000) derniereLectureEcran = Date.now(); }
+        else { derniereLectureEcran = Date.now(); derniereFiable = d.fiable !== false; }
+        majBoutonPos();
+      });
+    } catch (_) {}
     caseAuto.addEventListener("change", majBoutonPos);
     setInterval(majBoutonPos, 2000);
     setTimeout(majBoutonPos, 300);

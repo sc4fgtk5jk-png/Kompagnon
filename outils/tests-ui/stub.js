@@ -365,7 +365,9 @@
         { date: 1766030000, coordonnees: [5, -18], zone: "Astrub", monde: 1, confiance: 100, fiable: true, source: "ecran" },
         { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
       ];
-      case "position_corriger": window.__corrige = a; return null;
+      case "position_corriger": window.__corrige = a; (window.__corrections = window.__corrections || {})[a.zone] = a.monde; return null;
+      case "position_corrections": return Object.assign({}, window.__corrections || {});
+      case "position_oublier_correction": delete (window.__corrections || {})[a.zone]; return null;
       case "reglage_position_auto": config.position_auto = a.active; return null;
       case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;

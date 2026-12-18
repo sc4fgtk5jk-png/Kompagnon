@@ -665,6 +665,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.5", [
+    "Carte : en sortant d'une dimension (Enutrosor…), la mini-map revient toute seule sur le Monde des Douze.",
+    "Monde mieux reconnu : seul le nom écrit juste au-dessus des coordonnées compte (fini le « Labyrinthe du Minotoror » dans l'Enutrosor). ⚙ Position › Mes corrections liste ce que tu as corrigé, avec ✕ pour oublier une erreur.",
+    "Le bouton de position ne passe plus au rouge quand tu restes sur la même case ou que Kompagnon est devant le jeu.",
+    "Guide : 💬 sous les dialogues des quêtes, note la bonne réponse une fois, elle s'affiche en vert pour tous tes persos (🔎 ouvre la solution si besoin).",
+  ]],
   ["0.56.4", [
     "Carte : un bouton d'état de la position toujours visible en haut (vert = lue toute seule, orange = douteuse, rouge qui clignote = pas lue). En rouge, un clic lance le calibrage, et si rien n'est lu pendant 45 s, Kompagnon te le propose de lui-même.",
   ]],

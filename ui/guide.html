@@ -134,6 +134,11 @@
     .saisie-pos button { font-size: 11.5px; padding: 2px 7px; }
     .note-pos { color: var(--texte-2); font-size: 11.5px; font-style: italic; }
     .indice { color: var(--texte-2); font-size: 11.5px; margin: -2px 0 6px 26px; }
+    .reponse { margin: -2px 0 6px 26px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .reponse .rep-texte { background: rgba(120, 200, 120, .15); border: 1px solid rgba(120, 200, 120, .5); color: #b9f0b0; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+    .reponse.discrete { opacity: .55; }
+    .reponse.discrete:hover { opacity: 1; }
+    .reponse input { flex: 1; min-width: 140px; }
     .lien-texte { background: none; border: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
     .verif-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
     .verif-chiffres div { background: var(--carte); border: 1px solid var(--bord); border-radius: 7px; padding: 6px 8px; }
@@ -1221,6 +1226,8 @@
         for (const p of o.positions) autres.append(boutonPosition(p[0], p[1], "guide"));
         zone.append(autres);
       }
+      const rep = blocReponse(q, etape, o);
+      if (rep) zone.append(rep);
       if (o.donjon) zone.append(el("div", "indice donjon", /^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon));
       else if (o.indice) zone.append(el("div", "indice", o.indice));
       // Objets à apporter / fabriquer : la recette et où les trouver, sans chercher sur internet.
@@ -1296,6 +1303,66 @@
     const slug = nu.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (site === "portals") return "https://dofus-portals.fr/quetes/" + slug + "/";
     return "https://guidedofus.com/v2/" + slug;
+  }
+
+  // ---------- Réponses des dialogues (0.56.5) ----------
+  // Quêtes où il faut choisir la bonne réplique : la bonne réponse, notée une fois, s'affiche
+  // en vert pour tous les persos (multi-comptes : on ne la cherche qu'une fois). Les données du
+  // jeu ne disent pas quelle réplique est la bonne, et on ne recopie pas les guides : 🔎 ouvre
+  // la solution dans le navigateur, le joueur note ce qu'il a choisi.
+  const CLE_REPONSES = "quete-reponses";
+  const MOTS_DIALOGUE = /r[ée]pon[ds]|r[ée]ponse|question|[ée]nigme|devinette|convaincre|interroger|quiz|mot de passe|bonne r[ée]plique|choisi[rs]? (la|une|le bon)/i;
+  function estDialogue(etape, o) {
+    return MOTS_DIALOGUE.test(propre(o.texte) || "") || MOTS_DIALOGUE.test(propre(etape.description) || "");
+  }
+  function estParler(o) { return /^(aller|retourner) voir|^parler|^discuter/i.test(propre(o.texte) || ""); }
+  function blocReponse(q, etape, o) {
+    if (o.quete_liee) return null;
+    const reponses = lireLocal(CLE_REPONSES, {});
+    const connue = reponses[o.id];
+    const dialogue = estDialogue(etape, o);
+    if (!connue && !dialogue && !estParler(o)) return null;
+    const bloc = el("div", "reponse" + (connue || dialogue ? "" : " discrete"));
+    const editer = () => {
+      bloc.replaceChildren();
+      const champ = el("input");
+      champ.type = "text";
+      champ.placeholder = "La bonne réplique à choisir…";
+      champ.value = connue || "";
+      const ok = el("button", "bouton-texte", "✔");
+      const valider = () => {
+        const r = lireLocal(CLE_REPONSES, {});
+        const t = champ.value.trim();
+        if (t) r[o.id] = t; else delete r[o.id];
+        localStorage.setItem(CLE_REPONSES, JSON.stringify(r));
+        afficher();
+      };
+      ok.addEventListener("click", valider);
+      champ.addEventListener("keydown", (e) => { if (e.key === "Enter") valider(); if (e.key === "Escape") afficher(); });
+      bloc.append(champ, ok);
+      champ.focus();
+    };
+    if (connue) {
+      bloc.append(el("span", "aide", "💬 Réponse :"), el("span", "rep-texte", connue));
+      const m = el("button", "lien-texte", "✎");
+      m.title = "Modifier la réponse notée";
+      m.addEventListener("click", editer);
+      bloc.append(m);
+    } else {
+      const noter = el("button", "lien-texte", dialogue ? "💬 Noter la bonne réponse" : "💬 Réponse ?");
+      noter.title = "Note la réplique qui fait avancer la quête : elle s'affichera pour tous tes persos";
+      noter.addEventListener("click", editer);
+      bloc.append(noter);
+      if (dialogue) {
+        const chercher = el("button", "lien-texte", "🔎 Voir la solution");
+        chercher.title = "Ouvre la solution de cette quête (Dofus pour les Noobs) dans ton navigateur";
+        chercher.addEventListener("click", async () => {
+          try { await invoke("ouvrir_lien", { url: lienSolution("dpln", q.nom) }); } catch (e) { message(e, "erreur"); }
+        });
+        bloc.append(chercher);
+      }
+    }
+    return bloc;
   }
 
   function boutonsSolution(nom) {
