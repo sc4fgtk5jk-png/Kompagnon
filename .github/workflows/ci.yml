@@ -1,0 +1,120 @@
+# Kompagnon : compilation, tests, validation des données et release (feuille de route, étape 0).
+# - À chaque push / PR : tests Rust, données JSON, tests de l'interface, exe Windows + zip + SHA-256
+#   (téléchargeables dans l'onglet Actions, rubrique « Artifacts »).
+# - « Run workflow » (onglet Actions) : crée en plus la release GitHub.
+#   Canal « beta » = pré-version (la MAJ automatique ne la propose pas) ; « stable » = release normale.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: "beta (pré-version) ou stable"
+        required: true
+        default: beta
+        type: choice
+        options: [beta, stable]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Données JSON
+        run: python3 outils/valider-json.py
+      - name: Tests Rust
+        working-directory: src-tauri
+        run: cargo test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de l'interface
+        run: |
+          npm install -g playwright
+          npx playwright install --with-deps chromium
+          export NODE_PATH="$(npm root -g)"
+          export CHROME="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node outils/tests-ui/run.js | tee resultat-ui.txt
+          ! grep -q "✗" resultat-ui.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-interface
+          path: outils/tests-ui/captures/
+          if-no-files-found: ignore
+
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils de compilation Windows
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 zip
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: windows
+      - name: Compilation de Kompagnon.exe
+        working-directory: src-tauri
+        run: cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
+      - name: Zip + SHA-256
+        run: outils/emballer.sh sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kompagnon-windows
+          path: sortie/
+
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [tests, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kompagnon-windows
+          path: sortie
+      - name: Création de la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANAL: ${{ inputs.canal }}
+        run: |
+          version="$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d'"' -f2)"
+          if [ "$CANAL" = "beta" ]; then
+            n=1
+            while gh release view "v$version-beta.$n" >/dev/null 2>&1; do n=$((n+1)); done
+            tag="v$version-beta.$n"; titre="Kompagnon $version bêta $n"; option="--prerelease"
+          else
+            tag="v$version"; titre="Kompagnon $version"; option="--latest"
+          fi
+          notes="sortie/notes.md"
+          {
+            echo "Version $CANAL compilée et testée automatiquement (tests Rust, données, interface)."
+            echo
+            echo "SHA-256 du zip :"
+            echo '```'
+            cat sortie/*.sha256
+            echo '```'
+            echo
+            echo "Données de jeu : DofusDB (licence LPNC-IA 1.0, usage non commercial). Kompagnon n'est pas affilié à Ankama."
+          } > "$notes"
+          gh release create "$tag" sortie/*.zip sortie/*.sha256 --target "$GITHUB_SHA" --title "$titre" --notes-file "$notes" $option
