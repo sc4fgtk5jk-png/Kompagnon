@@ -300,7 +300,24 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
 /// Stratégie rédigée pour un donjon (fichier de données, mis à jour sans nouvelle version).
 pub fn guide_redige(id: i64) -> Option<Value> {
     let v: Value = serde_json::from_str(&crate::donnees::texte("strategies_donjons.json", include_str!("strategies_donjons.json"))).ok()?;
-    v["donjons"].get(id.to_string()).cloned().filter(|g| g.is_object())
+    guide_dans(&v, id)
+}
+
+/// Fiche rédigée d'un donjon ; une version Aventure reprend celle du mode normal (« alias »),
+/// avec une note qui le dit.
+fn guide_dans(v: &Value, id: i64) -> Option<Value> {
+    if let Some(g) = v["donjons"].get(id.to_string()).filter(|g| g.is_object()) {
+        return Some(g.clone());
+    }
+    let alias = v["alias"].get(id.to_string())?;
+    let (cible, note) = match alias {
+        Value::String(c) => (c.clone(), "Mode Aventure : version simplifiée (monstres au niveau de l'équipe, moins d'ennemis), même logique que le mode normal.".to_string()),
+        _ => (alias["cible"].as_str()?.to_string(), alias["note"].as_str().unwrap_or("").to_string()),
+    };
+    let mut g = v["donjons"].get(&cible).filter(|g| g.is_object())?.clone();
+    let resume = g["resume"].as_str().unwrap_or("").to_string();
+    g["resume"] = Value::String(format!("{note} {resume}").trim().to_string());
+    Some(g)
 }
 
 // ---------- La Source (feuille de route 0.56 : « donjons et boss de La Source inclus ») ----------
@@ -471,5 +488,34 @@ mod tests {
         let r = resume_depuis(&json!({"id": 1, "name": {"fr": "Cour du Bouftou Royal"}, "optimalPlayerLevel": 30, "bosses": [147]})).unwrap();
         assert_eq!(r, ResumeDonjon { id: 1, nom: "Cour du Bouftou Royal".into(), niveau: 30, boss: vec![147], sous_zone: 0, entree_carte: 0 });
         assert!(resume_depuis(&json!({"name": {"fr": "?"}})).is_none());
+    }
+}
+
+#[cfg(test)]
+mod tests_guides {
+    use super::*;
+    #[test]
+    fn guides_la_source_et_alias() {
+        let v: Value = serde_json::from_str(include_str!("strategies_donjons.json")).unwrap();
+        for id in [212, 216, 214, 210, 218, 220, 208] {
+            let g = guide_dans(&v, id).expect("fiche rédigée");
+            for c in ["resume", "salles", "roles", "pieges", "compo", "erreurs"] {
+                assert!(g[c].as_str().map_or(false, |t| t.len() > 20), "{id} {c}");
+            }
+        }
+        let a = guide_dans(&v, 211).unwrap();
+        assert!(a["resume"].as_str().unwrap().starts_with("Mode Aventure"));
+        assert!(guide_dans(&v, 999_999).is_none());
+        // chaque alias pointe vers une fiche qui existe
+        for (id, _) in v["alias"].as_object().unwrap() {
+            assert!(guide_dans(&v, id.parse().unwrap()).is_some(), "alias {id}");
+        }
+        assert!(guide_dans(&v, 201).unwrap()["resume"].as_str().unwrap().starts_with("Expédition de la Bravoure"));
+        // toutes les fiches ont les 6 champs remplis
+        for (id, g) in v["donjons"].as_object().unwrap() {
+            for c in ["resume", "salles", "roles", "pieges", "compo", "erreurs"] {
+                assert!(g[c].as_str().map_or(false, |t| t.len() > 10), "{id} {c}");
+            }
+        }
     }
 }
