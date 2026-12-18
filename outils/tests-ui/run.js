@@ -195,7 +195,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.59')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.60')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
