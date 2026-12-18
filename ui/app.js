@@ -672,6 +672,7 @@ function essayerAnnonce() {
 const QUOI_DE_NEUF = [
   ["0.59.2", [
     "🔧 Mise à jour en un clic plus solide : si Windows ou l'antivirus tient encore un fichier (« utilisé par un autre processus »), Kompagnon réessaie tout seul pendant quelques secondes au lieu d'échouer au premier clic.",
+    "Barre flottante plus compacte : seul le perso actif affiche son nom, les autres gardent leur médaillon (nom au survol). La barre étendue (▣) montre tout.",
   ]],
   ["0.59.1", [
     "📖 Fiches de classe (onglet Équipe) : le Bellaphone par défaut, et toutes les autres classes au choix. Chaque sort avec son niveau d'obtention, son coût en PA, sa portée, ses lancers par tour et sa relance (données du jeu, DofusDB).",
