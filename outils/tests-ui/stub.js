@@ -400,6 +400,21 @@
         butins: [{ id: 1, nom: "Bourse du Bandit", taux_min: 20, taux_max: 30 }],
         zones: [[10, "Plaine des Bouftous"]],
       };
+      case "equipe_etat": return JSON.parse(JSON.stringify(window.__equipe_etat || { actif: false, membres: [], demandes: [], fil: [], prefabriques: [] }));
+      case "equipe_creer": window.__equipe_etat = { actif: true, code: "K7M2-9QXP", admin: true, accepte: true, en_attente: false, pause: false, expire: 0, limite: a.limite,
+        membres: [{ id: "a", nom: a.nom, perso: a.perso, presence: "en_ligne", admin: true, moi: true, etape: null }],
+        demandes: [{ id: "b", nom: "Lou", perso: "Eni" }], fil: [], prefabriques: ["J'arrive !", "Je suis prêt."] }; return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_rejoindre": if (!/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(a.code)) throw "Code invalide";
+        window.__equipe_etat = { actif: true, code: "", admin: false, accepte: false, en_attente: true, membres: [], demandes: [], fil: [], prefabriques: [] }; return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_accepter": { const e = window.__equipe_etat; const d = e.demandes.find((x) => x.id === a.id); e.demandes = e.demandes.filter((x) => x.id !== a.id);
+        if (a.oui && d) e.membres.push({ id: d.id, nom: d.nom, perso: d.perso, presence: "en_ligne", admin: false, moi: false, etape: { quete: "L'éveil du Tofu", quete_id: 1, etape: 2, etapes: 3, texte: "Voir Bob", x: 3, y: -5, monde: 1 } });
+        return JSON.parse(JSON.stringify(e)); }
+      case "equipe_expulser": window.__equipe_etat.membres = window.__equipe_etat.membres.filter((m) => m.id !== a.id); return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_pause": window.__equipe_etat.pause = a.pause; return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_perso": window.__equipe_etat.membres[0].perso = a.perso; return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_regenerer": window.__equipe_etat.code = "ABCD-EFGH"; return JSON.parse(JSON.stringify(window.__equipe_etat));
+      case "equipe_quitter": window.__equipe_etat = null; return { actif: false, membres: [], demandes: [], fil: [], prefabriques: [] };
+      case "equipe_message": case "equipe_etape": return null;
       case "parcours_soiree": return (a.ids || []).slice().reverse().map((id, i) => ({ id, nom: "Donjon " + id, niveau: 50, entree: [i, -i], monde: 1, zaap: i ? [5, -18] : null, marche: 3, a_pied: !i }));
       case "carte_reperes": return [
         { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },

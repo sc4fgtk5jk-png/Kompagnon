@@ -17,6 +17,7 @@ mod config;
 mod dofus;
 mod dofusdb;
 mod bestiaire;
+mod equipe;
 mod soiree;
 mod donjons;
 mod donnees;
@@ -1538,6 +1539,7 @@ fn demarrer(app: &AppHandle) {
     minuteurs::charger(app);
     app.manage(surveillance::EtatSurveillance::default());
     app.manage(position::EtatPosition::default());
+    app.manage(equipe::EtatEquipe::default());
     surveillance::charger(app);
     // Les fenêtres ne sont créées qu'ICI, une fois l'état de l'appli prêt (« create »: false
     // dans tauri.conf.json). Avant la 0.54, Tauri les créait avant ce code : sous Windows, la
@@ -1601,6 +1603,7 @@ fn demarrer(app: &AppHandle) {
 
     maj::surveiller(app.clone());
     donnees::demarrer(app);
+    equipe::demarrer(app);
     // Détection de donjon : noms des donjons et de leurs sous-zones (essais espacés si hors ligne).
     {
         let app = app.clone();
@@ -1729,6 +1732,17 @@ fn main() {
             reglage_donjon_detection,
             donjon_ouvrir_fiche,
             soiree::parcours_soiree,
+            equipe::equipe_etat,
+            equipe::equipe_creer,
+            equipe::equipe_rejoindre,
+            equipe::equipe_accepter,
+            equipe::equipe_expulser,
+            equipe::equipe_regenerer,
+            equipe::equipe_quitter,
+            equipe::equipe_pause,
+            equipe::equipe_perso,
+            equipe::equipe_etape,
+            equipe::equipe_message,
             reglage_barre_options,
             ouvrir_kompagnon,
             reglage_mixeur_perso,

@@ -670,6 +670,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.58.0", [
+    "👥 Équipe par code (onglet Équipe) : crée une équipe et donne le code à tes amis (8 caractères, ex. K7M2-9QXP, à taper dans Kompagnon). Tu acceptes ou refuses chaque demande, tu choisis la durée du code, tu peux en générer un nouveau ou retirer quelqu'un.",
+    "Vue Groupe : qui est en ligne, en pause ou hors ligne, sur quel perso, à quelle étape de quête (celles que chacun valide dans son guide). Les objectifs des autres apparaissent sur ta mini-map, et la quête que plusieurs d'entre vous font est signalée.",
+    "Rendez-vous (ta position, /travel en un clic pour les autres), demande d'aide et messages tout prêts (« J'arrive ! », « On lance le donjon ? »…). Bouton « Pause du partage » pour ne plus rien envoyer.",
+    "Relais gratuit ntfy.sh : rien à installer. Une seule équipe à la fois ; rien n'est lu ni envoyé au jeu.",
+  ]],
   ["0.57.3", [
     "🗺 Fiches de donjon : un plan des salles (une ligne par salle, à remplir toi-même) et, sous chaque défi, « 📍 noter mon placement ». Tout reste sur ton PC, rien n'est recopié d'un guide.",
   ]],
