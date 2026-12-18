@@ -368,6 +368,26 @@
         { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
       ];
       case "position_corriger": window.__corrige = a; (window.__corrections = window.__corrections || {})[a.zone] = a.monde; return null;
+      case "bestiaire_familles": return [
+        { id: 2, nom: "Bandits d'Amakna", groupe: 3, groupe_nom: "Créatures d'Amakna", monstres: [118, 119] },
+        { id: 300, nom: "Ombrâmes", groupe: 50, groupe_nom: "Créatures de la Source", monstres: [5001] },
+      ];
+      case "bestiaire_monstres": {
+        const tous = [
+          { id: 118, nom: "Bandit Manchot", niveau_min: 40, niveau_max: 44, boss: false, archi: false },
+          { id: 119, nom: "Chef Bandit", niveau_min: 60, niveau_max: 64, boss: true, archi: false },
+          { id: 5001, nom: "Ombrâme Errante", niveau_min: 200, niveau_max: 200, boss: false, archi: false },
+        ];
+        if (a.texte) return tous.filter((m) => m.nom.toLowerCase().includes(a.texte.toLowerCase()));
+        return a.famille === 2 ? tous.slice(0, 2) : a.famille === 300 ? tous.slice(2) : [];
+      }
+      case "bestiaire_monstre": return {
+        id: a.id, nom: "Chef Bandit", image: "", famille: "Bandits d'Amakna", boss: true, archi: false,
+        niveau_min: 60, niveau_max: 64, pv_min: 800, pv_max: 1000, pa: 8, pm: 4,
+        resistances: { neutre: 10, terre: 20, feu: -5, eau: 15, air: 0 }, faiblesses: ["feu"],
+        butins: [{ id: 1, nom: "Bourse du Bandit", taux_min: 20, taux_max: 30 }],
+        zones: [[10, "Plaine des Bouftous"]],
+      };
       case "carte_reperes": return [
         { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },
         { genre: "zaapi", nom: "Zaapi", x: 4, y: -18, monde: 1 },

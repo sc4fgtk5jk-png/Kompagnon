@@ -33,7 +33,7 @@ pub struct Resistances {
 }
 
 impl Resistances {
-    fn depuis(grade: &Value) -> Self {
+    pub fn depuis(grade: &Value) -> Self {
         let r = |k: &str| entier(&grade[k]).unwrap_or(0);
         Resistances {
             neutre: r("reductionNeutral"),

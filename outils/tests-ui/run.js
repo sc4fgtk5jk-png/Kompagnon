@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.7", "version affichée v0.56.7");
+    verifier((await page.textContent("#version")) === "v0.56.8", "version affichée v0.56.8");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -237,6 +237,24 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.locator("#section-portails").screenshot({ path: CAPT + "/29-portails.png" });
     // Fiches de donjon (0.56) : liste chargée à l'ouverture de l'onglet, recherche, fiche.
     await onglet(page, "donjons");
+    // Bestiaire (0.56.8) : familles groupées, liste, fiche, zone → /travel, butin → nom copié.
+    await page.waitForFunction(() => document.querySelectorAll("#bestiaire-famille option").length > 1, null, { timeout: 5000 }).catch(() => {});
+    const groupes = await page.$$eval("#bestiaire-famille optgroup", (l) => l.map((g) => g.label));
+    verifier(groupes.includes("Créatures de la Source") && groupes.includes("Créatures d'Amakna"), "bestiaire : familles groupées (dont Créatures de la Source)");
+    await page.selectOption("#bestiaire-famille", "2");
+    await page.waitForFunction(() => document.querySelectorAll("#bestiaire-liste li[data-id]").length === 2, null, { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent("#bestiaire-liste")).includes("👑 Chef Bandit"), "famille choisie : ses monstres, boss marqué 👑");
+    await page.click("#bestiaire-liste li[data-id='119']");
+    await page.waitForFunction(() => document.getElementById("bestiaire-fiche").textContent.includes("Faiblesse"), null, { timeout: 3000 }).catch(() => {});
+    const ficheM = await page.textContent("#bestiaire-fiche");
+    verifier(ficheM.includes("Niv. 60-64") && ficheM.includes("800-1") && ficheM.includes("Faiblesse : 🔴 Feu") && ficheM.includes("Bourse du Bandit") && ficheM.includes("20-30 %"), "fiche monstre : niveaux, PV, faiblesse, butins et taux");
+    await page.click("#bestiaire-fiche button:has-text('Plaine des Bouftous')");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "copier")).pop()) === JSON.stringify({ texte: "/travel 4,-20" }), "zone du monstre → /travel copié");
+    await page.fill("#bestiaire-cherche", "ombr");
+    await page.waitForFunction(() => document.getElementById("bestiaire-liste").textContent.includes("Ombrâme Errante"), null, { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent("#bestiaire-liste")).includes("Ombrâme Errante"), "recherche par nom dans le bestiaire");
+    await page.locator("#section-bestiaire").screenshot({ path: CAPT + "/30-bestiaire.png" });
     await page.waitForTimeout(200);
     verifier((await page.$$("#donjons-liste li[data-id]")).length === 3, "onglet Donjons : 3 donjons listés");
     await page.fill("#donjons-cherche", "140");
@@ -406,7 +424,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.7 installée"), "après une mise à jour : « version 0.56.7 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.8 installée"), "après une mise à jour : « version 0.56.8 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

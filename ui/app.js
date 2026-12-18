@@ -665,6 +665,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.8", [
+    "Onglet Donjons › Bestiaire : toutes les familles de monstres du jeu (dont les Créatures de la Source), recherche par nom, et pour chaque monstre ses niveaux, PV, résistances, faiblesse, butins avec leur taux et les zones où il vit (clic = /travel).",
+  ]],
   ["0.56.7", [
     "Carte › Portails des dimensions : copie la position d'un portail (Enutrosor, Srambad, Xélorium, Ecaflipus) puis « 📋 Coller ». Kompagnon garde la date et te dit quand elle est à revérifier ; /travel en un clic.",
     "Mini-map : bouton ◈ Couches pour afficher les zaaps, zaapis, donjons et tes portails notés (nom au survol).",
