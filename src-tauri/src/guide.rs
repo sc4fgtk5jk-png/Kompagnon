@@ -54,6 +54,8 @@ pub struct Objectif {
     pub objets: Vec<ObjetRequis>,
     /// Message du PNJ lié à l'objectif (souvent l'explication : quoi ramasser, sur qui…).
     pub dialogue: Option<i64>,
+    /// Monde de la carte de l'objectif (1 Douze, 2 Incarnam, 13 Enutrosor…), si connu.
+    pub monde: Option<i64>,
 }
 
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
@@ -389,6 +391,7 @@ struct Contexte {
     zones: HashMap<i64, String>,
     donjons: HashMap<i64, String>,
     cartes: HashMap<i64, (i64, i64)>,
+    mondes: HashMap<i64, i64>,
     quetes_par_nom: HashMap<String, i64>,
 }
 
@@ -469,6 +472,7 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
                 ob.x = Some(x);
                 ob.y = Some(y);
             }
+            ob.monde = entier(&o["map"]["worldMap"]).filter(|m| *m > 0).or_else(|| ctx.mondes.get(&carte).copied());
         }
     }
     if ob.x.is_some() {
@@ -691,7 +695,7 @@ async fn preparer_contexte(client: &Client, caches: &Caches, q: &Value) -> Conte
             }
             donjons.extend(liste_entiers(&o["need"]["generated"]["dungeons"]));
             let carte = entier(&o["mapId"]).unwrap_or(0);
-            if carte > 0 && entier(&o["map"]["posX"]).is_none() {
+            if carte > 0 && (entier(&o["map"]["posX"]).is_none() || entier(&o["map"]["worldMap"]).is_none()) {
                 cartes.push(carte);
             }
             if let Some(n) = nom_quete_a_finir(&brut) {
@@ -726,6 +730,7 @@ async fn preparer_contexte(client: &Client, caches: &Caches, q: &Value) -> Conte
     ctx.monstres = monstres.unwrap_or_default();
     ctx.donjons = donjons_noms.unwrap_or_default();
     ctx.cartes = positions.unwrap_or_default();
+    ctx.mondes = cartes.iter().filter_map(|c| dofusdb::monde_de_carte(caches, *c).map(|m| (*c, m))).collect();
     ctx.quetes_par_nom = quetes;
     // Zones : celles citées dans les textes + celles où vivent les monstres.
     let mut zones: Vec<i64> = zones_citees;
@@ -1244,6 +1249,7 @@ mod tests {
         }
         ctx.donjons.insert(19, "Donjon des Bouftous".into());
         ctx.cartes.insert(149165056, (-3, 7));
+        ctx.mondes.insert(149165056, 13);
         ctx.quetes_par_nom.insert(normaliser("Monarchie absolue"), 1234);
 
         let q = assembler_quete(&quete_exemple(), &ctx);
@@ -1273,6 +1279,7 @@ mod tests {
         assert_eq!(e0.objectifs[2].quete_liee, Some(1234));
         assert_eq!(e0.objectifs[3].texte, "Vaincre x1 le monstre sur la carte [-3,7] en un seul combat");
         assert_eq!((e0.objectifs[3].x, e0.objectifs[3].y), (Some(-3), Some(7)));
+        assert_eq!(e0.objectifs[3].monde, Some(13), "monde de la carte (cache map-positions)");
 
         let json = serde_json::to_value(&q).unwrap();
         assert!(json["etapes"][1]["objectifs"][0]["x"].is_null(), "x absent = null pour l'interface");

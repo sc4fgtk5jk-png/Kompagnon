@@ -240,4 +240,6 @@
   try { listen("donnees-secours", (e) => secours(e.payload)); } catch (_) {}
   invoke("etat_donnees").then((e) => secours(e && e.secours)).catch(() => {});
   window.__donjons = { ouvrir };
+  // Donjon repéré en jeu (bouton ⚔ de la barre, bannière de la carte, ou mode « auto »).
+  try { window.__TAURI__.event.listen("donjon-ouvrir", (e) => { const id = Number(e.payload); if (id) ouvrir(id); }); } catch (_) {}
 })();

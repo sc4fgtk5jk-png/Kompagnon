@@ -574,6 +574,8 @@ pub fn demarrer(app: AppHandle) {
         let mut derniere_lecture: Option<(i64, i64)> = None;
         let mut derniere_zone: Option<crate::mondes::ZoneLue> = None;
         let mut precedente: Option<(i64, i64)> = None;
+        let mut detecteur = crate::donjons::Detecteur::default();
+        let mut dans_donjon = false;
         let mut dernier_changement = std::time::Instant::now();
         {
             let etat_app = app.state::<crate::Etat>();
@@ -648,6 +650,32 @@ pub fn demarrer(app: AppHandle) {
                         config::journal(&format!("Position auto coupée : {e}"));
                         moteur_en_panne = true;
                         continue;
+                    }
+                }
+            }
+            // Détection de donjon : seulement d'après le nom de zone lu (2 lectures de suite).
+            let mode = app.state::<crate::Etat>().config.lock().unwrap().donjon_detection.clone();
+            if mode == "desactive" {
+                if dans_donjon {
+                    dans_donjon = false;
+                    detecteur = crate::donjons::Detecteur::default();
+                    let _ = app.emit("donjon-detecte", serde_json::Value::Null);
+                }
+            } else if let Some(z) = derniere_zone.as_ref() {
+                if let Some(changement) = detecteur.lire(crate::donjons::donjon_de_zone(&z.nom)) {
+                    dans_donjon = changement.is_some();
+                    match changement {
+                        Some((id, nom)) => {
+                            config::journal(&format!("Donjon repéré : {nom}"));
+                            let auto = mode == "auto";
+                            let _ = app.emit("donjon-detecte", serde_json::json!({ "id": id, "nom": nom, "suggere": !auto }));
+                            if auto {
+                                crate::donjon_ouvrir_fiche(app.clone(), id);
+                            }
+                        }
+                        None => {
+                            let _ = app.emit("donjon-detecte", serde_json::Value::Null);
+                        }
                     }
                 }
             }

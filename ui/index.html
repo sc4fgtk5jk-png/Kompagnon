@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.56.10</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.57.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -70,6 +70,13 @@
         <button id="ouvrir-chasse" data-case="chasse-visible" title="Affiche ou cache l'assistant de chasse au trésor">🧭 Chasse au trésor</button>
         <button id="ouvrir-pl" data-case="pl-visible" title="Affiche ou cache le carnet PL">📒 Carnet PL</button>
       </div>
+    </section>
+    <section id="section-la-source">
+      <h2>🌊 La Source : Dofus de la Source</h2>
+      <p class="aide" id="source-succes"></p>
+      <table id="source-tableau" class="source-tableau"></table>
+      <p class="aide" id="source-resume"></p>
+      <p class="aide">✔ terminée (cochée par toi dans le guide) · ▶ ouverte dans le guide · ◎ prochaine à faire. Clic sur une quête : ouverte dans le guide. Données du jeu : DofusDB (LPNC-IA 1.0).</p>
     </section>
     <section id="section-almanax">
       <div class="entete-section"><h2 id="titre-almanax">Almanax du jour</h2></div>
@@ -288,6 +295,12 @@
         <label class="case" title="La souris passe à travers le guide, le PL, la chasse, la carte et les vignettes, vers Dofus. La barre reste cliquable (bouton 👻 pour couper)."><input type="checkbox" id="overlay-clic"> Clic à travers</label>
         <input class="raccourci" id="r-clic-travers" readonly title="Touche pour activer / couper le clic à travers. Efface la touche pour désactiver.">
         <label class="case" title="Option temporaire : toutes les rubriques sur une seule page, comme avant la refonte en onglets"><input type="checkbox" id="ancienne-interface"> Ancienne interface (tout sur une page)</label>
+        <label title="D'après le nom de zone lu dans le coin de l'écran (confirmé sur 2 lectures). Rien n'est envoyé au jeu.">Donjon repéré en jeu :
+          <select id="donjon-detection">
+            <option value="suggerer">Suggérer (le bouton ⚔ clignote, bannière sur la carte)</option>
+            <option value="auto">Ouvrir la fiche tout seul</option>
+            <option value="desactive">Désactivé</option>
+          </select></label>
         <span></span>
       </div>
       <h3 class="sous-titre">Barre flottante</h3>
@@ -420,6 +433,7 @@
   <script src="portails.js"></script>
   <script src="bestiaire.js"></script>
   <script src="donnees.js"></script>
+  <script src="la-source.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

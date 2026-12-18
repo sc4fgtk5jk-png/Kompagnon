@@ -665,6 +665,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.57.0", [
+    "🌊 Onglet Quêtes › La Source : les 9 quêtes de La Source dans l'ordre, de « Open Source » à « Le nouveau gardien », avec l'avancement de chaque perso (✔ terminée, ▶ en cours, ◎ prochaine) et le suivi du succès « Le héraut des siècles » qui donne le Dofus de la Source.",
+    "🎯 Le drapeau d'objectif sait dans quel monde il est : il n'apparaît plus au mauvais endroit quand tu es dans une dimension, à Incarnam ou à La Source. Si l'objectif est dans un autre monde, la carte affiche ce monde au lieu d'une distance, et le /travel se copie quand même.",
+    "Les repères (zaaps, donjons, portails) s'affichent aussi dans les autres mondes.",
+    "⚔ Donjon repéré : quand le nom de zone lu dans le coin de l'écran est celui d'un donjon (2 lectures de suite), le bouton ⚔ de la barre clignote et la carte propose « Ouvrir la fiche ». Il s'éteint quand tu sors. Réglage dans Outils › Affichage : Suggérer (par défaut), Ouvrir la fiche tout seul, ou Désactivé.",
+  ]],
   ["0.56.10", [
     "📦 Données à jour sans nouvelle version : les positions vérifiées, les événements (codes Zabelle…), les mondes et La Source arrivent maintenant dans un petit paquet téléchargé en fond (au lancement puis toutes les 6 h), vérifié par SHA-256. Il sert au démarrage suivant.",
     "Outils › Mises à jour : version des données, ↻ Vérifier, ↩ retour aux données d'avant ou à celles de l'appli.",

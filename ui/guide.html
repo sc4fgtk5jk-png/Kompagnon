@@ -1418,7 +1418,7 @@
       for (const o of restants) {
         const p = aPos(o) ? { x: o.x, y: o.y } : positionsPerso[o.id];
         if (p && Number.isFinite(+p.x) && Number.isFinite(+p.y))
-          return { x: +p.x, y: +p.y, texte: propre(o.texte) || "Objectif", id: o.id, etape: e + 1, etapes: n, restants: restants.length };
+          return { x: +p.x, y: +p.y, monde: aPos(o) && o.monde ? o.monde : undefined, texte: propre(o.texte) || "Objectif", id: o.id, etape: e + 1, etapes: n, restants: restants.length };
       }
       return null; // objectifs restants sans position : pas de 🎯 tant qu'ils ne sont pas faits
     }

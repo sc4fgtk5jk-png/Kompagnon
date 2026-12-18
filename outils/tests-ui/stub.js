@@ -158,6 +158,8 @@
       case "reglage_overlay": config.overlay_compact = a.compact; config.overlay_opacite = a.opacite; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "reglage_clic_travers": config.overlay_clic_travers = a.actif; declencher("clic-travers", a.actif); return null;
       case "reglage_ancienne_interface": config.ancienne_interface = a.active; return null;
+      case "reglage_donjon_detection": config.donjon_detection = a.mode; return null;
+      case "donjon_ouvrir_fiche": return null;
       case "mode_sur": return JSON.parse(JSON.stringify(window.__modeSur || { incidents: [], rapport: null }));
       case "reactiver_fonction": window.__modeSur = { incidents: (window.__modeSur || { incidents: [] }).incidents.filter((i) => i.cle !== a.cle), rapport: null }; return null;
       case "etat_donnees": return { secours: window.__secours || null };
@@ -376,7 +378,8 @@
       case "donjons_la_source": return { donjons: [
         { id: 212, aventure: 211, nom: "Arène Vitrifiée", niveau: 200, boss: [8383, "Colère de la Protectrice"], famille: 337, entree: [14, 58], monde: 42, sous_zone: 1140 },
         { id: 220, aventure: 219, nom: "Échos Hiératiques", niveau: 200, boss: [8378, "Tiama"], famille: 336, entree: [2, 5], monde: 43, sous_zone: 1138 },
-      ] };
+      ], quetes: [[2551, "Open Source"], [2552, "La Bellaphone endormie"], [2568, "La fureur de la protectrice"], [2569, "Un vent de liberté"], [2570, "En quête de ses racines"], [2571, "Les fleurs du mal"], [2572, "La justice est aveugle"], [2573, "La mémoire de l'eau"], [2574, "Le nouveau gardien"]],
+      succes: { id: 9104, nom: "Le héraut des siècles", recompense: [34577, "Dofus de la Source"] } };
       case "bestiaire_familles": return [
         { id: 2, nom: "Bandits d'Amakna", groupe: 3, groupe_nom: "Créatures d'Amakna", monstres: [118, 119] },
         { id: 300, nom: "Ombrâmes", groupe: 50, groupe_nom: "Créatures de la Source", monstres: [5001] },

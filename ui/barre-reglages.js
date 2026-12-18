@@ -75,6 +75,7 @@
     el("overlay-opacite-valeur").textContent = o + " %";
     el("overlay-clic").checked = !!c.overlay_clic_travers;
     el("ancienne-interface").checked = !!c.ancienne_interface;
+    if (el("donjon-detection")) el("donjon-detection").value = c.donjon_detection || "suggerer";
     document.body.classList.toggle("ancienne-interface", !!c.ancienne_interface);
   }
   async function reglerOverlay() {
@@ -97,6 +98,10 @@
       cfg().ancienne_interface = el("ancienne-interface").checked;
       afficherOverlay();
       try { await invoke("reglage_ancienne_interface", { active: cfg().ancienne_interface }); } catch (_) {}
+    });
+    if (el("donjon-detection")) el("donjon-detection").addEventListener("change", async () => {
+      cfg().donjon_detection = el("donjon-detection").value;
+      try { await invoke("reglage_donjon_detection", { mode: cfg().donjon_detection }); } catch (_) {}
     });
     const r = el("r-clic-travers");
     if (r && typeof brancherCaseRaccourci === "function" && typeof attribuer === "function") {

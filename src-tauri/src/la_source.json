@@ -1,12 +1,170 @@
 {
-  "_source": "Donjons et boss de La Source, relevés sur DofusDB (données du jeu, licence LPNC-IA 1.0) le 2026-12-18 : /dungeons 208-220, /monsters (boss), /map-positions (entrées). Échos Hiératiques est dans les Profondeurs Turquoise (monde 43), les autres dans La Source (monde 42). Les versions « Aventure » (niveau 30-40) partagent le boss et l'entrée.",
+  "_source": "Donjons et boss de La Source, relevés sur DofusDB (données du jeu, licence LPNC-IA 1.0) le 2026-12-18 : /dungeons 208-220, /monsters (boss), /map-positions (entrées). Échos Hiératiques est dans les Profondeurs Turquoise (monde 43), les autres dans La Source (monde 42). Les versions « Aventure » (niveau 30-40) partagent le boss et l'entrée. Quêtes : catégorie 59 « La Source » de DofusDB (/quests, chaînées par Qf=), succès 9104 « Le héraut des siècles » (/achievements, objectifs = les 9 quêtes) dont la récompense 20707 est le Dofus de la Source (objet 34577).",
   "donjons": [
-    { "id": 212, "aventure": 211, "nom": "Arène Vitrifiée", "niveau": 200, "boss": [8383, "Colère de la Protectrice"], "famille": 337, "entree": [14, 58], "monde": 42, "sous_zone": 1140 },
-    { "id": 216, "aventure": 215, "nom": "Archives d'Écorce", "niveau": 200, "boss": [8421, "Fardeau de l'Historienne"], "famille": 349, "entree": [23, 57], "monde": 42, "sous_zone": 1142 },
-    { "id": 214, "aventure": 213, "nom": "Cachette du Vent Voyageur", "niveau": 200, "boss": [8426, "Mélancolie de la Vagabonde"], "famille": 350, "entree": [19, 54], "monde": 42, "sous_zone": 1144 },
-    { "id": 210, "aventure": 209, "nom": "Puits des Ombrâmes", "niveau": 200, "boss": [8394, "Amertume de la Psychopompe"], "famille": 346, "entree": [34, 69], "monde": 42, "sous_zone": 1146 },
-    { "id": 218, "aventure": 217, "nom": "Ordalie des Justes", "niveau": 200, "boss": [8416, "Déni de la Juge"], "famille": 348, "entree": [31, 51], "monde": 42, "sous_zone": 1148 },
-    { "id": 220, "aventure": 219, "nom": "Échos Hiératiques", "niveau": 200, "boss": [8378, "Tiama"], "famille": 336, "entree": [2, 5], "monde": 43, "sous_zone": 1138 },
-    { "id": 208, "aventure": 221, "nom": "Pinacle du Temple", "niveau": 200, "boss": [8427, "Zuhul le Gardien"], "famille": 324, "entree": [21, 64], "monde": 42, "sous_zone": 1165 }
-  ]
+    {
+      "id": 212,
+      "aventure": 211,
+      "nom": "Arène Vitrifiée",
+      "niveau": 200,
+      "boss": [
+        8383,
+        "Colère de la Protectrice"
+      ],
+      "famille": 337,
+      "entree": [
+        14,
+        58
+      ],
+      "monde": 42,
+      "sous_zone": 1140
+    },
+    {
+      "id": 216,
+      "aventure": 215,
+      "nom": "Archives d'Écorce",
+      "niveau": 200,
+      "boss": [
+        8421,
+        "Fardeau de l'Historienne"
+      ],
+      "famille": 349,
+      "entree": [
+        23,
+        57
+      ],
+      "monde": 42,
+      "sous_zone": 1142
+    },
+    {
+      "id": 214,
+      "aventure": 213,
+      "nom": "Cachette du Vent Voyageur",
+      "niveau": 200,
+      "boss": [
+        8426,
+        "Mélancolie de la Vagabonde"
+      ],
+      "famille": 350,
+      "entree": [
+        19,
+        54
+      ],
+      "monde": 42,
+      "sous_zone": 1144
+    },
+    {
+      "id": 210,
+      "aventure": 209,
+      "nom": "Puits des Ombrâmes",
+      "niveau": 200,
+      "boss": [
+        8394,
+        "Amertume de la Psychopompe"
+      ],
+      "famille": 346,
+      "entree": [
+        34,
+        69
+      ],
+      "monde": 42,
+      "sous_zone": 1146
+    },
+    {
+      "id": 218,
+      "aventure": 217,
+      "nom": "Ordalie des Justes",
+      "niveau": 200,
+      "boss": [
+        8416,
+        "Déni de la Juge"
+      ],
+      "famille": 348,
+      "entree": [
+        31,
+        51
+      ],
+      "monde": 42,
+      "sous_zone": 1148
+    },
+    {
+      "id": 220,
+      "aventure": 219,
+      "nom": "Échos Hiératiques",
+      "niveau": 200,
+      "boss": [
+        8378,
+        "Tiama"
+      ],
+      "famille": 336,
+      "entree": [
+        2,
+        5
+      ],
+      "monde": 43,
+      "sous_zone": 1138
+    },
+    {
+      "id": 208,
+      "aventure": 221,
+      "nom": "Pinacle du Temple",
+      "niveau": 200,
+      "boss": [
+        8427,
+        "Zuhul le Gardien"
+      ],
+      "famille": 324,
+      "entree": [
+        21,
+        64
+      ],
+      "monde": 42,
+      "sous_zone": 1165
+    }
+  ],
+  "quetes": [
+    [
+      2551,
+      "Open Source"
+    ],
+    [
+      2552,
+      "La Bellaphone endormie"
+    ],
+    [
+      2568,
+      "La fureur de la protectrice"
+    ],
+    [
+      2569,
+      "Un vent de liberté"
+    ],
+    [
+      2570,
+      "En quête de ses racines"
+    ],
+    [
+      2571,
+      "Les fleurs du mal"
+    ],
+    [
+      2572,
+      "La justice est aveugle"
+    ],
+    [
+      2573,
+      "La mémoire de l'eau"
+    ],
+    [
+      2574,
+      "Le nouveau gardien"
+    ]
+  ],
+  "succes": {
+    "id": 9104,
+    "nom": "Le héraut des siècles",
+    "recompense": [
+      34577,
+      "Dofus de la Source"
+    ]
+  }
 }

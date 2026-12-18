@@ -136,3 +136,9 @@
 .km-pos[data-etat="rien"] { border-color: #d9534f; color: #ffb3ad; animation: km-pos-clignote 1.4s ease-in-out infinite; }
 .km-pos[data-etat="rien"] .km-pos-point { background: #d9534f; }
 @keyframes km-pos-clignote { 50% { box-shadow: 0 0 8px rgba(217, 83, 79, 0.8); } }
+
+/* Bannière « Donjon repéré » (0.57) */
+.km-donjon { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 6; display: flex; gap: 6px; align-items: center;
+  padding: 6px 8px; border-radius: 8px; background: rgba(40, 24, 60, 0.92); border: 1px solid #e6b450; color: #f3e6c8; font-size: 12px; }
+.km-donjon .km-donjon-nom { flex: 1; font-weight: 600; }
+.km-donjon[hidden] { display: none; }

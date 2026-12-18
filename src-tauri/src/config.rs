@@ -25,6 +25,10 @@ fn adresse_perimee(url: &str) -> bool {
     u.is_empty() || u.contains("script.google.com") || u.contains("script.googleusercontent.com")
 }
 
+fn detection_donjon_par_defaut() -> String {
+    "suggerer".into()
+}
+
 fn vrai() -> bool {
     true
 }
@@ -179,6 +183,10 @@ pub struct Config {
     /// « Ancienne interface » (temporaire) : tout sur une seule page, sans onglets.
     #[serde(default)]
     pub ancienne_interface: bool,
+    /// Détection de donjon (0.57) : « suggerer » (défaut, le bouton ⚔ clignote), « auto »
+    /// (la fiche s'ouvre seule) ou « desactive ».
+    #[serde(default = "detection_donjon_par_defaut")]
+    pub donjon_detection: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -343,6 +351,7 @@ impl Default for Config {
             overlay_clic_travers: false,
             raccourci_clic_travers: clic_travers_par_defaut(),
             ancienne_interface: false,
+            donjon_detection: detection_donjon_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
