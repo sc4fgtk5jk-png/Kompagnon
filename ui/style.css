@@ -525,3 +525,8 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .farm-ligne { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
 .farm-compte { font-size: 1.6em; font-weight: 700; color: #e6b450; min-width: 2ch; }
 .farm-archives { margin: 6px 0; padding-left: 18px; font-size: 0.93em; }
+
+/* Fiches de classe (0.59) */
+.classe-sorts { width: 100%; border-collapse: collapse; font-size: 0.93em; }
+.classe-sorts th, .classe-sorts td { text-align: left; padding: 3px 5px; border-bottom: 1px solid rgba(230, 180, 80, 0.12); vertical-align: top; }
+.classe-sorts td.desc { opacity: 0.85; }

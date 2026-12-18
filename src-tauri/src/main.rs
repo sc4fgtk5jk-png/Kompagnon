@@ -17,6 +17,7 @@ mod config;
 mod dofus;
 mod dofusdb;
 mod bestiaire;
+mod classes;
 mod equipe;
 mod soiree;
 mod donjons;
@@ -1732,6 +1733,8 @@ fn main() {
             reglage_donjon_detection,
             donjon_ouvrir_fiche,
             soiree::parcours_soiree,
+            classes::classes_liste,
+            classes::classe_fiche,
             equipe::equipe_etat,
             equipe::equipe_creer,
             equipe::equipe_rejoindre,

@@ -415,6 +415,10 @@
       case "equipe_regenerer": window.__equipe_etat.code = "ABCD-EFGH"; return JSON.parse(JSON.stringify(window.__equipe_etat));
       case "equipe_quitter": window.__equipe_etat = null; return { actif: false, membres: [], demandes: [], fil: [], prefabriques: [] };
       case "equipe_message": case "equipe_etape": return null;
+      case "classes_liste": return [{ id: 21, nom: "Bellaphone" }, { id: 9, nom: "Crâ" }];
+      case "classe_fiche": return { id: a.id, nom: a.id === 9 ? "Crâ" : "Bellaphone", description: "Classe de test.", sorts: [
+        { id: 33198, nom: a.id === 9 ? "Flèche magique" : "Zéphyr", description: "Dommages Air.", niveau: 1, pa: 2, portee_min: 0, portee_max: 6, portee_modifiable: false, en_ligne: false, lancers_par_tour: 3, relance: 0, critique: 5 },
+        { id: 33215, nom: "Bellaura", description: "Zone d'aura.", niveau: 10, pa: 3, portee_min: 1, portee_max: 4, portee_modifiable: true, en_ligne: true, lancers_par_tour: 0, relance: 2, critique: 0 }] };
       case "parcours_soiree": return (a.ids || []).slice().reverse().map((id, i) => ({ id, nom: "Donjon " + id, niveau: 50, entree: [i, -i], monde: 1, zaap: i ? [5, -18] : null, marche: 3, a_pied: !i }));
       case "carte_reperes": return [
         { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },
