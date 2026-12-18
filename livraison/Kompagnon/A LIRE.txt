@@ -1,7 +1,10 @@
-KOMPAGNON v0.57.2
+KOMPAGNON v0.57.3
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.57.2 :
+NOUVEAU dans la 0.57.3 :
+- Fiches de donjon : plan des salles et placement par défi, écrits par toi et gardés sur ton PC.
+
+Dans la 0.57.2 :
 - Vue Écart (onglet Quêtes) : les quêtes que chaque perso doit rattraper.
 - Barre de persos dans le guide + réglage Automatique / Suggestion / Manuel.
 - Carte : couches passages et accès cachés, temples, ateliers, hôtels de vente, banques.

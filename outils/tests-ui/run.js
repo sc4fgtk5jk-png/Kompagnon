@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.57.2", "version affichée v0.57.2");
+    verifier((await page.textContent("#version")) === "v0.57.3", "version affichée v0.57.3");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -300,6 +300,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent("#donjon-fiche .df-boss")).includes("Faiblesse : 🟢 Air"), "faiblesse du boss affichée (air)");
     await page.fill("#donjon-fiche textarea[data-champ='resume']", "Tank devant, on tape air.");
     verifier(await page.evaluate(() => JSON.parse(localStorage.getItem("donjon-strategies"))["1"].resume) === "Tank devant, on tape air.", "ma stratégie est gardée sur le PC");
+    // Plan des salles et placement par défi (0.57) : écrits par le joueur.
+    verifier((await page.$$("#donjon-fiche .df-salles input")).length === 5, "plan des salles : une ligne par salle (5)");
+    await page.fill("#donjon-fiche .df-salles input[data-salle='5']", "Boss : on le pousse dans le coin.");
+    await page.click("#donjon-fiche .df-succes li:nth-child(2) .df-placement-btn");
+    await page.fill("#donjon-fiche .df-placement[data-defi='658']", "Le Cra tape en premier depuis la ligne du fond.");
+    const strat = await page.evaluate(() => JSON.parse(localStorage.getItem("donjon-strategies"))["1"]);
+    verifier(strat["salle-5"] === "Boss : on le pousse dans le coin." && strat["placement-658"] === "Le Cra tape en premier depuis la ligne du fond.", "salle 5 et placement du défi « Premier » gardés sur le PC");
     await page.click("#donjon-fiche .df-travel");
     await page.waitForTimeout(80);
     verifier(await page.evaluate(() => window.__copie) === "/travel -4,-2", "entrée du donjon : /travel copié");
@@ -491,7 +498,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.57.2 installée"), "après une mise à jour : « version 0.57.2 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.57.3 installée"), "après une mise à jour : « version 0.57.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

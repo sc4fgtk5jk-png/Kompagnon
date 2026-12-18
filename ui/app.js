@@ -670,6 +670,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.57.3", [
+    "🗺 Fiches de donjon : un plan des salles (une ligne par salle, à remplir toi-même) et, sous chaque défi, « 📍 noter mon placement ». Tout reste sur ton PC, rien n'est recopié d'un guide.",
+  ]],
   ["0.57.2", [
     "👥 Vue Écart (onglet Quêtes) : combien de quêtes chaque perso a terminées, sa quête en cours, et la liste des quêtes faites par un autre perso qu'il lui reste à rattraper (clic : ouverte dans le guide).",
     "Barre de persos en haut du guide : un clic pour suivre un autre perso. Nouveau réglage « Le guide suit le perso » (Outils) : Automatique (comme avant), Suggestion (la puce du perso passé devant clignote, tu cliques si tu veux) ou Manuel.",

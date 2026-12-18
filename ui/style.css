@@ -495,3 +495,10 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .ecart-perso { padding: 5px 0; border-bottom: 1px solid rgba(230, 180, 80, 0.15); }
 .ecart-perso summary { cursor: pointer; opacity: 0.9; }
 .ecart-perso ul { margin: 4px 0 2px 18px; padding: 0; }
+
+/* Plan des salles et placement par défi (0.57) */
+.df-salles { margin: 4px 0 0 20px; padding: 0; }
+.df-salles li { margin: 2px 0; }
+.df-salles input { width: 100%; box-sizing: border-box; }
+.df-placement { display: block; width: 100%; box-sizing: border-box; margin: 3px 0 4px; }
+.df-placement[hidden] { display: none; }
