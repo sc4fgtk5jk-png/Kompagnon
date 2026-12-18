@@ -411,3 +411,7 @@ main { position: relative; }
 .ck-resets { color: var(--texte-2); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ck-separation th.ck-semaine-titre { text-align: left; padding: 8px 6px 3px; color: var(--or-clair, #f6d88a); font-weight: 600; font-size: 11.5px; border-top: 1px solid rgba(230, 180, 80, 0.25); }
 .ck-frequence { margin-left: 6px; font-size: 11px; }
+
+/* Onglets 0.55 : boutons qui ouvrent les fenêtres en jeu, crédits. */
+button[data-case].actif { border-color: var(--accent); color: var(--accent); background: var(--accent-fond); }
+.credits { margin: 0; padding-left: 18px; color: var(--texte-2); font-size: 12.5px; line-height: 1.6; }

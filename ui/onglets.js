@@ -1,5 +1,5 @@
-// Onglets de la fenêtre principale (v0.51) : Team, Combat, Journée, Outils, Réglages.
-// L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
+// Onglets de la fenêtre principale (feuille de route 0.55) : Carte, Quêtes, Donjons, Équipe,
+// Outils. L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
 // Les pastilles d'onglet reprennent le résumé de la checklist et des minuteurs.
 (function () {
   const CLE = "onglet-principal";
@@ -8,7 +8,10 @@
   if (!boutons.length) return;
   const noms = boutons.map((b) => b.dataset.onglet);
 
+  // Anciens onglets (0.51 à 0.55) → nouveaux, pour retrouver la rubrique où on était.
+  const ANCIENS = { team: "equipe", combat: "donjons", journee: "quetes", reglages: "outils" };
   function choisir(nom, retenir = true) {
+    if (ANCIENS[nom]) nom = ANCIENS[nom];
     if (!noms.includes(nom)) nom = noms[0];
     for (const b of boutons) {
       const actif = b.dataset.onglet === nom;
@@ -71,6 +74,26 @@
       else pastille("pastille-outils", enCours ? String(enCours) : "");
     }
   }
+  // Boutons « Guide de quêtes », « Chasse au trésor »… : ils cochent la case correspondante
+  // (même effet que dans Carte → Fenêtres par-dessus le jeu) et montrent si c'est ouvert.
+  const boutonsCases = Array.from(document.querySelectorAll("button[data-case]"));
+  function majBoutonsCases() {
+    for (const b of boutonsCases) {
+      const c = document.getElementById(b.dataset.case);
+      b.classList.toggle("actif", !!(c && c.checked));
+    }
+  }
+  for (const b of boutonsCases) {
+    b.addEventListener("click", () => {
+      const c = document.getElementById(b.dataset.case);
+      if (c) c.click();
+      majBoutonsCases();
+    });
+    const c = document.getElementById(b.dataset.case);
+    if (c) c.addEventListener("change", majBoutonsCases);
+  }
+  setTimeout(majBoutonsCases, 800);
+
   const obs = new MutationObserver(majPastilles);
   for (const id of ["checklist-resume", "minu-liste"]) {
     const z = document.getElementById(id);
