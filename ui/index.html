@@ -322,6 +322,12 @@
       <div class="boutons">
         <button id="ouvrir-dossier" title="Ouvre le dossier des réglages et du journal">📁 Ouvrir le dossier de Kompagnon</button>
       </div>
+      <div id="mode-sur" hidden>
+        <h3 class="sous-titre">🛡 Mode sûr</h3>
+        <p class="aide">Une fonction a planté : Kompagnon l'a coupée pour continuer à tourner. Après deux plantages de suite, elle reste coupée au lancement jusqu'à ce que tu la réactives.</p>
+        <ul id="mode-sur-liste" class="liste-boutons"></ul>
+        <div class="boutons"><button id="copier-rapport" hidden title="Copie le rapport de plantage (rien n'est envoyé : tu le colles où tu veux)">📋 Copier le rapport de plantage</button></div>
+      </div>
     </section>
     <section id="section-credits">
       <h2>À propos et crédits</h2>
@@ -373,6 +379,7 @@
 <script src="notes.js"></script>
 <script src="mixeur.js"></script>
   <script src="barre-reglages.js"></script>
+  <script src="mode-sur.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

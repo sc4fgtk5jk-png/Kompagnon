@@ -217,6 +217,18 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#ancienne-interface");
     await page.waitForTimeout(120);
     verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).filter((p) => p.offsetParent !== null).length === 1), "décochée : retour aux onglets");
+    // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
+    await page.evaluate(() => {
+      window.__modeSur = { incidents: [{ cle: "position", nom: "Position automatique", fois: 2, date: "2026-12-18 04:00", message: "boum", coupee: true }], rapport: "Kompagnon 0.55.0 — rapport" };
+      window.__declencher("mode-sur", { cle: "position", nom: "Position automatique", message: "boum" });
+    });
+    await page.waitForTimeout(150);
+    verifier(await page.$eval("#mode-sur", (d) => !d.hidden) && (await page.textContent("#mode-sur-liste")).includes("Position automatique"), "mode sûr : la fonction plantée est listée");
+    verifier((await page.textContent("#message")).includes("a planté"), "mode sûr : message en bas de la fenêtre");
+    await page.locator("#section-depannage").screenshot({ path: CAPT + "/27-mode-sur.png" });
+    await page.click("#mode-sur-liste button");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reactiver_fonction")).pop()) === JSON.stringify({ cle: "position" }) && await page.$eval("#mode-sur", (d) => d.hidden), "Réactiver → reactiver_fonction, liste vidée");
     await onglet(page, "equipe");
     await page.click("#enregistrer");
     await page.waitForTimeout(200);
@@ -482,7 +494,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   // ---------- Barre ----------
   console.log("Barre de la team");
   {
-    const { page, erreurs, contexte } = await ouvrir(navigateur, "barre.html", { width: 460, height: 80 });
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "barre.html", { width: 640, height: 80 });
     await page.waitForTimeout(400);
     const noms = await page.$$eval("#persos .perso .nom", (l) => l.map((n) => n.textContent));
     verifier(JSON.stringify(noms) === JSON.stringify(["Cra", "Eni"]), "barre : Cra et Eni (Enu est de côté) → " + JSON.stringify(noms));

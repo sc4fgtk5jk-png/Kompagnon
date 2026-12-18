@@ -28,6 +28,7 @@ mod par_perso;
 mod placement;
 mod position;
 mod son;
+mod sur;
 mod surveillance;
 mod recherche;
 mod vignettes;
@@ -1501,6 +1502,8 @@ fn demarrer(app: &AppHandle) {
         preparer_par_perso(&mut config, devant.as_deref());
     }
     config::journal(&format!("Démarrage de Kompagnon {VERSION}"));
+    // Mode sûr : crochet de panique + fonctions coupées après deux plantages de suite.
+    sur::installer(app);
     installation::nettoyer_au_demarrage();
     app.manage(Etat::new(config.clone()));
     app.manage(placement::Placements::default());
@@ -1542,16 +1545,22 @@ fn demarrer(app: &AppHandle) {
             }
         }
     }
-    placement::sauver_regulierement(app.clone());
+    if sur::autorisee("placement") {
+        placement::sauver_regulierement(app.clone());
+    }
     appliquer_overlays(app, &config);
     cadres::configurer(&config);
-    cadres::demarrer();
+    if sur::autorisee("cadres") {
+        cadres::demarrer();
+    }
 
     if let Err(e) = creer_icone(app) {
         config::journal(&format!("Icône près de l'horloge impossible : {e}"));
     }
 
-    son::demarrer(son::Reglages::depuis(&config), config::dossier(app).ok());
+    if sur::autorisee("mixeur") {
+        son::demarrer(son::Reglages::depuis(&config), config::dossier(app).ok());
+    }
     if let Some(h) = fenetres::fenetre_devant() {
         son::fenetre_devant(h);
     }
@@ -1564,9 +1573,15 @@ fn demarrer(app: &AppHandle) {
     });
 
     maj::surveiller(app.clone());
-    minuteurs::surveiller(app.clone(), montrer_alerte);
-    surveillance::demarrer(app.clone());
-    position::demarrer(app.clone());
+    if sur::autorisee("minuteurs") {
+        minuteurs::surveiller(app.clone(), montrer_alerte);
+    }
+    if sur::autorisee("surveillance") {
+        surveillance::demarrer(app.clone());
+    }
+    if sur::autorisee("position") {
+        position::demarrer(app.clone());
+    }
     // Table zone → monde : fichier gardé, puis sous-zones de DofusDB une fois par semaine.
     let (a_mondes, client) = (app.clone(), app.state::<Etat>().http.clone());
     tauri::async_runtime::spawn(async move {
@@ -1657,6 +1672,8 @@ fn main() {
             couleur_perso,
             reglage_mixeur,
             reglage_barre_etat,
+            sur::mode_sur,
+            sur::reactiver_fonction,
             reglage_clic_travers,
             reglage_overlay,
             reglage_ancienne_interface,

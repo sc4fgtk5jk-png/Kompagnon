@@ -337,7 +337,7 @@ pub fn charger(app: &AppHandle) {
 
 /// Vérifie chaque seconde. `alerter` montre la fenêtre d'alerte.
 pub fn surveiller(app: AppHandle, alerter: fn(&AppHandle)) {
-    std::thread::spawn(move || loop {
+    let _ = std::thread::Builder::new().name("minuteurs".into()).spawn(move || loop {
         std::thread::sleep(Duration::from_secs(1));
         if DEJA_FINIS_AU_DEMARRAGE.swap(false, std::sync::atomic::Ordering::SeqCst) {
             // Finis avant la fermeture et jamais validés : on les remontre.

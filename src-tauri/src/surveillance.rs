@@ -249,7 +249,7 @@ fn persos_des_fenetres(c: &Config, liste: &[FenetreDofus]) -> Vec<(isize, Option
 
 /// Boucle de surveillance (un fil à elle : l'anti-veille de Windows est lié au fil).
 pub fn demarrer(app: AppHandle) {
-    std::thread::spawn(move || {
+    let _ = std::thread::Builder::new().name("surveillance".into()).spawn(move || {
         let debut = Instant::now();
         let mut precedent = Instant::now();
         let mut gardien = Gardien::default();

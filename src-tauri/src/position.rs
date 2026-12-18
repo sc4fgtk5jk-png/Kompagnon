@@ -476,7 +476,7 @@ fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) ->
 }
 
 pub fn demarrer(app: AppHandle) {
-    std::thread::spawn(move || {
+    let _ = std::thread::Builder::new().name("position-joueur".into()).spawn(move || {
         imp::preparer_fil();
         let mut moteur: Option<imp::Moteur> = None;
         let mut moteur_en_panne = false;
