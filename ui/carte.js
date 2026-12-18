@@ -159,6 +159,7 @@
       <div class="km-barre">
         <input type="text" class="km-texte" placeholder="Monstre, zone, donjon ou x,y…" spellcheck="false" autocomplete="off">
         <button class="km-btn km-ici" title="Je suis ici : clique ensuite sur ta case (si la lecture de l'écran ne marche pas)">📍</button>
+        <button class="km-btn km-pos" title="État de la lecture de ta position (clic : réglages et calibrage)"><span class="km-pos-point"></span><span class="km-pos-texte">Position</span></button>
         <button class="km-btn km-reset" title="Effacer les marqueurs et décocher toutes les cases">↺</button>
         <select class="km-monde" title="Monde affiché. « Auto » : d'après le nom de zone lu dans le coin de l'écran. Un monde choisi ici passe toujours avant la lecture.">
           <option value="0">🌍 Auto</option>
@@ -1060,6 +1061,44 @@
         boiteCalib.hidden = false;
       });
     } catch (_) {}
+    // ---------- Bouton d'état de la position (toujours visible, 0.56.4) ----------
+    // Vert : lue à l'écran depuis moins de 20 s. Orange : lecture douteuse. Rouge clignotant :
+    // rien lu → un clic lance le calibrage. Gris : lecture automatique coupée.
+    const boutonPos = q(".km-pos");
+    let derniereLectureEcran = 0;
+    let bandeauAutoMontre = false;
+    const debutCarte = Date.now();
+    function etatPosition() {
+      if (!caseAuto.checked) return ["off", "Position manuelle", "Lecture automatique coupée : 📍 puis clic sur ta case, ou rallume-la dans ⚙ Position."];
+      const recente = Date.now() - derniereLectureEcran < 20000;
+      if (recente && joueur && joueur.fiable === false) return ["doute", "Position douteuse", "Lecture pas sûre : clique pour calibrer."];
+      if (recente) return ["ok", "Position auto", "Position lue dans le coin de l'écran de Dofus."];
+      return ["rien", "Position non lue · Calibrer", "Kompagnon ne lit pas ta position : clique ici, puis clique sur ta fenêtre Dofus pendant le calibrage."];
+    }
+    function majBoutonPos() {
+      const [cle, texteBouton, titre] = etatPosition();
+      boutonPos.dataset.etat = cle;
+      q(".km-pos-texte").textContent = texteBouton;
+      boutonPos.title = titre;
+      // Rien lu depuis 45 s alors que la lecture est allumée : on propose le calibrage une fois.
+      if (cle === "rien" && !bandeauAutoMontre && Date.now() - debutCarte > 45000) {
+        bandeauAutoMontre = true;
+        q(".km-calibration-texte").textContent = "Ta position n'est pas lue dans le coin de l'écran : on calibre ? (clique sur ta fenêtre Dofus pendant le décompte)";
+        boiteCalib.hidden = false;
+      }
+    }
+    boutonPos.addEventListener("click", () => {
+      const reglages = q(".km-reglages");
+      reglages.open = true;
+      const cle = boutonPos.dataset.etat;
+      if (cle === "rien" || cle === "doute") calibrer();
+      reglages.scrollIntoView({ block: "nearest" });
+    });
+    try { tauri.event.listen("position-joueur", (e) => { if (e.payload && e.payload.source === "ecran") derniereLectureEcran = Date.now(); majBoutonPos(); }); } catch (_) {}
+    caseAuto.addEventListener("change", majBoutonPos);
+    setInterval(majBoutonPos, 2000);
+    setTimeout(majBoutonPos, 300);
+    window.__etatPosition = () => boutonPos.dataset.etat;
     // Journal de diagnostic.
     let lignesJournal = [];
     async function afficherJournal() {
