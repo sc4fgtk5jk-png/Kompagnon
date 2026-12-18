@@ -105,6 +105,27 @@ pub fn plan_installation(noms: &[String]) -> Result<Vec<(String, PathBuf)>, Stri
     Ok(plan)
 }
 
+/// Fichier encore tenu par Windows (antivirus qui analyse l'exe, ancienne instance qui se
+/// ferme…) : erreurs 32 (utilisé par un autre processus) et 5 (accès refusé). On réessaie
+/// plusieurs fois en attendant un peu, au lieu d'échouer au premier clic (bug vu par Kevin).
+fn est_verrou(e: &std::io::Error) -> bool {
+    matches!(e.raw_os_error(), Some(32) | Some(33) | Some(5))
+}
+
+fn avec_essais<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    let mut attente = 200u64;
+    for _ in 0..8 {
+        match f() {
+            Err(e) if est_verrou(&e) => {
+                std::thread::sleep(Duration::from_millis(attente));
+                attente = (attente * 2).min(2000);
+            }
+            r => return r,
+        }
+    }
+    f()
+}
+
 fn nom_ancien(p: &Path) -> PathBuf {
     let mut s = p.as_os_str().to_owned();
     s.push(SUFFIXE_ANCIEN);
@@ -125,22 +146,22 @@ pub fn remplacer(dossier: &Path, exe_actuel: &Path, source: &Path, fichiers: &[P
             let existait = cible.exists();
             if existait {
                 if ancien.exists() {
-                    fs::remove_file(&ancien).map_err(|e| format!("{} : {e}", ancien.display()))?;
+                    avec_essais(|| fs::remove_file(&ancien)).map_err(|e| format!("{} : {e}", ancien.display()))?;
                 }
-                fs::rename(&cible, &ancien).map_err(|e| format!("{} : {e}", cible.display()))?;
+                avec_essais(|| fs::rename(&cible, &ancien)).map_err(|e| format!("{} : {e}", cible.display()))?;
             } else if let Some(parent) = cible.parent() {
                 fs::create_dir_all(parent).map_err(|e| format!("{} : {e}", parent.display()))?;
             }
             faits.push((cible.clone(), existait));
-            fs::copy(source.join(rel), &cible).map_err(|e| format!("{} : {e}", cible.display()))?;
+            avec_essais(|| fs::copy(source.join(rel), &cible)).map_err(|e| format!("{} : {e}", cible.display()))?;
         }
         Ok(())
     })();
     if resultat.is_err() {
         for (cible, existait) in faits.iter().rev() {
-            let _ = fs::remove_file(cible);
+            let _ = avec_essais(|| fs::remove_file(cible));
             if *existait {
-                let _ = fs::rename(nom_ancien(cible), cible);
+                let _ = avec_essais(|| fs::rename(nom_ancien(cible), cible));
             }
         }
     }
@@ -460,7 +481,7 @@ pub async fn revenir_version_precedente(app: AppHandle) -> Result<String, String
             if let Some(p) = c.parent() {
                 fs::create_dir_all(p).map_err(|e| e.to_string())?;
             }
-            fs::copy(source.join(f), &c).map_err(|e| format!("{} : {e}", f.display()))?;
+            avec_essais(|| fs::copy(source.join(f), &c)).map_err(|e| format!("{} : {e}", f.display()))?;
         }
         if let Ok(d) = config::dossier(&app) {
             let _ = sauvegarder_reglages(&d, crate::VERSION, &horodatage());
@@ -647,6 +668,19 @@ mod tests {
         assert_eq!(fs::read_to_string(appli.join("WebView2Loader.dll")).unwrap(), "ancienne dll");
         assert!(!appli.join("Kompagnon.exe.ancien-kompagnon").exists());
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn verrou_reessaye() {
+        let mut n = 0;
+        let r = avec_essais(|| {
+            n += 1;
+            if n < 3 { Err(std::io::Error::from_raw_os_error(32)) } else { Ok(n) }
+        });
+        assert_eq!(r.unwrap(), 3, "réussi au 3e essai au lieu d'échouer");
+        let mut m = 0;
+        let r: std::io::Result<()> = avec_essais(|| { m += 1; Err(std::io::Error::from_raw_os_error(2)) });
+        assert!(r.is_err() && m == 1, "autre erreur : pas de nouvel essai");
     }
 
     #[test]
