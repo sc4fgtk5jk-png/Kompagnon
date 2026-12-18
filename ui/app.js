@@ -670,6 +670,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.1", [
+    "📖 Fiches de classe (onglet Équipe) : le Bellaphone par défaut, et toutes les autres classes au choix. Chaque sort avec son niveau d'obtention, son coût en PA, sa portée, ses lancers par tour et sa relance (données du jeu, DofusDB).",
+  ]],
   ["0.59.0", [
     "🌾 Carnet de farm (onglet Outils) : dis ce que tu farmes, fais avancer le compteur (+1, +5, +10 ou un nombre), et Kompagnon calcule ton rythme à l'heure, les kamas à l'heure si tu donnes un prix, et garde tes records.",
     "📌 Marqueurs partagés : Maj + clic sur une case de la mini-map la montre à ton équipe. Les marqueurs des autres s'affichent en losange turquoise (2 h), avec leur nom au survol.",

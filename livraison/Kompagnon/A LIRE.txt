@@ -1,7 +1,10 @@
-KOMPAGNON v0.59.0
+KOMPAGNON v0.59.1
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.0 :
+NOUVEAU dans la 0.59.1 :
+- Fiches de classe (onglet Équipe) : sorts du Bellaphone et des autres classes (niveau, PA, portée, relance).
+
+Dans la 0.59.0 :
 - Carnet de farm (onglet Outils) : compteur, rythme et kamas à l'heure, records.
 - Marqueurs partagés avec l'équipe : Maj + clic sur la mini-map.
 - Alerte quand de nouvelles données arrivent en fond.

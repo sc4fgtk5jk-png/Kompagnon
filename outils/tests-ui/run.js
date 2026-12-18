@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.59.0", "version affichée v0.59.0");
+    verifier((await page.textContent("#version")) === "v0.59.1", "version affichée v0.59.1");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -387,6 +387,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
     verifier(enr[0].config.mixeur_actif === true && enr[0].config.mixeur_niveau === 30 && enr[0].config.mixeur_fondu_ms === 250, "Enregistrer garde les réglages du mixeur");
     verifier(enr[0].config.mixeur_persos.Eni.niveau === 0 && !enr[0].config.mixeur_persos.Enu, "Enregistrer garde les profils de son");
+    // Fiche de classe (0.59) : Bellaphone par défaut.
+    await page.waitForFunction(() => document.querySelectorAll(".classe-sorts tr").length > 1, null, { timeout: 3000 }).catch(() => {});
+    const sorts = await page.$$eval(".classe-sorts tr", (l) => l.map((t) => t.textContent));
+    verifier(sorts.length === 3 && sorts[1].includes("Zéphyr") && sorts[1].includes("2 PA") && sorts[2].includes("1–4 PO (modifiable) · en ligne") && sorts[2].includes("relance 2 t."), "fiche Bellaphone : sorts, PA, portée, relance → " + JSON.stringify(sorts));
+    await page.selectOption("#classe-choix", "9");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent(".classe-sorts")).includes("Flèche magique"), "autre classe choisie : sa fiche s'affiche");
     // Équipe par code (0.58).
     verifier(await page.isVisible("#equipe-code-saisi") && await page.isVisible("#equipe-pseudo-creer"), "équipe : créer ou rejoindre avec un code");
     await page.fill("#equipe-code-saisi", "k7m2o9qxp");
@@ -543,7 +550,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.59.0 installée"), "après une mise à jour : « version 0.59.0 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.59.1 installée"), "après une mise à jour : « version 0.59.1 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
