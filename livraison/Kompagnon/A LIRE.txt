@@ -1,7 +1,10 @@
-KOMPAGNON v0.59.1
+KOMPAGNON v0.59.2
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.1 :
+NOUVEAU dans la 0.59.2 :
+- Mise à jour : nouveaux essais automatiques si un fichier est encore utilisé (erreur 32).
+
+Dans la 0.59.1 :
 - Fiches de classe (onglet Équipe) : sorts du Bellaphone et des autres classes (niveau, PA, portée, relance).
 
 Dans la 0.59.0 :
