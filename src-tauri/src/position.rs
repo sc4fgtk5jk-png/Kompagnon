@@ -468,6 +468,15 @@ fn perso_devant() -> (Option<fenetres::FenetreDofus>, String) {
 
 /// Lit le coin de la fenêtre au premier plan. Renvoie le texte lu et l'image capturée.
 fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) -> Result<(String, Image), String> {
+    lire_fenetre_detail(f, moteur, None)
+}
+
+/// Comme lire_fenetre, en notant chaque essai (préparation, texte lu ou erreur) pour le diagnostic.
+fn lire_fenetre_detail(
+    f: &fenetres::FenetreDofus,
+    moteur: &mut Option<imp::Moteur>,
+    mut essais: Option<&mut Vec<String>>,
+) -> Result<(String, Image), String> {
     let img = imp::capturer_coin(f.hwnd).ok_or("Capture du coin de la fenêtre impossible (fenêtre réduite ?)")?;
     if moteur.is_none() {
         *moteur = Some(imp::Moteur::nouveau()?);
@@ -477,8 +486,22 @@ fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) ->
     // coordonnées. (Avant la 0.56.1 : 2 essais seulement, et sur un grand écran l'image dépassait
     // la taille maximale de la reconnaissance de Windows, 2 600 px : rien n'était lu.)
     let mut premier = String::new();
+    const NOMS: [&str; 5] = ["texte clair (seuil 170)", "texte clair (seuil 200)", "texte clair (seuil 135)", "image ×2", "image brute"];
     for (i, variante) in variantes(&img).into_iter().enumerate() {
-        let t = m.lire(&dans_la_limite(variante)).unwrap_or_default();
+        let v = dans_la_limite(variante);
+        let lu = m.lire(&v);
+        if let Some(e) = essais.as_deref_mut() {
+            let detail = match &lu {
+                Ok(t) if t.trim().is_empty() => "(rien lu)".to_string(),
+                Ok(t) => t.replace('\n', " | "),
+                Err(err) => format!("ERREUR de la reconnaissance : {err}"),
+            };
+            e.push(format!("{} — {}×{} px : {}", NOMS.get(i).unwrap_or(&"?"), v.l, v.h, detail));
+        }
+        if let Err(err) = &lu {
+            crate::config::journal(&format!("Position : la reconnaissance de texte a échoué ({err})"));
+        }
+        let t = lu.unwrap_or_default();
         if lire_coordonnees(&t).is_some() {
             if i > 0 {
                 crate::config::journal(&format!("Position : coordonnées lues à la préparation n°{}", i + 1));
@@ -821,6 +844,8 @@ pub fn position_monde(app: AppHandle, monde: u32) -> Result<(), String> {
 #[derive(Serialize)]
 pub struct Diagnostic {
     pub fenetre: String,
+    /// Chaque préparation essayée et ce qu'elle a donné (pour comprendre un échec à distance).
+    pub essais: Vec<String>,
     pub texte: String,
     pub coordonnees: Option<(i64, i64)>,
     /// Zone reconnue dans le texte, et son monde.
@@ -837,11 +862,17 @@ pub async fn position_diagnostic(app: AppHandle) -> Result<Diagnostic, String> {
         let (f, _) = perso_devant();
         let f = f.ok_or("Aucune fenêtre Dofus au premier plan : clique sur ta fenêtre de jeu pendant le compte à rebours.")?;
         let mut moteur = None;
-        let (texte, img) = lire_fenetre(&f, &mut moteur)?;
+        let mut essais = Vec::new();
+        let (texte, img) = lire_fenetre_detail(&f, &mut moteur, Some(&mut essais))?;
+        // Ce que la reconnaissance reçoit vraiment (texte clair en noir), à côté de la capture.
+        if let Ok(d) = config::dossier(&app) {
+            let _ = std::fs::write(d.join("position-capture-texte.bmp"), en_bmp(&dans_la_limite(texte_clair_en_noir(&img, 170))));
+        }
         let chemin = config::dossier(&app)?.join("position-capture.bmp");
         let _ = std::fs::write(&chemin, en_bmp(&img));
         Ok(Diagnostic {
             fenetre: f.titre.clone(),
+            essais,
             coordonnees: lire_coordonnees(&texte),
             zone: crate::mondes::detecter(&texte),
             texte,

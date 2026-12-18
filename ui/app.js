@@ -665,6 +665,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.3", [
+    "Position : « Tester maintenant » montre chaque essai de lecture (texte lu ou erreur de Windows) et un bouton 📋 Copier le diagnostic, pour trouver pourquoi les coordonnées ne sont pas lues. La capture préparée est aussi gardée (position-capture-texte.bmp).",
+  ]],
   ["0.56.2", [
     "Mises à jour quasi instantanées : dès qu'une nouvelle version sort, Kompagnon le sait en quelques secondes (sonnette ntfy envoyée à la sortie) et te propose de l'installer. Sinon, il revérifie toutes les 15 minutes (avant : 6 heures).",
   ]],
