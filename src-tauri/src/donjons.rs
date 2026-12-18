@@ -303,6 +303,23 @@ pub fn guide_redige(id: i64) -> Option<Value> {
     guide_dans(&v, id)
 }
 
+/// Ids des donjons qui ont une stratégie rédigée (alias compris) : la liste les marque ✍.
+#[tauri::command]
+pub fn donjons_rediges() -> Vec<i64> {
+    let Ok(v) = serde_json::from_str::<Value>(&crate::donnees::texte("strategies_donjons.json", include_str!("strategies_donjons.json"))) else { return Vec::new() };
+    ids_rediges(&v)
+}
+
+fn ids_rediges(v: &Value) -> Vec<i64> {
+    let mut ids: Vec<i64> = v["donjons"].as_object().map(|o| o.keys().filter_map(|k| k.parse().ok()).collect()).unwrap_or_default();
+    if let Some(a) = v["alias"].as_object() {
+        ids.extend(a.keys().filter_map(|k| k.parse::<i64>().ok()).filter(|id| guide_dans(v, *id).is_some()));
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
 /// Fiche rédigée d'un donjon ; une version Aventure reprend celle du mode normal (« alias »),
 /// avec une note qui le dit.
 fn guide_dans(v: &Value, id: i64) -> Option<Value> {
@@ -506,6 +523,8 @@ mod tests_guides {
         let a = guide_dans(&v, 211).unwrap();
         assert!(a["resume"].as_str().unwrap().starts_with("Mode Aventure"));
         assert!(guide_dans(&v, 999_999).is_none());
+        let ids = ids_rediges(&v);
+        assert!(ids.contains(&212) && ids.contains(&211) && ids.contains(&201));
         // chaque alias pointe vers une fiche qui existe
         for (id, _) in v["alias"].as_object().unwrap() {
             assert!(guide_dans(&v, id.parse().unwrap()).is_some(), "alias {id}");

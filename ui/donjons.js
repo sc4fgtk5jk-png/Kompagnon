@@ -23,6 +23,11 @@
   let filtreSource = false;
   invoke("donjons_la_source").then((v) => { source = (v && v.donjons) || []; afficherListe(); }).catch(() => {});
   const deLaSource = (id) => source.find((d) => d.id === id || d.aventure === id);
+  // Mode du donjon d'après son nom (le jeu nomme ainsi ses versions) + stratégies rédigées.
+  let rediges = new Set();
+  invoke("donjons_rediges").then((ids) => { rediges = new Set(ids || []); afficherListe(); }).catch(() => {});
+  const modeDe = (d) => /\(Aventure\)/i.test(d.nom) || source.some((s) => s.aventure === d.id) ? "aventure" : /^Exp[ée]dition/i.test(d.nom) ? "expedition" : "normal";
+  const bonMode = (d, m) => !m || (m === "redige" ? rediges.has(d.id) : modeDe(d) === m);
 
   const strategies = () => { try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { return {}; } };
   function sauverStrategie(id, champ, texte) {
@@ -39,14 +44,16 @@
     ul.innerHTML = "";
     // Sans réseau, la liste de La Source reste disponible (données intégrées).
     const base = liste.length ? liste : source.map((d) => ({ id: d.id, nom: d.nom, niveau: d.niveau, boss: [d.boss[0]] }));
-    const trouves = base.filter((d) => (!filtreSource || deLaSource(d.id)) && (!q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q))));
+    const mode = (el("donjons-mode") || {}).value || "";
+    const trouves = base.filter((d) => (!filtreSource || deLaSource(d.id)) && bonMode(d, mode) && (!q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q))));
     for (const d of trouves.slice(0, 250)) {
       const li = document.createElement("li");
       li.dataset.id = d.id;
       li.className = d.id === choisi ? "actif" : "";
       li.innerHTML = '<span class="niv"></span> <span class="nom"></span>';
       li.querySelector(".niv").textContent = d.niveau;
-      li.querySelector(".nom").textContent = (deLaSource(d.id) ? "🌊 " : "") + d.nom;
+      li.querySelector(".nom").textContent = (deLaSource(d.id) ? "🌊 " : "") + d.nom + (rediges.has(d.id) ? " ✍" : "");
+      if (rediges.has(d.id)) li.title = "Stratégie rédigée disponible";
       li.addEventListener("click", () => ouvrir(d.id));
       ul.appendChild(li);
     }
@@ -73,6 +80,15 @@
     tete.querySelector(".df-infos").textContent = infos;
     const src = deLaSource(f.id);
     if (!f.entree && src) f.entree = src.entree;
+    const modeFiche = modeDe(f);
+    if (modeFiche !== "normal") {
+      const m = document.createElement("p");
+      m.className = "df-infos df-mode";
+      m.textContent = modeFiche === "aventure"
+        ? "🧭 Mode Aventure : monstres au niveau du perso le plus haut de l'équipe, moins d'ennemis, butin réduit. Obligatoire pendant les quêtes de La Source."
+        : "🔥 Expédition : version renforcée du donjon d'origine (monstres niveau 200 et plus).";
+      tete.appendChild(m);
+    }
     if (src) {
       const m = document.createElement("p");
       m.className = "df-infos df-source";
@@ -339,6 +355,7 @@
   }
 
   el("donjons-cherche").addEventListener("input", afficherListe);
+  el("donjons-mode").addEventListener("change", afficherListe);
   el("donjons-source").addEventListener("click", () => {
     filtreSource = !filtreSource;
     el("donjons-source").classList.toggle("actif", filtreSource);

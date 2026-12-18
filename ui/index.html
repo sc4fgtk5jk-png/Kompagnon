@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.5</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.6</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -127,6 +127,13 @@
       <div class="donjons-barre">
         <input id="donjons-cherche" type="search" placeholder="Nom du donjon ou du boss, ou un niveau (ex. 120)…" autocomplete="off">
         <button id="donjons-source" class="bouton-texte" title="Seulement les donjons de La Source (disponibles même sans Internet)">🌊 La Source</button>
+        <select id="donjons-mode" title="Mode de jeu du donjon">
+          <option value="">Tous les modes</option>
+          <option value="normal">Mode normal</option>
+          <option value="aventure">Mode Aventure (au niveau de l'équipe)</option>
+          <option value="expedition">Expéditions</option>
+          <option value="redige">✍ Avec stratégie rédigée</option>
+        </select>
       </div>
       <div id="soiree" class="soiree" hidden>
         <div class="soiree-tete"><b>🌙 Ma soirée</b> <span id="soiree-compte"></span>

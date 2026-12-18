@@ -1825,6 +1825,7 @@ fn main() {
             recherche::recherche_dofusdb,
             recherche::recherche_objets,
             placement::ecrans_liste,
+            donjons::donjons_rediges,
             placement::envoyer_sur_ecran,
             recherche::position_resultat,
             ouvrir_recherche,

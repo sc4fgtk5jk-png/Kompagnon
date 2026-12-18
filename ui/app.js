@@ -670,6 +670,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.6", [
+    "🧭 Mode Aventure dans l'onglet Donjons : filtre par mode (normal, Aventure, Expéditions) et explication sur la fiche (monstres au niveau de ton équipe, moins d'ennemis, butin réduit ; obligatoire pendant les quêtes de La Source).",
+    "✍ Les donjons qui ont une stratégie rédigée sont marqués dans la liste, avec un filtre pour ne voir qu'eux.",
+  ]],
   ["0.59.5", [
     "🧮 Calculateurs (onglet Outils) : coût d'un craft (cherche l'objet, la recette du jeu s'affiche, mets tes prix et Kompagnon calcule le coût, le prix par objet et ton bénéfice ; tes prix sont retenus) et dégâts après résistances (% et fixes, plafond de 50 % pour un joueur).",
     "🖥 Second écran (Outils › Affichage) : un clic envoie le guide, le PL, la chasse, la mini-map et les vignettes sur ton autre écran. La barre reste près du jeu.",
