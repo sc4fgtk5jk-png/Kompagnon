@@ -186,6 +186,8 @@
       } else if (f.t === "aide") {
         li.append(h + "🆘 " + (f.nom || "?") + " demande de l'aide");
         if (Number.isFinite(f.x)) li.append(" ", bouton(`[${f.x},${f.y}] /travel`, async () => { await invoke("copier", { texte: `/travel ${f.x},${f.y}` }); }, "lien"));
+      } else if (f.t === "marque") {
+        li.append(h + "📌 " + (f.nom || "?") + " montre ", bouton(`[${f.x},${f.y}] /travel`, async () => { await invoke("copier", { texte: `/travel ${f.x},${f.y}` }); dire(`/travel ${f.x},${f.y} copié.`); }, "lien"));
       } else if (f.t === "refuse") li.append("✕ Demande refusée" + (f.raison ? " : " + f.raison : ""));
       else if (f.t === "expulse") li.append("✕ Tu as été retiré de l'équipe.");
       else li.append(h + (f.nom || "?") + " : " + (f.texte || ""));
@@ -194,8 +196,14 @@
     z.append(ul);
   }
 
-  // Drapeaux croisés : l'objectif de chaque membre sur ta mini-map.
+  // Drapeaux croisés : l'objectif de chaque membre sur ta mini-map (+ marqueurs partagés).
   function publierDrapeaux() {
+    const marques = ((etat && etat.fil) || []).filter((f) => (f.t === "marque" || f.t === "rdv") && Number.isFinite(f.x)).slice(-10)
+      .map((f) => ({ x: f.x, y: f.y, nom: f.nom, texte: f.t === "rdv" ? "rendez-vous" : f.texte || "", temps: f.temps || 0 }));
+    try {
+      const t = JSON.stringify(marques);
+      if (localStorage.getItem("carte-marqueurs-equipe") !== t) localStorage.setItem("carte-marqueurs-equipe", t);
+    } catch (_) {}
     const l = [];
     for (const m of (etat && etat.membres) || []) {
       const e = m.etape;
@@ -222,6 +230,7 @@
       const m = e.payload || {};
       if (m.t === "rdv") dire(`📍 Rendez-vous de l'équipe en [${m.x},${m.y}] (Onglet Équipe pour copier le /travel).`);
       else if (m.t === "aide") dire("🆘 Un membre de l'équipe demande de l'aide.", "erreur");
+      else if (m.t === "marque") dire(`📌 Un membre de l'équipe montre [${m.x},${m.y}] sur la carte.`);
       else if (m.texte) dire("Équipe : " + m.texte);
     });
   } catch (_) {}

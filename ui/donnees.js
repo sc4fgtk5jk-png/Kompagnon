@@ -31,6 +31,13 @@
   });
   $("donnees-revenir").addEventListener("click", () => invoke("donnees_revenir").then((e) => { afficher(e); dire("↩ Données d'avant remises : redémarre Kompagnon pour les utiliser."); }).catch((err) => dire(String(err), "erreur")));
   $("donnees-integrees").addEventListener("click", () => invoke("donnees_integrees").then((e) => { afficher(e); dire("Données de l'appli reprises au prochain démarrage."); }).catch((err) => dire(String(err), "erreur")));
-  try { window.__TAURI__.event.listen("donnees-maj", () => rafraichir()); } catch (_) {}
+  // Alerte « nouvelles données » (0.59) : arrivées en fond, après un patch du jeu par exemple.
+  try {
+    window.__TAURI__.event.listen("donnees-maj", (e) => {
+      rafraichir();
+      const v = e && e.payload && (e.payload.version || (typeof e.payload === "string" ? e.payload : ""));
+      dire("📦 Nouvelles données Kompagnon" + (v ? " (" + v + ")" : "") + " téléchargées : elles serviront au prochain démarrage. Outils › Mises à jour pour revenir en arrière.");
+    });
+  } catch (_) {}
   rafraichir();
 })();
