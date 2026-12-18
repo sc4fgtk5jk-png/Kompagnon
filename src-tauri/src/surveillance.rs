@@ -285,6 +285,9 @@ pub fn demarrer(app: AppHandle) {
                         l.truncate(20);
                     }
                     let _ = app.emit("garde-alerte", &a);
+                    if c.notif_deco && !a.retour {
+                        crate::notif::envoyer(&app, &format!("Gardien · {}", a.perso), &a.phrase, "warning", 4);
+                    }
                 }
             }
 
@@ -380,7 +383,7 @@ pub fn effacer_alertes(etat: tauri::State<'_, EtatSurveillance>) {
 // ---------------------------------------------------------------- Windows
 
 #[cfg(windows)]
-mod imp {
+pub mod imp {
     use windows_sys::Win32::System::Power::{
         SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
     };
@@ -421,7 +424,7 @@ mod imp {
 }
 
 #[cfg(not(windows))]
-mod imp {
+pub mod imp {
     pub fn anti_veille(_systeme: bool, _ecran: bool) {}
     pub fn secondes_sans_saisie() -> u64 {
         0

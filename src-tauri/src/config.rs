@@ -44,8 +44,16 @@ fn deux_cents() -> u32 {
     200
 }
 
+fn deux() -> u32 {
+    2
+}
+
 fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
+}
+
+fn objectif_par_defaut() -> String {
+    "Ctrl+Shift+KeyO".to_string()
 }
 
 fn taille_vignettes() -> u32 {
@@ -121,6 +129,9 @@ pub struct Config {
     /// Ouvre la recherche rapide (monstre, donjon, PNJ, zone → /travel). Vide = aucun.
     #[serde(default = "recherche_par_defaut")]
     pub raccourci_recherche: String,
+    /// Touche « objectif fait » : coche le 🎯 du guide sans quitter le jeu.
+    #[serde(default = "objectif_par_defaut")]
+    pub raccourci_objectif: String,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -162,6 +173,13 @@ pub struct Config {
     /// Profils de son par perso (niveau à lui, ou « ne pas baisser »).
     #[serde(default)]
     pub mixeur_persos: std::collections::BTreeMap<String, crate::son::ProfilSon>,
+    /// Au lancement, si une nouvelle version est publiée, l'installer tout seul (5 s pour annuler).
+    /// Activé par défaut (demande de Kevin, 2026-12-17).
+    #[serde(default = "vrai")]
+    pub maj_auto: bool,
+    /// Version que la MAJ auto ne réinstalle pas (on vient d'en revenir avec « version d'avant »).
+    #[serde(default)]
+    pub maj_auto_sauf: String,
     /// En combat, dire « Tour de [perso] » à voix haute quand un perso qui n'est pas devant
     /// doit jouer (même voix que la narration). Coupé par défaut, pour ne pas surprendre.
     #[serde(default)]
@@ -229,6 +247,18 @@ pub struct Config {
     /// Rappel de pause après ce nombre de minutes de jeu sans coupure (0 = jamais).
     #[serde(default)]
     pub rappel_pause_min: u32,
+    /// Notif téléphone (ntfy) : sujet auquel l'appli ntfy du téléphone est abonnée. Vide = coupé.
+    #[serde(default)]
+    pub notif_sujet: String,
+    /// Notif téléphone quand le Gardien voit une déconnexion.
+    #[serde(default = "vrai")]
+    pub notif_deco: bool,
+    /// Notif téléphone « Tour de … » quand personne ne touche au PC.
+    #[serde(default)]
+    pub notif_tour: bool,
+    /// Minutes sans clavier ni souris avant d'envoyer les tours au téléphone.
+    #[serde(default = "deux")]
+    pub notif_absent_min: u32,
     /// Adresse où vérifier les mises à jour. Vide = adresse par défaut.
     #[serde(default = "maj_url_par_defaut")]
     pub maj_url: String,
@@ -241,6 +271,7 @@ impl Default for Config {
             raccourci_suivant: "F2".into(),
             raccourci_precedent: "F1".into(),
             raccourci_recherche: recherche_par_defaut(),
+            raccourci_objectif: objectif_par_defaut(),
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
@@ -255,6 +286,8 @@ impl Default for Config {
             mixeur_niveau: 15,
             mixeur_fondu_ms: 200,
             mixeur_persos: Default::default(),
+            maj_auto: true,
+            maj_auto_sauf: String::new(),
             annonce_tour: false,
             pl_visible: false,
             chasse_visible: false,
@@ -276,6 +309,10 @@ impl Default for Config {
             anti_veille: false,
             anti_veille_ecran: false,
             rappel_pause_min: 0,
+            notif_sujet: String::new(),
+            notif_deco: true,
+            notif_tour: false,
+            notif_absent_min: 2,
             maj_url: maj_url_par_defaut(),
         }
     }
@@ -423,6 +460,16 @@ pub fn journal(texte: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn maj_auto_activee_par_defaut() {
+        // Ancien config.json sans la case : la MAJ auto est activée.
+        let c: Config = serde_json::from_str(r#"{"persos":[]}"#).unwrap();
+        assert!(c.maj_auto);
+        assert!(Config::default().maj_auto);
+        let c: Config = serde_json::from_str(r#"{"maj_auto":false}"#).unwrap();
+        assert!(!c.maj_auto);
+    }
 
     #[test]
     fn fermeture_demande_par_defaut() {

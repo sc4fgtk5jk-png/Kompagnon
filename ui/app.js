@@ -173,13 +173,14 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_suivant === valeur) { config.raccourci_suivant = ""; libres.push("perso suivant"); }
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
+    if (config.raccourci_objectif === valeur) { config.raccourci_objectif = ""; libres.push("objectif fait"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -393,11 +394,13 @@ async function demarrer() {
   });
   $("essai-annonce").addEventListener("click", essayerAnnonce);
   brancherFermeture();
+  brancherMajAuto();
   $("opacite").value = config.opacite_barre || 100;
   $("opacite-valeur").textContent = $("opacite").value + " %";
   brancherCaseRaccourci($("r-suivant"), config.raccourci_suivant, (v) => attribuer(v, (x) => (config.raccourci_suivant = x)));
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
+  brancherCaseRaccourci($("r-objectif"), config.raccourci_objectif, (v) => attribuer(v, (x) => (config.raccourci_objectif = x)));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
@@ -467,7 +470,7 @@ async function demarrer() {
   await actualiser();
   if (config.annonce_tour) prechargerAnnonces();
   chargerAlmanax();
-  annoncerMiseAJour();
+  vientDEtreMisAJour = await annoncerMiseAJour();
   verifierMaj();
   // Si l'appli reste ouverte après minuit, l'almanax du jour se met à jour tout seul.
   let jourCourant = dateLocale(0);
@@ -526,6 +529,55 @@ function mp3Annonce(texte, voix) {
     invoquer("lire_voix_naturelle", { texte, voix }),
     new Promise((_, rejeter) => setTimeout(() => rejeter("délai dépassé"), 6000)),
   ]);
+}
+
+// ---------- Case « mise à jour automatique au lancement » ----------
+
+// Filet de sécurité : revenir à la version d'avant, ouvrir les sauvegardes de réglages.
+async function brancherFiletMaj() {
+  const zone = $("maj-precedente"), bouton = $("maj-revenir");
+  if (!zone || !bouton) return;
+  $("maj-sauvegardes").addEventListener("click", () => invoke("ouvrir_sauvegardes").catch((e) => message(e, "erreur")));
+  let version = null;
+  try { version = await invoke("version_precedente"); } catch (_) {}
+  zone.hidden = !version;
+  if (!version) return;
+  $("maj-precedente-version").textContent = version;
+  let confirmer = 0;
+  bouton.addEventListener("click", async () => {
+    if (!confirmer) {
+      bouton.textContent = "Sûr ? Clique encore pour revenir à la " + version;
+      confirmer = setTimeout(() => { confirmer = 0; bouton.textContent = "↩ Revenir à cette version"; }, 5000);
+      return;
+    }
+    clearTimeout(confirmer);
+    bouton.disabled = true;
+    bouton.textContent = "Retour à la " + version + "…";
+    try {
+      await invoke("revenir_version_precedente");
+      message("Version " + version + " remise : Kompagnon redémarre…");
+    } catch (e) {
+      message(e, "erreur");
+      bouton.disabled = false;
+      confirmer = 0;
+      bouton.textContent = "↩ Revenir à cette version";
+    }
+  });
+}
+
+function brancherMajAuto() {
+  brancherFiletMaj();
+  $("maj-auto").checked = config.maj_auto !== false;
+  $("maj-auto").addEventListener("change", async () => {
+    const active = $("maj-auto").checked;
+    config.maj_auto = active;
+    try {
+      await invoke("reglage_maj_auto", { active });
+      message(active ? "Mises à jour automatiques au lancement : activées." : "Mises à jour automatiques coupées : un bandeau te les proposera.");
+    } catch (e) {
+      message(e, "erreur");
+    }
+  });
 }
 
 // ---------- Bouton ✕ : pop-up « Réduire / Quitter » ----------
@@ -610,6 +662,16 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.55", [
+    "Mise à jour automatique au lancement : quand une nouvelle version sort, Kompagnon l'installe tout seul (petit bandeau de 5 s pour annuler). Décochable dans Réglages › Mises à jour.",
+    "Filet de sécurité : tes réglages sont sauvegardés avant chaque mise à jour, et « ↩ Revenir à cette version » dans les Réglages remet la version d'avant si la nouvelle te plaît pas.",
+    "Carte des quêtes : le 🎯 suit tes coches et le guide passe tout seul à l'étape suivante, ✓ directement depuis la carte, une couleur par quête, et un 🚩 pour chaque perso de la team.",
+    "Tournée de la team : la carte range les objectifs de tous tes persos dans l'ordre le plus court depuis ta position, « ▶ prochain arrêt » copie le /travel.",
+    "Touche « objectif fait » (Ctrl+Maj+O, réglable) : le guide coche l'étape en cours et Ariane lit la suite. Rien n'est envoyé au jeu.",
+    "Vignettes façon EVE-O : les persos inactifs sont estompés, zoom au survol, et la vignette du perso dont c'est le tour pulse.",
+    "Checklist : tâches « chaque semaine » (remise le lundi par défaut, réglable) et comptes à rebours avant les remises du jour et de la semaine.",
+    "Alertes sur le téléphone (onglet Team) : déconnexion d'un perso, et « Tour de … » quand tu n'es pas devant le PC, via l'appli gratuite ntfy.",
+  ]],
   ["0.54", [
     "Mini-map v2 : la vraie carte du monde des Douze (gardée sur ton PC après la 1re ouverture, marche ensuite sans internet).",
     "Position automatique sur la carte : Kompagnon lit la zone et les coordonnées affichées en haut à gauche du jeu (lecture de l'écran par Windows, rien n'est lu dans le jeu). À tester avec « ⚙ Position > Tester maintenant ». Sinon : coordonnées copiées, ou 📍 puis clic sur la carte.",
@@ -767,6 +829,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerQuoi
 // Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 6 h).
 let majEnCours = false;
 let majProposee = null;
+// MAJ automatique : seulement dans les premières minutes après l'ouverture (jamais en pleine
+// partie), et pas juste après une MAJ (évite toute boucle si la release est mal étiquetée).
+let vientDEtreMisAJour = false;
+let majAutoFaite = false;
+const DELAI_MAJ_AUTO_S = 5;
+const FENETRE_LANCEMENT_MS = 3 * 60 * 1000;
+function majAutoPossible(maj) {
+  return config.maj_auto !== false && maj.installable && !vientDEtreMisAJour && !majAutoFaite
+    && maj.version !== (config.maj_auto_sauf || "")
+    && performance.now() < FENETRE_LANCEMENT_MS;
+}
 // Version pour laquelle on a cliqué « Plus tard » : son bandeau ne revient plus tout seul
 // (même après un redémarrage), seulement un petit lien en haut. Une version plus récente, si.
 function majIgnoree() {
@@ -779,6 +852,7 @@ async function verifierMaj() {
     const maj = await invoke("verifier_maj");
     if (!maj || majEnCours) return;
     majProposee = maj;
+    if (majAutoPossible(maj)) { majAutomatique(maj); return; }
     if (maj.version === majIgnoree()) { rappelMaj(maj); return; }
     // Bandeau déjà là pour cette version (ou confirmation en cours) : on n'y touche pas.
     if (z.style.display !== "none" && z.dataset.version === maj.version) return;
@@ -895,6 +969,39 @@ async function installerMaj(maj) {
   }
 }
 
+// Bandeau « installation automatique dans 5 s » avec Annuler / Installer tout de suite.
+let minuterieMajAuto = null;
+function majAutomatique(maj) {
+  const z = $("banniere-maj");
+  majAutoFaite = true;
+  z.dataset.version = maj.version;
+  z.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.className = "maj-texte";
+  txt.id = "maj-auto-texte";
+  const actions = document.createElement("span");
+  actions.className = "maj-actions";
+  const arreter = () => { clearInterval(minuterieMajAuto); minuterieMajAuto = null; };
+  actions.append(boutonMaj("Installer tout de suite", "principal", () => { arreter(); installerMaj(maj); }));
+  actions.append(boutonMaj("Annuler", "lien", () => {
+    arreter();
+    message("Mise à jour automatique annulée. Tu peux l'installer quand tu veux depuis le bandeau.");
+    bandeauMaj(maj);
+  }));
+  z.append(txt, actions);
+  z.style.display = "flex";
+  let reste = DELAI_MAJ_AUTO_S;
+  const ecrire = () => {
+    txt.textContent = "⬆ Nouvelle version " + maj.version + " : installation automatique dans " + reste + " s…";
+  };
+  ecrire();
+  minuterieMajAuto = setInterval(() => {
+    reste -= 1;
+    if (reste <= 0) { arreter(); installerMaj(maj); return; }
+    ecrire();
+  }, 1000);
+}
+
 function afficherProgressionMaj(p, version) {
   const txt = $("maj-etat");
   const barre = $("maj-progression");
@@ -923,8 +1030,10 @@ async function annoncerMiseAJour() {
     if (await invoke("vient_d_etre_mis_a_jour")) {
       // Plus de gros panneau qui s'ouvre tout seul : un message et le point doré sur « Quoi de neuf ».
       message("Kompagnon est à jour : version " + $("version").textContent.replace(/^v/, "") + " installée ✓ (clique sur « Quoi de neuf » en haut)");
+      return true;
     }
   } catch (_) {}
+  return false;
 }
 
 // Date locale (celle du PC) décalée de `offset` jours, au format AAAA-MM-JJ.
