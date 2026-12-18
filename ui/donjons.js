@@ -18,6 +18,11 @@
   let liste = [];
   let charge = false;
   let choisi = null;
+  // Donjons de La Source intégrés à Kompagnon (marchent sans réseau) : id (et version Aventure) → infos.
+  let source = [];
+  let filtreSource = false;
+  invoke("donjons_la_source").then((v) => { source = (v && v.donjons) || []; afficherListe(); }).catch(() => {});
+  const deLaSource = (id) => source.find((d) => d.id === id || d.aventure === id);
 
   const strategies = () => { try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { return {}; } };
   function sauverStrategie(id, champ, texte) {
@@ -32,14 +37,16 @@
     const n = Number(q);
     const ul = el("donjons-liste");
     ul.innerHTML = "";
-    const trouves = liste.filter((d) => !q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q)));
+    // Sans réseau, la liste de La Source reste disponible (données intégrées).
+    const base = liste.length ? liste : source.map((d) => ({ id: d.id, nom: d.nom, niveau: d.niveau, boss: [d.boss[0]] }));
+    const trouves = base.filter((d) => (!filtreSource || deLaSource(d.id)) && (!q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q))));
     for (const d of trouves.slice(0, 250)) {
       const li = document.createElement("li");
       li.dataset.id = d.id;
       li.className = d.id === choisi ? "actif" : "";
       li.innerHTML = '<span class="niv"></span> <span class="nom"></span>';
       li.querySelector(".niv").textContent = d.niveau;
-      li.querySelector(".nom").textContent = d.nom;
+      li.querySelector(".nom").textContent = (deLaSource(d.id) ? "🌊 " : "") + d.nom;
       li.addEventListener("click", () => ouvrir(d.id));
       ul.appendChild(li);
     }
@@ -64,6 +71,14 @@
     tete.querySelector(".df-nom").textContent = f.nom;
     const infos = [`Niveau conseillé ${f.niveau}`, f.niveau_min ? `minimum ${f.niveau_min}` : "", f.salles ? `${f.salles} salles` : ""].filter(Boolean).join(" · ");
     tete.querySelector(".df-infos").textContent = infos;
+    const src = deLaSource(f.id);
+    if (!f.entree && src) f.entree = src.entree;
+    if (src) {
+      const m = document.createElement("p");
+      m.className = "df-infos df-source";
+      m.textContent = "🌊 La Source" + (src.monde === 43 ? " · entrée dans les Profondeurs Turquoise" : "") + " · boss : " + src.boss[1];
+      tete.appendChild(m);
+    }
     if (f.entree) {
       const b = document.createElement("button");
       b.className = "lien df-travel";
@@ -157,7 +172,15 @@
     try {
       afficherFiche(await invoke("donjon_fiche", { id }));
     } catch (e) {
-      afficherErreur(a, String(e), () => ouvrir(id));
+      const src = deLaSource(id);
+      if (src) {
+        // Sans réseau : la fiche de base de La Source (intégrée), avec ta stratégie.
+        afficherFiche({ id, nom: src.nom, niveau: src.niveau, niveau_min: 0, salles: 0, entree: src.entree, cle: [], boss: [], monstres: [], succes: [] });
+        const n = document.createElement("p");
+        n.className = "secours";
+        n.textContent = "⚠ DofusDB ne répond pas : fiche réduite (données de La Source intégrées à Kompagnon).";
+        a.insertBefore(n, a.firstChild);
+      } else afficherErreur(a, String(e), () => ouvrir(id));
     }
   }
 
@@ -204,6 +227,11 @@
   }
 
   el("donjons-cherche").addEventListener("input", afficherListe);
+  el("donjons-source").addEventListener("click", () => {
+    filtreSource = !filtreSource;
+    el("donjons-source").classList.toggle("actif", filtreSource);
+    afficherListe();
+  });
   // Chargé seulement à la première ouverture de l'onglet Donjons (pas d'appel réseau sinon).
   const panneau = el("section-donjons").closest(".panneau");
   const observer = new MutationObserver(() => { if (panneau && !panneau.hidden) chargerListe(); });

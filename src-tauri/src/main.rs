@@ -1681,6 +1681,7 @@ fn main() {
             sur::mode_sur,
             donjons::donjons_liste,
             donjons::donjon_fiche,
+            donjons::donjons_la_source,
             dofusdb::etat_donnees,
             sur::reactiver_fonction,
             reglage_clic_travers,

@@ -665,6 +665,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.9", [
+    "La Source intégrée à Kompagnon : ses 7 donjons (Arène Vitrifiée, Archives d'Écorce, Cachette du Vent Voyageur, Puits des Ombrâmes, Ordalie des Justes, Échos Hiératiques, Pinacle du Temple), leurs boss et leurs entrées marchent même sans Internet. Bouton 🌊 La Source dans l'onglet Donjons.",
+    "Carte : toutes les sous-zones de La Source reconnues (y compris les zones des donjons).",
+  ]],
   ["0.56.8", [
     "Onglet Donjons › Bestiaire : toutes les familles de monstres du jeu (dont les Créatures de la Source), recherche par nom, et pour chaque monstre ses niveaux, PV, résistances, faiblesse, butins avec leur taux et les zones où il vit (clic = /travel).",
   ]],

@@ -464,3 +464,8 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .bestiaire-barre { display: grid; grid-template-columns: minmax(160px, 40%) 1fr; gap: 8px; }
 .bestiaire-butins { margin: 0; padding-left: 18px; columns: 2; font-size: 12.5px; }
 .bestiaire-butins .taux { opacity: .7; font-variant-numeric: tabular-nums; }
+
+/* La Source dans les donjons (0.56.9) */
+.donjons-barre:not(.bestiaire-barre) { display: flex; gap: 8px; }
+#donjons-source.actif { border-color: #5fb8e0; color: #9fdcff; background: rgba(95, 184, 224, .15); }
+.df-source { color: #9fdcff; }

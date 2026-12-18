@@ -165,8 +165,9 @@
         { id: 1, nom: "Cour du Bouftou Royal", niveau: 30, boss: [147] },
         { id: 2, nom: "Château Ensablé", niveau: 40, boss: [229] },
         { id: 3, nom: "Antre du Kralamoure Géant", niveau: 140, boss: [423] },
+        { id: 220, nom: "Échos Hiératiques", niveau: 200, boss: [8378] },
       ];
-      case "donjon_fiche": return {
+      case "donjon_fiche": if (a.id === 220) throw "Impossible de joindre DofusDB : vérifie ta connexion internet."; return {
         id: a.id, nom: "Cour du Bouftou Royal", niveau: 30, niveau_min: 20, salles: 5, entree: [-4, -2],
         cle: [[1568, "Clef du Donjon des Bouftous", 1]],
         boss: [{ id: 147, nom: "Bouftou Royal", image: "", niveau: 50, pv: 1300, pa: 8, pm: 5,
@@ -368,6 +369,10 @@
         { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
       ];
       case "position_corriger": window.__corrige = a; (window.__corrections = window.__corrections || {})[a.zone] = a.monde; return null;
+      case "donjons_la_source": return { donjons: [
+        { id: 212, aventure: 211, nom: "Arène Vitrifiée", niveau: 200, boss: [8383, "Colère de la Protectrice"], famille: 337, entree: [14, 58], monde: 42, sous_zone: 1140 },
+        { id: 220, aventure: 219, nom: "Échos Hiératiques", niveau: 200, boss: [8378, "Tiama"], famille: 336, entree: [2, 5], monde: 43, sous_zone: 1138 },
+      ] };
       case "bestiaire_familles": return [
         { id: 2, nom: "Bandits d'Amakna", groupe: 3, groupe_nom: "Créatures d'Amakna", monstres: [118, 119] },
         { id: 300, nom: "Ombrâmes", groupe: 50, groupe_nom: "Créatures de la Source", monstres: [5001] },
