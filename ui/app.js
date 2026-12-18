@@ -665,6 +665,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.2", [
+    "Mises à jour quasi instantanées : dès qu'une nouvelle version sort, Kompagnon le sait en quelques secondes (sonnette ntfy envoyée à la sortie) et te propose de l'installer. Sinon, il revérifie toutes les 15 minutes (avant : 6 heures).",
+  ]],
   ["0.56.1", [
     "Position automatique corrigée : la capture du coin de l'écran sortait toute blanche (les cadres de couleur de Kompagnon étaient pris pour une fenêtre posée sur le jeu). Refais « 🎯 Calibrer » une fois.",
     "Lecture plus solide : 5 façons de préparer l'image au lieu de 2, et les grands écrans (2K, 4K) ne dépassent plus la limite de la lecture de Windows.",
@@ -847,7 +850,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerQuoiDeNeuf(); });
 
 // Vérifie s'il existe une version plus récente ; si oui, le bandeau propose de l'installer.
-// Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 6 h).
+// Appelé au démarrage, puis à chaque « maj-disponible » (vérification en fond toutes les 15 min + sonnette ntfy).
 let majEnCours = false;
 let majProposee = null;
 // MAJ automatique : seulement dans les premières minutes après l'ouverture (jamais en pleine

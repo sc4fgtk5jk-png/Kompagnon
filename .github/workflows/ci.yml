@@ -118,3 +118,7 @@ jobs:
             echo "Données de jeu : DofusDB (licence LPNC-IA 1.0, usage non commercial). Kompagnon n'est pas affilié à Ankama."
           } > "$notes"
           gh release create "$tag" sortie/*.zip sortie/*.sha256 --target "$GITHUB_SHA" --title "$titre" --notes-file "$notes" $option
+          # Sonnette : les Kompagnon ouverts (0.56.2 et plus) vérifient GitHub tout de suite.
+          if [ "$CANAL" = "stable" ]; then
+            curl -fsS -d "Kompagnon $version est sortie" https://ntfy.sh/kompagnon-releases-k7m2q9xp || true
+          fi
