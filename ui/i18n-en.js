@@ -285,5 +285,6 @@ window.KOMPAGNON_EN = {
 "Dossier de Kompagnon, mode sûr.": "Kompagnon's folder, safe mode.",
 "Une note, une idée, un problème : envoyé directement.": "A rating, an idea, a problem: sent directly.",
 "Licence, sources des données.": "Licence, data sources.",
-"Clique sur une case puis appuie sur la touche voulue. Le raccourci de la recherche rapide se règle à sa place (onglet Carte).": "Click a box then press the key you want. The quick search shortcut is set in its own place (Map tab)."
+"Clique sur une case puis appuie sur la touche voulue. Le raccourci de la recherche rapide se règle à sa place (onglet Carte).": "Click a box then press the key you want. The quick search shortcut is set in its own place (Map tab).",
+"Bonnes répliques des dialogues de quête :": "Correct quest dialogue replies:"
 };

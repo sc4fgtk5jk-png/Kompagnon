@@ -139,6 +139,16 @@
     .reponse.discrete { opacity: .55; }
     .reponse.discrete:hover { opacity: 1; }
     .reponse input { flex: 1; min-width: 140px; }
+    .repliques { margin: 4px 0 10px 26px; padding: 8px 10px 7px; border-radius: 9px; border: 1px solid rgba(120, 200, 120, .35);
+      background: linear-gradient(180deg, rgba(120, 200, 120, .10), rgba(120, 200, 120, .04)); }
+    .repliques-titre { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #9fdc96; font-weight: 700; margin-bottom: 6px; }
+    .repliques ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; counter-reset: rep; }
+    .repliques li { counter-increment: rep; display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.45; color: #e3f6df; }
+    .repliques li::before { content: counter(rep); flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center;
+      font-size: 10.5px; font-weight: 700; background: rgba(120, 200, 120, .22); color: #b9f0b0; transform: translateY(-1px); }
+    .repliques-source { margin-top: 6px; font-size: 10.5px; color: var(--texte-2); display: flex; gap: 10px; flex-wrap: wrap; }
+    .repliques.cherche { border-style: dashed; background: none; }
+    .repliques.cherche .repliques-titre { color: var(--texte-2); text-transform: none; letter-spacing: 0; font-weight: 400; margin: 0; }
     .lien-texte { background: none; border: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
     .verif-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
     .verif-chiffres div { background: var(--carte); border: 1px solid var(--bord); border-radius: 7px; padding: 6px 8px; }
@@ -1139,10 +1149,21 @@
   // ---------- Barre de persos (0.57) : choisir à la main le perso suivi par le guide ----------
   let modeSuivi = "auto";       // auto | suggestion | manuel
   let persoPropose = null;      // perso passé devant, en mode suggestion
+  // Seuls les persos dont la fenêtre Dofus est ouverte apparaissent (0.60, demande de Kevin).
+  let persosOuverts = null;     // null = pas encore lu
+  async function lireFenetresOuvertes() {
+    try {
+      const f = await invoke("lister_fenetres");
+      const noms = new Set((f || []).filter((x) => !x.jeu || x.jeu === "Dofus").map((x) => String(x.titre || "").split(" - ")[0].trim()).filter(Boolean));
+      const avant = persosOuverts ? Array.from(persosOuverts).sort().join() : null;
+      persosOuverts = noms;
+      if (Array.from(noms).sort().join() !== avant) dessinerPersos();
+    } catch (_) {}
+  }
   function dessinerPersos() {
     const b = $("barre-persos");
     if (!b) return;
-    const noms = equipe || [];
+    const noms = (equipe || []).filter((n) => !persosOuverts || persosOuverts.has(n));
     b.hidden = noms.length < 2;
     b.innerHTML = "";
     for (const nom of noms) {
@@ -1341,21 +1362,32 @@
 
   // ---------- Réponses des dialogues (0.56.5) ----------
   // Quêtes où il faut choisir la bonne réplique : la bonne réponse, notée une fois, s'affiche
-  // en vert pour tous les persos (multi-comptes : on ne la cherche qu'une fois). Les données du
-  // jeu ne disent pas quelle réplique est la bonne, et on ne recopie pas les guides : 🔎 ouvre
-  // la solution dans le navigateur, le joueur note ce qu'il a choisi.
+  // en vert pour tous les persos. Les données du jeu ne disent pas quelle réplique est la bonne :
+  // depuis la 0.60 (accord de Kevin), la réplique est reprise de Dofus pour les Noobs (le fait
+  // seulement, source citée) ; à défaut le joueur peut la noter.
   const CLE_REPONSES = "quete-reponses";
   const MOTS_DIALOGUE = /r[ée]pon[ds]|r[ée]ponse|question|[ée]nigme|devinette|convaincre|interroger|quiz|mot de passe|bonne r[ée]plique|choisi[rs]? (la|une|le bon)/i;
   function estDialogue(etape, o) {
     return MOTS_DIALOGUE.test(propre(o.texte) || "") || MOTS_DIALOGUE.test(propre(etape.description) || "");
   }
   function estParler(o) { return /^(aller|retourner) voir|^parler|^discuter/i.test(propre(o.texte) || ""); }
+  // Nom du PNJ à qui parler : « Aller voir Ganymède en [-2,0] » → « Ganymède ».
+  function pnjDeLObjectif(o) {
+    const t = propre(o.texte) || "";
+    const m = t.match(/^(?:aller|retourner) voir\s+(.+)$/i) || t.match(/^(?:parler|discuter) (?:à|avec)\s+(.+)$/i)
+      || t.match(/^(?:montrer|ramener) à\s+(.+?)\s*:/i);
+    if (!m) return "";
+    return m[1].split(/\s+en\s+\[|\s*\(|\s*,|\s*:/)[0].trim();
+  }
+  const repliquesTrouvees = {};   // url + pnj → répliques (une seule lecture par quête)
   function blocReponse(q, etape, o) {
     if (o.quete_liee) return null;
     const reponses = lireLocal(CLE_REPONSES, {});
     const connue = reponses[o.id];
     const dialogue = estDialogue(etape, o);
-    if (!connue && !dialogue && !estParler(o)) return null;
+    const pnj = pnjDeLObjectif(o);
+    if (!connue && !dialogue && !pnj) return null;
+    const conteneur = el("div");
     const bloc = el("div", "reponse" + (connue || dialogue ? "" : " discrete"));
     const editer = () => {
       bloc.replaceChildren();
@@ -1376,27 +1408,57 @@
       bloc.append(champ, ok);
       champ.focus();
     };
+    const voirSolution = () => {
+      const b = el("button", "lien-texte", "🔎 Voir la quête sur Dofus pour les Noobs");
+      b.addEventListener("click", async () => {
+        try { await invoke("ouvrir_lien", { url: lienSolution("dpln", q.nom) }); } catch (e) { message(e, "erreur"); }
+      });
+      return b;
+    };
     if (connue) {
-      bloc.append(el("span", "aide", "💬 Réponse :"), el("span", "rep-texte", connue));
+      bloc.append(el("span", "aide", "💬 Ta réponse notée :"), el("span", "rep-texte", connue));
       const m = el("button", "lien-texte", "✎");
       m.title = "Modifier la réponse notée";
       m.addEventListener("click", editer);
       bloc.append(m);
-    } else {
-      const noter = el("button", "lien-texte", dialogue ? "💬 Noter la bonne réponse" : "💬 Réponse ?");
+      conteneur.append(bloc);
+      return conteneur;
+    }
+    // La bonne réplique, d'après Dofus pour les Noobs (accord de Kevin, 2026-12-18) : on ne garde
+    // que les répliques « … » écrites près du nom du PNJ.
+    const carte = el("div", "repliques cherche");
+    carte.append(el("div", "repliques-titre", "💬 Recherche de la bonne réplique…"));
+    if (pnj) conteneur.append(carte);
+    const repli = () => {
+      carte.remove();
+      if (!dialogue) return;
+      const noter = el("button", "lien-texte", "💬 Noter la bonne réponse");
       noter.title = "Note la réplique qui fait avancer la quête : elle s'affichera pour tous tes persos";
       noter.addEventListener("click", editer);
-      bloc.append(noter);
-      if (dialogue) {
-        const chercher = el("button", "lien-texte", "🔎 Voir la solution");
-        chercher.title = "Ouvre la solution de cette quête (Dofus pour les Noobs) dans ton navigateur";
-        chercher.addEventListener("click", async () => {
-          try { await invoke("ouvrir_lien", { url: lienSolution("dpln", q.nom) }); } catch (e) { message(e, "erreur"); }
-        });
-        bloc.append(chercher);
-      }
-    }
-    return bloc;
+      bloc.append(noter, voirSolution());
+      conteneur.append(bloc);
+    };
+    if (!pnj) { repli(); return conteneur; }
+    const urls = [lienSolution("dpln", q.nom), "https://www.dofuspourlesnoobs.com/" + sansAccents(q.nom).toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html"];
+    const cle = urls[0] + "|" + pnj;
+    const montrer = (liste) => {
+      if (!liste || !liste.length) { repli(); return; }
+      carte.className = "repliques";
+      carte.replaceChildren();
+      carte.append(el("div", "repliques-titre", liste.length > 1 ? "💬 Répliques à choisir face à " + pnj : "💬 Réplique à choisir face à " + pnj));
+      const ol = el("ol");
+      for (const r of liste) ol.append(el("li", "", r));
+      carte.append(ol);
+      const src = el("div", "repliques-source");
+      src.append(el("span", "", "D'après Dofus pour les Noobs"));
+      const m = el("button", "lien-texte", "✎ noter la mienne");
+      m.addEventListener("click", () => { conteneur.append(bloc); editer(); });
+      src.append(m);
+      carte.append(src);
+    };
+    if (repliquesTrouvees[cle]) montrer(repliquesTrouvees[cle]);
+    else invoke("reponses_dialogue", { urls, pnj }).then((l) => { repliquesTrouvees[cle] = l || []; montrer(repliquesTrouvees[cle]); }).catch(() => repli());
+    return conteneur;
   }
 
   function boutonsSolution(nom) {
@@ -1798,6 +1860,9 @@
 
     // Le guide suit le perso actif : chaque perso a sa propre quête et son étape.
     listen("perso-actif", (e) => persoDevant(e.payload)).catch(() => {});
+    lireFenetresOuvertes();
+    window.__lireFenetres = lireFenetresOuvertes;
+    setInterval(lireFenetresOuvertes, 5000);
     // Touche « objectif fait » (réglée dans la fenêtre principale) : coche le 🎯 en cours.
     listen("objectif-fait-touche", () => objectifFaitTouche()).catch(() => {});
     listen("config-maj", (e) => {

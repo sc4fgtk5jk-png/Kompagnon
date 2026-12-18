@@ -79,6 +79,25 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.evaluate(() => JSON.parse(localStorage.getItem("guide-ouvrir-quete")))).id === 2574, "clic sur une quête de La Source → ouverte dans le guide");
     await page.locator("#section-la-source").screenshot({ path: CAPT + "/31-la-source.png" });
+    // Guide des Dofus (0.60) : toutes les séries, la première quête bien en vue.
+    await page.evaluate(async () => {
+      await window.__TAURI__.core.invoke("ecrire_progression", { progression: { Cra: { terminees: [2192, 2193, 2194, 2195, 1462, 1463], quete: { id: 1464, nom: "Qui botte le cul des Culs Bottés ?" }, faits: [], historique: [] } } });
+      await window.__guideDofus.rafraichir();
+    });
+    const cartesDofus = await page.$$eval(".dofus-carte", (l) => l.map((c) => c.dataset.serie));
+    verifier(cartesDofus.length >= 9 && ["intro", "ocre", "emeraude", "pourpre", "turquoise", "ebene", "ivoire", "elementaires", "vulbis"].every((k) => cartesDofus.includes(k)), "Guide des Dofus : toutes les séries (Ocre, Émeraude, Pourpre, Turquoise, Ébène, Ivoire, Élémentaires, Vulbis…) → " + cartesDofus.join());
+    verifier((await page.textContent('.dofus-carte[data-serie="intro"] .dofus-compte')).includes("terminé"), "série d'introduction terminée → ✔");
+    verifier((await page.textContent('.dofus-carte[data-serie="emeraude"] .dofus-suivante')).includes("Qui botte le cul des Culs Bottés ?") && (await page.textContent('.dofus-carte[data-serie="emeraude"] .dofus-compte')).includes("1 / 8"), "Émeraude : 1/8, prochaine quête en vue");
+    verifier((await page.textContent('.dofus-carte[data-serie="pourpre"] .dofus-suivante')).includes("Première quête") && (await page.textContent('.dofus-carte[data-serie="pourpre"] .dofus-suivante')).includes("Le livre des Taures"), "Pourpre : « Première quête : Le livre des Taures »");
+    await page.click('.dofus-carte[data-serie="pourpre"] .dofus-suivante');
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => JSON.parse(localStorage.getItem("guide-ouvrir-quete")))).id === 1521, "clic → la quête est ouverte dans le guide");
+    await page.evaluate(async () => {
+      await window.__TAURI__.core.invoke("ecrire_progression", { progression: {} });
+      await window.__guideDofus.rafraichir();
+    });
+    verifier((await page.textContent('.dofus-carte[data-serie="intro"] .dofus-suivante')).includes("Le réceptacle des Dofus"), "perso neuf : la toute première quête est « Le réceptacle des Dofus »");
+    await page.locator("#section-dofus").screenshot({ path: CAPT + "/42-guide-dofus.png" });
     // Vue Écart (0.57) : quêtes faites par un perso mais pas par l'autre.
     await page.evaluate(async () => {
       await window.__TAURI__.core.invoke("ecrire_progression", { progression: {
@@ -563,15 +582,17 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent('.onglet[data-onglet="carte"]')).includes("Carte"), "français par défaut");
     await onglet(page, "reglages");
     await Promise.all([page.waitForNavigation(), page.selectOption("#langue", "en")]);
-    await page.waitForTimeout(500);
-    verifier((await page.textContent('.onglet[data-onglet="carte"]')).includes("Map") && (await page.textContent('.onglet[data-onglet="equipe"]')).includes("Team"), "anglais : onglets traduits après le choix");
-    verifier((await page.textContent("#section-affichage h2")).trim() === "Display" && (await page.$eval("#langue", (s) => s.value)) === "en", "anglais : titres traduits, choix gardé");
+    await page.waitForTimeout(300);
+    verifier(await page.evaluate(() => localStorage.getItem("langue")) === "en", "choix « English » enregistré, la fenêtre se recharge");
+    await contexte.close();
+  }
+  {
+    // Fenêtre ouverte avec l'anglais déjà choisi.
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 }, "localStorage.setItem('langue', 'en');");
+    verifier((await page.textContent('.onglet[data-onglet="carte"]')).includes("Map") && (await page.textContent('.onglet[data-onglet="equipe"]')).includes("Team"), "anglais : onglets traduits");
+    verifier((await page.textContent("#section-affichage h2")).trim() === "Display" && (await page.$eval("#langue", (s) => s.value)) === "en", "anglais : titres traduits, choix affiché");
     verifier((await page.getAttribute("#donjons-cherche", "placeholder") || "").includes("Dungeon"), "anglais : textes d'aide des champs traduits");
     verifier((await page.getAttribute('.onglet[data-onglet="quetes"]', "title")).startsWith("Quest guide"), "anglais : infobulles traduites");
-    await onglet(page, "reglages");
-    await Promise.all([page.waitForNavigation(), page.selectOption("#langue", "fr")]);
-    await page.waitForTimeout(500);
-    verifier((await page.textContent("#section-affichage h2")).trim() === "Affichage", "retour au français");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -984,6 +1005,10 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.evaluate(() => window.__naturelles.length)) === avantCoche, "pas relu sur un simple réaffichage");
     // Barre de persos + mode Suggestion (0.57).
     verifier(await page.isVisible("#barre-persos") && (await page.$$("#barre-persos .puce-perso")).length >= 2 && (await page.textContent("#barre-persos .puce-perso.actif")) .includes("Cra"), "guide : barre de persos, Cra actif");
+    await page.evaluate(async () => { window.__fenetres = [{ hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" }, { hwnd: 1002, titre: "Eni - Eniripsa - 3.4.1 - Release", jeu: "Dofus" }]; await window.__lireFenetres(); });
+    const pucesOuvertes = await page.$$eval("#barre-persos .puce-perso", (l) => l.map((e) => e.textContent.replace("•", "").trim()));
+    verifier(pucesOuvertes.join() === "Cra,Eni", "guide : seuls les persos dont la fenêtre Dofus est ouverte → " + pucesOuvertes.join());
+    await page.evaluate(async () => { window.__fenetres = null; await window.__lireFenetres(); });
     await page.evaluate(() => window.__TAURI__.core.invoke("lire_config").then((c) => window.__declencher("config-maj", Object.assign(c, { suivi_perso: "suggestion" }))));
     await page.waitForTimeout(100);
     await page.evaluate(() => window.__declencher("perso-actif", "Eni"));
@@ -1792,10 +1817,16 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     let team = await lire(guide, "carte-objectifs-team");
     verifier(team && team.length === 1 && team[0].perso === "Eni" && team[0].quete === "Le Tofu perdu", "🚩 de l'autre perso de la team publié → " + JSON.stringify(team));
     verifier(obj.couleur && team[0].couleur && obj.couleur !== team[0].couleur, "chaque quête a sa couleur (" + obj.couleur + " / " + (team && team[0].couleur) + ")");
-    // Réponses des dialogues (0.56.5) : notée une fois, affichée en vert pour tous les persos.
-    verifier(await guide.isVisible(".reponse.discrete:has-text('Réponse ?')"), "objectif « Aller voir … » : 💬 Réponse ? discret");
-    verifier(!(await guide.isVisible(".reponse:has-text('Voir la solution')")), "pas de 🔎 sur un simple « Aller voir »");
-    await guide.click(".reponse.discrete button");
+    // Réponses des dialogues (0.60) : la bonne réplique d'après Dofus pour les Noobs, sous l'objectif.
+    await guide.waitForSelector(".repliques li", { timeout: 3000 }).catch(() => {});
+    const reps = await guide.$$eval(".repliques li", (l) => l.map((e) => e.textContent));
+    verifier(reps.join("|") === "Je cherche mon Tofu|Il est parti par là", "« Aller voir Bob » : répliques à choisir affichées, numérotées → " + reps.join(" | "));
+    const appelR = await guide.evaluate(() => (window.__appelsRepliques || [])[0]);
+    verifier(appelR && appelR.pnj === "Bob le PNJ" && appelR.urls[0].startsWith("https://www.dofuspourlesnoobs.com/"), "PNJ tiré de l'objectif et page DPLN de la quête demandée → " + JSON.stringify(appelR));
+    verifier((await guide.textContent(".repliques-source")).includes("Dofus pour les Noobs"), "source citée sous les répliques");
+    await guide.screenshot({ path: CAPT + "/41-guide-repliques.png" });
+    // On peut toujours noter la sienne : affichée en vert pour tous les persos.
+    await guide.click(".repliques-source button");
     await guide.fill(".reponse input", "Je cherche mon Tofu");
     await guide.press(".reponse input", "Enter");
     await guide.waitForSelector(".rep-texte", { timeout: 3000 }).catch(() => {});

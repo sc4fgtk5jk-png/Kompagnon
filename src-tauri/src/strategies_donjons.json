@@ -824,6 +824,30 @@
    "pieges": "Le Wadnozéam attire en ligne et retire un PM. Le Twakeuf se téléporte à côté de sa cible. Le Warkaïk tape de très loin. Les glyphes servent aussi aux monstres : ne les laissez pas les prendre.",
    "compo": "Une équipe avec de la portée et un peu de mobilité ; les monstres fuient souvent.",
    "erreurs": "Courir après les monstres qui fuient ; rester aligné avec le Wadnozéam ; laisser le Wadulant soigner tout le combat."
+  },
+  "115": {
+   "resume": "Donjon niveau 100 du Village des Dragoeufs. Kharnozor n'a que 3 PM mais se tire jusqu'à toi et te repousse loin ; chaque coup qu'il reçoit déclenche une contre-attaque terre autour de lui. Chaque monstre tué le rend plus fort : gérez l'ordre des morts.",
+   "salles": "4 salles de Dragoss (Ardoise, Argile, Calcaire, Charbon, Protéiforme), puis Kharnozor avec ses Dragoss.",
+   "roles": "Tapez Kharnozor à distance pour ne pas être dans sa zone de contre-attaque. Baissez-le bien avant de tuer ses alliés, puis finissez-le vite : il gagne PV, dégâts et résistances à chaque mort. Un perso s'occupe du Dragoss Charbon (gros dégâts au contact).",
+   "pieges": "Réflexe Primitif : chaque attaque sur lui frappe la zone de l'attaquant. Mort sûre (contact) rend insoignable et alourdit 2 tours. Cri déchirant frappe dans un rayon de 7 et double contre les invocations. Le Dragoss Calcaire vole des PM, l'Argile téléporte.",
+   "compo": "Une équipe qui tape à distance ; peu d'invocations.",
+   "erreurs": "Rester au contact de Kharnozor ; tuer tous ses alliés avant de l'avoir entamé ; sortir beaucoup d'invocations."
+  },
+  "24": {
+   "resume": "Donjon niveau 60 de la Gelaxième Dimension (entrée avec un Multygely). Chaque groupe battu dans les salles donne une flaque de gelée de sa couleur, et chaque flaque débloque la Gelée Royale correspondante. Le boss : jusqu'à quatre Gelées Royales, chacune faible à un élément.",
+   "salles": "4 salles de gelées (Fraise, puis Bleue, Citron, Menthe), puis la salle des Gelées Royales (Bleuet, Citron, Fraise, Menthe) avec quatre gelées.",
+   "roles": "Répartissez les éléments : chaque Gelée Royale encaisse mal un élément différent. Concentrez une royale à la fois et tuez ses invocations avant qu'elles ne s'accumulent.",
+   "pieges": "Gelpikes, l'attaque en cercle de 2 cases des gelées, fait très mal à bas niveau. Les royales réduisent leurs dégâts reçus (Gel Protecteur) et volent une caractéristique à chaque coup.",
+   "compo": "Une équipe qui couvre les 4 éléments (eau, air, feu, terre).",
+   "erreurs": "Rester groupés face aux gelées ; taper toutes les royales en même temps ; venir avec un seul élément."
+  },
+  "66": {
+   "resume": "Donjon saisonnier niveau 100 (ouvert quelques semaines autour d'Halloween). Halouine attire en ligne de 5 cases, vole de la vie au contact et ressuscite son dernier allié mort. Les monstres frappent fort au corps à corps.",
+   "salles": "4 salles (Champêtrouille, Lanverne, Chauffe-Soutrille, Cauchemarakne, Dévhorreur), puis Halouine.",
+   "roles": "Tuez d'abord les Dévhorreurs (ils divisent ta vitalité à distance, retirent beaucoup de PM). Gardez Halouine pour la fin : elle relève ses alliés. Restez près d'un allié et loin des obstacles.",
+   "pieges": "Râttirance attire de 5 cases en ligne. Plantes Zombies relève le dernier mort à 1 % avec un tour d'invulnérabilité. Le glyphe du Cauchemarakne retire des PM à qui finit dessus. La Lanverne devient plus forte en perdant des PV. Les poussées du Champêtrouille contre un obstacle font mal.",
+   "compo": "Une équipe solide au corps à corps, avec des PV et des résistances.",
+   "erreurs": "Tuer Halouine trop tôt ou trop tard sans gérer les résurrections ; rester aligné avec elle ; finir son tour contre un obstacle."
   }
  },
  "alias": {

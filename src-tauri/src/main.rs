@@ -16,6 +16,7 @@ mod combat;
 mod config;
 mod dofus;
 mod dofusdb;
+mod dpln;
 mod bestiaire;
 mod conseils;
 mod equipe;
@@ -1794,6 +1795,7 @@ fn main() {
             voix::lire_voix_naturelle,
             copier,
             ouvrir_lien,
+            dpln::reponses_dialogue,
             ouvrir_dossier_config,
             version_actuelle,
             lire_progression,

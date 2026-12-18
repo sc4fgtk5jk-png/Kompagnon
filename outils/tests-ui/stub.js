@@ -139,7 +139,8 @@
         declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "effacer_alertes": window.__alertesGarde = []; return null;
       case "enregistrer_config": config = a.config; declencher("config-maj", config); return null;
-      case "lister_fenetres": return [
+      case "reponses_dialogue": window.__appelsRepliques = (window.__appelsRepliques || []).concat([a]); return /Bob/.test(a.pnj) ? ["Je cherche mon Tofu", "Il est parti par là"] : [];
+      case "lister_fenetres": return window.__fenetres || [
         { hwnd: 1001, titre: "Cra - Crâ - 3.4.1 - Release", jeu: "Dofus" },
         { hwnd: 1002, titre: "Eni - Eniripsa - 3.4.1 - Release", jeu: "Dofus" },
         { hwnd: 1003, titre: "Enu - Enutrof - 3.4.1 - Release", jeu: "Dofus" },
