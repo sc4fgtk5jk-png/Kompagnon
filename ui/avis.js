@@ -25,7 +25,8 @@
     } catch (e) { etat.textContent = "✖ " + e; }
   });
   $("avis-lien").addEventListener("click", () => {
-    if (window.choisirOnglet) window.choisirOnglet("outils");
+    if (window.choisirOnglet) window.choisirOnglet("reglages");
+    if (window.ouvrirRubrique) window.ouvrirRubrique("section-avis");
     $("section-avis").scrollIntoView({ block: "start" });
     $("avis-texte").focus();
   });

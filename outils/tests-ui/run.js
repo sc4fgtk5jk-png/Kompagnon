@@ -18,19 +18,22 @@ function verifier(cond, texte) {
   else { echecs++; console.log("  ✗ " + texte); }
 }
 
-async function ouvrir(navigateur, page_, taille) {
+async function ouvrir(navigateur, page_, taille, init) {
   const contexte = await navigateur.newContext({ viewport: taille, locale: "fr-FR" });
   const page = await contexte.newPage();
+  if (init) await page.addInitScript({ content: init });
   const erreurs = [];
   page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
+  // Rubriques repliables (0.59.9) : toutes ouvertes pour les tests, sauf test dédié.
+  await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
   await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
   await page.goto("file://" + path.join(UI, page_));
   await page.waitForTimeout(400);
   return { page, erreurs, contexte };
 }
 // Anciens noms d'onglets (0.51) → onglets de la 0.55 (Carte, Quêtes, Donjons, Équipe, Outils).
-const ANCIENS_ONGLETS = { team: "equipe", combat: "donjons", journee: "quetes", reglages: "outils" };
+const ANCIENS_ONGLETS = { team: "equipe", combat: "donjons", journee: "quetes" };
 const onglet = (page, nom) => page.click(`.onglet[data-onglet="${ANCIENS_ONGLETS[nom] || nom}"]`);
 const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) => a[0] === c).map((a) => a[1]), cmd);
 
@@ -43,14 +46,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.59.8", "version affichée v0.59.8");
+    verifier((await page.textContent("#version")) === "v0.59.9", "version affichée v0.59.9");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
     // Onglets (0.55) : Carte, Quêtes, Donjons, Équipe, Outils ; Carte par défaut.
-    verifier((await page.locator(".onglet").count()) === 5, "5 onglets en haut");
+    verifier((await page.locator(".onglet").count()) === 6, "6 onglets en haut");
     const nomsOnglets = await page.$$eval(".onglet", (l) => l.map((b) => b.querySelector("span:not(.onglet-ico):not(.pastille)").textContent.trim()));
-    verifier(nomsOnglets.join() === "Carte,Quêtes,Donjons,Équipe,Outils", "onglets Carte / Quêtes / Donjons / Équipe / Outils : " + nomsOnglets.join(" "));
+    verifier(nomsOnglets.join() === "Carte,Quêtes,Donjons,Équipe,Outils,Réglages", "onglets Carte / Quêtes / Donjons / Équipe / Outils / Réglages : " + nomsOnglets.join(" "));
     verifier(await page.isVisible("#section-carte") && await page.isVisible("#guide-visible") && !(await page.isVisible("#team")) && !(await page.isVisible("#section-minuteurs")), "onglet Carte ouvert par défaut (mini-map + fenêtres en jeu), le reste caché");
     await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-carte.png" });
     await onglet(page, "quetes");
@@ -119,12 +122,15 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(await page.isVisible("#team") && await page.isVisible("#section-gardien") && await page.isVisible("#temps-jeu"), "Ctrl+4 → onglet Équipe (team, gardien, temps de jeu)");
     await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-equipe.png" });
     await page.keyboard.press("Control+5");
-    verifier(await page.isVisible("#section-mixeur") && await page.isVisible("#section-minuteurs") && await page.isVisible("#r-suivant") && await page.isVisible("#taille-jeu") && await page.isVisible("#ouvrir-dossier"), "Ctrl+5 → onglet Outils (son, minuteurs, raccourcis, réglages)");
-    verifier((await page.textContent("#section-credits")).includes("LPNC-IA 1.0"), "crédits : attribution DofusDB (LPNC-IA 1.0)");
+    verifier(await page.isVisible("#section-minuteurs") && await page.isVisible("#section-calculateurs") && await page.isVisible("#ecran-envoyer") && !(await page.isVisible("#section-mixeur")), "Ctrl+5 → onglet Outils (minuteurs, calculateurs, second écran)");
     await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-outils.png" });
+    await page.keyboard.press("Control+6");
+    verifier(await page.isVisible("#section-mixeur") && await page.isVisible("#r-suivant") && await page.isVisible("#taille-jeu") && await page.isVisible("#barre-repli") && await page.isVisible("#ouvrir-dossier") && !(await page.isVisible("#section-minuteurs")), "Ctrl+6 → onglet Réglages (son, raccourcis, affichage, barre, dépannage)");
+    verifier((await page.textContent("#section-credits")).includes("LPNC-IA 1.0"), "crédits : attribution DofusDB (LPNC-IA 1.0)");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-reglages.png" });
     await page.evaluate(() => window.choisirOnglet("team"));
     verifier(await page.isVisible("#team"), "ancien onglet retenu (« team ») → rubrique Équipe");
-    await onglet(page, "outils");
+    await onglet(page, "reglages");
     verifier(await page.isVisible("#enregistrer"), "« Enregistrer et activer » visible sur tous les onglets");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
     verifier((await page.textContent("#banniere-maj")).includes("0.37"), "bandeau annonce la 0.37");
@@ -173,7 +179,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(JSON.stringify((await appels(page, "reglage_fermeture")).pop()) === JSON.stringify({ choix: "demander" }), "Réglages → « Me demander » remet le pop-up");
     await onglet(page, "team");
     // Mixeur de son (0.54.1) : remplace « son seulement sur le perso actif ».
-    await onglet(page, "outils");
+    await onglet(page, "reglages");
     verifier(!(await page.$("#son-actif")), "l'ancienne case « son seulement sur le perso actif » a disparu");
     verifier(await page.isChecked("#mixeur-actif"), "mixeur activé par défaut");
     verifier((await page.textContent("#mixeur-niveau-valeur")).trim() === "15 %" && (await page.inputValue("#mixeur-niveau")) === "15", "volume en arrière-plan : 15 % par défaut");
@@ -347,7 +353,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(ficheS.includes("fiche réduite") && ficheS.includes("Profondeurs Turquoise") && ficheS.includes("Tiama") && ficheS.includes("Entrée [2,5]"), "sans réseau : fiche de La Source intégrée (monde, boss, entrée)");
     await page.click("#donjons-source");
     await page.locator("#section-donjons").screenshot({ path: CAPT + "/28-donjons.png" });
-    await onglet(page, "outils");
+    await onglet(page, "reglages");
     // Paquet de données (0.56.10) : version, vérification, retour aux données de l'appli.
     verifier((await page.textContent("#donnees-version")) === "celles de l'appli" && await page.$eval("#donnees-revenir", (b) => b.hidden), "données : celles de l'appli au départ, pas de retour possible");
     await page.click("#donnees-verifier");
@@ -356,6 +362,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#donnees-integrees");
     await page.waitForFunction(() => !document.getElementById("donnees-revenir").hidden, null, { timeout: 3000 }).catch(() => {});
     verifier(!(await page.$eval("#donnees-revenir", (b) => b.hidden)), "données de l'appli reprises : retour au paquet possible");
+    await onglet(page, "outils");
     // Carnet de farm (0.59).
     await page.fill("#farm-nom", "Frêne");
     await page.fill("#farm-prix", "20");
@@ -386,12 +393,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(JSON.parse(await page.evaluate(() => localStorage.getItem("prix-hdv")))["289"] === 100, "craft : prix retenus pour la prochaine fois");
     await page.fill("#calc-degats", "1000"); await page.fill("#calc-res-pc", "70"); await page.fill("#calc-res-fixe", "100");
     verifier((await page.textContent("#calc-degats-resultat")).includes("Dégâts reçus : 450") && (await page.textContent("#calc-degats-resultat")).includes("plafonnée"), "dégâts : (1000 − 100) × 50 % = 450, plafond joueur");
+    await onglet(page, "reglages");
     // Avis (0.59.7) : note + texte envoyés, champ vidé.
     await page.click("#avis-etoiles button[data-note='4']");
     await page.fill("#avis-texte", "Super appli");
     await page.click("#avis-envoyer");
     await page.waitForTimeout(100);
     verifier(JSON.stringify(await page.evaluate(() => window.__avis.filter((x) => x.genre === "general")[0])) === JSON.stringify({ genre: "general", note: 4, texte: "Super appli", donjon: null }) && (await page.textContent("#avis-etat")).includes("Merci"), "avis : note et texte envoyés, merci affiché");
+    await onglet(page, "outils");
     // Second écran (0.59.5) : l'autre écran est proposé par défaut.
     verifier((await page.$eval("#ecran-cible", (s) => s.value)) === "1", "second écran : l'écran non principal est choisi par défaut");
     await page.click("#ecran-envoyer");
@@ -400,6 +409,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.evaluate(() => window.__declencher("donnees-maj", { version: "2026-12-19-def" }));
     await page.waitForTimeout(150);
     verifier((await page.textContent("#message")).includes("Nouvelles données Kompagnon (2026-12-19-def)"), "alerte « nouvelles données » quand un paquet arrive en fond");
+    await onglet(page, "reglages");
     // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
     await page.evaluate(() => {
       window.__modeSur = { incidents: [{ cle: "position", nom: "Position automatique", fois: 2, date: "2026-12-18 04:00", message: "boum", coupee: true }], rapport: "Kompagnon 0.55.0 — rapport" };
@@ -521,22 +531,45 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await contexte.close();
   }
 
+  // ---------- Rubriques repliables (0.59.9) ----------
+  console.log("Rubriques repliables");
+  {
+    // Contexte neuf : aucune rubrique retenue → réglage par défaut (seuls les minuteurs ouverts).
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 }, "if (!sessionStorage.getItem('deja')) { sessionStorage.setItem('deja', '1'); localStorage.setItem('rubriques-ouvertes', JSON.stringify(['section-minuteurs'])); }");
+    await onglet(page, "reglages");
+    verifier(!(await page.isVisible("#mixeur-actif")) && !(await page.isVisible("#taille-jeu")) && (await page.isVisible("#section-affichage .resume-repli")), "Réglages : rubriques repliées par défaut, une ligne de résumé chacune");
+    const haut = await page.evaluate(() => document.querySelector('.panneau[data-panneau="reglages"]').scrollHeight);
+    verifier(haut < 1100, "Réglages : la page tient sans long défilement (" + haut + " px)");
+    await page.click("#section-affichage h2");
+    verifier(await page.isVisible("#taille-jeu") && !(await page.isVisible("#section-affichage .resume-repli")), "clic sur le titre : la rubrique s'ouvre");
+    verifier(JSON.parse(await page.evaluate(() => localStorage.getItem("rubriques-ouvertes"))).includes("section-affichage") && !(await page.isVisible("#mixeur-actif")), "rubrique ouverte retenue (les autres restent repliées)");
+    await page.click("#section-affichage h2");
+    await page.waitForSelector("#taille-jeu", { state: "hidden", timeout: 3000 }).catch(() => {});
+    verifier(!(await page.isVisible("#taille-jeu")), "nouveau clic : la rubrique se replie");
+    await onglet(page, "outils");
+    verifier(await page.isVisible("#minu-nom") || await page.isVisible("#section-minuteurs input"), "Outils : minuteurs ouverts par défaut");
+    await page.click("#avis-lien");
+    await page.waitForTimeout(200);
+    verifier(await page.isVisible("#avis-texte"), "lien « 💬 Avis » : ouvre Réglages et la rubrique Avis");
+    await page.screenshot({ path: CAPT + "/40-reglages-replies.png" });
+    verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
+    await contexte.close();
+  }
+
   // ---------- FR/EN (0.59.8) ----------
   console.log("Langue");
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     verifier((await page.textContent('.onglet[data-onglet="carte"]')).includes("Carte"), "français par défaut");
-    await onglet(page, "outils");
-    await page.selectOption("#langue", "en");
-    await page.waitForLoadState("load");
+    await onglet(page, "reglages");
+    await Promise.all([page.waitForNavigation(), page.selectOption("#langue", "en")]);
     await page.waitForTimeout(500);
     verifier((await page.textContent('.onglet[data-onglet="carte"]')).includes("Map") && (await page.textContent('.onglet[data-onglet="equipe"]')).includes("Team"), "anglais : onglets traduits après le choix");
     verifier((await page.textContent("#section-affichage h2")).trim() === "Display" && (await page.$eval("#langue", (s) => s.value)) === "en", "anglais : titres traduits, choix gardé");
     verifier((await page.getAttribute("#donjons-cherche", "placeholder") || "").includes("Dungeon"), "anglais : textes d'aide des champs traduits");
     verifier((await page.getAttribute('.onglet[data-onglet="quetes"]', "title")).startsWith("Quest guide"), "anglais : infobulles traduites");
-    await onglet(page, "outils");
-    await page.selectOption("#langue", "fr");
-    await page.waitForLoadState("load");
+    await onglet(page, "reglages");
+    await Promise.all([page.waitForNavigation(), page.selectOption("#langue", "fr")]);
     await page.waitForTimeout(500);
     verifier((await page.textContent("#section-affichage h2")).trim() === "Affichage", "retour au français");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -593,11 +626,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const erreurs = [];
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     await page.addInitScript({ content: "window.__majManuelle = true; window.__apresMaj = true;" });
+    await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
     await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.59.8 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.59.9 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -613,6 +647,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
       const erreurs = [];
       page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
       await page.addInitScript({ content: "window.__majAuto = true;" + (init || "") });
+      await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
       await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
       await page.goto("file://" + path.join(UI, "index.html"));
       await page.waitForTimeout(700);
@@ -1247,6 +1282,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     await page.addInitScript({ content: "window.__archivesDepart = " + JSON.stringify(depart) + "; window.__minuteursDepart = [{ id: 1, nom: 'Donjon Bouftou', duree_s: 2700, categorie: 'donjon', perso: 'Cra', repete: false, son: true, fin_ms: Date.now() + 2700000 - 900000, reste_ms: null, fini: false, fini_a: null }];" });
+    await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
     await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(700);
@@ -1317,6 +1353,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
     // Un minuteur fini pendant que Kompagnon était fermé : affiché dès l'ouverture.
     await page.addInitScript({ content: "window.__minuteursDepart = [{ id: 1, nom: 'Enclos Cra', duree_s: 43200, categorie: 'enclos', perso: 'Cra', repete: true, son: true, fin_ms: Date.now() + 43000000, reste_ms: null, fini: true, fini_a: Date.now() - 60000 }, { id: 2, nom: 'Craft', duree_s: 3600, categorie: 'craft', perso: '', repete: false, son: true, fin_ms: Date.now() + 999999, reste_ms: null, fini: false, fini_a: null }];" });
+    await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
     await page.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus, evenements })});` });
     await page.goto("file://" + path.join(UI, "alerte.html"));
     await page.waitForTimeout(400);
@@ -1899,6 +1936,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     // Synchro avec l'onglet Outils de la fenêtre principale (même localStorage).
     const principale = await contexte.newPage();
     principale.on("pageerror", (e) => erreurs.push("pageerror (principale): " + e.message));
+    await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
     await principale.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
     await principale.addInitScript(() => localStorage.setItem("onglet-principal", "equipe"));
     await principale.goto("file://" + path.join(UI, "index.html"));
@@ -1956,6 +1994,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     // Suivi de quête : le guide publie l'objectif.
     await page.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 3, y: -21, texte: "Aller voir Bob le PNJ", quete: "L'éveil du Tofu", perso: "Cra" })));
     const autre = await contexte.newPage();
+    await page.addInitScript({ content: "if (!localStorage.getItem('rubriques-ouvertes')) localStorage.setItem('rubriques-ouvertes', '\"*\"');" });
     await autre.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
     await autre.goto("file://" + path.join(UI, "carte.html"));
     await autre.waitForTimeout(400);

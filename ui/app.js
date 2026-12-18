@@ -670,6 +670,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.9", [
+    "⚙ Nouvel onglet Réglages : les vrais outils (minuteurs, carnet de farm, calculateurs, second écran) restent dans 🧰 Outils, tous les paramètres (son, raccourcis, affichage, barre, mises à jour, dépannage, avis) passent dans Réglages (Ctrl+6).",
+    "Moins de défilement : chaque rubrique est repliée avec une ligne de résumé, un clic sur son titre l'ouvre. Kompagnon retient celles que tu laisses ouvertes.",
+    "📖 15 fiches de donjon rédigées de plus (Meulou, Tournesol Affamé, Château Ensablé, Squelettes, Rasboul, Arche d'Otomaï, Brumen, Kardorim, Haute Truche, Kankreblath, Reine Nyée, Mastodontes, Magik Riktus, Fraktale, Waddicts) : 103 au total.",
+  ]],
   ["0.59.8", [
     "🌍 English interface: Outils › Affichage › Langue → English. Les onglets, titres, boutons et bulles d'aide de la fenêtre principale passent en anglais. Les noms du jeu (monstres, quêtes, donjons) restent en français pour l'instant.",
   ]],

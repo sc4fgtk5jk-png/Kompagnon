@@ -36,7 +36,7 @@
     window.__TAURI__.event.listen("donnees-maj", (e) => {
       rafraichir();
       const v = e && e.payload && (e.payload.version || (typeof e.payload === "string" ? e.payload : ""));
-      dire("📦 Nouvelles données Kompagnon" + (v ? " (" + v + ")" : "") + " téléchargées : elles serviront au prochain démarrage. Outils › Mises à jour pour revenir en arrière.");
+      dire("📦 Nouvelles données Kompagnon" + (v ? " (" + v + ")" : "") + " téléchargées : elles serviront au prochain démarrage. Réglages › Mises à jour pour revenir en arrière.");
     });
   } catch (_) {}
   rafraichir();

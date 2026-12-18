@@ -1,5 +1,5 @@
 // Onglets de la fenêtre principale (feuille de route 0.55) : Carte, Quêtes, Donjons, Équipe,
-// Outils. L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
+// Outils, Réglages (0.59.9). L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
 // Les pastilles d'onglet reprennent le résumé de la checklist et des minuteurs.
 (function () {
   const CLE = "onglet-principal";
@@ -9,7 +9,7 @@
   const noms = boutons.map((b) => b.dataset.onglet);
 
   // Anciens onglets (0.51 à 0.55) → nouveaux, pour retrouver la rubrique où on était.
-  const ANCIENS = { team: "equipe", combat: "donjons", journee: "quetes", reglages: "outils" };
+  const ANCIENS = { team: "equipe", combat: "donjons", journee: "quetes" };
   function choisir(nom, retenir = true) {
     if (ANCIENS[nom]) nom = ANCIENS[nom];
     if (!noms.includes(nom)) nom = noms[0];

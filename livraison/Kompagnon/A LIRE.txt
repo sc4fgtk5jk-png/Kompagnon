@@ -1,7 +1,11 @@
-KOMPAGNON v0.59.8
+KOMPAGNON v0.59.9
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.8 :
+NOUVEAU dans la 0.59.9 :
+- Onglet Réglages séparé des Outils, rubriques repliables : beaucoup moins de défilement.
+- 103 fiches de donjon avec stratégie rédigée.
+
+Dans la 0.59.8 :
 - Interface en anglais au choix (Outils › Affichage › Langue).
 
 Dans la 0.59.7 :
