@@ -25,6 +25,7 @@ mod maj;
 mod minuteurs;
 mod mondes;
 mod notif;
+mod objets_quete;
 mod par_perso;
 mod placement;
 mod position;
@@ -1730,6 +1731,7 @@ fn main() {
             guide::parcours_quete,
             guide::categories_quetes,
             guide::noms_objets,
+            objets_quete::details_objets,
             guide::verifier_positions,
             dofus::liste_dofus,
             evenements::liste_evenements,

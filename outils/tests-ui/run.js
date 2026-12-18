@@ -770,6 +770,31 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
       const c = await appels(page, "copier");
       verifier(c.some((x) => x.texte === "/travel 3,-5"), "clic → « /travel 3,-5 » copié → " + JSON.stringify(c));
     }
+    // Objets demandés : prérequis de la quête (butins) et objectif à fabriquer (recette).
+    const avantQuete = await page.textContent("#contenu");
+    verifier(avantQuete.includes("Objets à avoir sur toi") && avantQuete.includes("3 ×") && avantQuete.includes("Lâché par : Tofu, Tofu Royal"), "prérequis : objet à avoir + monstres qui le lâchent");
+    await page.click("#pied button:has-text('Suivante')");
+    await page.waitForTimeout(400);
+    const vueObjets = await page.textContent("#contenu");
+    verifier(vueObjets.includes("À avoir pour cet objectif") && vueObjets.includes("Potion de Tofu"), "objectif « apporter » : l'objet demandé est affiché sous l'étape");
+    verifier(vueObjets.includes("Se fabrique : Alchimiste niv. 20") && vueObjets.includes("pour 2"), "recette : métier, niveau, pour la quantité demandée");
+    verifier(vueObjets.includes("10 ×") && vueObjets.includes("Plume de Tofu") && vueObjets.includes("2 ×"), "ingrédients multipliés par la quantité (5×2 plumes, 1×2 eaux)");
+    verifier(vueObjets.includes("DofusDB (LPNC-IA 1.0)"), "source DofusDB citée (LPNC-IA 1.0)");
+    const nbDemandes = await page.evaluate(() => window.__detailsDemandes);
+    await page.click(".recette .deplier");
+    await page.waitForTimeout(200);
+    verifier((await page.textContent("#contenu")).includes("Fiole vide"), "▸ recette : la recette de l'ingrédient (Eau potable) se déplie");
+    await page.click(".objet-req .nom-objet:has-text('Potion de Tofu')");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "copier")).some((x) => x.texte === "Potion de Tofu"), "clic sur l'objet → nom copié (pour l'HDV)");
+    await page.screenshot({ path: CAPT + "/5d-guide-objets.png", fullPage: true });
+    await page.click("#pied button:has-text('Précédente')");
+    await page.waitForTimeout(300);
+    await page.click("#pied button:has-text('Suivante')");
+    await page.waitForTimeout(300);
+    verifier((await page.evaluate(() => window.__detailsDemandes)) === nbDemandes + 1, "détails des objets gardés en mémoire (pas redemandés au retour sur l'étape)");
+    await page.click("#pied button:has-text('Précédente')");
+    await page.waitForTimeout(300);
     // Parcours complet
     const parcours = await page.$("button:has-text('Parcours')");
     verifier(!!parcours, "bouton « Parcours complet »");

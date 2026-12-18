@@ -67,6 +67,7 @@
       { id: 2, nom: "Retour au calme", description: "", objectifs: [
         { id: 21, texte: "Finir la quête Premiers pas", x: null, y: null, origine: null, positions: [], donjon: null, indice: null, quete_liee: 103 },
         { id: 22, texte: "Rapporter 1 âme de Tofu Royal à Bob.", x: null, y: null, origine: null, positions: [], donjon: "Donjon des Tofus", indice: null, quete_liee: null },
+        { id: 23, texte: "Apporter x2 Potion de Tofu à Bob le PNJ", x: null, y: null, origine: null, positions: [], donjon: null, indice: null, quete_liee: null, objets: [{ id: 8000, quantite: 2 }] },
       ] },
     ],
     prerequis: { niveau: 10, quetes: [103], au_choix: [[102, 104]] },
@@ -248,6 +249,19 @@
         { id: 101, nom: "L'éveil du Tofu", niveau: 12, au_choix_parmi: 0 },
       ];
       case "categories_quetes": return [{ id: 1, nom: "Astrub", quetes: [101, 102] }, { id: 2, nom: "Incarnam", quetes: [103] }];
+      case "details_objets": {
+        const base = {
+          8000: { id: 8000, nom: "Potion de Tofu", niveau: 20, image: null, butins: [],
+            recette: { metier: "Alchimiste", niveau: 20, ingredients: [
+              { id: 289, nom: "Plume de Tofu", quantite: 5, craftable: false },
+              { id: 311, nom: "Eau potable", quantite: 1, craftable: true }] } },
+          289: { id: 289, nom: "Plume de Tofu", niveau: 1, image: null, recette: null, butins: ["Tofu", "Tofu Royal"] },
+          311: { id: 311, nom: "Eau potable", niveau: 5, image: null, butins: [],
+            recette: { metier: "Alchimiste", niveau: 1, ingredients: [{ id: 1, nom: "Fiole vide", quantite: 1, craftable: false }] } },
+        };
+        window.__detailsDemandes = (window.__detailsDemandes || 0) + 1;
+        return a.ids.map((id) => base[id] || { id, nom: "Objet " + id, niveau: null, image: null, recette: null, butins: [] });
+      }
       case "noms_objets": return a.ids.map((id) => [id, "Plume de Tofu"]);
       case "verifier_positions":
         declencher("verification-progres", [1, 2]); declencher("verification-progres", [2, 2]);
