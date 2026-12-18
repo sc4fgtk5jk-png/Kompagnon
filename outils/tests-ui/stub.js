@@ -11,9 +11,10 @@
       { nom: "Eni", raccourci: "", initiative: 0, actif: true, couleur: "#4cd964" },
       { nom: "Enu", raccourci: "", initiative: 0, actif: false, couleur: "#ff4d4d" },
     ],
-    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", barre_visible: true, focus_auto: true, ordre_auto: true,
+    raccourci_suivant: "F2", raccourci_precedent: "F1", raccourci_recherche: "Ctrl+Space", raccourci_objectif: "Ctrl+Shift+KeyO", raccourci_overlay: "Ctrl+Shift+KeyH", raccourci_clic_travers: "Ctrl+Shift+KeyJ", barre_visible: true, focus_auto: true, ordre_auto: true,
     opacite_barre: 90, barre_compacte: false, barre_verticale: false, guide_visible: true, opacite_guide: 95,
     voix_guide: false, voix_nom: "", annonce_tour: false,
+    mixeur_actif: true, mixeur_niveau: 15, mixeur_fondu_ms: 200, mixeur_persos: { Enu: { jamais_baisser: true, niveau: null } },
     cadres_visibles: true, couleurs_cadres: ["#3b9cff", "#4cd964", "#ff4d4d", "#ffd23f"], nom_cadres: "haut", epaisseur_cadres: 3,
     pl_visible: false, chasse_visible: false, carte_visible: false, position_auto: true, overlays_par_perso: true, guide_persos: ["Cra"], chasse_persos: [],
     vignettes_visible: true, vignettes_verticale: false, vignettes_taille: 220, vignettes_cacher_actif: false,
@@ -151,6 +152,14 @@
       case "afficher_pl": config.pl_visible = a.visible; declencher("config-maj", config); return null;
       case "afficher_chasse": config.chasse_visible = a.visible; declencher("config-maj", config); return null;
       case "reglage_barre": config.barre_compacte = a.compacte; config.barre_verticale = a.verticale; declencher("config-maj", config); return null;
+      case "reglage_barre_etat": config.barre_etat = a.etat; config.barre_compacte = a.etat === "reduite"; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_barre_options": config.barre_repli_s = a.repliS; config.barre_boutons = a.boutons; config.barre_aimantee = a.aimantee; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_overlay": config.overlay_compact = a.compact; config.overlay_opacite = a.opacite; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
+      case "reglage_clic_travers": config.overlay_clic_travers = a.actif; declencher("clic-travers", a.actif); return null;
+      case "reglage_ancienne_interface": config.ancienne_interface = a.active; return null;
+      case "mode_sur": return JSON.parse(JSON.stringify(window.__modeSur || { incidents: [], rapport: null }));
+      case "reactiver_fonction": window.__modeSur = { incidents: (window.__modeSur || { incidents: [] }).incidents.filter((i) => i.cle !== a.cle), rapport: null }; return null;
+      case "ouvrir_kompagnon": window.__ouvertKompagnon = a.onglet || "principale"; return null;
       case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;
       case "reglage_vignettes":
         config.vignettes_verticale = a.verticale; config.vignettes_taille = a.taille; config.vignettes_cacher_actif = a.cacherActif;
@@ -162,7 +171,21 @@
         if (window.__naturellePanne) throw "connexion impossible";
         window.__naturelles.push({ texte: a.texte, voix: a.voix });
         return "SUQz";
-      case "reglage_son": config.son_perso_actif = a.actif; return null;
+      case "reglage_mixeur": config.mixeur_actif = a.actif; config.mixeur_niveau = a.niveau; config.mixeur_fondu_ms = a.fonduMs; return null;
+      case "reglage_mixeur_perso": {
+        delete config.mixeur_persos[a.nom];
+        if (a.jamaisBaisser || a.niveau !== null) config.mixeur_persos[a.nom] = { jamais_baisser: a.jamaisBaisser, niveau: a.niveau };
+        return null;
+      }
+      case "pause_mixeur": window.__mixeurPause = a.pause; declencher("mixeur-pause", a.pause); return a.pause;
+      case "etat_mixeur": {
+        const bas = window.__mixeurPause || !config.mixeur_actif ? 100 : config.mixeur_niveau;
+        return { pause: !!window.__mixeurPause, persos: [
+          { perso: "Cra", pourcent: 100, devant: true },
+          { perso: "Eni", pourcent: config.mixeur_persos.Eni && config.mixeur_persos.Eni.niveau !== null ? config.mixeur_persos.Eni.niveau : bas, devant: false },
+          { perso: "Enu", pourcent: 100, devant: false },
+        ] };
+      }
       case "reglage_maj_auto": config.maj_auto = a.active; return null;
       case "version_precedente": return window.__versionPrecedente || null;
       case "revenir_version_precedente": return window.__versionPrecedente;
@@ -287,10 +310,28 @@
       }
       case "position_actuelle": return window.__position || null;
       case "position_definir": {
-        const p = { x: a.x, y: a.y, source: "manuel", perso: "Cra", date: 1 };
+        const p = { x: a.x, y: a.y, source: "manuel", perso: "Cra", date: 1, monde: config.monde_force || 1, fiable: true, confiance: 100 };
         window.__position = p; declencher("position-joueur", p); return null;
       }
-      case "position_diagnostic": return { fenetre: "Cra - Crâ - 3.4 - Release", texte: "Astrub\n5,-18", coordonnees: [5, -18], image: "C:\\position-capture.bmp" };
+      case "position_diagnostic": return { fenetre: "Cra - Crâ - 3.4 - Release", texte: "Astrub\n5,-18", coordonnees: [5, -18], zone: { nom: "Astrub", monde: 1 }, image: "C:\\position-capture.bmp" };
+      case "mondes_liste": return { attribution: "Données des mondes : DofusDB (licence LPNC-IA 1.0)", mondes: [
+        { id: 1, nom: "Monde des Douze", ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, echelles: ["0.2", "0.4", "0.6", "0.8", "1"] },
+        { id: 2, nom: "Incarnam", ox: 1800, oy: 1940, mw: 380, mh: 260, l: 4750, h: 3904, echelles: ["0.25", "0.5", "0.75", "1"] },
+        { id: 13, nom: "Enutrosor", ox: 2678, oy: 1925, mw: 204, mh: 147, l: 4089, h: 2589, echelles: ["0.25", "0.5", "0.75", "1"] },
+        { id: 42, nom: "La Source", ox: 1550, oy: 1450, mw: 92, mh: 65, l: 3274, h: 2126, echelles: ["0.25", "0.5", "0.75", "1"] },
+      ] };
+      case "position_monde": config.monde_force = a.monde; return null;
+      case "position_calibrer": return [
+        { largeur: 42, hauteur: 26, texte: "Astrub\n5,-18", coordonnees: [5, -18], zone: { nom: "Astrub", monde: 1 }, retenu: true },
+        { largeur: 32, hauteur: 20, texte: "5,-18", coordonnees: [5, -18], zone: null, retenu: false },
+        { largeur: 55, hauteur: 34, texte: "", coordonnees: null, zone: null, retenu: false },
+        { largeur: 25, hauteur: 15, texte: "", coordonnees: null, zone: null, retenu: false },
+      ];
+      case "position_journal": return [
+        { date: 1766030000, coordonnees: [5, -18], zone: "Astrub", monde: 1, confiance: 100, fiable: true, source: "ecran" },
+        { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
+      ];
+      case "position_corriger": window.__corrige = a; return null;
       case "reglage_position_auto": config.position_auto = a.active; return null;
       case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;

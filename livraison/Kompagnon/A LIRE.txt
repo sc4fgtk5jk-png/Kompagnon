@@ -1,7 +1,20 @@
-KOMPAGNON v0.55
+KOMPAGNON v0.56
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.55 :
+NOUVEAU dans la 0.56 :
+
+- 5 onglets : Carte, Quêtes, Donjons, Équipe, Outils ("Ancienne interface" dans
+  Outils > Affichage pour revenir à la page unique, option temporaire).
+- Mixeur de son : la fenêtre Dofus devant garde son volume, les autres baissent
+  à 15 % en fondu. Profils par perso, pause d'un clic.
+- Carte multi-monde (Incarnam, dimensions, La Source...) avec score de confiance
+  et sélecteur de monde. Assistant de calibration de la lecture d'écran.
+- Barre flottante : 3 tailles, collée aux bords, boutons à choisir, pastilles,
+  bouton Donjon. Ctrl+Maj+H cache tout l'overlay, Ctrl+Maj+J clic à travers.
+- Overlay compact et opacité commune des fenêtres en jeu.
+- Mode sûr : une fonction qui plante est coupée, Kompagnon continue.
+
+Déjà dans la 0.55 :
 
 - MAJ automatique au lancement : Kompagnon installe tout seul la nouvelle version
   (bandeau de 5 s pour annuler). Décochable : Réglages > Mises à jour.

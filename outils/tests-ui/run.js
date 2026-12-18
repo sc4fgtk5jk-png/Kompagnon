@@ -29,7 +29,9 @@ async function ouvrir(navigateur, page_, taille) {
   await page.waitForTimeout(400);
   return { page, erreurs, contexte };
 }
-const onglet = (page, nom) => page.click(`.onglet[data-onglet="${nom}"]`);
+// Anciens noms d'onglets (0.51) → onglets de la 0.55 (Carte, Quêtes, Donjons, Équipe, Outils).
+const ANCIENS_ONGLETS = { team: "equipe", combat: "donjons", journee: "quetes", reglages: "outils" };
+const onglet = (page, nom) => page.click(`.onglet[data-onglet="${ANCIENS_ONGLETS[nom] || nom}"]`);
 const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) => a[0] === c).map((a) => a[1]), cmd);
 
 (async () => {
@@ -41,18 +43,26 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.55", "version affichée v0.55");
+    verifier((await page.textContent("#version")) === "v0.56", "version affichée v0.56");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
-    // Onglets (v0.51) : Team par défaut, un seul panneau visible à la fois.
+    // Onglets (0.55) : Carte, Quêtes, Donjons, Équipe, Outils ; Carte par défaut.
     verifier((await page.locator(".onglet").count()) === 5, "5 onglets en haut");
-    verifier(await page.isVisible("#team") && !(await page.isVisible("#section-almanax")) && !(await page.isVisible("#section-minuteurs")), "onglet Team ouvert par défaut, le reste caché");
-    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-team.png" });
-    await onglet(page, "journee");
-    verifier(await page.isVisible("#section-almanax") && await page.isVisible("#section-checklist") && !(await page.isVisible("#team")), "onglet Journée : Almanax + checklist");
-    verifier(await page.evaluate(() => localStorage.getItem("onglet-principal")) === "journee", "onglet choisi retenu");
-    verifier(await page.getAttribute('.onglet[data-onglet="journee"]', "aria-selected") === "true", "onglet actif marqué");
+    const nomsOnglets = await page.$$eval(".onglet", (l) => l.map((b) => b.querySelector("span:not(.onglet-ico):not(.pastille)").textContent.trim()));
+    verifier(nomsOnglets.join() === "Carte,Quêtes,Donjons,Équipe,Outils", "onglets Carte / Quêtes / Donjons / Équipe / Outils : " + nomsOnglets.join(" "));
+    verifier(await page.isVisible("#section-carte") && await page.isVisible("#guide-visible") && !(await page.isVisible("#team")) && !(await page.isVisible("#section-minuteurs")), "onglet Carte ouvert par défaut (mini-map + fenêtres en jeu), le reste caché");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-carte.png" });
+    await onglet(page, "quetes");
+    verifier(await page.isVisible("#section-quetes") && await page.isVisible("#section-almanax") && await page.isVisible("#section-checklist") && !(await page.isVisible("#team")), "onglet Quêtes : guide, chasse, Almanax + checklist");
+    verifier(await page.evaluate(() => localStorage.getItem("onglet-principal")) === "quetes", "onglet choisi retenu");
+    verifier(await page.getAttribute('.onglet[data-onglet="quetes"]', "aria-selected") === "true", "onglet actif marqué");
+    verifier(await page.$eval("#ouvrir-guide", (b) => b.classList.contains("actif")), "bouton Guide allumé : le guide est ouvert");
+    await page.click("#ouvrir-chasse");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "afficher_chasse")).pop()) === JSON.stringify({ visible: true }) && await page.$eval("#ouvrir-chasse", (b) => b.classList.contains("actif")), "bouton Chasse au trésor → ouvre la chasse par-dessus le jeu");
+    await page.click("#ouvrir-chasse");
+    await page.waitForTimeout(100);
     // Almanax de la semaine : un seul appel, 7 lignes, copie de la liste.
     await page.click(".alma-onglet:has-text('7 jours')");
     await page.waitForTimeout(150);
@@ -75,16 +85,20 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click(".alma-onglet:has-text('Aujourd')");
     await page.waitForTimeout(100);
     verifier((await page.textContent("#titre-almanax")) === "Almanax du jour", "retour à l'almanax du jour");
-    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-journee.png" });
-    await page.keyboard.press("Control+2");
-    verifier(await page.isVisible("#focus-auto") && await page.isVisible("#annonce-tour") && !(await page.isVisible("#section-almanax")), "Ctrl+2 → onglet Combat");
-    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-combat.png" });
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-quetes.png" });
+    await page.keyboard.press("Control+3");
+    verifier(await page.isVisible("#focus-auto") && await page.isVisible("#annonce-tour") && await page.isVisible("#section-donjons") && !(await page.isVisible("#section-almanax")), "Ctrl+3 → onglet Donjons (combat + fiches)");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-donjons.png" });
     await page.keyboard.press("Control+4");
-    verifier(await page.isVisible("#section-minuteurs") && await page.isVisible("#guide-visible") && await page.isVisible("#r-recherche"), "Ctrl+4 → onglet Outils (minuteurs, fenêtres en jeu, recherche)");
+    verifier(await page.isVisible("#team") && await page.isVisible("#section-gardien") && await page.isVisible("#temps-jeu"), "Ctrl+4 → onglet Équipe (team, gardien, temps de jeu)");
+    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-equipe.png" });
+    await page.keyboard.press("Control+5");
+    verifier(await page.isVisible("#section-mixeur") && await page.isVisible("#section-minuteurs") && await page.isVisible("#r-suivant") && await page.isVisible("#taille-jeu") && await page.isVisible("#ouvrir-dossier"), "Ctrl+5 → onglet Outils (son, minuteurs, raccourcis, réglages)");
+    verifier((await page.textContent("#section-credits")).includes("LPNC-IA 1.0"), "crédits : attribution DofusDB (LPNC-IA 1.0)");
     await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-outils.png" });
-    await onglet(page, "reglages");
-    verifier(await page.isVisible("#r-suivant") && await page.isVisible("#taille-jeu") && await page.isVisible("#ouvrir-dossier"), "onglet Réglages : raccourcis, taille, dossier");
-    await page.waitForTimeout(250); await page.screenshot({ path: CAPT + "/19-onglet-reglages.png" });
+    await page.evaluate(() => window.choisirOnglet("team"));
+    verifier(await page.isVisible("#team"), "ancien onglet retenu (« team ») → rubrique Équipe");
+    await onglet(page, "outils");
     verifier(await page.isVisible("#enregistrer"), "« Enregistrer et activer » visible sur tous les onglets");
     verifier(await page.isVisible("#banniere-maj"), "bandeau de mise à jour visible");
     verifier((await page.textContent("#banniere-maj")).includes("0.37"), "bandeau annonce la 0.37");
@@ -95,7 +109,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.55')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.56')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -132,18 +146,96 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.selectOption("#fermeture", "demander");
     verifier(JSON.stringify((await appels(page, "reglage_fermeture")).pop()) === JSON.stringify({ choix: "demander" }), "Réglages → « Me demander » remet le pop-up");
     await onglet(page, "team");
-    verifier(await page.isChecked("#son-actif"), "« Son seulement sur le perso actif » coché par défaut");
-    await page.click("#son-actif");
+    // Mixeur de son (0.54.1) : remplace « son seulement sur le perso actif ».
+    await onglet(page, "outils");
+    verifier(!(await page.$("#son-actif")), "l'ancienne case « son seulement sur le perso actif » a disparu");
+    verifier(await page.isChecked("#mixeur-actif"), "mixeur activé par défaut");
+    verifier((await page.textContent("#mixeur-niveau-valeur")).trim() === "15 %" && (await page.inputValue("#mixeur-niveau")) === "15", "volume en arrière-plan : 15 % par défaut");
+    verifier((await page.getAttribute("#mixeur-niveau", "max")) === "50" && (await page.getAttribute("#mixeur-niveau", "min")) === "0", "plage 0-50 %");
+    verifier((await page.textContent("#mixeur-fondu-valeur")).trim() === "200 ms" && (await page.getAttribute("#mixeur-fondu", "min")) === "150" && (await page.getAttribute("#mixeur-fondu", "max")) === "250", "fondu 200 ms, réglable de 150 à 250 ms");
+    await page.waitForTimeout(1200);
+    const lignesMix = await page.$$eval("#mixeur-persos .mixeur-ligne", (l) => l.map((e) => e.dataset.perso));
+    verifier(lignesMix.join() === "Cra,Eni,Enu", "une ligne de volume par perso connecté : " + lignesMix.join());
+    verifier(await page.$eval('#mixeur-persos .mixeur-ligne[data-perso="Cra"]', (e) => e.classList.contains("devant") && e.textContent.includes("🔊")), "le perso devant est mis en avant (🔊)");
+    verifier((await page.$eval('#mixeur-persos .mixeur-ligne[data-perso="Eni"] .mixeur-jauge > span', (e) => e.style.width)) === "15%", "jauge d'Eni à 15 %");
+    verifier(await page.$eval('#mixeur-persos .mixeur-ligne[data-perso="Enu"] input[type=checkbox]', (e) => e.checked), "profil d'Enu repris : « Toujours entendre » coché");
+    verifier(await page.$eval('#mixeur-persos .mixeur-ligne[data-perso="Enu"] select', (e) => e.disabled), "niveau d'Enu grisé quand il est toujours entendu");
+    await page.screenshot({ path: CAPT + "/24-mixeur.png", fullPage: false });
+    await page.locator("#section-mixeur").screenshot({ path: CAPT + "/24-mixeur-section.png" });
+    await page.fill("#mixeur-niveau", "30");
+    await page.dispatchEvent("#mixeur-niveau", "change");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reglage_mixeur")).pop()) === JSON.stringify({ actif: true, niveau: 30, fonduMs: 200 }), "curseur à 30 % → reglage_mixeur tout de suite");
+    verifier((await page.textContent("#mixeur-niveau-valeur")).trim() === "30 %", "valeur affichée 30 %");
+    verifier((await page.$eval('#mixeur-persos .mixeur-ligne[data-perso="Cra"] select option', (o) => o.textContent)) === "Général (30 %)", "le menu des persos suit le réglage général");
+    await page.selectOption('#mixeur-persos .mixeur-ligne[data-perso="Eni"] select', "0");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reglage_mixeur_perso")).pop()) === JSON.stringify({ nom: "Eni", jamaisBaisser: false, niveau: 0 }), "profil d'Eni : muet en arrière-plan");
+    await page.click('#mixeur-persos .mixeur-ligne[data-perso="Enu"] input[type=checkbox]');
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reglage_mixeur_perso")).pop()) === JSON.stringify({ nom: "Enu", jamaisBaisser: false, niveau: null }), "décocher « Toujours entendre » d'Enu → profil retiré");
+    await page.fill("#mixeur-fondu", "250");
+    await page.dispatchEvent("#mixeur-fondu", "change");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "reglage_mixeur")).pop().fonduMs === 250, "fondu réglé à 250 ms");
+    await page.click("#mixeur-pause");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "pause_mixeur")).pop()) === JSON.stringify({ pause: true }) && (await page.textContent("#mixeur-pause")).includes("Reprendre"), "⏸ Pause → pause_mixeur(true), bouton « Reprendre »");
+    await page.evaluate(() => window.__declencher("mixeur-pause", false));
     await page.waitForTimeout(100);
-    verifier(JSON.stringify(await appels(page, "reglage_son")) === JSON.stringify([{ actif: false }]), "décocher le son par perso → reglage_son(false) tout de suite");
-    await page.click("#son-actif");
-    await page.waitForTimeout(100);
-    verifier((await appels(page, "reglage_son")).length === 2 && (await page.textContent("#message")).includes("activé"), "recocher → reglage_son(true) + message");
+    verifier((await page.textContent("#mixeur-pause")).includes("Pause"), "reprise depuis l'icône près de l'horloge → bouton revenu à « Pause »");
+    await page.click("#mixeur-actif");
+    await page.waitForTimeout(150);
+    verifier((await appels(page, "reglage_mixeur")).pop().actif === false && (await page.textContent("#message")).includes("coupé"), "décocher le mixeur → reglage_mixeur(actif false) + message");
+    await page.click("#mixeur-actif");
+    await page.waitForTimeout(150);
+    // Barre flottante et fenêtres en jeu (onglet Outils, section Affichage).
+    const lignes = await page.$$eval("#barre-boutons li", (l) => l.map((x) => x.dataset.bouton + (x.querySelector("input").checked ? "+" : "-")));
+    verifier(JSON.stringify(lignes) === JSON.stringify(["carte+", "quetes+", "chasse+", "pl+", "son+", "kompagnon+", "vignettes-"]), "boutons de la barre : 6 gardés, vignettes en option → " + JSON.stringify(lignes));
+    await page.click("#barre-boutons li[data-bouton='son'] .haut");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_barre_options")).pop().boutons) === JSON.stringify(["carte", "quetes", "chasse", "son", "pl", "kompagnon"]), "▲ sur Son → monte d'un cran");
+    await page.click("#barre-boutons li[data-bouton='vignettes'] input");
+    await page.waitForTimeout(120);
+    verifier((await appels(page, "reglage_barre_options")).pop().boutons.slice(-1)[0] === "vignettes", "cocher Vignettes → ajouté au bout de la barre");
+    await page.selectOption("#barre-repli", "10");
+    await page.waitForTimeout(120);
+    verifier((await appels(page, "reglage_barre_options")).pop().repliS === 10, "repli automatique après 10 s");
+    await page.click("#overlay-compact");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_overlay")).pop()) === JSON.stringify({ compact: true, opacite: 100 }), "overlay compact coché → reglage_overlay");
+    await page.click("#overlay-clic");
+    await page.waitForTimeout(120);
+    verifier(JSON.stringify((await appels(page, "reglage_clic_travers")).pop()) === JSON.stringify({ actif: true }), "clic à travers coché → reglage_clic_travers(true)");
+    verifier(await page.$eval("#r-clic-travers", (r) => r.value.includes("J")), "touche du clic à travers affichée (Ctrl + Shift + J)");
+    await page.locator("#section-affichage").screenshot({ path: CAPT + "/26-reglages-barre.png" });
+    await page.click("#overlay-clic");
+    await page.waitForTimeout(80);
+    await page.click("#ancienne-interface");
+    await page.waitForTimeout(120);
+    verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).every((p) => p.offsetParent !== null)), "ancienne interface : toutes les rubriques sur une page");
+    await page.click("#ancienne-interface");
+    await page.waitForTimeout(120);
+    verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).filter((p) => p.offsetParent !== null).length === 1), "décochée : retour aux onglets");
+    // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
+    await page.evaluate(() => {
+      window.__modeSur = { incidents: [{ cle: "position", nom: "Position automatique", fois: 2, date: "2026-12-18 04:00", message: "boum", coupee: true }], rapport: "Kompagnon 0.55.0 — rapport" };
+      window.__declencher("mode-sur", { cle: "position", nom: "Position automatique", message: "boum" });
+    });
+    await page.waitForTimeout(150);
+    verifier(await page.$eval("#mode-sur", (d) => !d.hidden) && (await page.textContent("#mode-sur-liste")).includes("Position automatique"), "mode sûr : la fonction plantée est listée");
+    verifier((await page.textContent("#message")).includes("a planté"), "mode sûr : message en bas de la fenêtre");
+    await page.locator("#section-depannage").screenshot({ path: CAPT + "/27-mode-sur.png" });
+    await page.click("#mode-sur-liste button");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "reactiver_fonction")).pop()) === JSON.stringify({ cle: "position" }) && await page.$eval("#mode-sur", (d) => d.hidden), "Réactiver → reactiver_fonction, liste vidée");
+    await onglet(page, "equipe");
     await page.click("#enregistrer");
     await page.waitForTimeout(200);
     const enr = await appels(page, "enregistrer_config");
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
-    verifier(enr[0].config.son_perso_actif === true, "Enregistrer garde le son par perso activé");
+    verifier(enr[0].config.mixeur_actif === true && enr[0].config.mixeur_niveau === 30 && enr[0].config.mixeur_fondu_ms === 250, "Enregistrer garde les réglages du mixeur");
+    verifier(enr[0].config.mixeur_persos.Eni.niveau === 0 && !enr[0].config.mixeur_persos.Enu, "Enregistrer garde les profils de son");
     // Cadres de couleur (v0.42).
     verifier(enr[0].config.cadres_visibles === true && enr[0].config.nom_cadres === "haut", "Enregistrer garde les cadres de couleur (activés, nom en haut)");
     verifier(await page.isChecked("#cadres"), "case « Cadre de couleur » cochée par défaut");
@@ -272,7 +364,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.55 installée"), "après une mise à jour : « version 0.55 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56 installée"), "après une mise à jour : « version 0.56 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -402,7 +494,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   // ---------- Barre ----------
   console.log("Barre de la team");
   {
-    const { page, erreurs, contexte } = await ouvrir(navigateur, "barre.html", { width: 460, height: 80 });
+    const { page, erreurs, contexte } = await ouvrir(navigateur, "barre.html", { width: 640, height: 80 });
     await page.waitForTimeout(400);
     const noms = await page.$$eval("#persos .perso .nom", (l) => l.map((n) => n.textContent));
     verifier(JSON.stringify(noms) === JSON.stringify(["Cra", "Eni"]), "barre : Cra et Eni (Enu est de côté) → " + JSON.stringify(noms));
@@ -413,12 +505,51 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.getAttribute("#persos .perso:nth-child(2)", "class")).includes("actif"), "Eni passe en surbrillance");
     verifier((await appels(page, "ajuster_barre")).length >= 1, "la barre demande sa taille");
     await page.screenshot({ path: CAPT + "/3-barre.png" });
-    await page.click("#b-noms");
+    // Boutons dans l'ordre par défaut, puis ⚔ Donjon (grisé hors donjon), ◧ état et ⇅ sens.
+    const ids = await page.$$eval("#outils .outil", (l) => l.map((b) => b.id));
+    verifier(JSON.stringify(ids) === JSON.stringify(["b-carte", "b-quetes", "b-chasse", "b-pl", "b-son", "b-kompagnon", "b-donjon", "b-etat", "b-sens"]), "barre : boutons dans l'ordre → " + JSON.stringify(ids));
+    verifier(await page.$eval("#b-donjon", (b) => b.disabled), "⚔ Donjon grisé hors donjon");
+    // Pastilles de statut : position fiable = vert, incertaine = orange.
+    await page.evaluate(() => window.__declencher("position-joueur", { x: 4, y: -18, fiable: true }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-carte .point", (p) => p.className) === "point ok", "position fiable → pastille verte sur la carte");
+    await page.evaluate(() => window.__declencher("position-joueur", { x: 4, y: -18, fiable: false }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-carte .point", (p) => p.className) === "point doute", "position incertaine → pastille orange");
+    // Donjon repéré : le bouton s'allume et clignote ; un clic ouvre l'onglet Donjons.
+    await page.evaluate(() => window.__declencher("donjon-detecte", { nom: "Donjon des Bworks", suggere: true }));
+    await page.waitForTimeout(80);
+    verifier(await page.$eval("#b-donjon", (b) => !b.disabled && b.classList.contains("suggere")), "donjon repéré → ⚔ actif et clignotant");
+    await page.screenshot({ path: CAPT + "/26-barre-donjon.png" });
+    await page.click("#b-donjon");
+    await page.waitForTimeout(80);
+    verifier(await page.evaluate(() => window.__ouvertKompagnon) === "donjons", "clic ⚔ → Kompagnon s'ouvre sur l'onglet Donjons");
+    verifier(!(await page.$eval("#b-donjon", (b) => b.classList.contains("suggere"))), "le clignotement s'arrête après le clic");
+    // Trois états : normale → étendue (libellés) → réduite (icônes) → normale.
+    await page.click("#b-etat");
     await page.waitForTimeout(100);
-    verifier(JSON.stringify((await appels(page, "reglage_barre"))[0]) === JSON.stringify({ compacte: true, verticale: false }), "bouton A → barre compacte");
-    await page.click("#b-guide");
-    verifier(JSON.stringify((await appels(page, "afficher_guide"))[0]) === JSON.stringify({ visible: false }), "bouton G → cache le guide (il était visible)");
+    verifier(JSON.stringify((await appels(page, "reglage_barre_etat"))[0]) === JSON.stringify({ etat: "etendue" }), "◧ → barre étendue");
+    verifier(await page.$eval("#b-carte .lib", (l) => getComputedStyle(l).display !== "none"), "étendue : les libellés s'affichent");
+    await page.screenshot({ path: CAPT + "/26-barre-etendue.png" });
+    await page.click("#b-etat");
+    await page.waitForTimeout(100);
+    verifier((await appels(page, "reglage_barre_etat"))[1].etat === "reduite", "◧ → barre réduite");
+    verifier(await page.$eval("#b-carte", (b) => getComputedStyle(b).display === "none") && await page.$eval("#b-donjon", (b) => getComputedStyle(b).display !== "none"), "réduite : outils cachés sauf ⚔ et ◧");
     await page.screenshot({ path: CAPT + "/3-barre-compacte.png" });
+    await page.click("#b-etat");
+    await page.waitForTimeout(100);
+    await page.click("#b-quetes");
+    verifier(JSON.stringify((await appels(page, "afficher_guide"))[0]) === JSON.stringify({ visible: false }), "bouton G → cache le guide (il était visible)");
+    // Son : pause du mixeur, pastille rouge.
+    await page.click("#b-son");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "pause_mixeur"))[0]) === JSON.stringify({ pause: true }), "bouton 🔉 → pause du mixeur");
+    verifier(await page.$eval("#b-son", (b) => b.textContent.includes("🔇")), "le bouton passe en 🔇");
+    // Ordre choisi dans Kompagnon : la barre suit.
+    await page.evaluate(() => window.__declencher("config-maj", Object.assign({}, window.__config || {}, { persos: [{ nom: "Cra", actif: true }, { nom: "Eni", actif: true }], barre_boutons: ["son", "carte"] })));
+    await page.waitForTimeout(100);
+    const ids2 = await page.$$eval("#outils .outil", (l) => l.map((b) => b.id));
+    verifier(JSON.stringify(ids2) === JSON.stringify(["b-son", "b-carte", "b-donjon", "b-etat", "b-sens"]), "ordre perso (son, carte) appliqué → " + JSON.stringify(ids2));
     // Taille des fenêtres en jeu : la barre rétrécit et redemande sa taille.
     const avant = (await appels(page, "ajuster_barre")).slice(-1)[0];
     await page.evaluate(() => window.__declencher("taille-jeu", 0.8));
@@ -1092,7 +1223,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 900 });
     await page.waitForTimeout(600);
     const derniersReglages = async () => { const l = await appels(page, "reglage_surveillance"); return l[l.length - 1]; };
-    // Gardien (onglet Team)
+    await onglet(page, "equipe");
+    // Gardien (onglet Équipe)
     verifier(await page.isVisible("#section-gardien"), "gardien dans l'onglet Team");
     verifier(await page.isChecked("#garde-deco"), "gardien activé par défaut");
     await page.evaluate(() => window.__declencher("garde-alerte", { perso: "Eni", raison: "deconnecte", heure: "14:32", phrase: "Attention, Eni est déconnecté.", retour: false }));
@@ -1159,7 +1291,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const derniere = notes[notes.length - 1].valeur;
     verifier(!derniere.cra && derniere.eni.texte === "Vendre les ressources", "✓ efface la note de Cra, celle d'Eni reste");
     // Temps de jeu (onglet Journée)
-    await onglet(page, "journee");
+    await onglet(page, "equipe");
     await page.waitForTimeout(60);
     const lignes = await page.$$eval(".temps-ligne", (e) => e.map((x) => x.textContent));
     verifier(lignes.length === 3 && lignes[0].startsWith("Cra") && lignes[0].includes("1 h 15 joué") && lignes[0].includes("2 h connecté"), "aujourd'hui : Cra 1 h 15 joué / 2 h connecté, en tête");
@@ -1193,7 +1325,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 700 });
     await page.evaluate(() => { window.__tempsVide = true; });
     await page.evaluate(() => window.__surveillance.charger());
-    await onglet(page, "journee");
+    await onglet(page, "equipe");
     await page.waitForTimeout(60);
     verifier((await page.textContent("#temps-jeu")).includes("le compteur tourne tout seul"), "pas encore de temps : message d'accueil");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1281,7 +1413,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
   // Fenêtre principale : réglage du raccourci de recherche.
   {
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
-    await onglet(page, "outils");
+    await onglet(page, "carte");
     await page.waitForTimeout(500);
     verifier((await page.inputValue("#r-recherche")) === "Ctrl + Espace", "raccourci de recherche affiché « Ctrl + Espace »");
     await page.click("#ouvrir-recherche");
@@ -1453,15 +1585,16 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const principale = await contexte.newPage();
     principale.on("pageerror", (e) => erreurs.push("pageerror (principale): " + e.message));
     await principale.addInitScript({ content: `(${stub.trim()})(${JSON.stringify({ dofus })});` });
+    await principale.addInitScript(() => localStorage.setItem("onglet-principal", "equipe"));
     await principale.goto("file://" + path.join(UI, "index.html"));
     await principale.waitForTimeout(500);
-    verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Outils est fermé");
-    await onglet(principale, "outils");
-    await principale.waitForTimeout(300);
-    verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Outils");
-    verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Outils : reprend la dernière recherche");
+    verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Carte est fermé");
+    await onglet(principale, "carte");
+    await principale.waitForFunction(() => (document.querySelector("#carte-principale .km-zones") || {}).textContent?.includes("-2,-3"), null, { timeout: 3000 }).catch(() => {});
+    verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Carte");
+    verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Carte : reprend la dernière recherche");
     await page.evaluate(() => localStorage.setItem("carte-dernier-travel", JSON.stringify({ x: -7, y: 10, nom: "test" })));
-    await principale.waitForTimeout(100);
+    await principale.waitForFunction(() => { const c = document.getElementById("carte-principale").__carte.etat().camera; return c.cx === -7 && c.cy === 10; }, null, { timeout: 3000 }).catch(() => {});
     const camP = await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().camera);
     verifier(camP.cx === -7 && camP.cy === 10, "/travel copié ailleurs : la carte s'y place tout de suite");
     await principale.setViewportSize({ width: 800, height: 740 });
@@ -1561,7 +1694,58 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click(".km-test");
     await page.waitForTimeout(4600);
     verifier((await page.textContent(".km-test-res")).includes("Lu : [5,-18]"), "« Tester maintenant » montre ce qui est lu");
+    verifier((await page.textContent(".km-test-res")).includes("Zone : Astrub (Monde des Douze)"), "« Tester maintenant » montre la zone reconnue et son monde");
     await page.screenshot({ path: CAPT + "/22-carte-reglages.png" });
+    // Mondes (0.55 de la feuille de route) : Incarnam, dimensions, La Source.
+    await page.click(".km-reglages summary");
+    const optionsMonde = await page.$$eval(".km-monde option", (l) => l.map((o) => o.textContent));
+    verifier(optionsMonde[0].includes("Auto") && optionsMonde.includes("Incarnam") && optionsMonde.includes("La Source"), "sélecteur de monde : Auto + mondes de DofusDB (" + optionsMonde.length + ")");
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 2, y: -3, monde: 2, monde_nom: "Incarnam", zone: "Incarnam", confiance: 100, fiable: true, source: "ecran", perso: "Cra", date: 3 }));
+    await page.waitForTimeout(400);
+    let em = await etat();
+    verifier(em.monde === 2 && em.joueur.x === 2, "zone « Incarnam » lue : la carte passe toute seule sur Incarnam");
+    verifier((await page.textContent(".km-ou")).includes("Incarnam · [2,-3]"), "bandeau : monde + coordonnées");
+    const tuilesInc = (await appels(page, "carte_tuile")).filter((t) => t.monde === 2);
+    verifier(tuilesInc.length > 0 && tuilesInc.every((t) => ["0.25", "0.5", "0.75", "1"].includes(t.echelle)), "tuiles d'Incarnam demandées à ses propres échelles (" + tuilesInc.length + ")");
+    const [ix0, iy0] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(0, 0));
+    const [ix1, iy1] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(1, 1));
+    verifier(Math.abs((iy1 - iy0) / (ix1 - ix0) - 260 / 380) < 0.01, "proportions des cases d'Incarnam (380 × 260)");
+    await page.screenshot({ path: CAPT + "/25-carte-incarnam.png" });
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 9, y: 30, monde: 2, monde_nom: "Incarnam", zone: "Incarnam", confiance: 60, fiable: false, source: "ecran", perso: "Cra", date: 4 }));
+    await page.waitForTimeout(300);
+    verifier((await page.textContent(".km-ou")).includes("Position incertaine") && await page.$eval(".km-ou", (e) => e.classList.contains("incertaine")), "score trop bas : « Position incertaine » en gris, pas de point trompeur");
+    await page.screenshot({ path: CAPT + "/25-position-incertaine.png" });
+    await page.selectOption(".km-monde", "13");
+    await page.waitForTimeout(200);
+    verifier(JSON.stringify((await appels(page, "position_monde")).pop()) === JSON.stringify({ monde: 13 }) && (await etat()).monde === 13, "monde choisi à la main (Enutrosor) → position_monde(13), carte basculée");
+    await page.selectOption(".km-monde", "0");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "position_monde")).pop()) === JSON.stringify({ monde: 0 }), "retour en automatique → position_monde(0)");
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 5, y: -18, monde: 1, monde_nom: "Monde des Douze", zone: "Astrub", confiance: 100, fiable: true, source: "ecran", perso: "Cra", date: 5 }));
+    await page.waitForTimeout(300);
+    em = await etat();
+    verifier(em.monde === 1 && (await page.textContent(".km-ou")).includes("[5,-18] Astrub"), "retour dans le Monde des Douze : zone lue affichée");
+    // « Corriger » en 2 clics, calibration, journal.
+    verifier(await page.isVisible(".km-corriger"), "« Corriger » proposé sous une position lue à l'écran");
+    await page.selectOption(".km-corriger-monde", "2");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "position_corriger")).pop()) === JSON.stringify({ zone: "Astrub", monde: 2 }), "Corriger → position_corriger(zone lue, monde choisi)");
+    await page.evaluate(() => window.__TAURI__.event.emit("calibration-conseillee", { ecran: "2560x1440@144", premiere: false }));
+    await page.waitForTimeout(100);
+    verifier(await page.isVisible(".km-calibration") && (await page.textContent(".km-calibration")).includes("2560x1440@144"), "écran changé : bandeau « Calibrer » proposé");
+    await page.click(".km-calibrer-vite");
+    await page.waitForTimeout(3600);
+    const resCalib = await page.textContent(".km-test-res");
+    verifier(resCalib.includes("Calibré : zone 42 % × 26 %") && resCalib.includes("Astrub (Monde des Douze)") && !(await page.isVisible(".km-calibration")), "calibration : meilleure zone retenue, résultats des 4 essais");
+    await page.click(".km-journal summary");
+    await page.waitForTimeout(150);
+    const lignesJ = await page.$$eval(".km-journal-ligne", (l) => l.map((e) => e.textContent));
+    verifier(lignesJ.length === 2 && lignesJ[0].includes("rien de lisible") && lignesJ[1].includes("[5,-18]") && lignesJ[1].includes("100 %"), "journal : dernières lectures avec score");
+    await page.click(".km-journal-copier");
+    await page.waitForTimeout(150);
+    const copieJ = await page.evaluate(() => window.__copie || "");
+    verifier(copieJ.includes("2 lectures") && copieJ.includes("5,-18") && !copieJ.includes("Cra"), "journal copié sans nom de perso");
+    await page.screenshot({ path: CAPT + "/25-calibration.png" });
     await autre.close();
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();

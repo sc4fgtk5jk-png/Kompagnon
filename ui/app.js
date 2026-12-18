@@ -174,13 +174,15 @@ function attribuer(valeur, appliquer) {
     if (config.raccourci_precedent === valeur) { config.raccourci_precedent = ""; libres.push("perso précédent"); }
     if (config.raccourci_recherche === valeur) { config.raccourci_recherche = ""; libres.push("recherche rapide"); }
     if (config.raccourci_objectif === valeur) { config.raccourci_objectif = ""; libres.push("objectif fait"); }
+    if (config.raccourci_overlay === valeur) { config.raccourci_overlay = ""; libres.push("cacher l'overlay"); }
+    if (config.raccourci_clic_travers === valeur) { config.raccourci_clic_travers = ""; libres.push("clic à travers"); }
     for (const p of config.persos) {
       if (p.raccourci === valeur) { p.raccourci = ""; libres.push(p.nom); }
     }
     if (libres.length) message(`Touche retirée de : ${libres.join(", ")}. Pense à enregistrer.`);
   }
   appliquer(valeur);
-  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"]]) {
+  for (const [id, cle] of [["r-suivant", "raccourci_suivant"], ["r-precedent", "raccourci_precedent"], ["r-recherche", "raccourci_recherche"], ["r-objectif", "raccourci_objectif"], ["r-overlay", "raccourci_overlay"], ["r-clic-travers", "raccourci_clic_travers"]]) {
     if (!$(id)) continue;
     $(id).dataset.valeur = config[cle] || "";
     if (document.activeElement !== $(id)) $(id).value = afficherRaccourci(config[cle]) || "—";
@@ -273,7 +275,6 @@ async function enregistrer() {
   config.ordre_auto = $("ordre-auto").checked;
   config.cadres_visibles = $("cadres").checked;
   config.nom_cadres = $("nom-cadres").value;
-  config.son_perso_actif = $("son-actif").checked;
   config.opacite_barre = parseInt($("opacite").value, 10) || 100;
   config.persos = config.persos.filter((p) => p.nom.trim() !== "");
   try {
@@ -383,18 +384,6 @@ async function demarrer() {
   };
   $("cadres").addEventListener("change", reglerCadres);
   $("nom-cadres").addEventListener("change", reglerCadres);
-  $("son-actif").checked = config.son_perso_actif !== false;
-  // Le son par perso s'applique tout de suite, sans « Enregistrer ».
-  $("son-actif").addEventListener("change", async () => {
-    const actif = $("son-actif").checked;
-    config.son_perso_actif = actif;
-    try {
-      await invoke("reglage_son", { actif });
-      message(actif ? "Son seulement sur le perso actif : activé." : "Son sur toutes les fenêtres Dofus.");
-    } catch (e) {
-      message(e, "erreur");
-    }
-  });
   $("annonce-tour").checked = !!config.annonce_tour;
   $("annonce-tour").addEventListener("change", async () => {
     const active = $("annonce-tour").checked;
@@ -414,6 +403,7 @@ async function demarrer() {
   brancherCaseRaccourci($("r-precedent"), config.raccourci_precedent, (v) => attribuer(v, (x) => (config.raccourci_precedent = x)));
   brancherCaseRaccourci($("r-recherche"), config.raccourci_recherche, (v) => attribuer(v, (x) => (config.raccourci_recherche = x)));
   brancherCaseRaccourci($("r-objectif"), config.raccourci_objectif, (v) => attribuer(v, (x) => (config.raccourci_objectif = x)));
+  if ($("r-overlay")) brancherCaseRaccourci($("r-overlay"), config.raccourci_overlay, (v) => attribuer(v, (x) => (config.raccourci_overlay = x)));
   $("ouvrir-recherche").addEventListener("click", () => invoke("ouvrir_recherche").catch((e) => message(e, "erreur")));
   tout_afficher();
 
@@ -675,6 +665,16 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56", [
+    "Kompagnon en 5 onglets : Carte, Quêtes, Donjons, Équipe, Outils. (Envie de l'ancienne page unique ? Outils › Affichage › « Ancienne interface ».)",
+    "Mixeur de son : la fenêtre Dofus devant garde son volume, les autres baissent à 15 % en fondu. Profils par perso (« Toujours entendre », niveau à part), pause d'un clic. Onglet Outils.",
+    "Carte multi-monde : Incarnam, Enutrosor, Srambad, Xélorium, Ecaflipus, La Source… Kompagnon reconnaît le monde au nom de la zone, avec un score de confiance (marqueur gris si la lecture est douteuse) et un sélecteur pour corriger.",
+    "Assistant de calibration 🎯 : il essaie plusieurs zones de lecture et garde la meilleure ; il se propose tout seul si la résolution ou l'échelle de Windows change.",
+    "Barre flottante repensée : 3 tailles (◧ réduite, normale, étendue), elle se colle aux bords de l'écran, boutons à choisir et réordonner (Outils › Affichage), pastilles de statut (position, son) et bouton ⚔ Donjon.",
+    "Ctrl+Maj+H cache tout l'overlay d'un coup (et le remontre). Ctrl+Maj+J : clic à travers, la souris passe vers le jeu (👻 sur la barre pour le couper).",
+    "Fenêtres en jeu : mode compact et opacité commune pour le guide, le PL, la chasse et la carte.",
+    "Mode sûr 🛡 : si une fonction plante, Kompagnon la coupe et continue de tourner ; un rapport est prêt à copier dans Outils › Dépannage (rien n'est envoyé).",
+  ]],
   ["0.55", [
     "Mise à jour automatique au lancement : quand une nouvelle version sort, Kompagnon l'installe tout seul (petit bandeau de 5 s pour annuler). Décochable dans Réglages › Mises à jour.",
     "Filet de sécurité : tes réglages sont sauvegardés avant chaque mise à jour, et « ↩ Revenir à cette version » dans les Réglages remet la version d'avant si la nouvelle te plaît pas.",

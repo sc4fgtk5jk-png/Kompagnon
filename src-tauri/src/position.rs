@@ -13,16 +13,59 @@
 //!
 //! Rien n'est lu dans la mémoire ni sur le réseau du jeu, et rien ne lui est envoyé :
 //! on ne fait que copier des pixels déjà affichés à l'écran.
+//!
+//! Une position, c'est (monde, x, y) : le monde (Douze, Incarnam, dimensions, La Source…)
+//! vient du nom de zone lu dans le même coin (voir mondes.rs), ou du sélecteur de la carte,
+//! toujours prioritaire. Chaque lecture reçoit un score de confiance (zone reconnue,
+//! coordonnées qui existent dans ce monde, deux lectures identiques). En dessous du seuil,
+//! la carte affiche « Position incertaine » en gris au lieu d'un point trompeur ; pendant un
+//! combat ou un chargement (rien de lisible), la dernière position fiable reste affichée.
 
 use crate::{config, fenetres};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// Intervalle entre deux lectures de l'écran.
-const PAS_MS: u64 = 700;
+/// Intervalle entre deux lectures de l'écran : rapide quand ça bouge (≈ 2 par seconde),
+/// plus lent à l'arrêt (rien n'a changé dans le coin depuis 10 s).
+const PAS_MS: u64 = 500;
+const PAS_ARRET_MS: u64 = 1500;
+const ARRET_APRES_S: u64 = 10;
+/// Taille de la zone lue (en % de la fenêtre de jeu) : réglée par l'assistant de calibration.
+static ZONE_LECTURE: Mutex<(u8, u8)> = Mutex::new((42, 26));
+/// Zones essayées par l'assistant de calibration (largeur %, hauteur %), la 1re par défaut.
+pub const ZONES_CALIBRATION: [(u8, u8); 4] = [(42, 26), (32, 20), (55, 34), (25, 15)];
+/// Nombre de lectures gardées dans le journal de diagnostic.
+const JOURNAL_MAX: usize = 50;
+
+/// Une ligne du journal de diagnostic (sans nom de perso : exportable tel quel).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct LigneJournal {
+    pub date: u64,
+    pub coordonnees: Option<(i64, i64)>,
+    pub zone: String,
+    pub monde: u32,
+    pub confiance: u8,
+    pub fiable: bool,
+    pub source: String,
+}
+
+pub fn zone_lecture() -> (u8, u8) {
+    *ZONE_LECTURE.lock().unwrap()
+}
+
+pub fn regler_zone_lecture(largeur: u8, hauteur: u8) {
+    *ZONE_LECTURE.lock().unwrap() = (largeur.clamp(10, 80), hauteur.clamp(8, 60));
+}
+
+/// « 1920x1080@144 » : taille de la fenêtre de jeu et échelle de Windows (DPI).
+/// Quand elle change, l'assistant de calibration est proposé.
+pub fn signature_ecran(largeur: i32, hauteur: i32, dpi: u32) -> String {
+    format!("{largeur}x{hauteur}@{dpi}")
+}
 /// Les coordonnées de Dofus restent dans ces bornes (monde des Douze, îles, Incarnam…).
 const BORNE: i64 = 150;
 
@@ -30,6 +73,15 @@ const BORNE: i64 = 150;
 pub struct Position {
     pub x: i64,
     pub y: i64,
+    /// Carte du monde (1 = Monde des Douze, 2 = Incarnam…, 0 = carte locale sans carte du monde).
+    pub monde: u32,
+    pub monde_nom: String,
+    /// Zone lue à l'écran ("" si aucune).
+    pub zone: String,
+    /// Score de confiance de 0 à 100.
+    pub confiance: u8,
+    /// Vrai si le score atteint le seuil : sinon la carte affiche « Position incertaine ».
+    pub fiable: bool,
     /// « ecran », « presse-papier » ou « manuel ».
     pub source: String,
     /// Perso de la fenêtre lue ("" si inconnu).
@@ -42,6 +94,14 @@ pub struct Position {
 pub struct EtatPosition {
     pub derniere: Mutex<Option<Position>>,
     pub par_perso: Mutex<HashMap<String, Position>>,
+    /// Dernière position fiable (reprise pendant les combats et les chargements).
+    pub derniere_fiable: Mutex<Option<Position>>,
+    /// Monde de la dernière lecture fiable (sert quand la zone n'est pas lisible).
+    pub monde_courant: Mutex<u32>,
+    /// 50 dernières lectures (score compris), pour le diagnostic.
+    pub journal: Mutex<std::collections::VecDeque<LigneJournal>>,
+    /// Signature d'écran déjà signalée (pour ne proposer la calibration qu'une fois).
+    pub signature_signalee: Mutex<String>,
     /// Ce que la dernière lecture de l'écran a donné (pour le diagnostic).
     pub dernier_texte: Mutex<String>,
 }
@@ -170,35 +230,6 @@ pub fn coordonnees_presse_papier(texte: &str) -> Option<(i64, i64)> {
     Some(p[0])
 }
 
-/// N'accepte une lecture de l'écran qu'après l'avoir vue deux fois de suite (une lecture
-/// ratée pendant un chargement de carte ne fait pas sauter le point).
-#[derive(Default)]
-pub struct Stabilisateur {
-    candidat: Option<(i64, i64)>,
-    vu: u32,
-}
-
-impl Stabilisateur {
-    pub fn voir(&mut self, lu: Option<(i64, i64)>) -> Option<(i64, i64)> {
-        let Some(c) = lu else {
-            self.vu = 0;
-            self.candidat = None;
-            return None;
-        };
-        if self.candidat == Some(c) {
-            self.vu += 1;
-        } else {
-            self.candidat = Some(c);
-            self.vu = 1;
-        }
-        if self.vu >= 2 {
-            Some(c)
-        } else {
-            None
-        }
-    }
-}
-
 // ---------- Préparation de l'image (testable partout) ----------
 
 /// Image BGRA, lignes de haut en bas.
@@ -298,24 +329,127 @@ pub fn en_bmp(img: &Image) -> Vec<u8> {
     v
 }
 
+// ---------- Monde et score de confiance (testables partout) ----------
+
+/// Score minimal pour afficher la position comme sûre.
+pub const SEUIL_CONFIANCE: u8 = 70;
+const POIDS_ZONE: u8 = 30;
+const POIDS_COORDONNEES: u8 = 40;
+const POIDS_STABLE: u8 = 30;
+
+/// Monde retenu : le sélecteur de la carte d'abord, puis la zone lue, puis le monde courant.
+pub fn choisir_monde(force: u32, zone: Option<&crate::mondes::ZoneLue>, courant: u32) -> u32 {
+    if force > 0 {
+        force
+    } else if let Some(z) = zone {
+        z.monde
+    } else {
+        courant
+    }
+}
+
+/// Ces coordonnées existent-elles dans ce monde ? (monde 0 ou inconnu : bornes générales)
+pub fn coordonnees_valides(monde: Option<&crate::mondes::Monde>, x: i64, y: i64) -> bool {
+    match monde {
+        Some(m) => m.contient(x, y),
+        None => x.abs() <= BORNE && y.abs() <= BORNE,
+    }
+}
+
+/// Score d'une lecture : zone reconnue (30), coordonnées valides dans le monde (40),
+/// même lecture que la précédente (30).
+pub fn confiance(zone_connue: bool, coordonnees_ok: bool, stable: bool) -> u8 {
+    (if zone_connue { POIDS_ZONE } else { 0 })
+        + (if coordonnees_ok { POIDS_COORDONNEES } else { 0 })
+        + (if stable { POIDS_STABLE } else { 0 })
+}
+
+/// Monde, score et fiabilité d'une lecture de l'écran.
+pub fn evaluer(
+    x: i64,
+    y: i64,
+    zone: Option<&crate::mondes::ZoneLue>,
+    stable: bool,
+    force: u32,
+    courant: u32,
+) -> (u32, u8, bool) {
+    let monde = choisir_monde(force, zone, courant);
+    // Zone lue d'un autre monde que celui choisi à la main : elle ne compte pas.
+    let zone_connue = zone.is_some_and(|z| force == 0 || z.monde == force);
+    let ok = coordonnees_valides(crate::mondes::monde(monde).as_ref(), x, y);
+    let score = confiance(zone_connue, ok, stable);
+    (monde, score, score >= SEUIL_CONFIANCE && ok)
+}
+
 // ---------- Publication ----------
 
-fn publier(app: &AppHandle, x: i64, y: i64, source: &str, perso: &str) {
+fn nouvelle_position(x: i64, y: i64, monde: u32, zone: &str, confiance: u8, fiable: bool, source: &str, perso: &str) -> Position {
+    let monde_nom = crate::mondes::monde(monde).map(|m| m.nom).unwrap_or_else(|| "Carte locale".into());
+    Position {
+        x,
+        y,
+        monde,
+        monde_nom,
+        zone: zone.into(),
+        confiance,
+        fiable,
+        source: source.into(),
+        perso: perso.into(),
+        date: maintenant(),
+    }
+}
+
+fn publier(app: &AppHandle, p: Position) {
     let etat = app.state::<EtatPosition>();
-    let p = Position { x, y, source: source.into(), perso: perso.into(), date: maintenant() };
     {
         let mut d = etat.derniere.lock().unwrap();
         if let Some(a) = d.as_ref() {
-            if a.x == x && a.y == y && a.perso == perso && a.source == source {
+            if a.x == p.x && a.y == p.y && a.monde == p.monde && a.perso == p.perso && a.source == p.source && a.fiable == p.fiable {
                 return;
             }
         }
         *d = Some(p.clone());
     }
-    if !perso.is_empty() {
-        etat.par_perso.lock().unwrap().insert(perso.to_string(), p.clone());
+    if p.fiable {
+        *etat.derniere_fiable.lock().unwrap() = Some(p.clone());
+        *etat.monde_courant.lock().unwrap() = p.monde;
+    }
+    if !p.perso.is_empty() {
+        etat.par_perso.lock().unwrap().insert(p.perso.clone(), p.clone());
     }
     let _ = app.emit("position-joueur", p);
+}
+
+fn noter_journal(app: &AppHandle, ligne: LigneJournal) {
+    let etat = app.state::<EtatPosition>();
+    let mut j = etat.journal.lock().unwrap();
+    if j.back().is_some_and(|d| d.coordonnees == ligne.coordonnees && d.zone == ligne.zone && d.fiable == ligne.fiable && d.source == ligne.source) {
+        return;
+    }
+    j.push_back(ligne);
+    while j.len() > JOURNAL_MAX {
+        j.pop_front();
+    }
+}
+
+/// Monde choisi à la main (0 = automatique) et monde courant.
+fn mondes_actuels(app: &AppHandle) -> (u32, u32) {
+    let force = app.state::<crate::Etat>().config.lock().unwrap().monde_force;
+    let courant = *app.state::<EtatPosition>().monde_courant.lock().unwrap();
+    (force, if courant == 0 && force == 0 { crate::mondes::MONDE_DOUZE } else { courant })
+}
+
+/// Position venue d'ailleurs que l'écran (presse-papier, 📍) : pas de zone, mais un geste
+/// volontaire du joueur (compte comme une lecture stable).
+fn publier_hors_ecran(app: &AppHandle, x: i64, y: i64, source: &str, perso: &str) {
+    let (force, courant) = mondes_actuels(app);
+    let (monde, mut score, mut fiable) = evaluer(x, y, None, true, force, courant);
+    if source == "manuel" {
+        score = 100;
+        fiable = true;
+    }
+    noter_journal(app, LigneJournal { date: maintenant(), coordonnees: Some((x, y)), zone: String::new(), monde, confiance: score, fiable, source: source.into() });
+    publier(app, nouvelle_position(x, y, monde, "", score, fiable, source, perso));
 }
 
 fn perso_devant() -> (Option<fenetres::FenetreDofus>, String) {
@@ -342,16 +476,25 @@ fn lire_fenetre(f: &fenetres::FenetreDofus, moteur: &mut Option<imp::Moteur>) ->
 }
 
 pub fn demarrer(app: AppHandle) {
-    std::thread::spawn(move || {
+    let _ = std::thread::Builder::new().name("position-joueur".into()).spawn(move || {
         imp::preparer_fil();
         let mut moteur: Option<imp::Moteur> = None;
         let mut moteur_en_panne = false;
-        let mut stab = Stabilisateur::default();
         let mut derniere_empreinte = 0u64;
         let mut derniere_lecture: Option<(i64, i64)> = None;
+        let mut derniere_zone: Option<crate::mondes::ZoneLue> = None;
+        let mut precedente: Option<(i64, i64)> = None;
+        let mut dernier_changement = std::time::Instant::now();
+        {
+            let etat_app = app.state::<crate::Etat>();
+            let c = etat_app.config.lock().unwrap();
+            regler_zone_lecture(c.lecture_largeur, c.lecture_hauteur);
+            crate::mondes::definir_corrections(&c.mondes_corriges);
+        }
         let mut seq_presse_papier = imp::sequence_presse_papier();
         loop {
-            std::thread::sleep(Duration::from_millis(PAS_MS));
+            let pas = if dernier_changement.elapsed().as_secs() >= ARRET_APRES_S { PAS_ARRET_MS } else { PAS_MS };
+            std::thread::sleep(Duration::from_millis(pas));
             let auto = app.state::<crate::Etat>().config.lock().unwrap().position_auto;
 
             // Presse-papier : des coordonnées copiées ailleurs que dans Kompagnon.
@@ -362,7 +505,7 @@ pub fn demarrer(app: AppHandle) {
                     if !fenetres::copie_par_kompagnon(&t) {
                         if let Some((x, y)) = coordonnees_presse_papier(&t) {
                             let (_, perso) = perso_devant();
-                            publier(&app, x, y, "presse-papier", &perso);
+                            publier_hors_ecran(&app, x, y, "presse-papier", &perso);
                         }
                     }
                 }
@@ -375,29 +518,58 @@ pub fn demarrer(app: AppHandle) {
             if f.jeu != "Dofus" {
                 continue;
             }
+            verifier_signature(&app, f.hwnd);
             let Some(img) = imp::capturer_coin(f.hwnd) else { continue };
             let e = empreinte(&img);
-            if e == derniere_empreinte {
-                // Rien n'a bougé dans le coin : la dernière lecture tient toujours.
-                if let Some((x, y)) = stab.voir(derniere_lecture) {
-                    publier(&app, x, y, "ecran", &perso);
-                }
-                continue;
-            }
-            derniere_empreinte = e;
-            match lire_fenetre(&f, &mut moteur) {
-                Ok((texte, _)) => {
-                    derniere_lecture = lire_coordonnees(&texte);
-                    *app.state::<EtatPosition>().dernier_texte.lock().unwrap() = texte;
-                    if let Some((x, y)) = stab.voir(derniere_lecture) {
-                        publier(&app, x, y, "ecran", &perso);
+            if e != derniere_empreinte {
+                derniere_empreinte = e;
+                dernier_changement = std::time::Instant::now();
+                match lire_fenetre(&f, &mut moteur) {
+                    Ok((texte, _)) => {
+                        derniere_lecture = lire_coordonnees(&texte);
+                        derniere_zone = crate::mondes::detecter(&texte);
+                        *app.state::<EtatPosition>().dernier_texte.lock().unwrap() = texte;
+                        let (force, courant) = mondes_actuels(&app);
+                        let (monde, score, fiable) = match derniere_lecture {
+                            Some((x, y)) => evaluer(x, y, derniere_zone.as_ref(), precedente == Some((x, y)), force, courant),
+                            None => (choisir_monde(force, derniere_zone.as_ref(), courant), 0, false),
+                        };
+                        noter_journal(
+                            &app,
+                            LigneJournal {
+                                date: maintenant(),
+                                coordonnees: derniere_lecture,
+                                zone: derniere_zone.as_ref().map(|z| z.nom.clone()).unwrap_or_default(),
+                                monde,
+                                confiance: score,
+                                fiable,
+                                source: "ecran".into(),
+                            },
+                        );
+                    }
+                    Err(e) => {
+                        config::journal(&format!("Position auto coupée : {e}"));
+                        moteur_en_panne = true;
+                        continue;
                     }
                 }
-                Err(e) => {
-                    config::journal(&format!("Position auto coupée : {e}"));
-                    moteur_en_panne = true;
-                }
             }
+            // Rien de lisible (combat, chargement) : la dernière position fiable reste.
+            let Some((x, y)) = derniere_lecture else {
+                precedente = None;
+                continue;
+            };
+            let stable = precedente == Some((x, y));
+            precedente = Some((x, y));
+            let (force, courant) = mondes_actuels(&app);
+            let (monde, score, fiable) = evaluer(x, y, derniere_zone.as_ref(), stable, force, courant);
+            // Première lecture d'une nouvelle case pas encore sûre : on attend la suivante
+            // (pas de point gris qui clignote pendant 0,7 s).
+            if !fiable && !stable {
+                continue;
+            }
+            let zone = derniere_zone.as_ref().map(|z| z.nom.as_str()).unwrap_or("");
+            publier(&app, nouvelle_position(x, y, monde, zone, score, fiable, "ecran", &perso));
         }
     });
 }
@@ -426,7 +598,170 @@ pub fn position_definir(app: AppHandle, x: i64, y: i64) -> Result<(), String> {
     } else {
         perso
     };
-    publier(&app, x, y, "manuel", &perso);
+    publier_hors_ecran(&app, x, y, "manuel", &perso);
+    Ok(())
+}
+
+/// Propose l'assistant de calibration si la taille de la fenêtre de jeu ou l'échelle de
+/// Windows a changé depuis la dernière calibration (ou s'il n'y en a jamais eu).
+fn verifier_signature(app: &AppHandle, hwnd: isize) {
+    let Some((l, h, dpi)) = imp::taille_et_dpi(hwnd) else { return };
+    let sig = signature_ecran(l, h, dpi);
+    let connue = app.state::<crate::Etat>().config.lock().unwrap().calibration_ecran.clone();
+    if connue == sig {
+        return;
+    }
+    let etat = app.state::<EtatPosition>();
+    let mut signalee = etat.signature_signalee.lock().unwrap();
+    if *signalee == sig {
+        return;
+    }
+    *signalee = sig.clone();
+    let _ = app.emit("calibration-conseillee", json!({ "ecran": sig, "premiere": connue.is_empty() }));
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct EssaiCalibration {
+    pub largeur: u8,
+    pub hauteur: u8,
+    pub texte: String,
+    pub coordonnees: Option<(i64, i64)>,
+    pub zone: Option<crate::mondes::ZoneLue>,
+    pub retenu: bool,
+}
+
+/// Note d'un essai : coordonnées lues (2) + zone reconnue (1).
+pub fn note_essai(coordonnees: bool, zone: bool) -> u8 {
+    (if coordonnees { 2 } else { 0 }) + (if zone { 1 } else { 0 })
+}
+
+/// Index de l'essai retenu : la meilleure note, le premier en cas d'égalité ; aucun si rien lu.
+pub fn meilleur_essai(notes: &[u8]) -> Option<usize> {
+    let max = *notes.iter().max()?;
+    if max < 2 {
+        return None;
+    }
+    notes.iter().position(|&n| n == max)
+}
+
+/// Assistant de calibration : essaie plusieurs tailles de zone sur la fenêtre Dofus au
+/// premier plan, garde celle qui lit le mieux coordonnées + nom de zone, et retient
+/// l'écran (taille + échelle de Windows) pour ne redemander qu'en cas de changement.
+#[tauri::command]
+pub async fn position_calibrer(app: AppHandle) -> Result<Vec<EssaiCalibration>, String> {
+    let app2 = app.clone();
+    let essais = tauri::async_runtime::spawn_blocking(move || -> Result<(Vec<EssaiCalibration>, String), String> {
+        imp::preparer_fil();
+        let (f, _) = perso_devant();
+        let f = f.ok_or("Aucune fenêtre Dofus au premier plan : clique sur ta fenêtre de jeu pendant le compte à rebours.")?;
+        let (l, h, dpi) = imp::taille_et_dpi(f.hwnd).ok_or("Fenêtre de jeu réduite ou trop petite.")?;
+        let mut moteur = None;
+        let avant = zone_lecture();
+        let mut essais = Vec::new();
+        for (zl, zh) in ZONES_CALIBRATION {
+            regler_zone_lecture(zl, zh);
+            let (texte, _) = match lire_fenetre(&f, &mut moteur) {
+                Ok(r) => r,
+                Err(e) => {
+                    regler_zone_lecture(avant.0, avant.1);
+                    return Err(e);
+                }
+            };
+            essais.push(EssaiCalibration {
+                largeur: zl,
+                hauteur: zh,
+                coordonnees: lire_coordonnees(&texte),
+                zone: crate::mondes::detecter(&texte),
+                texte,
+                retenu: false,
+            });
+        }
+        let notes: Vec<u8> = essais.iter().map(|e| note_essai(e.coordonnees.is_some(), e.zone.is_some())).collect();
+        match meilleur_essai(&notes) {
+            Some(i) => {
+                essais[i].retenu = true;
+                regler_zone_lecture(essais[i].largeur, essais[i].hauteur);
+            }
+            None => regler_zone_lecture(avant.0, avant.1),
+        }
+        Ok((essais, signature_ecran(l, h, dpi)))
+    })
+    .await
+    .map_err(|_| "Calibration interrompue.".to_string())??;
+    let (essais, sig) = essais;
+    if let Some(e) = essais.iter().find(|e| e.retenu) {
+        let etat = app2.state::<crate::Etat>();
+        let mut c = etat.config.lock().unwrap();
+        c.lecture_largeur = e.largeur;
+        c.lecture_hauteur = e.hauteur;
+        c.calibration_ecran = sig.clone();
+        config::sauver(&app2, &c)?;
+        config::journal(&format!("Calibration de la position : zone {} % × {} %, écran {sig}", e.largeur, e.hauteur));
+    }
+    Ok(essais)
+}
+
+/// Journal de diagnostic : les 50 dernières lectures (sans nom de perso).
+#[tauri::command]
+pub fn position_journal(etat: State<'_, EtatPosition>) -> Vec<LigneJournal> {
+    etat.journal.lock().unwrap().iter().cloned().collect()
+}
+
+/// « Corriger » : cette zone est dans ce monde (retenu pour la suite), et la position
+/// affichée passe tout de suite dans ce monde.
+#[tauri::command]
+pub fn position_corriger(app: AppHandle, zone: String, monde: u32) -> Result<(), String> {
+    if crate::mondes::monde(monde).is_none() {
+        return Err("Monde inconnu.".into());
+    }
+    {
+        let etat = app.state::<crate::Etat>();
+        let mut c = etat.config.lock().unwrap();
+        if !zone.trim().is_empty() {
+            c.mondes_corriges.insert(zone.trim().to_string(), monde);
+            crate::mondes::definir_corrections(&c.mondes_corriges);
+        }
+        config::sauver(&app, &c)?;
+    }
+    let etat = app.state::<EtatPosition>();
+    *etat.monde_courant.lock().unwrap() = monde;
+    let derniere = etat.derniere.lock().unwrap().clone();
+    if let Some(p) = derniere {
+        let force = app.state::<crate::Etat>().config.lock().unwrap().monde_force;
+        let z = crate::mondes::ZoneLue { nom: p.zone.clone(), monde };
+        let zone_lue = if p.zone.is_empty() { None } else { Some(&z) };
+        let (m, score, fiable) = evaluer(p.x, p.y, zone_lue, true, force, monde);
+        publier(&app, nouvelle_position(p.x, p.y, m, &p.zone, score, fiable, &p.source, &p.perso));
+    }
+    Ok(())
+}
+
+/// Sélecteur de monde de la carte (0 = automatique, d'après le nom de zone lu).
+/// Toujours prioritaire sur la lecture de l'écran.
+#[tauri::command]
+pub fn position_monde(app: AppHandle, monde: u32) -> Result<(), String> {
+    if monde != 0 && crate::mondes::monde(monde).is_none() {
+        return Err("Monde inconnu.".into());
+    }
+    let etat_app = app.state::<crate::Etat>();
+    {
+        let mut c = etat_app.config.lock().unwrap();
+        c.monde_force = monde;
+        config::sauver(&app, &c)?;
+    }
+    // La position affichée passe tout de suite dans le monde choisi.
+    let etat = app.state::<EtatPosition>();
+    if monde != 0 {
+        *etat.monde_courant.lock().unwrap() = monde;
+    }
+    let derniere = etat.derniere.lock().unwrap().clone();
+    if let Some(p) = derniere {
+        let (force, courant) = mondes_actuels(&app);
+        let zone = if p.zone.is_empty() { None } else { crate::mondes::detecter(&p.zone) };
+        let (m, score, fiable) = evaluer(p.x, p.y, zone.as_ref(), true, force, courant);
+        let score = if p.source == "manuel" { 100 } else { score };
+        publier(&app, nouvelle_position(p.x, p.y, m, &p.zone, score, fiable || p.source == "manuel", &p.source, &p.perso));
+    }
     Ok(())
 }
 
@@ -435,6 +770,8 @@ pub struct Diagnostic {
     pub fenetre: String,
     pub texte: String,
     pub coordonnees: Option<(i64, i64)>,
+    /// Zone reconnue dans le texte, et son monde.
+    pub zone: Option<crate::mondes::ZoneLue>,
     pub image: String,
 }
 
@@ -453,6 +790,7 @@ pub async fn position_diagnostic(app: AppHandle) -> Result<Diagnostic, String> {
         Ok(Diagnostic {
             fenetre: f.titre.clone(),
             coordonnees: lire_coordonnees(&texte),
+            zone: crate::mondes::detecter(&texte),
             texte,
             image: chemin.to_string_lossy().into_owned(),
         })
@@ -494,6 +832,22 @@ mod imp {
     }
 
     /// Le coin haut-gauche de la zone de jeu (nom de la zone + coordonnées), copié de l'écran.
+    /// Taille de la zone client de la fenêtre et échelle de Windows (DPI, 96 = 100 %).
+    pub fn taille_et_dpi(hwnd: isize) -> Option<(i32, i32, u32)> {
+        let h = hwnd as HWND;
+        unsafe {
+            if IsIconic(h) != 0 {
+                return None;
+            }
+            let mut r: RECT = std::mem::zeroed();
+            if GetClientRect(h, &mut r) == 0 {
+                return None;
+            }
+            let dpi = windows_sys::Win32::UI::HiDpi::GetDpiForWindow(h);
+            Some((r.right - r.left, r.bottom - r.top, if dpi == 0 { 96 } else { dpi }))
+        }
+    }
+
     pub fn capturer_coin(hwnd: isize) -> Option<Image> {
         let h = hwnd as HWND;
         unsafe {
@@ -508,8 +862,9 @@ mod imp {
             if lc < 200 || hc < 150 {
                 return None;
             }
-            let l = ((lc as f32) * 0.42) as i32;
-            let ha = ((hc as f32) * 0.26) as i32;
+            let (zl, zh) = super::zone_lecture();
+            let l = ((lc as f32) * zl as f32 / 100.0) as i32;
+            let ha = ((hc as f32) * zh as f32 / 100.0) as i32;
             let mut origine = POINT { x: 0, y: 0 };
             ClientToScreen(h, &mut origine);
             let ecran = GetDC(std::ptr::null_mut());
@@ -649,6 +1004,9 @@ mod imp {
     pub fn capturer_coin(_hwnd: isize) -> Option<Image> {
         None
     }
+    pub fn taille_et_dpi(_hwnd: isize) -> Option<(i32, i32, u32)> {
+        None
+    }
     pub struct Moteur;
     impl Moteur {
         pub fn nouveau() -> Result<Moteur, String> {
@@ -701,14 +1059,40 @@ mod tests {
     }
 
     #[test]
-    fn stabilisateur_attend_deux_lectures() {
-        let mut s = Stabilisateur::default();
-        assert_eq!(s.voir(Some((1, 2))), None);
-        assert_eq!(s.voir(Some((1, 2))), Some((1, 2)));
-        assert_eq!(s.voir(Some((1, 3))), None);
-        assert_eq!(s.voir(None), None);
-        assert_eq!(s.voir(Some((1, 3))), None);
-        assert_eq!(s.voir(Some((1, 3))), Some((1, 3)));
+    fn calibration_choisit_la_meilleure_zone() {
+        assert_eq!(note_essai(true, true), 3);
+        assert_eq!(meilleur_essai(&[2, 3, 3, 0]), Some(1), "la meilleure, la 1re en cas d'égalité");
+        assert_eq!(meilleur_essai(&[2, 0, 0, 0]), Some(0), "coordonnées lues avec la zone par défaut");
+        assert_eq!(meilleur_essai(&[1, 0, 1, 0]), None, "pas de coordonnées : on ne change rien");
+        assert_eq!(signature_ecran(1920, 1080, 144), "1920x1080@144");
+        regler_zone_lecture(200, 1);
+        assert_eq!(zone_lecture(), (80, 8), "zone bornée");
+        regler_zone_lecture(42, 26);
+    }
+
+    #[test]
+    fn monde_et_confiance() {
+        use crate::mondes::ZoneLue;
+        let astrub = ZoneLue { nom: "Astrub".into(), monde: 1 };
+        let incarnam = ZoneLue { nom: "Incarnam".into(), monde: 2 };
+        // Zone reconnue + coordonnées valides : sûre dès la 1re lecture.
+        assert_eq!(evaluer(5, -18, Some(&astrub), false, 0, 1), (1, 70, true));
+        assert_eq!(evaluer(5, -18, Some(&astrub), true, 0, 1), (1, 100, true));
+        // Zone illisible : il faut deux lectures identiques, dans le monde courant.
+        assert_eq!(evaluer(5, -18, None, false, 0, 1), (1, 40, false));
+        assert_eq!(evaluer(5, -18, None, true, 0, 1), (1, 70, true));
+        // Incarnam lu : le monde change tout seul.
+        assert_eq!(evaluer(2, -3, Some(&incarnam), false, 0, 1).0, 2);
+        // Coordonnées d'Astrub avec « Incarnam » lu : elles n'existent pas là-bas → incertaine.
+        let (m, score, fiable) = evaluer(5, -18, Some(&incarnam), true, 0, 1);
+        assert_eq!((m, fiable), (2, false));
+        assert_eq!(score, 60);
+        // Le sélecteur manuel l'emporte sur la zone lue (qui ne compte plus).
+        assert_eq!(evaluer(5, -18, Some(&incarnam), true, 1, 2), (1, 70, true));
+        // Monde sans carte (plan) : bornes générales.
+        let plan = ZoneLue { nom: "Plan Astral".into(), monde: 0 };
+        assert_eq!(evaluer(3, 4, Some(&plan), true, 0, 1), (0, 100, true));
+        assert!(!evaluer(400, 4, Some(&plan), true, 0, 1).2);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 [package]
 name = "organiseur-dofus"
-version = "0.55.0"
+version = "0.56.0"
 description = "Kompagnon — ton compagnon multi-comptes pour Dofus : change de fenêtre en une touche, sans rien envoyer au jeu"
 edition = "2021"
 
@@ -62,5 +62,6 @@ windows = { version = "0.62", features = [
 codegen-units = 1
 lto = true
 opt-level = 3
-panic = "abort"
+# « unwind » (et pas « abort ») : un fil qui plante s'arrête seul, l'appli continue (mode sûr).
+panic = "unwind"
 strip = true

@@ -1,4 +1,4 @@
-// Mini-map dans l'onglet Outils : montée la première fois que l'onglet est ouvert
+// Mini-map dans l'onglet Carte : montée la première fois que l'onglet est ouvert
 // (la carte du monde n'est téléchargée que si on s'en sert).
 (function () {
   const zone = document.getElementById("carte-principale");

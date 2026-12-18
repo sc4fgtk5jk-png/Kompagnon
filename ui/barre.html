@@ -81,17 +81,30 @@
     .vide { color: var(--texte-2); }
   </style>
   <link rel="stylesheet" href="theme-dragon.css">
+  <style>
+    /* Barre 0.55 : trois états, pastilles de statut, bouton Donjon. */
+    .outil { position: relative; display: inline-flex; gap: 3px; padding: 0 3px; }
+    .outil .lib { display: none; font-size: 10px; }
+    .etendue .outil .lib { display: inline; }
+    .reduite .outils .outil:not(.garde) { display: none; }
+    .outil .point { position: absolute; right: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #5a6070; border: 1px solid #0d1422; }
+    .outil .point.ok { background: #5fcf7a; }
+    .outil .point.doute { background: #e3b23c; }
+    .outil .point.off { background: #d9534f; }
+    .outil:disabled { opacity: 0.35; cursor: default; }
+    .outil.suggere { animation: clignote 1s ease-in-out infinite; color: var(--or-clair, #f3d58a); }
+    @keyframes clignote { 50% { box-shadow: 0 0 8px rgba(230, 180, 80, 0.9); border-color: var(--or, #e6b450); } }
+    .verticale .outils { flex-direction: column; align-items: stretch; }
+    .cache-temp #cadre { opacity: 0.25 !important; }
+  </style>
 </head>
 <body>
   <div id="cadre">
     <div class="poignee" data-tauri-drag-region title="Déplacer la barre">⋮⋮</div>
     <div id="persos"></div>
-    <div class="outils">
-      <button class="outil" id="b-noms" title="Afficher ou masquer les noms">Aa</button>
+    <div class="outils" id="outils">
+      <button class="outil garde" id="b-etat" title="Réduite / normale / étendue">◧</button>
       <button class="outil" id="b-sens" title="Barre horizontale ou verticale">⇅</button>
-      <button class="outil" id="b-guide" title="Afficher / cacher le guide de quêtes">G</button>
-      <button class="outil" id="b-pl" title="Afficher / cacher le carnet PL">PL</button>
-      <button class="outil" id="b-chasse" title="Afficher / cacher la chasse au trésor">CT</button>
     </div>
   </div>
 <script>
@@ -101,6 +114,24 @@
   let fenetres = [];
   let actif = null;
   let derniereTaille = "";
+  let position = null;      // dernière position lue (pastille de la carte)
+  let mixeurPause = false;  // pastille du son
+  let donjon = null;        // { nom, suggere } quand on est dans un donjon (détection 0.57)
+  let repliee = false;      // repli automatique (pas enregistré)
+  let minuteurRepli = null;
+
+  // Boutons possibles, dans l'ordre choisi dans l'onglet Outils (config.barre_boutons).
+  // Le bouton Donjon est toujours là : grisé hors donjon, il clignote quand un donjon est proposé.
+  const BOUTONS = {
+    carte: { icone: "🗺", lib: "Carte", titre: "Afficher / cacher la mini-map", clic: () => invoke("afficher_carte", { visible: !config.carte_visible }) },
+    quetes: { icone: "G", lib: "Guide", titre: "Afficher / cacher le guide de quêtes", clic: () => invoke("afficher_guide", { visible: !config.guide_visible }) },
+    chasse: { icone: "CT", lib: "Chasse", titre: "Afficher / cacher la chasse au trésor", clic: () => invoke("afficher_chasse", { visible: !config.chasse_visible }) },
+    pl: { icone: "PL", lib: "Carnet", titre: "Afficher / cacher le carnet PL", clic: () => invoke("afficher_pl", { visible: !config.pl_visible }) },
+    vignettes: { icone: "▦", lib: "Vignettes", titre: "Afficher / cacher les vignettes des fenêtres", clic: () => invoke("afficher_vignettes", { visible: !config.vignettes_visible }) },
+    son: { icone: "🔉", lib: "Son", titre: "Mettre en pause / reprendre le mixeur de son", clic: async () => { mixeurPause = await invoke("pause_mixeur", { pause: !mixeurPause }); afficher(); } },
+    kompagnon: { icone: "☰", lib: "Kompagnon", titre: "Ouvrir Kompagnon", clic: () => invoke("ouvrir_kompagnon", { onglet: null }) },
+  };
+  const ETATS = ["reduite", "normale", "etendue"];
 
   function ouvert(nom) {
     const n = nom.trim().toLowerCase();
@@ -122,11 +153,76 @@
     }
   }
 
+  function etatBarre() {
+    const e = ETATS.includes(config.barre_etat) ? config.barre_etat : (config.barre_compacte ? "reduite" : "normale");
+    return repliee ? "reduite" : e;
+  }
+
+  // Pastille de statut d'un bouton : vert = bon, orange = douteux, rouge = coupé.
+  function point(id) {
+    if (id === "carte") {
+      if (!position) return "";
+      return position.fiable === false ? "doute" : "ok";
+    }
+    if (id === "son") {
+      if (!config.mixeur_actif) return "";
+      return mixeurPause ? "off" : "ok";
+    }
+    return "";
+  }
+
+  function bouton(id, def) {
+    const b = document.createElement("button");
+    b.className = "outil";
+    b.id = "b-" + id;
+    b.dataset.bouton = id;
+    b.title = def.titre;
+    b.innerHTML = '<span class="ico"></span><span class="lib"></span>';
+    b.querySelector(".ico").textContent = def.icone;
+    b.querySelector(".lib").textContent = def.lib;
+    const p = point(id);
+    if (p) { const s = document.createElement("span"); s.className = "point " + p; b.appendChild(s); }
+    b.addEventListener("click", () => { Promise.resolve(def.clic()).catch(() => {}); });
+    return b;
+  }
+
+  function afficherOutils() {
+    const zone = document.getElementById("outils");
+    for (const b of Array.from(zone.querySelectorAll("[data-bouton]"))) b.remove();
+    const avant = document.getElementById("b-etat");
+    const ordre = Array.isArray(config.barre_boutons) ? config.barre_boutons : ["carte", "quetes", "chasse", "pl", "son", "kompagnon"];
+    for (const id of ordre) {
+      if (!BOUTONS[id]) continue;
+      if (id === "son") BOUTONS.son.icone = mixeurPause ? "🔇" : "🔉";
+      zone.insertBefore(bouton(id, BOUTONS[id]), avant);
+    }
+    // Donjon : grisé hors donjon ; ouvre l'onglet Donjons de Kompagnon.
+    const d = bouton("donjon", {
+      icone: "⚔", lib: donjon ? donjon.nom : "Donjon",
+      titre: donjon ? (donjon.suggere ? "Donjon repéré : " + donjon.nom + " (clic pour ouvrir la fiche)" : donjon.nom) : "Pas dans un donjon",
+      clic: () => { donjon && (donjon.suggere = false); afficher(); return invoke("ouvrir_kompagnon", { onglet: "donjons" }); },
+    });
+    d.disabled = !donjon;
+    d.classList.toggle("suggere", !!(donjon && donjon.suggere));
+    d.classList.add("garde");
+    zone.insertBefore(d, avant);
+    // Clic à travers actif : 👻 reste cliquable ici pour le couper.
+    if (config.overlay_clic_travers) {
+      const f = bouton("fantome", { icone: "👻", lib: "Clic à travers", titre: "Clic à travers actif (la souris passe vers le jeu). Clic : le couper", clic: () => invoke("reglage_clic_travers", { actif: false }) });
+      f.classList.add("garde", "suggere");
+      zone.insertBefore(f, avant);
+    }
+  }
+
   function afficher() {
-    document.body.classList.toggle("compacte", !!config.barre_compacte);
+    const etat = etatBarre();
+    for (const e of ETATS) document.body.classList.toggle(e, etat === e);
+    document.body.classList.toggle("compacte", etat === "reduite");
     document.body.classList.toggle("verticale", !!config.barre_verticale);
-    document.getElementById("b-noms").textContent = config.barre_compacte ? "Aa" : "A";
+    document.getElementById("b-etat").textContent = { reduite: "◧", normale: "◨", etendue: "▣" }[etat];
+    document.getElementById("b-etat").title = "Barre " + { reduite: "réduite", normale: "normale", etendue: "étendue" }[etat] + " (clic : état suivant)";
     document.getElementById("b-sens").textContent = config.barre_verticale ? "⇆" : "⇅";
+    afficherOutils();
 
     const zone = document.getElementById("persos");
     zone.innerHTML = "";
@@ -145,7 +241,13 @@
       b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));
       zone.appendChild(b);
     }
+    planifierTaille();
+  }
+
+  // rAF peut être suspendu quand la fenêtre est cachée : un minuteur prend le relais.
+  function planifierTaille() {
     requestAnimationFrame(ajusterTaille);
+    setTimeout(ajusterTaille, 60);
   }
 
   // Opacité réglable : la barre gêne moins la vue sur le jeu.
@@ -154,28 +256,50 @@
     document.getElementById("cadre").style.opacity = v / 100;
   }
 
-  async function changerAffichage(compacte, verticale) {
-    config.barre_compacte = compacte;
-    config.barre_verticale = verticale;
+  async function changerEtat() {
+    repliee = false;
+    const suivant = ETATS[(ETATS.indexOf(etatBarre()) + 1) % ETATS.length];
+    config.barre_etat = suivant;
+    config.barre_compacte = suivant === "reduite";
     afficher();
-    try { await invoke("reglage_barre", { compacte, verticale }); } catch (_) {}
+    try { await invoke("reglage_barre_etat", { etat: suivant }); } catch (_) {}
   }
 
+  async function changerSens() {
+    config.barre_verticale = !config.barre_verticale;
+    afficher();
+    try { await invoke("reglage_barre", { compacte: !!config.barre_compacte, verticale: !!config.barre_verticale }); } catch (_) {}
+  }
+
+  // Repli automatique : sans survol pendant N secondes, la barre passe en réduite ; elle revient au survol.
+  function armerRepli() {
+    clearTimeout(minuteurRepli);
+    const n = Number(config.barre_repli_s) || 0;
+    if (n > 0) minuteurRepli = setTimeout(() => { if (!repliee) { repliee = true; afficher(); } }, n * 1000);
+  }
+  document.addEventListener("mouseenter", () => { clearTimeout(minuteurRepli); if (repliee) { repliee = false; afficher(); } });
+  document.addEventListener("mouseleave", armerRepli);
+  window.__barre = { afficher, etat: () => etatBarre(), replier: () => { repliee = true; afficher(); } };
+
   async function demarrer() {
-    document.getElementById("b-noms").addEventListener("click", () => changerAffichage(!config.barre_compacte, !!config.barre_verticale));
-    document.getElementById("b-sens").addEventListener("click", () => changerAffichage(!!config.barre_compacte, !config.barre_verticale));
-    document.getElementById("b-guide").addEventListener("click", () => invoke("afficher_guide", { visible: !config.guide_visible }).catch(() => {}));
-    document.getElementById("b-pl").addEventListener("click", () => invoke("afficher_pl", { visible: !config.pl_visible }).catch(() => {}));
-    document.getElementById("b-chasse").addEventListener("click", () => invoke("afficher_chasse", { visible: !config.chasse_visible }).catch(() => {}));
+    document.getElementById("b-etat").addEventListener("click", changerEtat);
+    document.getElementById("b-sens").addEventListener("click", changerSens);
     for (let essai = 0; essai < 40; essai++) {
       try { config = await invoke("lire_config"); break; } catch (_) { await new Promise((r) => setTimeout(r, 500)); }
     }
     opacite(config.opacite_barre);
     afficher();
+    armerRepli();
     try {
       await listen("apercu-opacite", (e) => opacite(e.payload));
-      await listen("config-maj", (e) => { config = e.payload; opacite(config.opacite_barre); afficher(); });
+      await listen("config-maj", (e) => { config = e.payload; opacite(config.opacite_barre); afficher(); armerRepli(); });
       await listen("perso-actif", (e) => { actif = e.payload; afficher(); });
+      await listen("position-joueur", (e) => { const avant = point("carte"); position = e.payload; if (point("carte") !== avant) afficher(); });
+      await listen("mixeur-pause", (e) => { mixeurPause = !!e.payload; afficher(); });
+      await listen("clic-travers", (e) => { config.overlay_clic_travers = !!e.payload; afficher(); });
+      // Détection de donjon (0.57) : { nom, suggere } ou null en sortant.
+      await listen("donjon-detecte", (e) => { donjon = e.payload || null; afficher(); });
+      try { mixeurPause = !!(await invoke("etat_mixeur")).pause; } catch (_) {}
       fenetres = await invoke("lister_fenetres");
       actif = await invoke("perso_devant");
     } catch (_) {}
@@ -188,7 +312,7 @@
       } catch (_) {}
     }, 3000);
   }
-  window.addEventListener("taille-jeu", () => requestAnimationFrame(ajusterTaille));
+  window.addEventListener("taille-jeu", planifierTaille);
   demarrer();
 </script>
 </body>

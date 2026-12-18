@@ -37,6 +37,18 @@ fn cent() -> u32 {
 fn trois() -> u32 {
     3
 }
+fn quarante_deux() -> u8 {
+    42
+}
+fn vingt_six() -> u8 {
+    26
+}
+fn quinze() -> u8 {
+    15
+}
+fn deux_cents() -> u32 {
+    200
+}
 
 fn deux() -> u32 {
     2
@@ -46,6 +58,17 @@ fn recherche_par_defaut() -> String {
     "Ctrl+Space".to_string()
 }
 
+fn clic_travers_par_defaut() -> String {
+    "Ctrl+Shift+KeyJ".to_string()
+}
+fn overlay_par_defaut() -> String {
+    "Ctrl+Shift+KeyH".to_string()
+}
+/// Boutons possibles de la barre flottante.
+pub const BOUTONS_BARRE: [&str; 7] = ["carte", "quetes", "chasse", "pl", "vignettes", "son", "kompagnon"];
+fn boutons_barre_par_defaut() -> Vec<String> {
+    ["carte", "quetes", "chasse", "pl", "son", "kompagnon"].iter().map(|s| s.to_string()).collect()
+}
 fn objectif_par_defaut() -> String {
     "Ctrl+Shift+KeyO".to_string()
 }
@@ -126,6 +149,36 @@ pub struct Config {
     /// Touche « objectif fait » : coche le 🎯 du guide sans quitter le jeu.
     #[serde(default = "objectif_par_defaut")]
     pub raccourci_objectif: String,
+    /// Touche qui cache / remontre d'un coup toutes les fenêtres par-dessus le jeu.
+    #[serde(default = "overlay_par_defaut")]
+    pub raccourci_overlay: String,
+    /// Barre flottante : « reduite » (icônes seules), « normale » ou « etendue » (avec libellés).
+    #[serde(default)]
+    pub barre_etat: String,
+    /// Repli automatique de la barre après N secondes sans survol (0 = jamais).
+    #[serde(default)]
+    pub barre_repli_s: u32,
+    /// Boutons de la barre, dans l'ordre (ceux absents sont masqués).
+    #[serde(default = "boutons_barre_par_defaut")]
+    pub barre_boutons: Vec<String>,
+    /// La barre se colle au bord de l'écran quand on la lâche près d'un bord.
+    #[serde(default = "vrai")]
+    pub barre_aimantee: bool,
+    /// Overlay compact : guide, PL, chasse et carte plus serrés (aides cachées, marges réduites).
+    #[serde(default)]
+    pub overlay_compact: bool,
+    /// Opacité commune des fenêtres en jeu (guide, PL, chasse, carte), 20 à 100 %.
+    #[serde(default = "cent")]
+    pub overlay_opacite: u32,
+    /// Clic à travers : les fenêtres en jeu laissent passer la souris vers Dofus.
+    #[serde(default)]
+    pub overlay_clic_travers: bool,
+    /// Touche qui active / coupe le clic à travers.
+    #[serde(default = "clic_travers_par_defaut")]
+    pub raccourci_clic_travers: String,
+    /// « Ancienne interface » (temporaire) : tout sur une seule page, sans onglets.
+    #[serde(default)]
+    pub ancienne_interface: bool,
     /// Petite barre flottante au-dessus du jeu.
     #[serde(default)]
     pub barre_visible: bool,
@@ -154,9 +207,19 @@ pub struct Config {
     /// Voix choisie pour la narration. Vide = Ariane (Natural) si elle existe, sinon la meilleure voix française.
     #[serde(default)]
     pub voix_nom: String,
-    /// Seule la fenêtre de jeu au premier plan a le son, les autres sont coupées (activé par défaut).
-    #[serde(default = "vrai")]
-    pub son_perso_actif: bool,
+    /// Mixeur de son : les fenêtres de jeu en arrière-plan sont baissées (activé par défaut).
+    /// Reprend l'ancien réglage « son_perso_actif » (0.54 et avant) s'il est là.
+    #[serde(default = "vrai", alias = "son_perso_actif")]
+    pub mixeur_actif: bool,
+    /// Volume des fenêtres en arrière-plan, en % de leur volume d'origine (0 à 50, 15 par défaut).
+    #[serde(default = "quinze")]
+    pub mixeur_niveau: u8,
+    /// Durée des fondus du mixeur, en millisecondes (150 à 250).
+    #[serde(default = "deux_cents")]
+    pub mixeur_fondu_ms: u32,
+    /// Profils de son par perso (niveau à lui, ou « ne pas baisser »).
+    #[serde(default)]
+    pub mixeur_persos: std::collections::BTreeMap<String, crate::son::ProfilSon>,
     /// Au lancement, si une nouvelle version est publiée, l'installer tout seul (5 s pour annuler).
     /// Activé par défaut (demande de Kevin, 2026-12-17).
     #[serde(default = "vrai")]
@@ -179,6 +242,20 @@ pub struct Config {
     /// de texte de Windows, rien n'est lu dans le jeu). Activée par défaut.
     #[serde(default = "vrai")]
     pub position_auto: bool,
+    /// Monde choisi à la main sur la carte (0 = automatique, d'après le nom de zone lu).
+    #[serde(default)]
+    pub monde_force: u32,
+    /// Corrections du joueur : zone → monde (bouton « Corriger » de la mini-map).
+    #[serde(default)]
+    pub mondes_corriges: std::collections::BTreeMap<String, u32>,
+    /// Zone lue dans le coin de l'écran, en % de la fenêtre (réglée par la calibration).
+    #[serde(default = "quarante_deux")]
+    pub lecture_largeur: u8,
+    #[serde(default = "vingt_six")]
+    pub lecture_hauteur: u8,
+    /// Écran (« 1920x1080@96 ») de la dernière calibration ("" = jamais calibré).
+    #[serde(default)]
+    pub calibration_ecran: String,
     /// Le guide et la chasse s'ouvrent pour un perso à la fois : en passant sur un autre
     /// perso, ils prennent l'état de celui-ci (ouverts s'il les avait ouverts, sinon cachés).
     #[serde(default = "vrai")]
@@ -256,6 +333,16 @@ impl Default for Config {
             raccourci_precedent: "F1".into(),
             raccourci_recherche: recherche_par_defaut(),
             raccourci_objectif: objectif_par_defaut(),
+            raccourci_overlay: overlay_par_defaut(),
+            barre_etat: String::new(),
+            barre_repli_s: 0,
+            barre_boutons: boutons_barre_par_defaut(),
+            barre_aimantee: true,
+            overlay_compact: false,
+            overlay_opacite: 100,
+            overlay_clic_travers: false,
+            raccourci_clic_travers: clic_travers_par_defaut(),
+            ancienne_interface: false,
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
@@ -266,7 +353,10 @@ impl Default for Config {
             opacite_guide: 100,
             voix_guide: false,
             voix_nom: String::new(),
-            son_perso_actif: true,
+            mixeur_actif: true,
+            mixeur_niveau: 15,
+            mixeur_fondu_ms: 200,
+            mixeur_persos: Default::default(),
             maj_auto: true,
             maj_auto_sauf: String::new(),
             annonce_tour: false,
@@ -274,6 +364,11 @@ impl Default for Config {
             chasse_visible: false,
             carte_visible: false,
             position_auto: true,
+            monde_force: 0,
+            mondes_corriges: Default::default(),
+            lecture_largeur: 42,
+            lecture_hauteur: 26,
+            calibration_ecran: String::new(),
             overlays_par_perso: true,
             guide_persos: Vec::new(),
             chasse_persos: Vec::new(),
@@ -336,6 +431,28 @@ impl Config {
             self.nom_cadres = haut();
         }
         self.epaisseur_cadres = self.epaisseur_cadres.clamp(1, 12);
+        // Barre : état connu (repris de l'ancienne case « noms » au besoin), boutons connus.
+        if !["reduite", "normale", "etendue"].contains(&self.barre_etat.as_str()) {
+            self.barre_etat = if self.barre_compacte { "reduite".into() } else { "normale".into() };
+        }
+        self.barre_compacte = self.barre_etat == "reduite";
+        self.barre_repli_s = self.barre_repli_s.min(120);
+        self.overlay_opacite = self.overlay_opacite.clamp(20, 100);
+        let mut vus: Vec<String> = Vec::new();
+        self.barre_boutons.retain(|b| {
+            let ok = BOUTONS_BARRE.contains(&b.as_str()) && !vus.contains(b);
+            vus.push(b.clone());
+            ok
+        });
+        // Mixeur : niveaux dans les bornes, profils sans nom ni réglage retirés.
+        self.mixeur_niveau = self.mixeur_niveau.min(crate::son::NIVEAU_MAX);
+        self.mixeur_fondu_ms = self.mixeur_fondu_ms.clamp(crate::son::FONDU_MIN, crate::son::FONDU_MAX);
+        self.mixeur_persos.retain(|nom, p| {
+            if let Some(n) = p.niveau.as_mut() {
+                *n = (*n).min(crate::son::NIVEAU_MAX);
+            }
+            !nom.trim().is_empty() && (p.jamais_baisser || p.niveau.is_some())
+        });
         self.attribuer_couleurs();
     }
 
@@ -529,5 +646,39 @@ mod tests {
         assert_eq!(c2.nom_cadres, "haut");
         assert_eq!(c2.epaisseur_cadres, 12);
         assert!(c2.persos.iter().all(|p| p.couleur == "#000000"), "palette d'une couleur : tout le monde l'a");
+    }
+
+    #[test]
+    fn mixeur_reprend_l_ancien_reglage_et_borne_les_valeurs() {
+        let mut ancien: Config = serde_json::from_str(r#"{"son_perso_actif":false}"#).unwrap();
+        ancien.reparer();
+        assert!(!ancien.mixeur_actif, "l'ancien « son seulement sur le perso actif » décoché est gardé");
+        assert_eq!((ancien.mixeur_niveau, ancien.mixeur_fondu_ms), (15, 200));
+        let neuf: Config = serde_json::from_str("{}").unwrap();
+        assert!(neuf.mixeur_actif);
+        let mut c: Config = serde_json::from_str(
+            r#"{"mixeur_niveau":90,"mixeur_fondu_ms":5000,"mixeur_persos":{"Cra":{"niveau":80},"Eni":{"jamais_baisser":true},"Vide":{},"":{"niveau":5}}}"#,
+        )
+        .unwrap();
+        c.reparer();
+        assert_eq!((c.mixeur_niveau, c.mixeur_fondu_ms), (50, 250));
+        assert_eq!(c.mixeur_persos.len(), 2);
+        assert_eq!(c.mixeur_persos["Cra"].niveau, Some(50));
+        assert!(c.mixeur_persos["Eni"].jamais_baisser);
+        let texte = serde_json::to_string(&c).unwrap();
+        assert!(!texte.contains("son_perso_actif") && texte.contains("mixeur_actif"));
+    }
+
+    #[test]
+    fn barre_reprend_l_ancien_reglage() {
+        let mut c: Config = serde_json::from_str(r#"{"barre_compacte":true}"#).unwrap();
+        c.reparer();
+        assert_eq!(c.barre_etat, "reduite");
+        assert_eq!(c.barre_boutons, vec!["carte", "quetes", "chasse", "pl", "son", "kompagnon"]);
+        assert_eq!(c.raccourci_overlay, "Ctrl+Shift+KeyH");
+        let mut c2: Config = serde_json::from_str(r#"{"barre_etat":"etendue","barre_boutons":["son","inconnu","son","carte"],"barre_repli_s":999}"#).unwrap();
+        c2.reparer();
+        assert_eq!((c2.barre_etat.as_str(), c2.barre_compacte, c2.barre_repli_s), ("etendue", false, 120));
+        assert_eq!(c2.barre_boutons, vec!["son", "carte"]);
     }
 }

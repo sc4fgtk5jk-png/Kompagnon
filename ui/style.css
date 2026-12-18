@@ -388,6 +388,17 @@ main { position: relative; }
 .note-perso .note-date { color: var(--texte-2); font-size: 11px; white-space: nowrap; }
 .note-perso.edition input { flex: 1; font: inherit; padding: 4px 8px; }
 
+/* Mixeur de son */
+.mixeur-persos { display: grid; gap: 6px; margin-top: 12px; }
+.mixeur-ligne { display: grid; grid-template-columns: minmax(90px, 1fr) 120px auto auto; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.mixeur-ligne.devant { outline: 1px solid var(--accent); background: var(--accent-fond); }
+.mixeur-ligne .nom-perso { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixeur-jauge { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.mixeur-jauge > span { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(90deg, var(--or-sombre), var(--accent)); transition: width 0.2s ease; }
+.mixeur-ligne select { font-size: 12px; }
+.mixeur-ligne .case { font-size: 12.5px; white-space: nowrap; }
+#mixeur-pause.en-pause { border-color: var(--accent); color: var(--accent); }
+#section-mixeur.coupe .mixeur-persos { opacity: 0.5; }
 /* Filet de sécurité des mises à jour (Réglages). */
 .maj-filet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; font-size: 12px; }
 .maj-filet [hidden] { display: none; }
@@ -400,3 +411,20 @@ main { position: relative; }
 .ck-resets { color: var(--texte-2); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ck-separation th.ck-semaine-titre { text-align: left; padding: 8px 6px 3px; color: var(--or-clair, #f6d88a); font-weight: 600; font-size: 11.5px; border-top: 1px solid rgba(230, 180, 80, 0.25); }
 .ck-frequence { margin-left: 6px; font-size: 11px; }
+
+/* Onglets 0.55 : boutons qui ouvrent les fenêtres en jeu, crédits. */
+button[data-case].actif { border-color: var(--accent); color: var(--accent); background: var(--accent-fond); }
+.credits { margin: 0; padding-left: 18px; color: var(--texte-2); font-size: 12.5px; line-height: 1.6; }
+
+/* Réglages de la barre flottante : liste des boutons à cocher / réordonner. */
+.sous-titre { font-size: 13px; margin: 14px 0 6px; color: var(--or-clair, #f3d58a); }
+.liste-boutons { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; max-width: 360px; }
+.liste-boutons li { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; border: 1px solid var(--bord, #323743); border-radius: 6px; }
+.liste-boutons li.masque { opacity: 0.55; }
+.liste-boutons .fleches button { padding: 0 4px; }
+.liste-boutons .fleches button:disabled { opacity: 0.25; cursor: default; }
+
+/* « Ancienne interface » (temporaire) : toutes les rubriques sur une page, sans barre d'onglets. */
+body.ancienne-interface #onglets { display: none; }
+body.ancienne-interface .panneau[data-panneau] { display: block !important; }
+body.ancienne-interface .panneau[hidden] { display: block !important; }

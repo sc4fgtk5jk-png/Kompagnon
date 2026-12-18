@@ -27,9 +27,27 @@
   const COULEURS_QUETES = ["#ff7a3c", "#e6b450", "#a3c95a", "#c38cf0", "#f08cc3", "#5fe0c8", "#ef5f6f", "#f0d25f"];
   const COULEUR_OBJECTIF = "#ff7a3c";
   // Carte du monde de DofusDB (/worlds id 1) : voir carte.rs. Une carte du jeu = 69,5 × 49,7 px.
-  const MONDE = { ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, tuile: 250 };
-  const RAPPORT = MONDE.mh / MONDE.mw;
-  const ECHELLES = [0.2, 0.4, 0.6, 0.8, 1];
+  // Les autres mondes (Incarnam, dimensions, La Source…) ont leur propre géométrie (mondes.rs) :
+  // la carte bascule toute seule sur le monde de ta position.
+  const DOUZE = { id: 1, nom: "Monde des Douze", ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, tuile: 250, echelles: [0.2, 0.4, 0.6, 0.8, 1] };
+  let MONDE = DOUZE;
+  let RAPPORT = MONDE.mh / MONDE.mw;
+  let ECHELLES = MONDE.echelles;
+  let listeMondes = null;
+  function chargerMondes(invoke) {
+    if (!listeMondes) {
+      listeMondes = invoke("mondes_liste").then((r) => (r && r.mondes) || []).catch(() => []);
+    }
+    return listeMondes;
+  }
+  // Change la géométrie de la carte (id 0 = carte locale : quadrillage simple, sans tuiles).
+  function geometrie(m) {
+    if (!m || m.id === 1) MONDE = DOUZE;
+    else MONDE = { id: m.id, nom: m.nom, ox: m.ox, oy: m.oy, mw: m.mw || 69.5, mh: m.mh || 49.7, l: m.l, h: m.h, tuile: 250,
+      echelles: (m.echelles || ["0.25", "0.5", "0.75", "1"]).map(Number), local: !m.l };
+    RAPPORT = MONDE.mh / MONDE.mw;
+    ECHELLES = MONDE.echelles;
+  }
   const SOURCES = { ecran: "lue à l'écran", "presse-papier": "copiée", manuel: "donnée à la main" };
   const COULEURS = ["#e6b450", "#5fb3f0", "#e2714f", "#a3c95a", "#c38cf0", "#f08cc3", "#5fe0c8", "#f0d25f"];
   const ZOOM_MIN = 2.5, ZOOM_MAX = 100;
@@ -86,8 +104,8 @@
       if (!t || t.etat !== "attente") continue;
       t.etat = "charge";
       tuilesEnCours++;
-      const [e, n] = cle.split("/");
-      invoke("carte_tuile", { echelle: e, numero: +n })
+      const [m, e, n] = cle.split("/");
+      invoke("carte_tuile", { echelle: e, numero: +n, monde: +m })
         .then((octets) => createImageBitmap(new Blob([octets], { type: "image/jpeg" })))
         .then((img) => { t.img = img; t.etat = "ok"; tuilesOk++; })
         .catch(() => { t.etat = "erreur"; tuilesRatees++; })
@@ -96,7 +114,7 @@
   }
   // Demande une tuile ; renvoie l'image si elle est déjà là.
   function tuile(invoke, e, n) {
-    const cle = (e === 1 ? "1" : String(e)) + "/" + n;
+    const cle = MONDE.id + "/" + (e === 1 ? "1" : String(e)) + "/" + n;
     let t = tuiles.get(cle);
     if (!t) {
       t = { etat: "attente", img: null };
@@ -142,6 +160,9 @@
         <input type="text" class="km-texte" placeholder="Monstre, zone, donjon ou x,y…" spellcheck="false" autocomplete="off">
         <button class="km-btn km-ici" title="Je suis ici : clique ensuite sur ta case (si la lecture de l'écran ne marche pas)">📍</button>
         <button class="km-btn km-reset" title="Effacer les marqueurs et décocher toutes les cases">↺</button>
+        <select class="km-monde" title="Monde affiché. « Auto » : d'après le nom de zone lu dans le coin de l'écran. Un monde choisi ici passe toujours avant la lecture.">
+          <option value="0">🌍 Auto</option>
+        </select>
       </div>
       <div class="km-suivi" hidden></div>
       <div class="km-resultats" hidden></div>
@@ -158,6 +179,15 @@
           <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
         </div>
         <div class="km-ou" hidden></div>
+        <div class="km-corriger" hidden>
+          <span>Ce n'est pas le bon monde ?</span>
+          <select class="km-corriger-monde" title="Choisis le bon monde : Kompagnon s'en souviendra pour cette zone"><option value="">Corriger…</option></select>
+        </div>
+        <div class="km-calibration" hidden>
+          <span class="km-calibration-texte">Nouvel écran : vérifions la lecture de ta position.</span>
+          <button class="km-btn km-calibrer-vite">Calibrer</button>
+          <button class="km-btn km-calibration-non" title="Plus tard">✕</button>
+        </div>
       </div>
       <div class="km-pied">
         <span>Clic : /travel copié + case cochée · Clic droit : cocher/décocher · Molette : zoom</span>
@@ -166,7 +196,13 @@
           <label><input type="checkbox" class="km-auto"> Lire ma position dans le coin de l'écran de Dofus</label>
           <p>Kompagnon regarde seulement les coordonnées affichées en haut à gauche du jeu (reconnaissance de texte de Windows). Rien n'est lu dans le jeu, rien ne lui est envoyé. Sinon : copie des coordonnées, ou 📍.</p>
           <button class="km-btn km-test">Tester maintenant</button>
+          <button class="km-btn km-calibrer" title="Essaie plusieurs tailles de zone sur ta fenêtre Dofus et garde la meilleure">🎯 Calibrer</button>
           <div class="km-test-res"></div>
+          <details class="km-journal">
+            <summary>Journal des 50 dernières lectures</summary>
+            <div class="km-journal-liste"></div>
+            <button class="km-btn km-journal-copier" title="Copie le journal (sans nom de perso) pour le partager">Copier le journal</button>
+          </details>
         </details>
       </div>
       <div class="km-toast" hidden></div>`;
@@ -270,6 +306,9 @@
       const [mx0, my0] = versMonde(0, 0), [mx1, my1] = versMonde(w, h);
       const visible = (x, y) => x >= mx0 - 1 && x <= mx1 + 1 && y >= my0 - 1 && y <= my1 + 1;
       const avecTuiles = modeTuiles && dessinerTuiles(w, h, dpr);
+      // Ailleurs que dans le Monde des Douze : ni fond schématique, ni zones, ni quêtes
+      // (leurs coordonnées sont celles du Monde des Douze).
+      const ailleurs = MONDE.id !== 1;
       const espace = !avecTuiles && s >= 7 ? 1 : 0;
       const caseRect = (px, py, marge = 0) => ctx.fillRect(px - s / 2 + marge, py - sy / 2 + marge, s - espace - marge * 2, sy - espace - marge * 2);
       if (avecTuiles && s >= 18) {
@@ -282,7 +321,7 @@
         ctx.stroke();
       }
       // Fond : une case par carte, teintée selon la région (si les tuiles ne sont pas là).
-      if (fond && !avecTuiles) {
+      if (fond && !avecTuiles && !ailleurs) {
         for (const [cle, c] of fond.cases) {
           const i = cle.indexOf(",");
           const x = +cle.slice(0, i), y = +cle.slice(i + 1);
@@ -299,6 +338,7 @@
         for (let x = Math.floor(mx0 / pas) * pas; x <= mx1; x += pas) { const [px] = versEcran(x, 0); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke(); }
         for (let y = Math.floor(my0 / pas) * pas; y <= my1; y += pas) { const [, py] = versEcran(0, y); ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke(); }
       }
+      if (!ailleurs) {
       // Zones choisies : cases colorées, cases déjà visitées cochées.
       for (const z of (selection && selection.zones) || []) {
         for (const [x, y] of z.cartes) {
@@ -431,21 +471,24 @@
           });
         }
       }
-      // Toi : point bleu entouré, comme sur la carte du jeu.
+      }
+      // Toi : point bleu entouré, comme sur la carte du jeu. Gris si la position est incertaine.
       if (joueur) {
+        const incertain = joueur.fiable === false;
         const [jx, jy] = versEcran(joueur.x, joueur.y);
         const r = Math.max(5, Math.min(10, s * 0.3));
         const t = (performance.now() / 900) % 1;
         ctx.beginPath(); ctx.arc(jx, jy, r + t * r * 2, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(90,190,255,${0.7 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke();
+        if (!incertain) { ctx.strokeStyle = `rgba(90,190,255,${0.7 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(jx, jy, r, 0, Math.PI * 2);
-        ctx.fillStyle = joueur.source === "ecran" ? "#3aa8ff" : "#7fb4d8"; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
-        if (s >= 10 && joueur.perso) {
+        ctx.fillStyle = incertain ? "#8a8a8a" : joueur.source === "ecran" ? "#3aa8ff" : "#7fb4d8"; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = incertain ? "#cfcfcf" : "#ffffff"; ctx.stroke();
+        const etiquette = incertain ? "Position incertaine" : joueur.perso;
+        if ((s >= 10 || incertain) && etiquette) {
           ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
           ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-          ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillText(joueur.perso, jx + 1, jy - r - 3);
-          ctx.fillStyle = "#e8f5ff"; ctx.fillText(joueur.perso, jx, jy - r - 4);
+          ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillText(etiquette, jx + 1, jy - r - 3);
+          ctx.fillStyle = incertain ? "#d8d8d8" : "#e8f5ff"; ctx.fillText(etiquette, jx, jy - r - 4);
         }
       }
       // Case survolée.
@@ -472,7 +515,9 @@
       const ecranY = (Y) => h / 2 + ((Y - MONDE.oy) / MONDE.mh - 0.5 - camera.cy) * s * RAPPORT;
       const X0 = mondeX(0), X1 = mondeX(w), Y0 = mondeY(0), Y1 = mondeY(h);
       let dessine = false;
-      for (const e of voulue === 0.2 ? [0.2] : [0.2, voulue]) {
+      if (MONDE.local) return false;
+      const petite = ECHELLES[0];
+      for (const e of voulue === petite ? [petite] : [petite, voulue]) {
         const cols = colonnesTuiles(e), lignes = lignesTuiles(e), cote = MONDE.tuile / e;
         const c0 = Math.max(0, Math.floor(X0 / cote)), c1 = Math.min(cols - 1, Math.floor(X1 / cote));
         const l0 = Math.max(0, Math.floor(Y0 / cote)), l1 = Math.min(lignes - 1, Math.floor(Y1 / cote));
@@ -485,7 +530,7 @@
           dessine = true;
         }
       }
-      return dessine || (tuilesOk > 0);
+      return dessine || (MONDE.id === 1 && tuilesOk > 0);
     }
 
     // ---------- Puces des zones ----------
@@ -681,6 +726,7 @@
         invoke("position_definir", { x, y }).catch((err) => annoncer(String(err), "erreur"));
         return;
       }
+      if (MONDE.id !== 1) { annoncer(`[${x},${y}] · ${MONDE.nom || nomMonde(MONDE.id)}`); return; }
       const dansZone = zonesDeCase(cle).length > 0 || (objectif && objectif.x === x && objectif.y === y) || team.some((t) => t.x === x && t.y === y);
       if (fond && !fond.cases.has(cle) && !dansZone) { annoncer(`Pas de carte connue en [${x},${y}].`, "erreur"); return; }
       copierTravel(x, y, "", true);
@@ -888,14 +934,24 @@
     }
     function afficherOu() {
       ou.hidden = !joueur;
-      if (!joueur) return;
-      const z = nomCase(joueur.x, joueur.y);
-      ou.textContent = "◉ " + (joueur.perso ? joueur.perso + " : " : "") + "[" + joueur.x + "," + joueur.y + "]" + (z ? " " + z : "") + " · " + (SOURCES[joueur.source] || "");
-      ou.title = joueur.source === "ecran" ? "Position lue dans le coin de l'écran de Dofus" : joueur.source === "manuel" ? "Position donnée avec 📍" : "Coordonnées copiées dans le presse-papier";
+      if (!joueur) { boiteCorriger.hidden = true; return; }
+      let z = joueur.zone || (MONDE.id === 1 ? nomCase(joueur.x, joueur.y) : "");
+      if (z && z === joueur.monde_nom) z = "";
+      const monde = joueur.monde && joueur.monde !== 1 ? (joueur.monde_nom || "Autre monde") + " · " : "";
+      ou.textContent = (joueur.fiable === false ? "◌ Position incertaine · " : "◉ ") + (joueur.perso ? joueur.perso + " : " : "") + monde + "[" + joueur.x + "," + joueur.y + "]" + (z ? " " + z : "") + " · " + (SOURCES[joueur.source] || "");
+      ou.classList.toggle("incertaine", joueur.fiable === false);
+      // « Corriger » : quand la position vient de l'écran (zone lue) ou qu'elle est incertaine.
+      boiteCorriger.hidden = !(joueur.source === "ecran" && (joueur.zone || joueur.fiable === false));
+      ou.title = (joueur.source === "ecran" ? "Position lue dans le coin de l'écran de Dofus" : joueur.source === "manuel" ? "Position donnée avec 📍" : "Coordonnées copiées dans le presse-papier") +
+        (joueur.confiance != null ? " · confiance " + joueur.confiance + " %" : "") +
+        (joueur.fiable === false ? "\nCes coordonnées n'existent pas dans ce monde : choisis le bon monde dans la liste en haut, ou attends la prochaine lecture." : "");
     }
     function recevoirPosition(p) {
       if (!p || p.x == null) return;
-      const change = !joueur || joueur.x !== p.x || joueur.y !== p.y;
+      const monde = p.monde == null ? 1 : p.monde;
+      const changeMonde = monde !== MONDE.id;
+      if (changeMonde) basculerMonde(monde);
+      const change = changeMonde || !joueur || joueur.x !== p.x || joueur.y !== p.y;
       joueur = p;
       afficherOu();
       afficherSuivi();
@@ -945,11 +1001,124 @@
         try {
           const d = await invoke("position_diagnostic");
           res.textContent = (d.coordonnees ? "✔ Lu : [" + d.coordonnees[0] + "," + d.coordonnees[1] + "]" : "✖ Pas de coordonnées trouvées") +
+            (d.zone ? "\nZone : " + d.zone.nom + " (" + nomMonde(d.zone.monde) + ")" : "\nZone : pas reconnue") +
             "\nTexte vu : " + (d.texte || "(rien)").replace(/\n/g, " | ") + "\nCapture : " + d.image;
         } catch (e) { res.textContent = "✖ " + String(e); }
       };
       tic();
     });
+    // ---------- Mondes ----------
+    const choixMonde = q(".km-monde"), corrigerMonde = q(".km-corriger-monde"), boiteCorriger = q(".km-corriger");
+    // « Corriger » (2 clics) : la zone lue est rattachée au bon monde, et c'est retenu.
+    corrigerMonde.addEventListener("change", () => {
+      const id = +corrigerMonde.value;
+      if (!id || !joueur) return;
+      const zone = joueur.zone || "";
+      invoke("position_corriger", { zone, monde: id })
+        .then(() => annoncer("✔ " + (zone ? "« " + zone + " » est maintenant rattachée à " : "Monde corrigé : ") + nomMonde(id) + "."))
+        .catch((e) => annoncer(String(e), "erreur"))
+        .finally(() => { corrigerMonde.value = ""; });
+    });
+    // Assistant de calibration : 3 s pour cliquer sur Dofus, puis essais de plusieurs zones.
+    const boiteCalib = q(".km-calibration");
+    function calibrer() {
+      const res = q(".km-test-res");
+      q(".km-reglages").open = true;
+      boiteCalib.hidden = true;
+      let n = 3;
+      const tic = async () => {
+        if (n > 0) { res.textContent = "Clique sur ta fenêtre Dofus… calibration dans " + n + " s"; n--; setTimeout(tic, 1000); return; }
+        res.textContent = "Calibration…";
+        try {
+          const essais = await invoke("position_calibrer");
+          const bon = essais.find((e) => e.retenu);
+          res.textContent = (bon
+            ? "✔ Calibré : zone " + bon.largeur + " % × " + bon.hauteur + " % · [" + bon.coordonnees[0] + "," + bon.coordonnees[1] + "]" + (bon.zone ? " · " + bon.zone.nom + " (" + nomMonde(bon.zone.monde) + ")" : " · zone non reconnue")
+            : "✖ Coordonnées introuvables : vérifie qu'elles sont bien affichées en haut à gauche de Dofus, puis recommence.") +
+            "\n" + essais.map((e) => (e.retenu ? "★ " : "· ") + e.largeur + "×" + e.hauteur + " % : " + (e.coordonnees ? "[" + e.coordonnees.join(",") + "]" : "rien") + (e.zone ? " " + e.zone.nom : "")).join("\n");
+          if (bon) annoncer("🎯 Position calibrée.");
+        } catch (e) { res.textContent = "✖ " + String(e); }
+      };
+      tic();
+    }
+    q(".km-calibrer").addEventListener("click", calibrer);
+    q(".km-calibrer-vite").addEventListener("click", calibrer);
+    q(".km-calibration-non").addEventListener("click", () => { boiteCalib.hidden = true; });
+    try {
+      tauri.event.listen("calibration-conseillee", (e) => {
+        const d = e.payload || {};
+        q(".km-calibration-texte").textContent = d.premiere ? "Première fois : vérifions la lecture de ta position." : "Taille ou échelle d'écran changée (" + (d.ecran || "") + ") : on revérifie ?";
+        boiteCalib.hidden = false;
+      });
+    } catch (_) {}
+    // Journal de diagnostic.
+    let lignesJournal = [];
+    async function afficherJournal() {
+      try { lignesJournal = await invoke("position_journal"); } catch (_) { lignesJournal = []; }
+      const zone = q(".km-journal-liste");
+      zone.replaceChildren();
+      if (!lignesJournal.length) { zone.append(el("div", "km-vide", "Aucune lecture pour l'instant.")); return; }
+      for (const l of lignesJournal.slice().reverse()) {
+        const d = new Date(l.date * 1000);
+        const heure = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+        const ligne = el("div", "km-journal-ligne" + (l.fiable ? "" : " incertaine"),
+          heure + "  " + (l.coordonnees ? "[" + l.coordonnees.join(",") + "]" : "rien de lisible") + "  " + nomMonde(l.monde) + (l.zone ? " · " + l.zone : "") + "  " + l.confiance + " %" + (l.source !== "ecran" ? " (" + (SOURCES[l.source] || l.source) + ")" : ""));
+        zone.append(ligne);
+      }
+    }
+    q(".km-journal").addEventListener("toggle", () => { if (q(".km-journal").open) afficherJournal(); });
+    q(".km-journal-copier").addEventListener("click", async () => {
+      await afficherJournal();
+      const texte = "Journal de position Kompagnon (" + lignesJournal.length + " lectures)\n" + lignesJournal.map((l) =>
+        [new Date(l.date * 1000).toISOString(), l.coordonnees ? l.coordonnees.join(",") : "-", l.monde, l.zone || "-", l.confiance + "%", l.fiable ? "fiable" : "incertaine", l.source].join(" | ")).join("\n");
+      invoke("copier", { texte }).then(() => annoncer("Journal copié.")).catch((e) => annoncer(String(e), "erreur"));
+    });
+    let mondes = [];
+    function nomMonde(id) {
+      if (!id) return "carte locale";
+      const m = mondes.find((m) => m.id === id);
+      return m ? m.nom : "monde " + id;
+    }
+    const CLE_ZOOM = "carte-zoom-monde";
+    function basculerMonde(id) {
+      const zooms = lireJSON(CLE_ZOOM, {}) || {};
+      zooms[MONDE.id] = camera.s;
+      ecrireJSON(CLE_ZOOM, zooms);
+      geometrie(id === 1 ? null : mondes.find((m) => m.id === id) || { id, nom: nomMonde(id) });
+      if (zooms[MONDE.id]) camera.s = zooms[MONDE.id];
+      racine.dataset.monde = String(MONDE.id);
+      if (!joueur) cadrer();
+      dessiner();
+    }
+    chargerMondes(invoke).then((l) => {
+      mondes = l;
+      // Les mondes qu'on visite vraiment d'abord, puis le reste par ordre alphabétique.
+      const premiers = [1, 2, 13, 14, 15, 16, 34, 42, 43];
+      const tries = l.slice().sort((a, b) => {
+        const ia = premiers.indexOf(a.id), ib = premiers.indexOf(b.id);
+        if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        return a.nom.localeCompare(b.nom, "fr");
+      });
+      for (const m of tries) {
+        const o = document.createElement("option");
+        o.value = String(m.id);
+        o.textContent = m.nom;
+        choixMonde.append(o);
+        corrigerMonde.append(o.cloneNode(true));
+      }
+      return invoke("lire_config");
+    }).then((c) => {
+      if (c && c.monde_force) { choixMonde.value = String(c.monde_force); basculerMonde(c.monde_force); }
+      if (joueur && joueur.monde != null && joueur.monde !== MONDE.id) basculerMonde(joueur.monde);
+    }).catch(() => {});
+    choixMonde.addEventListener("change", () => {
+      const id = +choixMonde.value;
+      if (id) basculerMonde(id);
+      invoke("position_monde", { monde: id })
+        .then(() => annoncer(id ? "🌍 Monde choisi : " + nomMonde(id) + " (passe avant la lecture de l'écran)." : "🌍 Monde automatique : d'après le nom de zone lu à l'écran."))
+        .catch((e) => annoncer(String(e), "erreur"));
+    });
+
     try { tauri.event.listen("position-joueur", (e) => recevoirPosition(e.payload)); } catch (_) {}
     invoke("position_actuelle", { perso: null }).then(recevoirPosition).catch(() => {});
 
@@ -991,7 +1160,7 @@
 
     const api = {
       versEcran, cadrer, remettreAZero,
-      etat: () => ({ camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, team, tournee, ordre: ordreTournee(), suivre, placer, modeTuiles }),
+      etat: () => ({ monde: MONDE.id, camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, team, tournee, ordre: ordreTournee(), suivre, placer, modeTuiles }),
       focus: () => texte.focus(),
     };
     racine.__carte = api;
