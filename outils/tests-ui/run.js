@@ -770,9 +770,19 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
       const c = await appels(page, "copier");
       verifier(c.some((x) => x.texte === "/travel 3,-5"), "clic → « /travel 3,-5 » copié → " + JSON.stringify(c));
     }
+    // Objets cités par l'objectif ou le PNJ (le jeu ne les liste pas) + dialogue repliable.
+    await page.waitForTimeout(200);
+    const vueAide = await page.textContent("#contenu");
+    verifier(vueAide.includes("À récupérer (d'après le jeu)") && vueAide.includes("Pépite aurifère") && vueAide.includes("Phossile (Mine de Sakaï)"), "objet cité par le PNJ : affiché avec les monstres et leur zone");
+    verifier(vueAide.includes("💬 Ce que dit le PNJ") && !(await page.isVisible(".pnj-texte")), "dialogue du PNJ disponible, replié par défaut");
+    await page.click("details.pnj summary");
+    verifier(await page.isVisible(".pnj-texte"), "clic → le dialogue du PNJ se déplie");
+    await page.screenshot({ path: CAPT + "/5e-guide-aide-pnj.png", fullPage: true });
+    const aide = (await page.evaluate(() => window.__aides || [])).find((x) => /paquetages/.test(x.texte));
+    verifier(aide && Array.isArray(aide.sousZones) && "niveau" in aide && Array.isArray(aide.deja), "aide demandée avec le texte, les zones et le niveau de la quête");
     // Objets demandés : prérequis de la quête (butins) et objectif à fabriquer (recette).
     const avantQuete = await page.textContent("#contenu");
-    verifier(avantQuete.includes("Objets à avoir sur toi") && avantQuete.includes("3 ×") && avantQuete.includes("Lâché par : Tofu, Tofu Royal"), "prérequis : objet à avoir + monstres qui le lâchent");
+    verifier(avantQuete.includes("Objets à avoir sur toi") && avantQuete.includes("3 ×") && avantQuete.includes("Lâché par : Tofu · Tofu Royal"), "prérequis : objet à avoir + monstres qui le lâchent");
     await page.click("#pied button:has-text('Suivante')");
     await page.waitForTimeout(400);
     const vueObjets = await page.textContent("#contenu");

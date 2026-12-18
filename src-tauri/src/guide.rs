@@ -52,6 +52,8 @@ pub struct Objectif {
     pub quete_liee: Option<i64>,
     /// Objets demandés par l'objectif (à apporter, montrer, fabriquer…).
     pub objets: Vec<ObjetRequis>,
+    /// Message du PNJ lié à l'objectif (souvent l'explication : quoi ramasser, sur qui…).
+    pub dialogue: Option<i64>,
 }
 
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
@@ -78,6 +80,9 @@ pub struct Quete {
     pub prerequis: Prerequis,
     /// Objets à avoir sur soi : [identifiant, quantité].
     pub objets: Vec<(i64, i64)>,
+    /// Sous-zones où se passe la quête (cartes des objectifs) : sert à reconnaître
+    /// les objets de quête qu'on y ramasse.
+    pub sous_zones: Vec<i64>,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -507,7 +512,18 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
     let zones = monstre.and_then(|m| ctx.monstres.get(&m)).and_then(|(_, z)| texte_zones(z, &ctx.zones));
     ob.indice = note.or(if ob.donjon.is_none() { zones } else { None });
     ob.objets = objets_de_l_objectif(o, &brut);
+    ob.dialogue = entier(&o["dialogId"]).filter(|d| *d > 0);
     ob
+}
+
+/// Sous-zones des cartes des objectifs, dans l'ordre, sans doublon.
+fn sous_zones_de(q: &Value) -> Vec<i64> {
+    dofusdb::sans_doublons(
+        etapes_triees(q)
+            .into_iter()
+            .flat_map(objectifs_tries)
+            .filter_map(|o| entier(&o["map"]["subAreaId"]).filter(|z| *z > 0)),
+    )
 }
 
 // ---------- Objets demandés par un objectif ----------
@@ -748,6 +764,7 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         etapes,
         prerequis: prerequis_depuis_critere(q["startCriterion"].as_str().unwrap_or("")),
         objets: objets_de(q),
+        sous_zones: sous_zones_de(q),
     }
 }
 

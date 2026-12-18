@@ -1732,6 +1732,7 @@ fn main() {
             guide::categories_quetes,
             guide::noms_objets,
             objets_quete::details_objets,
+            objets_quete::aide_objectif,
             guide::verifier_positions,
             dofus::liste_dofus,
             evenements::liste_evenements,

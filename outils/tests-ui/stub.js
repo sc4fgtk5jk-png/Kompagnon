@@ -57,7 +57,7 @@
     104: { id: 104, nom: "Tofu ou pas Tofu", niveau: 15 },
   };
   const quete101 = {
-    id: 101, nom: "L'éveil du Tofu", niveau: 12,
+    id: 101, nom: "L'éveil du Tofu", niveau: 12, sous_zones: [821],
     etapes: [
       { id: 1, nom: "Un drôle d'oiseau", description: "Un Tofu a besoin d'aide.", objectifs: [
         { id: 11, texte: "Aller voir Bob le PNJ", x: 3, y: -5, origine: "jeu", positions: [], donjon: null, indice: null, quete_liee: null },
@@ -256,12 +256,18 @@
               { id: 289, nom: "Plume de Tofu", quantite: 5, craftable: false },
               { id: 311, nom: "Eau potable", quantite: 1, craftable: true }] } },
           289: { id: 289, nom: "Plume de Tofu", niveau: 1, image: null, recette: null, butins: ["Tofu", "Tofu Royal"] },
+          15331: { id: 15331, nom: "Pépite aurifère", niveau: 150, image: null, recette: null, butins: ["Phossile (Mine de Sakaï)"] },
           311: { id: 311, nom: "Eau potable", niveau: 5, image: null, butins: [],
             recette: { metier: "Alchimiste", niveau: 1, ingredients: [{ id: 1, nom: "Fiole vide", quantite: 1, craftable: false }] } },
         };
         window.__detailsDemandes = (window.__detailsDemandes || 0) + 1;
         return a.ids.map((id) => base[id] || { id, nom: "Objet " + id, niveau: null, image: null, recette: null, butins: [] });
       }
+      case "aide_objectif":
+        window.__aides = (window.__aides || []).concat([a]);
+        return /paquetages/.test(a.texte)
+          ? { pnj: "Vous allez récupérer 2 de ces pépites, les faire fondre dans un moule.", objets: [{ id: 15331, quantite: 2 }] }
+          : { pnj: null, objets: [] };
       case "noms_objets": return a.ids.map((id) => [id, "Plume de Tofu"]);
       case "verifier_positions":
         declencher("verification-progres", [1, 2]); declencher("verification-progres", [2, 2]);
