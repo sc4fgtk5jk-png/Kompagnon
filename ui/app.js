@@ -670,6 +670,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.0", [
+    "🌾 Carnet de farm (onglet Outils) : dis ce que tu farmes, fais avancer le compteur (+1, +5, +10 ou un nombre), et Kompagnon calcule ton rythme à l'heure, les kamas à l'heure si tu donnes un prix, et garde tes records.",
+    "📌 Marqueurs partagés : Maj + clic sur une case de la mini-map la montre à ton équipe. Les marqueurs des autres s'affichent en losange turquoise (2 h), avec leur nom au survol.",
+    "📦 Alerte quand de nouvelles données arrivent en fond (après un patch par exemple), aussi sur ton téléphone si les notifs sont réglées.",
+  ]],
   ["0.58.0", [
     "👥 Équipe par code (onglet Équipe) : crée une équipe et donne le code à tes amis (8 caractères, ex. K7M2-9QXP, à taper dans Kompagnon). Tu acceptes ou refuses chaque demande, tu choisis la durée du code, tu peux en générer un nouveau ou retirer quelqu'un.",
     "Vue Groupe : qui est en ligne, en pause ou hors ligne, sur quel perso, à quelle étape de quête (celles que chacun valide dans son guide). Les objectifs des autres apparaissent sur ta mini-map, et la quête que plusieurs d'entre vous font est signalée.",

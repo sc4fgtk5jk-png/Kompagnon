@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.58.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -281,6 +281,26 @@
       <div id="minu-archives" class="minu-archives" hidden></div>
     </section>
 
+    <section id="section-farm">
+      <h2>🌾 Carnet de farm</h2>
+      <div id="farm-nouvelle" class="farm-ligne">
+        <input id="farm-nom" placeholder="Ce que tu farmes (ex. Frêne, Bouftou…)">
+        <input id="farm-perso" placeholder="Perso (facultatif)">
+        <input id="farm-prix" type="number" min="0" placeholder="Prix à l'unité (kamas, facultatif)">
+        <button id="farm-demarrer" class="principal">▶ Démarrer</button>
+      </div>
+      <div id="farm-session" hidden>
+        <div class="farm-ligne"><b id="farm-titre"></b> <span class="farm-compte" id="farm-compte">0</span> <span id="farm-rythme" class="aide"></span></div>
+        <div class="farm-ligne">
+          <button data-farm="1">+1</button><button data-farm="5">+5</button><button data-farm="10">+10</button><button data-farm="-1">−1</button>
+          <input id="farm-saisie" type="number" placeholder="+ combien ? (Entrée)">
+          <button id="farm-pause">⏸ Pause</button><button id="farm-finir">■ Finir et garder</button>
+        </div>
+      </div>
+      <ul id="farm-archives" class="farm-archives"></ul>
+      <p id="farm-vide" class="aide">Tes sessions finies apparaîtront ici, avec le rythme à l'heure (🏆 = ton record sur cette ressource).</p>
+    </section>
+
     <section id="section-raccourcis">
       <h2>Raccourcis</h2>
       <div class="reglages">
@@ -460,6 +480,7 @@
   <script src="la-source.js"></script>
   <script src="ecart.js"></script>
   <script src="equipe.js"></script>
+  <script src="farm.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

@@ -179,6 +179,7 @@ pub fn demarrer(app: &AppHandle) {
                 Ok(Some(v)) => {
                     noter(&app, "");
                     let _ = app.emit("donnees-maj", v);
+                    crate::notif::envoyer(&app, "Kompagnon : nouvelles données", "Positions, événements et données de La Source mis à jour. Elles serviront au prochain démarrage.", "package", 2);
                 }
                 Ok(None) => noter(&app, ""),
                 Err(e) => {

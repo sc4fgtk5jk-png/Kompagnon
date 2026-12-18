@@ -1,7 +1,12 @@
-KOMPAGNON v0.58.0
+KOMPAGNON v0.59.0
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.58.0 :
+NOUVEAU dans la 0.59.0 :
+- Carnet de farm (onglet Outils) : compteur, rythme et kamas à l'heure, records.
+- Marqueurs partagés avec l'équipe : Maj + clic sur la mini-map.
+- Alerte quand de nouvelles données arrivent en fond.
+
+Dans la 0.58.0 :
 - Équipe par code (onglet Équipe) : code de 8 caractères à donner à tes amis, demandes validées par toi, vue Groupe (en ligne, perso, étape de quête), objectifs des autres sur ta mini-map, rendez-vous, aide, messages tout prêts, pause du partage. Relais gratuit ntfy.sh.
 
 Dans la 0.57.3 :

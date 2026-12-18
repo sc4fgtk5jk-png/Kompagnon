@@ -21,7 +21,8 @@
   const CLE_OBJECTIF = "carte-objectif";
   const CLE_SUIVRE = "carte-suivre";
   const CLE_TEAM = "carte-objectifs-team";
-  const CLE_EQUIPE = "carte-objectifs-equipe";  // objectifs des membres de l'équipe par code (0.58)      // 🎯 des autres persos (écrit par le guide)
+  const CLE_EQUIPE = "carte-objectifs-equipe";
+  const CLE_MARQUES = "carte-marqueurs-equipe";  // marqueurs partagés par l'équipe (0.59)  // objectifs des membres de l'équipe par code (0.58)      // 🎯 des autres persos (écrit par le guide)
   const CLE_CHASSE = "carte-chasse";            // cartes candidates de l'indice de chasse (écrit par la chasse)
   const CLE_FAIT = "carte-objectif-fait";       // ✓ cliqué sur la carte (lu par le guide)
   const CLE_COULEURS_QUETES = "couleurs-quetes"; // couleurs choisies à la main, par quête
@@ -238,6 +239,9 @@
     let camera = { cx: 0, cy: -10, s: 5 };
     let selection = lireJSON(CLE_SELECTION, null);
     let chasse = lireJSON(CLE_CHASSE, null);
+    // Marqueurs de l'équipe encore frais (2 h).
+    const lireMarques = () => (lireJSON(CLE_MARQUES, []) || []).filter((m) => Date.now() / 1000 - (m.temps || 0) < 7200);
+    let marques = lireMarques();
     let visitees = new Set(lireJSON(CLE_VISITEES, []));
     let dernierTravel = lireJSON(CLE_TRAVEL, null);
     let survol = null;
@@ -455,6 +459,15 @@
         if ((t.monde || 1) !== MONDE.id) continue;
         if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
         drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
+      }
+      // Marqueurs partagés par l'équipe : losange turquoise avec le nom de qui l'a posé.
+      if (MONDE.id === 1) for (const m of marques) {
+        const [mx, my] = versEcran(m.x, m.y);
+        const r = Math.max(5, Math.min(9, s * 0.3));
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(mx, my - r); ctx.lineTo(mx + r, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r, my); ctx.closePath();
+        ctx.fillStyle = "rgba(95,224,200,0.85)"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.stroke();
+        ctx.restore();
       }
       // Chasse au trésor (0.57) : départ de l'indice et cartes candidates surlignées.
       if (chasse && MONDE.id === 1) {
@@ -770,6 +783,13 @@
       const rect = canvas.getBoundingClientRect();
       const [x, y] = versMonde(e.clientX - rect.left, e.clientY - rect.top);
       const cle = x + "," + y;
+      // Maj + clic : marqueur partagé avec l'équipe par code.
+      if (e.shiftKey && !placer) {
+        invoke("equipe_message", { genre: "marque", x, y, texte: "" })
+          .then(() => annoncer(`📌 [${x},${y}] montré à ton équipe.`))
+          .catch((err) => annoncer(String(err), "erreur"));
+        return;
+      }
       if (placer) {
         basculerPlacer(false);
         invoke("position_definir", { x, y }).catch((err) => annoncer(String(err), "erreur"));
@@ -794,6 +814,7 @@
       if (!survol || survol[0] !== x || survol[1] !== y) { survol = [x, y]; dessiner(); }
       const cle = x + "," + y;
       const lignes = [`[${x},${y}]`];
+      for (const m of marques) if (m.x === x && m.y === y) lignes.push("📌 " + (m.nom || "Équipe") + (m.texte ? " : " + m.texte : ""));
       const c = fond && fond.cases.get(cle);
       if (c) {
         const z = fond.zones[c.sz];
@@ -840,6 +861,9 @@
         dernierTravel = lireJSON(CLE_TRAVEL, null);
         // Un /travel copié ailleurs (recherche rapide…) : la carte s'y place tout de suite.
         if (dernierTravel) { camera.cx = dernierTravel.x; camera.cy = dernierTravel.y; camera.s = Math.max(camera.s, 12); }
+        dessiner();
+      } else if (e.key === CLE_MARQUES) {
+        marques = lireMarques();
         dessiner();
       } else if (e.key === CLE_CHASSE) {
         chasse = lireJSON(CLE_CHASSE, null);

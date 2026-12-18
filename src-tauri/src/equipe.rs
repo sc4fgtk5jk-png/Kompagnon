@@ -242,7 +242,7 @@ impl Equipe {
                 }
                 (reponses, true)
             }
-            "presence" | "etape" | "msg" | "rdv" | "aide" | "quitte" => {
+            "presence" | "etape" | "msg" | "rdv" | "aide" | "marque" | "quitte" => {
                 if !self.accepte || !self.est_membre(&de) {
                     return (reponses, false);
                 }
@@ -468,7 +468,7 @@ async fn traiter_ligne(app: &AppHandle, ligne: &str) {
     }
     if change {
         publier_vue(app);
-        if matches!(m["t"].as_str(), Some("msg" | "rdv" | "aide")) {
+        if matches!(m["t"].as_str(), Some("msg" | "rdv" | "aide" | "marque")) {
             let _ = app.emit("equipe-message", &m);
         }
     }
@@ -728,6 +728,9 @@ pub async fn equipe_message(app: AppHandle, genre: String, texte: Option<String>
         }
         "rdv" => json!({ "t": "rdv", "x": x.ok_or("Position du rendez-vous manquante.")?, "y": y.ok_or("Position du rendez-vous manquante.")? }),
         "aide" => json!({ "t": "aide", "x": x, "y": y }),
+        // Marqueur partagé depuis la mini-map (0.59) : une case à montrer aux autres.
+        "marque" => json!({ "t": "marque", "x": x.ok_or("Case manquante.")?, "y": y.ok_or("Case manquante.")?,
+            "texte": texte.unwrap_or_default().chars().filter(|c| !c.is_control()).take(40).collect::<String>() }),
         _ => return Err("Genre de message inconnu.".into()),
     };
     {
@@ -842,6 +845,15 @@ mod tests {
         assert_eq!(v["membres"][1]["presence"], "pause");
         assert_eq!(v["membres"][1]["perso"], "Eni");
         assert_eq!(a.vue(100 + HORS_LIGNE_S + 1)["membres"][1]["presence"], "hors_ligne");
+    }
+
+    #[test]
+    fn marqueur_partage_dans_le_fil() {
+        let mut a = admin();
+        a.membres.push(Membre { id: "b".into(), nom: "Lou".into(), ..Default::default() });
+        let (_, c) = a.appliquer(&json!({ "t": "marque", "de": "b", "x": 4, "y": -7, "texte": "Archi ici" }), 50);
+        assert!(c);
+        assert_eq!((a.fil[0]["nom"].as_str(), a.fil[0]["x"].as_i64()), (Some("Lou"), Some(4)));
     }
 
     #[test]

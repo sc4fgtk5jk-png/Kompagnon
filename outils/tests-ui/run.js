@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.58.0", "version affichée v0.58.0");
+    verifier((await page.textContent("#version")) === "v0.59.0", "version affichée v0.59.0");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -135,7 +135,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.58')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.59')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -351,6 +351,23 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#donnees-integrees");
     await page.waitForFunction(() => !document.getElementById("donnees-revenir").hidden, null, { timeout: 3000 }).catch(() => {});
     verifier(!(await page.$eval("#donnees-revenir", (b) => b.hidden)), "données de l'appli reprises : retour au paquet possible");
+    // Carnet de farm (0.59).
+    await page.fill("#farm-nom", "Frêne");
+    await page.fill("#farm-prix", "20");
+    await page.click("#farm-demarrer");
+    await page.click("[data-farm='10']");
+    await page.click("[data-farm='5']");
+    await page.fill("#farm-saisie", "3");
+    await page.press("#farm-saisie", "Enter");
+    verifier((await page.textContent("#farm-compte")) === "18", "farm : compteur +10 +5 +3 = 18");
+    // 18 en 30 min → 36 / h, 720 k / h.
+    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("carnet-farm")); c.session.debut = Date.now() - 1800000; localStorage.setItem("carnet-farm", JSON.stringify(c)); window.__farm.afficher(); });
+    verifier((await page.textContent("#farm-rythme")).includes("36 / h") && (await page.textContent("#farm-rythme")).includes("720 k / h"), "farm : rythme à l'heure et kamas à l'heure → " + await page.textContent("#farm-rythme"));
+    await page.click("#farm-finir");
+    verifier((await page.textContent("#farm-archives")).includes("Frêne : 18") && await page.isVisible("#farm-nom"), "farm : session gardée dans le carnet");
+    await page.evaluate(() => window.__declencher("donnees-maj", { version: "2026-12-19-def" }));
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#message")).includes("Nouvelles données Kompagnon (2026-12-19-def)"), "alerte « nouvelles données » quand un paquet arrive en fond");
     // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
     await page.evaluate(() => {
       window.__modeSur = { incidents: [{ cle: "position", nom: "Position automatique", fois: 2, date: "2026-12-18 04:00", message: "boum", coupee: true }], rapport: "Kompagnon 0.55.0 — rapport" };
@@ -526,7 +543,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.58.0 installée"), "après une mise à jour : « version 0.58.0 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.59.0 installée"), "après une mise à jour : « version 0.59.0 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1917,6 +1934,19 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(Math.abs(e.camera.cx + 24) <= 1.5 && Math.abs(e.camera.cy + 36) <= 1.5, "chasse : la carte montre le départ et la carte candidate → " + e.camera.cx + "," + e.camera.cy);
     await page.screenshot({ path: CAPT + "/22b-carte-chasse.png" });
     await autre.evaluate(() => localStorage.removeItem("carte-chasse"));
+    // Marqueurs partagés (0.59) : Maj + clic envoie la case à l'équipe ; ceux des autres sont dessinés.
+    await autre.evaluate(() => localStorage.setItem("carte-marqueurs-equipe", JSON.stringify([{ x: -24, y: -36, nom: "Lou", texte: "Archi ici", temps: Date.now() / 1000 }])));
+    await page.waitForTimeout(150);
+    const [mkx, mky] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(-24, -36); return [r.left + x, r.top + y]; });
+    await page.mouse.move(mkx, mky);
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".km-bulle")).includes("📌 Lou : Archi ici"), "marqueur de l'équipe : nom et texte dans la bulle");
+    await page.keyboard.down("Shift");
+    await page.mouse.click(mkx, mky);
+    await page.keyboard.up("Shift");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "equipe_message")).pop()) === JSON.stringify({ genre: "marque", x: -24, y: -36, texte: "" }), "Maj + clic : case montrée à l'équipe");
+    await autre.evaluate(() => localStorage.removeItem("carte-marqueurs-equipe"));
     // Donjon repéré : bannière avec « Ouvrir la fiche ».
     await page.evaluate(() => window.__declencher("donjon-detecte", { id: 7, nom: "Pinacle du Temple", suggere: true }));
     await page.waitForTimeout(80);
