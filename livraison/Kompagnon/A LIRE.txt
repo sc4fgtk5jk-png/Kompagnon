@@ -1,7 +1,15 @@
-KOMPAGNON v0.56.4
+KOMPAGNON v0.56.5
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.4 :
+NOUVEAU dans la 0.56.5 :
+
+- Carte : retour automatique au Monde des Douze en sortant d'une dimension.
+- Monde mieux reconnu ; "Mes corrections" (⚙ Position) pour annuler une erreur.
+- Le bouton de position ne passe plus au rouge sur place.
+- Guide : note la bonne réponse des dialogues une fois, elle s'affiche pour
+  tous tes persos.
+
+Dans la 0.56.4 :
 
 - Carte : bouton d'état de la position toujours visible ; en rouge, un clic calibre.
 

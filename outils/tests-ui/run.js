@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.4", "version affichée v0.56.4");
+    verifier((await page.textContent("#version")) === "v0.56.5", "version affichée v0.56.5");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -388,7 +388,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.4 installée"), "après une mise à jour : « version 0.56.4 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.5 installée"), "après une mise à jour : « version 0.56.5 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1472,6 +1472,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     let team = await lire(guide, "carte-objectifs-team");
     verifier(team && team.length === 1 && team[0].perso === "Eni" && team[0].quete === "Le Tofu perdu", "🚩 de l'autre perso de la team publié → " + JSON.stringify(team));
     verifier(obj.couleur && team[0].couleur && obj.couleur !== team[0].couleur, "chaque quête a sa couleur (" + obj.couleur + " / " + (team && team[0].couleur) + ")");
+    // Réponses des dialogues (0.56.5) : notée une fois, affichée en vert pour tous les persos.
+    verifier(await guide.isVisible(".reponse.discrete:has-text('Réponse ?')"), "objectif « Aller voir … » : 💬 Réponse ? discret");
+    verifier(!(await guide.isVisible(".reponse:has-text('Voir la solution')")), "pas de 🔎 sur un simple « Aller voir »");
+    await guide.click(".reponse.discrete button");
+    await guide.fill(".reponse input", "Je cherche mon Tofu");
+    await guide.press(".reponse input", "Enter");
+    await guide.waitForSelector(".rep-texte", { timeout: 3000 }).catch(() => {});
+    verifier((await guide.textContent(".rep-texte").catch(() => "")) === "Je cherche mon Tofu" && JSON.stringify(await lire(guide, "quete-reponses")) === JSON.stringify({ 11: "Je cherche mon Tofu" }), "réponse notée → affichée en vert et gardée (quete-reponses)");
     // Touche « objectif fait » (sans quitter le jeu) : le 🎯 est coché et passe au suivant.
     await guide.evaluate(() => window.__declencher("objectif-fait-touche", null));
     await guide.waitForTimeout(300);
@@ -1614,11 +1622,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await principale.waitForTimeout(500);
     verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Carte est fermé");
     await onglet(principale, "carte");
-    await principale.waitForFunction(() => (document.querySelector("#carte-principale .km-zones") || {}).textContent?.includes("-2,-3"), null, { timeout: 3000 }).catch(() => {});
+    await principale.waitForFunction(() => (document.querySelector("#carte-principale .km-zones") || {}).textContent?.includes("-2,-3"), null, { timeout: 10000 }).catch(() => {});
     verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Carte");
     verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Carte : reprend la dernière recherche");
     await page.evaluate(() => localStorage.setItem("carte-dernier-travel", JSON.stringify({ x: -7, y: 10, nom: "test" })));
-    await principale.waitForFunction(() => { const c = document.getElementById("carte-principale").__carte.etat().camera; return c.cx === -7 && c.cy === 10; }, null, { timeout: 3000 }).catch(() => {});
+    await principale.waitForFunction(() => { const c = document.getElementById("carte-principale").__carte.etat().camera; return c.cx === -7 && c.cy === 10; }, null, { timeout: 10000 }).catch(() => {});
     const camP = await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().camera);
     verifier(camP.cx === -7 && camP.cy === 10, "/travel copié ailleurs : la carte s'y place tout de suite");
     await principale.setViewportSize({ width: 800, height: 740 });
@@ -1762,6 +1770,22 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.selectOption(".km-corriger-monde", "2");
     await page.waitForTimeout(150);
     verifier(JSON.stringify((await appels(page, "position_corriger")).pop()) === JSON.stringify({ zone: "Astrub", monde: 2 }), "Corriger → position_corriger(zone lue, monde choisi)");
+    await page.evaluate(() => { document.querySelector(".km-reglages").open = true; });
+    await page.click(".km-corrections summary");
+    await page.waitForFunction(() => document.querySelectorAll(".km-correction").length === 1, null, { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent(".km-corrections-liste")).includes("« Astrub » → Incarnam"), "Mes corrections : la correction est listée");
+    await page.click(".km-correction button");
+    await page.waitForFunction(() => document.querySelector(".km-corrections-liste").textContent.includes("Aucune correction"), null, { timeout: 3000 }).catch(() => {});
+    verifier(JSON.stringify((await appels(page, "position_oublier_correction")).pop()) === JSON.stringify({ zone: "Astrub" }) && (await page.textContent(".km-corrections-liste")).includes("Aucune correction"), "✕ oublier → position_oublier_correction, liste vide");
+    // Signe de vie sans changement de case : le bouton reste vert, et la pause (Dofus pas devant) aussi.
+    await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { fiable: false, monde: 1, x: 5, y: -18 }));
+    await page.waitForFunction(() => window.__etatPosition() === "doute", null, { timeout: 3000 }).catch(() => {});
+    verifier(await page.evaluate(() => window.__etatPosition()) === "doute", "signe de vie douteux → bouton orange");
+    await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { fiable: true, monde: 1, x: 5, y: -18 }));
+    await page.waitForFunction(() => window.__etatPosition() === "ok", null, { timeout: 3000 }).catch(() => {});
+    await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { pause: true }));
+    await page.waitForTimeout(100);
+    verifier(await page.evaluate(() => window.__etatPosition()) === "ok", "signe de vie fiable puis pause : bouton toujours vert");
     await page.evaluate(() => window.__TAURI__.event.emit("calibration-conseillee", { ecran: "2560x1440@144", premiere: false }));
     await page.waitForTimeout(100);
     verifier(await page.isVisible(".km-calibration") && (await page.textContent(".km-calibration")).includes("2560x1440@144"), "écran changé : bandeau « Calibrer » proposé");

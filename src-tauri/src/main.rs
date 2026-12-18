@@ -1701,6 +1701,8 @@ fn main() {
             position::position_calibrer,
             position::position_journal,
             position::position_corriger,
+            position::position_corrections,
+            position::position_oublier_correction,
             mondes::mondes_liste,
             mondes::mondes_recharger,
             reglage_fermeture,

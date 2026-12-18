@@ -355,6 +355,19 @@ pub fn choisir_monde(force: u32, zone: Option<&crate::mondes::ZoneLue>, courant:
     }
 }
 
+/// Monde de référence d'une lecture de l'écran sans zone reconnue. Hors d'Incarnam, c'est le
+/// Monde des Douze : les noms des dimensions, de La Source et des souterrains sont tous dans la
+/// base intégrée, donc une zone inconnue n'en fait pas partie. Avant la 0.56.5, la carte restait
+/// sur l'Enutrosor après en être sorti (bug vu par Kevin le 2026-12-18). Le presse-papier et le
+/// 📍 gardent, eux, le monde courant.
+pub fn courant_sans_zone(zone: Option<&crate::mondes::ZoneLue>, courant: u32) -> u32 {
+    if zone.is_some() || courant == crate::mondes::MONDE_INCARNAM {
+        courant
+    } else {
+        crate::mondes::MONDE_DOUZE
+    }
+}
+
 /// Ces coordonnées existent-elles dans ce monde ? (monde 0 ou inconnu : bornes générales)
 pub fn coordonnees_valides(monde: Option<&crate::mondes::Monde>, x: i64, y: i64) -> bool {
     match monde {
@@ -557,6 +570,7 @@ pub fn demarrer(app: AppHandle) {
         let mut moteur: Option<imp::Moteur> = None;
         let mut moteur_en_panne = false;
         let mut derniere_empreinte = 0u64;
+        let mut derniere_vie = std::time::Instant::now() - std::time::Duration::from_secs(10);
         let mut derniere_lecture: Option<(i64, i64)> = None;
         let mut derniere_zone: Option<crate::mondes::ZoneLue> = None;
         let mut precedente: Option<(i64, i64)> = None;
@@ -590,10 +604,16 @@ pub fn demarrer(app: AppHandle) {
             if !auto || moteur_en_panne {
                 continue;
             }
-            let (Some(f), perso) = perso_devant() else { continue };
-            if f.jeu != "Dofus" {
+            let (f, perso) = perso_devant();
+            let Some(f) = f.filter(|f| f.jeu == "Dofus") else {
+                // Dofus pas au premier plan (Kompagnon ouvert par-dessus…) : rien à lire, mais
+                // ce n'est pas une panne. Le bouton de la carte garde son dernier état.
+                if derniere_vie.elapsed() >= std::time::Duration::from_secs(3) {
+                    derniere_vie = std::time::Instant::now();
+                    let _ = app.emit("position-lecture", serde_json::json!({ "pause": true }));
+                }
                 continue;
-            }
+            };
             verifier_signature(&app, f.hwnd);
             let Some(img) = imp::capturer_coin(f.hwnd) else { continue };
             let e = empreinte(&img);
@@ -606,6 +626,7 @@ pub fn demarrer(app: AppHandle) {
                         derniere_zone = crate::mondes::detecter(&texte);
                         *app.state::<EtatPosition>().dernier_texte.lock().unwrap() = texte;
                         let (force, courant) = mondes_actuels(&app);
+                        let courant = courant_sans_zone(derniere_zone.as_ref(), courant);
                         let (monde, score, fiable) = match derniere_lecture {
                             Some((x, y)) => evaluer(x, y, derniere_zone.as_ref(), precedente == Some((x, y)), force, courant),
                             None => (choisir_monde(force, derniere_zone.as_ref(), courant), 0, false),
@@ -638,7 +659,14 @@ pub fn demarrer(app: AppHandle) {
             let stable = precedente == Some((x, y));
             precedente = Some((x, y));
             let (force, courant) = mondes_actuels(&app);
+            let courant = courant_sans_zone(derniere_zone.as_ref(), courant);
             let (monde, score, fiable) = evaluer(x, y, derniere_zone.as_ref(), stable, force, courant);
+            // Signe de vie pour le bouton d'état de la carte (toutes les 3 s au plus) : la position
+            // n'est republiée que si elle change, et le bouton passait au rouge sur place.
+            if derniere_vie.elapsed() >= std::time::Duration::from_secs(3) {
+                derniere_vie = std::time::Instant::now();
+                let _ = app.emit("position-lecture", serde_json::json!({ "fiable": fiable, "monde": monde, "x": x, "y": y }));
+            }
             // Première lecture d'une nouvelle case pas encore sûre : on attend la suivante
             // (pas de point gris qui clignote pendant 0,7 s).
             if !fiable && !stable {
@@ -810,6 +838,22 @@ pub fn position_corriger(app: AppHandle, zone: String, monde: u32) -> Result<(),
         publier(&app, nouvelle_position(p.x, p.y, m, &p.zone, score, fiable, &p.source, &p.perso));
     }
     Ok(())
+}
+
+/// Corrections retenues (zone → monde), pour la liste « Mes corrections » de la carte.
+#[tauri::command]
+pub fn position_corrections(etat: State<'_, crate::Etat>) -> std::collections::BTreeMap<String, u32> {
+    etat.config.lock().unwrap().mondes_corriges.clone()
+}
+
+/// Oublie une correction (zone mal lue rattachée par erreur à un monde).
+#[tauri::command]
+pub fn position_oublier_correction(app: AppHandle, zone: String) -> Result<(), String> {
+    let etat = app.state::<crate::Etat>();
+    let mut c = etat.config.lock().unwrap();
+    c.mondes_corriges.remove(&zone);
+    crate::mondes::definir_corrections(&c.mondes_corriges);
+    config::sauver(&app, &c)
 }
 
 /// Sélecteur de monde de la carte (0 = automatique, d'après le nom de zone lu).
@@ -1211,6 +1255,10 @@ mod tests {
         let plan = ZoneLue { nom: "Plan Astral".into(), monde: 0 };
         assert_eq!(evaluer(3, 4, Some(&plan), true, 0, 1), (0, 100, true));
         assert!(!evaluer(400, 4, Some(&plan), true, 0, 1).2);
+        // Sortie de l'Enutrosor : zone pas reconnue → retour au Monde des Douze (lecture écran).
+        assert_eq!(courant_sans_zone(None, 13), 1);
+        assert_eq!(courant_sans_zone(None, 2), 2, "Incarnam : on reste");
+        assert_eq!(courant_sans_zone(Some(&incarnam), 13), 13);
     }
 
     #[test]
