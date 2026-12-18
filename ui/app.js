@@ -665,6 +665,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.6", [
+    "Guide : sous chaque objectif, ce qu'il faut récupérer même quand le jeu ne le dit pas (ex. « 5 × Pépite aurifère » pour la Gaufren Or), avec les monstres qui le lâchent et leur zone.",
+    "Recettes : pour chaque ingrédient qui ne se fabrique pas, les monstres à taper et où les trouver.",
+    "💬 Ce que dit le PNJ : l'explication du PNJ, repliée sous l'objectif, pour ne plus rester bloqué.",
+  ]],
   ["0.56.5", [
     "Carte : en sortant d'une dimension (Enutrosor…), la mini-map revient toute seule sur le Monde des Douze.",
     "Monde mieux reconnu : seul le nom écrit juste au-dessus des coordonnées compte (fini le « Labyrinthe du Minotoror » dans l'Enutrosor). ⚙ Position › Mes corrections liste ce que tu as corrigé, avec ✕ pour oublier une erreur.",

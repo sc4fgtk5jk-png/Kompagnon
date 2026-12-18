@@ -50,6 +50,17 @@ pub struct Objectif {
     pub indice: Option<String>,
     /// « Finir la quête … » : la quête à ouvrir.
     pub quete_liee: Option<i64>,
+    /// Objets demandés par l'objectif (à apporter, montrer, fabriquer…).
+    pub objets: Vec<ObjetRequis>,
+    /// Message du PNJ lié à l'objectif (souvent l'explication : quoi ramasser, sur qui…).
+    pub dialogue: Option<i64>,
+}
+
+#[derive(Serialize, Clone, Debug, Default, PartialEq)]
+pub struct ObjetRequis {
+    pub id: i64,
+    /// 0 : quantité inconnue (le jeu ne la donne pas clairement).
+    pub quantite: i64,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -69,6 +80,9 @@ pub struct Quete {
     pub prerequis: Prerequis,
     /// Objets à avoir sur soi : [identifiant, quantité].
     pub objets: Vec<(i64, i64)>,
+    /// Sous-zones où se passe la quête (cartes des objectifs) : sert à reconnaître
+    /// les objets de quête qu'on y ramasse.
+    pub sous_zones: Vec<i64>,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -497,7 +511,120 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
     let monstre = elements_cites(&brut).into_iter().find(|(g, _)| g == "monster").map(|(_, i)| i);
     let zones = monstre.and_then(|m| ctx.monstres.get(&m)).and_then(|(_, z)| texte_zones(z, &ctx.zones));
     ob.indice = note.or(if ob.donjon.is_none() { zones } else { None });
+    ob.objets = objets_de_l_objectif(o, &brut);
+    ob.dialogue = entier(&o["dialogId"]).filter(|d| *d > 0);
     ob
+}
+
+/// Sous-zones des cartes des objectifs, dans l'ordre, sans doublon.
+fn sous_zones_de(q: &Value) -> Vec<i64> {
+    dofusdb::sans_doublons(
+        etapes_triees(q)
+            .into_iter()
+            .flat_map(objectifs_tries)
+            .filter_map(|o| entier(&o["map"]["subAreaId"]).filter(|z| *z > 0)),
+    )
+}
+
+// ---------- Objets demandés par un objectif ----------
+
+/// Nombres écrits « x5 », « x 5 » ou « 5x » dans un texte, dans l'ordre.
+fn quantites_ecrites(texte: &str) -> Vec<i64> {
+    let c: Vec<char> = texte.chars().collect();
+    let mut v = Vec::new();
+    let mut i = 0;
+    while i < c.len() {
+        // « x5 » / « x 5 » / « ×5 » (le x doit être seul, pas la fin d'un mot)
+        if (c[i] == 'x' || c[i] == '×') && (i == 0 || !c[i - 1].is_alphanumeric()) {
+            let mut j = i + 1;
+            while j < c.len() && c[j] == ' ' {
+                j += 1;
+            }
+            let debut = j;
+            while j < c.len() && c[j].is_ascii_digit() {
+                j += 1;
+            }
+            if j > debut && (j == c.len() || !c[j].is_alphabetic()) {
+                if let Ok(n) = c[debut..j].iter().collect::<String>().parse() {
+                    v.push(n);
+                }
+                i = j;
+                continue;
+            }
+        }
+        // « 5x » / « 5 x »
+        if c[i].is_ascii_digit() && (i == 0 || !c[i - 1].is_alphanumeric()) {
+            let debut = i;
+            let mut j = i;
+            while j < c.len() && c[j].is_ascii_digit() {
+                j += 1;
+            }
+            let fin = j;
+            while j < c.len() && c[j] == ' ' {
+                j += 1;
+            }
+            if j < c.len() && (c[j] == 'x' || c[j] == '×') && (j + 1 == c.len() || !c[j + 1].is_alphanumeric()) {
+                if let Ok(n) = c[debut..fin].iter().collect::<String>().parse() {
+                    v.push(n);
+                }
+                i = j + 1;
+                continue;
+            }
+            i = fin;
+            continue;
+        }
+        i += 1;
+    }
+    v
+}
+
+/// Objets d'un objectif : listés par DofusDB (need), cités dans le texte ({item,…}),
+/// ou donnés en paramètres (objectifs « apporter / montrer un objet »).
+pub fn objets_de_l_objectif(o: &Value, brut: &str) -> Vec<ObjetRequis> {
+    let mut v: Vec<ObjetRequis> = Vec::new();
+    let ajouter = |id: i64, q: i64, v: &mut Vec<ObjetRequis>| {
+        if id <= 0 {
+            return;
+        }
+        match v.iter_mut().find(|x| x.id == id) {
+            Some(x) => {
+                if x.quantite == 0 {
+                    x.quantite = q;
+                }
+            }
+            None => v.push(ObjetRequis { id, quantite: q.max(0) }),
+        }
+    };
+    for besoin in [&o["need"]["generated"], &o["need"]] {
+        let ids = liste_entiers(&besoin["items"]);
+        let qtes = liste_entiers(&besoin["quantities"]);
+        for (i, id) in ids.iter().enumerate() {
+            ajouter(*id, qtes.get(i).copied().unwrap_or(0), &mut v);
+        }
+    }
+    let cites: Vec<i64> =
+        dofusdb::sans_doublons(elements_cites(brut).into_iter().filter(|(g, _)| g == "item").map(|(_, i)| i));
+    let ecrites = quantites_ecrites(brut);
+    let par = &o["parameters"];
+    let p1 = entier(&par["parameter1"]);
+    let p2 = entier(&par["parameter2"]).filter(|n| *n > 0);
+    for (i, id) in cites.iter().enumerate() {
+        let q = if p1 == Some(*id) && p2.is_some() {
+            p2.unwrap()
+        } else if ecrites.len() == cites.len() {
+            ecrites[i]
+        } else {
+            0
+        };
+        ajouter(*id, q, &mut v);
+    }
+    // Objectifs « montrer / apporter un objet » (types 2 et 3 du jeu) sans {item} dans le texte.
+    if v.is_empty() && matches!(entier(&o["typeId"]), Some(2) | Some(3)) {
+        if let Some(id) = p1 {
+            ajouter(id, p2.unwrap_or(0), &mut v);
+        }
+    }
+    v
 }
 
 /// Étapes de la quête dans l'ordre du jeu.
@@ -637,6 +764,7 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         etapes,
         prerequis: prerequis_depuis_critere(q["startCriterion"].as_str().unwrap_or("")),
         objets: objets_de(q),
+        sous_zones: sous_zones_de(q),
     }
 }
 
@@ -997,6 +1125,38 @@ pub async fn verifier_positions(app: AppHandle, etat: State<'_, Etat>) -> Result
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn quantites_dans_le_texte() {
+        assert_eq!(quantites_ecrites("Apporter x5 {item,1} et 3x {item,2}"), vec![5, 3]);
+        assert_eq!(quantites_ecrites("Ramener x 12 Plumes"), vec![12]);
+        assert_eq!(quantites_ecrites("Aller en [3,-5] voir le max"), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn objets_d_un_objectif() {
+        // Cité dans le texte, quantité écrite.
+        let o = json!({"text": {"fr": "Apporter x5 {item,8000} à {npc,12}"}});
+        assert_eq!(objets_de_l_objectif(&o, "Apporter x5 {item,8000} à {npc,12}"), vec![ObjetRequis { id: 8000, quantite: 5 }]);
+        // Listé par DofusDB (need.generated) : la quantité vient de là, pas de doublon avec le texte.
+        let o = json!({"need": {"generated": {"items": [8000, 289], "quantities": [2, 10]}}});
+        assert_eq!(
+            objets_de_l_objectif(&o, "Montrer {item,8000}"),
+            vec![ObjetRequis { id: 8000, quantite: 2 }, ObjetRequis { id: 289, quantite: 10 }]
+        );
+        // Paramètres du jeu (type 3 = apporter) : objet en parameter1, quantité en parameter2.
+        let o = json!({"typeId": 3, "parameters": {"parameter0": 12, "parameter1": 311, "parameter2": 4}});
+        assert_eq!(objets_de_l_objectif(&o, "Apporter à {npc,12}"), vec![ObjetRequis { id: 311, quantite: 4 }]);
+        assert_eq!(objets_de_l_objectif(&o, "Apporter x9 {item,311}"), vec![ObjetRequis { id: 311, quantite: 4 }]);
+        // Deux objets mais une seule quantité écrite : quantité inconnue plutôt que fausse.
+        let o = json!({});
+        assert_eq!(
+            objets_de_l_objectif(&o, "x2 {item,1} et {item,2}"),
+            vec![ObjetRequis { id: 1, quantite: 0 }, ObjetRequis { id: 2, quantite: 0 }]
+        );
+        // Objectif sans objet.
+        assert!(objets_de_l_objectif(&json!({"typeId": 6}), "Vaincre x3 {monster,1}").is_empty());
+    }
 
     #[test]
     fn conditions_de_depart() {

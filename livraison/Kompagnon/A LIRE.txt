@@ -1,7 +1,14 @@
-KOMPAGNON v0.56.5
+KOMPAGNON v0.56.6
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.5 :
+NOUVEAU dans la 0.56.6 :
+
+- Guide : sous chaque objectif, les objets à récupérer (même ceux que le
+  jeu ne liste pas), les monstres qui les lâchent et leur zone.
+- Recettes : monstres à taper pour chaque ingrédient.
+- "Ce que dit le PNJ" : l'explication du PNJ, repliée sous l'objectif.
+
+Dans la 0.56.5 :
 
 - Carte : retour automatique au Monde des Douze en sortant d'une dimension.
 - Monde mieux reconnu ; "Mes corrections" (⚙ Position) pour annuler une erreur.

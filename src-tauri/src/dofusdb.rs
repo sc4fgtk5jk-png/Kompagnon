@@ -233,6 +233,17 @@ pub async fn toutes_les_pages(
 
 /// Objets par identifiants, par lots de 50, avec seulement les champs demandés.
 pub async fn par_ids(client: &Client, chemin: &str, ids: &[i64], champs: &[&str]) -> Result<Vec<Value>, String> {
+    par_champ(client, chemin, "id", ids, champs).await
+}
+
+/// Comme `par_ids`, mais sur un autre champ (ex. les recettes par « resultId »).
+pub async fn par_champ(
+    client: &Client,
+    chemin: &str,
+    champ: &str,
+    ids: &[i64],
+    champs: &[&str],
+) -> Result<Vec<Value>, String> {
     let mut uniques: Vec<i64> = ids.to_vec();
     uniques.sort_unstable();
     uniques.dedup();
@@ -240,7 +251,7 @@ pub async fn par_ids(client: &Client, chemin: &str, ids: &[i64], champs: &[&str]
     for lot in uniques.chunks(PAGE) {
         let mut params: Params = vec![p("$limit", PAGE)];
         for (i, id) in lot.iter().enumerate() {
-            params.push((format!("id[$in][{i}]"), id.to_string()));
+            params.push((format!("{champ}[$in][{i}]"), id.to_string()));
         }
         choisir_champs(&mut params, champs);
         let (data, _) = liste(client, chemin, &params).await?;
@@ -347,6 +358,7 @@ pub fn chemin_du_genre(genre: &str) -> Option<&'static str> {
         "dungeon" => "/dungeons",
         "quest" => "/quests",
         "achievement" => "/achievements",
+        "job" => "/jobs",
         _ => return None,
     })
 }
