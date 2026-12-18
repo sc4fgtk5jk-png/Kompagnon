@@ -8,7 +8,8 @@
     choix.value = langue;
     choix.addEventListener("change", () => {
       localStorage.setItem("langue", choix.value === "en" ? "en" : "fr");
-      location.reload();
+      // Laisse le temps au navigateur d'enregistrer le choix avant de recharger.
+      setTimeout(() => location.reload(), 300);
     });
   }
   const dico = window.KOMPAGNON_EN || {};

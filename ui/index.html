@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.8</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.9</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -23,7 +23,8 @@
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
     <button class="onglet" role="tab" data-onglet="donjons" title="Combat et donjons (Ctrl+3)"><span class="onglet-ico">⚔</span><span>Donjons</span></button>
     <button class="onglet" role="tab" data-onglet="equipe" title="Ta team, tes fenêtres Dofus, gardien et temps de jeu (Ctrl+4)"><span class="onglet-ico">⚜</span><span>Équipe</span></button>
-    <button class="onglet" role="tab" data-onglet="outils" title="Son, minuteurs, raccourcis, réglages, mises à jour (Ctrl+5)"><span class="onglet-ico">⚙</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
+    <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, carnet de farm, calculateurs, second écran (Ctrl+5)"><span class="onglet-ico">🧰</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
+    <button class="onglet" role="tab" data-onglet="reglages" title="Son, raccourcis, affichage, barre, mises à jour, dépannage (Ctrl+6)"><span class="onglet-ico">⚙</span><span>Réglages</span></button>
   </nav>
 
   <!-- ===================== Onglet CARTE ===================== -->
@@ -248,23 +249,6 @@
 
   <!-- ===================== Onglet OUTILS ===================== -->
   <div class="panneau" role="tabpanel" data-panneau="outils">
-    <section id="section-mixeur">
-      <div class="entete-section">
-        <h2>Mixeur de son</h2>
-        <button id="mixeur-pause" title="Tout le monde retrouve son volume, tes réglages sont gardés (aussi dans le menu de l'icône près de l'horloge)">⏸ Pause</button>
-      </div>
-      <p class="aide">La fenêtre Dofus devant toi garde son volume, les autres baissent en douceur. Kompagnon règle le mélangeur de volume de Windows : rien n'est envoyé au jeu, Discord et ta musique ne bougent pas. Les volumes d'origine reviennent quand tu quittes Kompagnon.</p>
-      <div class="reglages">
-        <label class="case"><input type="checkbox" id="mixeur-actif"> Baisser le son des fenêtres Dofus en arrière-plan</label>
-        <span></span>
-        <label for="mixeur-niveau">Volume des fenêtres en arrière-plan : <strong id="mixeur-niveau-valeur">15 %</strong></label>
-        <input type="range" id="mixeur-niveau" min="0" max="50" step="5" title="0 % = muettes, 50 % = moitié du volume">
-        <label for="mixeur-fondu">Fondu : <strong id="mixeur-fondu-valeur">200 ms</strong></label>
-        <input type="range" id="mixeur-fondu" min="150" max="250" step="25" title="Durée de la transition quand tu changes de perso">
-      </div>
-      <div id="mixeur-persos" class="mixeur-persos"></div>
-      <p class="aide astuce">Un perso à toujours entendre (le Bellaphone qui soigne, par exemple) : coche « Toujours entendre » sur sa ligne.</p>
-    </section>
 
     <section id="section-minuteurs">
       <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span><button id="minu-archives-bouton" title="Historique des minuteurs finis, arrêtés ou rangés (runs de donjon…)">📜 Archives</button></div>
@@ -284,7 +268,7 @@
       <div id="minu-archives" class="minu-archives" hidden></div>
     </section>
 
-    <section id="section-farm">
+    <section id="section-farm" data-resume="Ce que tu farmes, combien, et ton rythme à l'heure.">
       <h2>🌾 Carnet de farm</h2>
       <div id="farm-nouvelle" class="farm-ligne">
         <input id="farm-nom" placeholder="Ce que tu farmes (ex. Frêne, Bouftou…)">
@@ -304,7 +288,7 @@
       <p id="farm-vide" class="aide">Tes sessions finies apparaîtront ici, avec le rythme à l'heure (🏆 = ton record sur cette ressource).</p>
     </section>
 
-    <section id="section-calculateurs">
+    <section id="section-calculateurs" data-resume="Coût d'un craft, dégâts après résistances.">
       <h2>🧮 Calculateurs</h2>
       <h3>Coût d'un craft</h3>
       <div class="calc-ligne">
@@ -324,7 +308,38 @@
       <p id="calc-degats-resultat" class="calc-resultat"></p>
     </section>
 
-    <section id="section-raccourcis">
+    <section id="section-second-ecran" data-resume="Envoyer les fenêtres d'aide sur ton autre écran.">
+      <h2>🖥 Second écran</h2>
+      <div class="calc-ligne" id="second-ecran">
+        <select id="ecran-cible" title="Écran où envoyer les fenêtres d'aide"></select>
+        <label class="case"><input type="checkbox" id="ecran-principale"> avec cette fenêtre</label>
+        <button id="ecran-envoyer">🖥 Envoyer le guide, le PL, la chasse, la carte et les vignettes sur cet écran</button>
+      </div>
+      <p class="aide" id="ecran-aide">Pratique avec deux écrans : le jeu sur l'un, l'aide sur l'autre. Ensuite chaque fenêtre retient sa place comme d'habitude. La barre reste près du jeu.</p>
+    </section>
+
+  </div>
+
+  <div class="panneau" role="tabpanel" data-panneau="reglages">
+    <section id="section-mixeur" data-resume="Les fenêtres Dofus en arrière-plan baissent le son.">
+      <div class="entete-section">
+        <h2>Mixeur de son</h2>
+        <button id="mixeur-pause" title="Tout le monde retrouve son volume, tes réglages sont gardés (aussi dans le menu de l'icône près de l'horloge)">⏸ Pause</button>
+      </div>
+      <p class="aide">La fenêtre Dofus devant toi garde son volume, les autres baissent en douceur. Kompagnon règle le mélangeur de volume de Windows : rien n'est envoyé au jeu, Discord et ta musique ne bougent pas. Les volumes d'origine reviennent quand tu quittes Kompagnon.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="mixeur-actif"> Baisser le son des fenêtres Dofus en arrière-plan</label>
+        <span></span>
+        <label for="mixeur-niveau">Volume des fenêtres en arrière-plan : <strong id="mixeur-niveau-valeur">15 %</strong></label>
+        <input type="range" id="mixeur-niveau" min="0" max="50" step="5" title="0 % = muettes, 50 % = moitié du volume">
+        <label for="mixeur-fondu">Fondu : <strong id="mixeur-fondu-valeur">200 ms</strong></label>
+        <input type="range" id="mixeur-fondu" min="150" max="250" step="25" title="Durée de la transition quand tu changes de perso">
+      </div>
+      <div id="mixeur-persos" class="mixeur-persos"></div>
+      <p class="aide astuce">Un perso à toujours entendre (le Bellaphone qui soigne, par exemple) : coche « Toujours entendre » sur sa ligne.</p>
+    </section>
+
+    <section id="section-raccourcis" data-resume="Touches pour changer de perso, cocher l'objectif, cacher l'overlay.">
       <h2>Raccourcis</h2>
       <div class="reglages">
         <label>Perso suivant</label>
@@ -336,10 +351,10 @@
         <label title="Cache d'un coup toutes les fenêtres de Kompagnon posées sur le jeu (barre, guide, PL, chasse, carte, vignettes). Rappuie pour les remontrer.">Cacher / montrer l'overlay</label>
         <input class="raccourci" id="r-overlay" readonly title="Efface la touche pour désactiver.">
       </div>
-      <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Les raccourcis de la recherche rapide (onglet Outils) se règle à sa place.</p>
+      <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Le raccourci de la recherche rapide se règle à sa place (onglet Carte).</p>
     </section>
 
-    <section id="section-affichage">
+    <section id="section-affichage" data-resume="Langue, taille et opacité des fenêtres, overlay, donjon repéré.">
       <h2>Affichage</h2>
       <div class="reglages">
         <label for="langue">Langue</label>
@@ -374,14 +389,10 @@
           </select></label>
         <span></span>
       </div>
-      <h3 class="sous-titre">Second écran</h3>
-      <div class="calc-ligne" id="second-ecran">
-        <select id="ecran-cible" title="Écran où envoyer les fenêtres d'aide"></select>
-        <label class="case"><input type="checkbox" id="ecran-principale"> avec cette fenêtre</label>
-        <button id="ecran-envoyer">🖥 Envoyer le guide, le PL, la chasse, la carte et les vignettes sur cet écran</button>
-      </div>
-      <p class="aide" id="ecran-aide">Pratique avec deux écrans : le jeu sur l'un, l'aide sur l'autre. Ensuite chaque fenêtre retient sa place comme d'habitude. La barre reste près du jeu.</p>
-      <h3 class="sous-titre">Barre flottante</h3>
+    </section>
+
+    <section id="section-barre" data-resume="Repli automatique, bords de l'écran, boutons et leur ordre.">
+      <h2>Barre flottante</h2>
       <div class="reglages" id="barre-reglages">
         <label for="barre-repli">Se replier toute seule</label>
         <select id="barre-repli" title="Sans la survoler, la barre passe en mode réduit ; elle revient quand la souris passe dessus">
@@ -397,7 +408,7 @@
       <ul id="barre-boutons" class="liste-boutons"></ul>
     </section>
 
-    <section id="section-maj">
+    <section id="section-maj" data-resume="Mises à jour automatiques, version d'avant, données.">
       <h2>Mises à jour</h2>
       <div class="reglages">
         <label class="case" title="S'applique tout de suite, sans enregistrer"><input type="checkbox" id="maj-auto"> Installer les mises à jour tout seul au lancement</label>
@@ -419,7 +430,7 @@
       </div>
     </section>
 
-    <section id="section-fermeture">
+    <section id="section-fermeture" data-resume="Ce que fait le ✕ de la fenêtre.">
       <h2>Fermeture</h2>
       <div class="reglages">
         <label for="fermeture">Quand je clique sur ✕</label>
@@ -432,7 +443,7 @@
       <p class="aide astuce">Réduit, Kompagnon reste dans la zone de notification (en bas à droite, près de l'horloge) : les raccourcis marchent toujours, un clic sur l'icône rouvre la fenêtre.</p>
     </section>
 
-    <section id="section-veille">
+    <section id="section-veille" data-resume="Empêcher la mise en veille pendant que Dofus tourne.">
       <h2>Veille du PC</h2>
       <p class="aide">Un craft, un enclos ou un PL qui tourne pendant que tu t'éloignes ? Kompagnon peut empêcher Windows de mettre le PC en veille (et de te déconnecter) tant qu'une fenêtre Dofus est ouverte. Dès que tu fermes Dofus, Windows reprend ses réglages habituels.</p>
       <div class="reglages">
@@ -443,7 +454,7 @@
       </div>
     </section>
 
-    <section id="section-depannage">
+    <section id="section-depannage" data-resume="Dossier de Kompagnon, mode sûr.">
       <h2>Dépannage</h2>
       <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
       <div class="boutons">
@@ -456,7 +467,7 @@
         <div class="boutons"><button id="copier-rapport" hidden title="Copie le rapport de plantage (rien n'est envoyé : tu le colles où tu veux)">📋 Copier le rapport de plantage</button></div>
       </div>
     </section>
-    <section id="section-avis">
+    <section id="section-avis" data-resume="Une note, une idée, un problème : envoyé directement.">
       <h2>💬 Donner mon avis</h2>
       <div class="calc-ligne">
         <select id="avis-genre">
@@ -471,7 +482,7 @@
       <p class="aide">Ton message part directement chez le créateur de Kompagnon, avec seulement ta note et la version de l'appli (aucun nom de perso ni de compte).</p>
     </section>
 
-    <section id="section-credits">
+    <section id="section-credits" data-resume="Licence, sources des données.">
       <h2>À propos et crédits</h2>
       <p class="aide">Kompagnon est un outil gratuit et open source (licence MIT). Il ne lit jamais le jeu et ne lui envoie rien.</p>
       <ul class="credits">
@@ -533,6 +544,7 @@
   <script src="farm.js"></script>
   <script src="calculateurs.js"></script>
   <script src="avis.js"></script>
+<script src="replis.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

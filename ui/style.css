@@ -557,3 +557,12 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 #avis-texte { width: 100%; box-sizing: border-box; }
 .avis-etoiles button { background: none; border: none; font-size: 1.3em; color: #e0a24a; cursor: pointer; padding: 0 2px; }
 .df-signaler textarea { width: 100%; box-sizing: border-box; margin-top: 4px; }
+
+/* Rubriques repliables (Outils, Réglages) */
+section.repliable h2[role="button"] { cursor: pointer; user-select: none; }
+section.repliable h2[role="button"]::before { content: "▾ "; color: var(--accent); font-size: .8em; }
+section.repliable.replie h2[role="button"]::before { content: "▸ "; }
+section.repliable.replie { padding-top: 10px; padding-bottom: 10px; }
+section.repliable.replie > :not(:first-child):not(.resume-repli) { display: none !important; }
+section.repliable .resume-repli { display: none; margin: 2px 0 0; }
+section.repliable.replie .resume-repli { display: block; }

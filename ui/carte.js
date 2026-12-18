@@ -904,7 +904,7 @@
       attenteFait = o.id;
       ecrireJSON(CLE_FAIT, { perso: o.perso || "", quete_id: o.quete_id, id: o.id, t: Date.now() });
       setTimeout(() => {
-        if (attenteFait === o.id) { attenteFait = null; annoncer("Le guide ne répond pas : ouvre-le une fois (onglet Outils).", "erreur"); }
+        if (attenteFait === o.id) { attenteFait = null; annoncer("Le guide ne répond pas : ouvre-le une fois (onglet Quêtes).", "erreur"); }
       }, 2500);
     }
     // Clic sur la pastille : la quête change de couleur (gardée, pour toute la team).
