@@ -173,9 +173,13 @@
         id: a.id, nom: "Cour du Bouftou Royal", niveau: 30, niveau_min: 20, salles: 5, entree: [-4, -2],
         cle: [[1568, "Clef du Donjon des Bouftous", 1]],
         boss: [{ id: 147, nom: "Bouftou Royal", image: "", niveau: 50, pv: 1300, pa: 8, pm: 5,
-          resistances: { neutre: 35, terre: 20, feu: 20, eau: 25, air: 5 }, faiblesses: ["air"] }],
-        monstres: [[101, "Bouftou"], [134, "Boufton blanc"]],
-        succes: [{ id: 37, nom: "Cour du Bouftou Royal", description: "Vaincre le Bouftou Royal." }, { id: 658, nom: "Premier", description: "Tuer le Bouftou Royal en premier." }],
+          resistances: { neutre: 35, terre: 20, feu: 20, eau: 25, air: 5 }, faiblesses: ["air"],
+          sorts: [["Bouftonade", "Dommages Terre en zone."]], particularites: ["ne peut pas être poussé ni attiré"] }],
+        monstres: [{ id: 101, nom: "Bouftou", niveau: 10, pv: 80, faiblesses: ["feu"], particularites: [] }, { id: 134, nom: "Boufton blanc", niveau: 6, pv: 40, faiblesses: ["eau"], particularites: ["invoque (jusqu'à 1 à la fois)"] }],
+        succes: [{ id: 37, nom: "Cour du Bouftou Royal", description: "Vaincre le Bouftou Royal." }, { id: 658, nom: "Bouftou Royal (Prudent)", description: "Vaincre le Bouftou Royal dans son donjon en validant le challenge [challenge,121]." }],
+        defis: [{ succes: 658, nom: "Prudent", condition: "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.", conseil: "Ne finis jamais ton tour au contact d'un ennemi." }],
+        strategie: ["Niveau conseillé 30 (minimum 20), 5 salles.", "Éléments à jouer : air. Compose ta team avec des persos qui tapent dans ces éléments."],
+        guide: a.id === 1 ? { resume: "Tuer les Boufton d'abord, puis le boss." } : null,
       };
       case "ouvrir_kompagnon": window.__ouvertKompagnon = a.onglet || "principale"; return null;
       case "afficher_vignettes": config.vignettes_visible = a.visible; declencher("config-maj", JSON.parse(JSON.stringify(config))); return null;

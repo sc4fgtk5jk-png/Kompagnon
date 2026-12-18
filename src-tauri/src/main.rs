@@ -18,6 +18,7 @@ mod dofus;
 mod dofusdb;
 mod bestiaire;
 mod classes;
+mod conseils;
 mod equipe;
 mod soiree;
 mod donjons;

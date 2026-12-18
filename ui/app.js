@@ -670,6 +670,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.3", [
+    "⚔ Fiches de donjon remplies toutes seules, pour tous les donjons : stratégie (niveau, éléments à jouer et à éviter, boss, monstres à gérer en premier, pièges comme le renvoi de dommages ou les retraits de PA/PM, clé), chaque défi avec sa vraie condition et un conseil de placement, les sorts et particularités du boss (ne peut pas être poussé…), et chaque monstre avec son niveau, ses PV et sa faiblesse.",
+    "Plus rien à remplir : tes notes perso (stratégie, salles, défis) restent possibles mais repliées.",
+  ]],
   ["0.59.2", [
     "🔧 Mise à jour en un clic plus solide : si Windows ou l'antivirus tient encore un fichier (« utilisé par un autre processus »), Kompagnon réessaie tout seul pendant quelques secondes au lieu d'échouer au premier clic.",
     "Barre flottante plus compacte : seul le perso actif affiche son nom, les autres gardent leur médaillon (nom au survol). La barre étendue (▣) montre tout.",

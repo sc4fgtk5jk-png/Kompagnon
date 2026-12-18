@@ -1,7 +1,10 @@
-KOMPAGNON v0.59.2
+KOMPAGNON v0.59.3
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.2 :
+NOUVEAU dans la 0.59.3 :
+- Fiches de donjon remplies toutes seules : stratégie, défis avec conseil de placement, sorts et particularités du boss, monstres avec faiblesses.
+
+Dans la 0.59.2 :
 - Mise à jour : nouveaux essais automatiques si un fichier est encore utilisé (erreur 32).
 - Barre flottante plus compacte (nom du perso actif seulement).
 

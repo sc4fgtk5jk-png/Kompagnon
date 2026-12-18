@@ -14,7 +14,7 @@ import sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SRC = RACINE / "src-tauri" / "src"
-FICHIERS = ["positions_connues.json", "evenements.json", "dofus_connus.json", "mondes_dofusdb.json", "la_source.json"]
+FICHIERS = ["positions_connues.json", "evenements.json", "dofus_connus.json", "mondes_dofusdb.json", "la_source.json", "strategies_donjons.json"]
 APP_MIN = "0.56.10"
 
 sortie = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "sortie-donnees")
