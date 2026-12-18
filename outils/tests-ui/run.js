@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.5", "version affichée v0.56.5");
+    verifier((await page.textContent("#version")) === "v0.56.6", "version affichée v0.56.6");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -217,6 +217,24 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#ancienne-interface");
     await page.waitForTimeout(120);
     verifier(await page.evaluate(() => Array.from(document.querySelectorAll(".panneau[data-panneau]")).filter((p) => p.offsetParent !== null).length === 1), "décochée : retour aux onglets");
+    // Portails des dimensions (0.56.6) : coller, ancienneté, /travel.
+    await onglet(page, "carte");
+    verifier((await page.$$(".portail")).length === 4 && (await page.textContent(".portail[data-nom='Enutrosor']")).includes("position inconnue"), "portails : 4 dimensions, position inconnue au départ");
+    await page.evaluate(() => { window.__pressePapier = [12, -7]; });
+    await page.click(".portail[data-nom='Enutrosor'] button:has-text('Coller')");
+    await page.waitForFunction(() => document.querySelector(".portail[data-nom='Enutrosor']").textContent.includes("[12,-7]"), null, { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent(".portail[data-nom='Enutrosor']")).includes("[12,-7]") && (await page.textContent(".portail[data-nom='Enutrosor'] .portail-age")).includes("à l'instant"), "📋 Coller → position notée « à l'instant »");
+    await page.click(".portail[data-nom='Enutrosor'] button:has-text('/travel')");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify((await appels(page, "copier")).pop()) === JSON.stringify({ texte: "/travel 12,-7" }), "/travel du portail copié");
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("portails")); d.Srambad = { x: 1, y: 2, date: Date.now() - 9 * 86400000 }; localStorage.setItem("portails", JSON.stringify(d)); window.__portails.afficher(); });
+    verifier((await page.textContent(".portail[data-nom='Srambad'] .portail-age")).includes("il y a 9 j · à revérifier") && await page.$eval(".portail[data-nom='Srambad'] .portail-age", (e) => e.classList.contains("perime")), "portail vieux de 9 jours : « à revérifier » en rouge");
+    await page.click(".portail[data-nom='Xélorium'] button:has-text('✎')");
+    await page.fill(".portail-champ", "/travel -3, 8");
+    await page.press(".portail-champ", "Enter");
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".portail[data-nom='Xélorium']")).includes("[-3,8]"), "✎ position tapée à la main");
+    await page.locator("#section-portails").screenshot({ path: CAPT + "/29-portails.png" });
     // Fiches de donjon (0.56) : liste chargée à l'ouverture de l'onglet, recherche, fiche.
     await onglet(page, "donjons");
     await page.waitForTimeout(200);
@@ -388,7 +406,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.5 installée"), "après une mise à jour : « version 0.56.5 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.6 installée"), "après une mise à jour : « version 0.56.6 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1430,6 +1448,25 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.screenshot({ path: CAPT + "/18-recherche-recents.png" });
     await page.keyboard.press("Escape");
     verifier((await fermetures()) === 1, "Échap ferme la barre");
+    // Recherche universelle (0.56.6) : quêtes, objets, portails notés.
+    await page.fill("#texte", "tofu perdu");
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    const ouverte = await page.evaluate(() => JSON.parse(localStorage.getItem("guide-ouvrir-quete") || "null"));
+    verifier(ouverte && ouverte.id === 101 && (await appels(page, "afficher_guide")).some((a) => a.visible === true) && (await fermetures()) === 2, "quête trouvée → ouverte dans le guide, barre fermée");
+    await page.fill("#texte", "gelano");
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "Gelano", "objet trouvé → nom copié (hôtel de vente)");
+    await page.evaluate(() => localStorage.setItem("portails", JSON.stringify({ Enutrosor: { x: 12, y: -7, date: Date.now() } })));
+    await page.fill("#texte", "enutro");
+    await page.waitForTimeout(150);
+    verifier((await page.textContent("#liste")).includes("Portail Enutrosor"), "portail noté trouvé par la recherche");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    verifier((await copie()) === "/travel 12,-7", "portail → /travel copié");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -1765,6 +1802,17 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(300);
     em = await etat();
     verifier(em.monde === 1 && (await page.textContent(".km-ou")).includes("[5,-18] Astrub"), "retour dans le Monde des Douze : zone lue affichée");
+    // Couches (0.56.6) : zaaps par défaut, panneau à cocher, nom du repère dans la bulle.
+    verifier((await appels(page, "carte_reperes")).length > 0, "couches : repères de DofusDB chargés (zaaps affichés par défaut)");
+    await page.click(".km-couches-btn");
+    verifier(await page.isVisible(".km-couches") && await page.isChecked(".km-couches [data-couche='zaap']") && !(await page.isChecked(".km-couches [data-couche='donjon']")), "◈ ouvre les couches : zaaps cochés, donjons non");
+    await page.check(".km-couches [data-couche='donjon']");
+    verifier(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem("carte-couches")))) === JSON.stringify({ zaap: true, donjon: true }), "couche donjons gardée");
+    const [zx, zy] = await page.evaluate(() => { const c = document.querySelector(".km-vue canvas"); const r = c.getBoundingClientRect(); const [x, y] = document.getElementById("carte").__carte.versEcran(5, -18); return [r.left + x, r.top + y]; });
+    await page.mouse.move(zx, zy);
+    await page.waitForTimeout(100);
+    verifier((await page.textContent(".km-bulle")).includes("🌀 Zaap"), "survol de [5,-18] : « 🌀 Zaap » dans la bulle");
+    await page.click(".km-couches-btn");
     // « Corriger » en 2 clics, calibration, journal.
     verifier(await page.isVisible(".km-corriger"), "« Corriger » proposé sous une position lue à l'écran");
     await page.selectOption(".km-corriger-monde", "2");

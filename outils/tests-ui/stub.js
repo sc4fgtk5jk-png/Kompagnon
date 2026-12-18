@@ -286,6 +286,8 @@
           { genre: "donjon", nom: "Donjon des Bouftous", detail: "Niv. 20 · entrée du donjon", x: 5, y: 7, source: "dofusdb", cle: "", zones: [] },
           { genre: "pnj", nom: "Bob le Bouftou", detail: "position non fournie par DofusDB", x: null, y: null, source: "dofusdb", cle: "", zones: [] },
           { genre: "zone", nom: "Forêt des Abraknydes", detail: "Amakna · Niv. 60", x: null, y: null, source: "dofusdb", cle: "zone:20", zones: [] },
+          { genre: "quete", nom: "Le Tofu perdu", detail: "Niv. 10 · ouvrir dans le guide", x: null, y: null, source: "dofusdb", cle: "", zones: [], id: 101 },
+          { genre: "objet", nom: "Gelano", detail: "Niv. 60 · nom copié", x: null, y: null, source: "dofusdb", cle: "", zones: [], id: 2469 },
         ];
         return base.filter((r) => r.nom.toLowerCase().includes(t));
       }
@@ -346,6 +348,13 @@
         { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
       ];
       case "position_corriger": window.__corrige = a; (window.__corrections = window.__corrections || {})[a.zone] = a.monde; return null;
+      case "carte_reperes": return [
+        { genre: "zaap", nom: "Zaap", x: 5, y: -18, monde: 1 },
+        { genre: "zaapi", nom: "Zaapi", x: 4, y: -18, monde: 1 },
+        { genre: "donjon", nom: "Donjon des Tofus", x: 5, y: -16, monde: 1 },
+        { genre: "zaap", nom: "Zaap", x: 3, y: 0, monde: 2 },
+      ];
+      case "presse_papier_coordonnees": return window.__pressePapier || null;
       case "position_corrections": return Object.assign({}, window.__corrections || {});
       case "position_oublier_correction": delete (window.__corrections || {})[a.zone]; return null;
       case "reglage_position_auto": config.position_auto = a.active; return null;

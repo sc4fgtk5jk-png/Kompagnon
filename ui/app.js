@@ -665,6 +665,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.6", [
+    "Carte › Portails des dimensions : copie la position d'un portail (Enutrosor, Srambad, Xélorium, Ecaflipus) puis « 📋 Coller ». Kompagnon garde la date et te dit quand elle est à revérifier ; /travel en un clic.",
+    "Mini-map : bouton ◈ Couches pour afficher les zaaps, zaapis, donjons et tes portails notés (nom au survol).",
+    "Recherche rapide (Ctrl+Espace) universelle : elle trouve aussi les quêtes (ouvertes dans le guide), les objets (nom copié pour l'hôtel de vente) et tes portails.",
+  ]],
   ["0.56.5", [
     "Carte : en sortant d'une dimension (Enutrosor…), la mini-map revient toute seule sur le Monde des Douze.",
     "Monde mieux reconnu : seul le nom écrit juste au-dessus des coordonnées compte (fini le « Labyrinthe du Minotoror » dans l'Enutrosor). ⚙ Position › Mes corrections liste ce que tu as corrigé, avec ✕ pour oublier une erreur.",

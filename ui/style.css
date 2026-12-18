@@ -448,3 +448,14 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .df-res-case.faible { border-color: #5fcf7a; color: #8fe6a3; }
 .df-succes ul { margin: 0; padding-left: 18px; }
 .secours { padding: 6px 8px; border: 1px solid #e3b23c; border-radius: 6px; margin-bottom: 6px; background: rgba(227, 178, 60, 0.1); }
+
+/* Portails des dimensions (0.56.6) */
+.portails { display: grid; gap: 4px; }
+.portail { display: grid; grid-template-columns: 90px 90px 1fr auto auto auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; background: rgba(255, 255, 255, .03); }
+.portail-nom { font-weight: 600; }
+.portail-pos.vide { opacity: .5; font-style: italic; }
+.portail-age { font-size: 12px; opacity: .8; }
+.portail-age.frais { color: #8fd48a; }
+.portail-age.vieux { color: #e6b450; }
+.portail-age.perime { color: #ef5f6f; }
+.portail-champ { width: 80px; }

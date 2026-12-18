@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.56.5</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.56.6</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -32,6 +32,12 @@
       <div class="entete-section"><h2>Mini-map</h2><button class="lien" id="carte-detacher" title="Ouvre la mini-map dans une petite fenêtre par-dessus le jeu">ouvrir par-dessus le jeu</button></div>
       <p class="aide">Tape un monstre : ses zones s'allument sur la carte du monde. Clic sur une case = /travel copié et case cochée, pour ne pas repasser deux fois au même endroit.</p>
       <div id="carte-principale" class="carte-principale"></div>
+    </section>
+
+    <section id="section-portails">
+      <h2>Portails des dimensions</h2>
+      <p class="aide">Les portails changent de place : copie leur position (chat, /travel, [x,y]) puis « 📋 Coller ». Kompagnon garde la date pour savoir si elle est encore bonne.</p>
+      <div id="portails-liste" class="portails"></div>
     </section>
 
     <section id="section-en-jeu">
@@ -389,6 +395,7 @@
   <script src="barre-reglages.js"></script>
   <script src="mode-sur.js"></script>
   <script src="donjons.js"></script>
+  <script src="portails.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

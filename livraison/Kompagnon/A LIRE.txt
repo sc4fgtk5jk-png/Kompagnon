@@ -1,7 +1,13 @@
-KOMPAGNON v0.56.5
+KOMPAGNON v0.56.6
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.5 :
+NOUVEAU dans la 0.56.6 :
+
+- Carte : panneau des portails des dimensions (coller, ancienneté, /travel).
+- Mini-map : couches zaaps, zaapis, donjons, portails (bouton ◈).
+- Recherche rapide : quêtes, objets et portails en plus.
+
+Dans la 0.56.5 :
 
 - Carte : retour automatique au Monde des Douze en sortant d'une dimension.
 - Monde mieux reconnu ; "Mes corrections" (⚙ Position) pour annuler une erreur.

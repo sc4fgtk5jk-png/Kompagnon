@@ -840,6 +840,13 @@ pub fn position_corriger(app: AppHandle, zone: String, monde: u32) -> Result<(),
     Ok(())
 }
 
+/// Coordonnées actuellement dans le presse-papier (« /travel 4,-18 », « [4,-18] »…), pour
+/// le panneau des portails (bouton « 📋 Coller »).
+#[tauri::command]
+pub fn presse_papier_coordonnees() -> Option<(i64, i64)> {
+    imp::lire_presse_papier().and_then(|t| coordonnees_presse_papier(&t))
+}
+
 /// Corrections retenues (zone → monde), pour la liste « Mes corrections » de la carte.
 #[tauri::command]
 pub fn position_corrections(etat: State<'_, crate::Etat>) -> std::collections::BTreeMap<String, u32> {
