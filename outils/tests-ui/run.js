@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.8", "version affichée v0.56.8");
+    verifier((await page.textContent("#version")) === "v0.56.9", "version affichée v0.56.9");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -256,7 +256,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.textContent("#bestiaire-liste")).includes("Ombrâme Errante"), "recherche par nom dans le bestiaire");
     await page.locator("#section-bestiaire").screenshot({ path: CAPT + "/30-bestiaire.png" });
     await page.waitForTimeout(200);
-    verifier((await page.$$("#donjons-liste li[data-id]")).length === 3, "onglet Donjons : 3 donjons listés");
+    verifier((await page.$$("#donjons-liste li[data-id]")).length === 4, "onglet Donjons : 4 donjons listés");
     await page.fill("#donjons-cherche", "140");
     await page.waitForTimeout(80);
     verifier(JSON.stringify(await page.$$eval("#donjons-liste li[data-id] .nom", (l) => l.map((x) => x.textContent))) === JSON.stringify(["Antre du Kralamoure Géant"]), "recherche par niveau (140 ± 10)");
@@ -275,6 +275,16 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.evaluate(() => window.__declencher("donnees-secours", "2026-12-17 21:00"));
     await page.waitForTimeout(80);
     verifier(!(await page.$eval("#donjons-secours", (d) => d.hidden)) && (await page.textContent("#donjons-secours")).includes("2026-12-17 21:00"), "DofusDB en panne : bandeau avec la date des données gardées");
+    // La Source (0.56.9) : filtre 🌊, fiche réduite sans réseau avec l'entrée intégrée.
+    await page.fill("#donjons-cherche", "");
+    await page.click("#donjons-source");
+    await page.waitForTimeout(80);
+    verifier(JSON.stringify(await page.$$eval("#donjons-liste li[data-id] .nom", (l) => l.map((x) => x.textContent))) === JSON.stringify(["🌊 Échos Hiératiques"]), "🌊 La Source : seulement ses donjons");
+    await page.click("#donjons-liste li[data-id='220']");
+    await page.waitForFunction(() => document.getElementById("donjon-fiche").textContent.includes("Profondeurs Turquoise"), null, { timeout: 3000 }).catch(() => {});
+    const ficheS = await page.textContent("#donjon-fiche");
+    verifier(ficheS.includes("fiche réduite") && ficheS.includes("Profondeurs Turquoise") && ficheS.includes("Tiama") && ficheS.includes("Entrée [2,5]"), "sans réseau : fiche de La Source intégrée (monde, boss, entrée)");
+    await page.click("#donjons-source");
     await page.locator("#section-donjons").screenshot({ path: CAPT + "/28-donjons.png" });
     await onglet(page, "outils");
     // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
@@ -424,7 +434,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.8 installée"), "après une mise à jour : « version 0.56.8 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.9 installée"), "après une mise à jour : « version 0.56.9 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

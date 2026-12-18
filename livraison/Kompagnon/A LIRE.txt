@@ -1,7 +1,12 @@
-KOMPAGNON v0.56.8
+KOMPAGNON v0.56.9
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.8 :
+NOUVEAU dans la 0.56.9 :
+
+- La Source intégrée : 7 donjons, boss et entrées, même sans Internet
+  (bouton 🌊 La Source dans l'onglet Donjons).
+
+Dans la 0.56.8 :
 
 - Onglet Donjons : bestiaire complet (familles, résistances, faiblesse, butins,
   zones en /travel).

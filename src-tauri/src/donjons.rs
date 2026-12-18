@@ -174,6 +174,15 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
     })
 }
 
+// ---------- La Source (feuille de route 0.56 : « donjons et boss de La Source inclus ») ----------
+
+/// Donjons de La Source intégrés à l'exe (la_source.json, relevé sur DofusDB) : la liste et les
+/// entrées marchent même sans réseau, et chaque donjon sait dans quel monde est son entrée.
+#[tauri::command]
+pub fn donjons_la_source() -> Value {
+    serde_json::from_str(include_str!("la_source.json")).unwrap_or(Value::Null)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,6 +199,16 @@ mod tests {
         let b = boss_depuis(&v).unwrap();
         assert_eq!((b.niveau, b.pv, b.pa), (40, 800, 8));
         assert_eq!(b.faiblesses, vec!["terre", "air"], "égalité : les deux éléments");
+    }
+
+    #[test]
+    fn la_source_integree() {
+        let v = donjons_la_source();
+        let d = v["donjons"].as_array().unwrap();
+        assert_eq!(d.len(), 7);
+        let echos = d.iter().find(|x| x["nom"] == "Échos Hiératiques").unwrap();
+        assert_eq!((echos["monde"].as_i64(), echos["entree"][0].as_i64()), (Some(43), Some(2)), "entrée dans les Profondeurs Turquoise");
+        assert!(d.iter().all(|x| x["boss"][1].as_str().is_some_and(|n| !n.is_empty())));
     }
 
     #[test]

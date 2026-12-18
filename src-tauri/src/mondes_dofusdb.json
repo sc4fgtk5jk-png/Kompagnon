@@ -1,5 +1,5 @@
 {
-"source": "DofusDB (api.dofusdb.fr) : /worlds, /super-areas, /areas, /subareas (dont toutes les sous-zones des dimensions divines et d'Osavora), relevé le 2026-12-18. Données sous licence LPNC-IA 1.0, attribution DofusDB.",
+"source": "DofusDB (api.dofusdb.fr) : /worlds, /super-areas, /areas, /subareas (dont toutes les sous-zones des dimensions divines et d'Osavora, toutes celles de La Source), relevé le 2026-12-18. Données sous licence LPNC-IA 1.0, attribution DofusDB.",
 "mondes": [
 [
 1,
@@ -1315,6 +1315,48 @@
 815,
 "Queue du Dragon",
 45,
+-1
+],
+[
+1156,
+"Arène Vitrifiée",
+104,
+-1
+],
+[
+1157,
+"Cachette du Vent Voyageur",
+104,
+-1
+],
+[
+1158,
+"Archives d'Écorce",
+104,
+-1
+],
+[
+1159,
+"Puits des Ombrâmes",
+104,
+-1
+],
+[
+1160,
+"Ordalie des Justes",
+104,
+-1
+],
+[
+1161,
+"Échos Hiératiques",
+104,
+43
+],
+[
+1165,
+"Pinacle du Temple",
+104,
 -1
 ]
 ]
