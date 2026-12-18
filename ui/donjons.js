@@ -130,6 +130,22 @@
         li.innerHTML = "<strong></strong> <span></span>";
         li.querySelector("strong").textContent = x.nom;
         li.querySelector("span").textContent = x.description ? "— " + x.description : "";
+        // Mon placement pour ce défi (écrit par le joueur, gardé sur son PC).
+        const cle = "placement-" + x.id;
+        const note = (strategies()[f.id] || {})[cle] || "";
+        const btn = document.createElement("button");
+        btn.className = "lien df-placement-btn";
+        btn.textContent = note ? " 📍 mon placement" : " 📍 noter mon placement";
+        const ta = document.createElement("textarea");
+        ta.className = "df-placement";
+        ta.rows = 2;
+        ta.dataset.defi = x.id;
+        ta.value = note;
+        ta.placeholder = "Où te placer, quoi éviter pour réussir ce défi…";
+        ta.hidden = !note;
+        ta.addEventListener("input", () => sauverStrategie(f.id, cle, ta.value));
+        btn.addEventListener("click", () => { ta.hidden = !ta.hidden; if (!ta.hidden) ta.focus(); });
+        li.append(btn, ta);
         ul.appendChild(li);
       }
       sc.appendChild(ul);
@@ -169,6 +185,27 @@
       autres.appendChild(m);
     }
     a.appendChild(autres);
+
+    // 5. Plan des salles : une ligne par salle, écrite par le joueur (gardée sur son PC).
+    if (f.salles > 0) {
+      const plan = section("🗺 Plan des salles", "df-plan");
+      const ol = document.createElement("ol");
+      ol.className = "df-salles";
+      for (let i = 1; i <= f.salles; i++) {
+        const li = document.createElement("li");
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.dataset.salle = i;
+        inp.value = (strategies()[f.id] || {})["salle-" + i] || "";
+        inp.placeholder = i === f.salles ? "Salle du boss : placement, qui tape quoi…" : "Monstres, dangers, placement…";
+        inp.addEventListener("input", () => sauverStrategie(f.id, "salle-" + i, inp.value));
+        li.appendChild(inp);
+        ol.appendChild(li);
+      }
+      plan.appendChild(ol);
+      a.appendChild(plan);
+    }
+
   }
 
   async function ouvrir(id) {
