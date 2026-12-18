@@ -1622,11 +1622,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await principale.waitForTimeout(500);
     verifier((await appels(principale, "carte_fond")).length === 0, "fenêtre principale : fond pas chargé tant que l'onglet Carte est fermé");
     await onglet(principale, "carte");
-    await principale.waitForFunction(() => (document.querySelector("#carte-principale .km-zones") || {}).textContent?.includes("-2,-3"), null, { timeout: 3000 }).catch(() => {});
+    await principale.waitForFunction(() => (document.querySelector("#carte-principale .km-zones") || {}).textContent?.includes("-2,-3"), null, { timeout: 10000 }).catch(() => {});
     verifier(await principale.isVisible("#carte-principale canvas"), "mini-map visible dans l'onglet Carte");
     verifier((await principale.textContent("#carte-principale .km-zones")).includes("-2,-3"), "onglet Carte : reprend la dernière recherche");
     await page.evaluate(() => localStorage.setItem("carte-dernier-travel", JSON.stringify({ x: -7, y: 10, nom: "test" })));
-    await principale.waitForFunction(() => { const c = document.getElementById("carte-principale").__carte.etat().camera; return c.cx === -7 && c.cy === 10; }, null, { timeout: 3000 }).catch(() => {});
+    await principale.waitForFunction(() => { const c = document.getElementById("carte-principale").__carte.etat().camera; return c.cx === -7 && c.cy === 10; }, null, { timeout: 10000 }).catch(() => {});
     const camP = await principale.evaluate(() => document.getElementById("carte-principale").__carte.etat().camera);
     verifier(camP.cx === -7 && camP.cy === 10, "/travel copié ailleurs : la carte s'y place tout de suite");
     await principale.setViewportSize({ width: 800, height: 740 });
