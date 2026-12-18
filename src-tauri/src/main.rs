@@ -1703,6 +1703,8 @@ fn main() {
             position::position_journal,
             position::position_corriger,
             position::position_corrections,
+            position::presse_papier_coordonnees,
+            carte::carte_reperes,
             position::position_oublier_correction,
             mondes::mondes_liste,
             mondes::mondes_recharger,

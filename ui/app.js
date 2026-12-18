@@ -665,6 +665,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.7", [
+    "Carte › Portails des dimensions : copie la position d'un portail (Enutrosor, Srambad, Xélorium, Ecaflipus) puis « 📋 Coller ». Kompagnon garde la date et te dit quand elle est à revérifier ; /travel en un clic.",
+    "Mini-map : bouton ◈ Couches pour afficher les zaaps, zaapis, donjons et tes portails notés (nom au survol).",
+    "Recherche rapide (Ctrl+Espace) universelle : elle trouve aussi les quêtes (ouvertes dans le guide), les objets (nom copié pour l'hôtel de vente) et tes portails.",
+  ]],
   ["0.56.6", [
     "Guide : sous chaque objectif, ce qu'il faut récupérer même quand le jeu ne le dit pas (ex. « 5 × Pépite aurifère » pour la Gaufren Or), avec les monstres qui le lâchent et leur zone.",
     "Recettes : pour chaque ingrédient qui ne se fabrique pas, les monstres à taper et où les trouver.",

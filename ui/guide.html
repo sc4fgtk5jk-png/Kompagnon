@@ -1508,7 +1508,10 @@
   }
 
   window.addEventListener("storage", (e) => {
-    if (e.key === "carte-objectif-fait" && e.newValue) {
+    if (e.key === "guide-ouvrir-quete" && e.newValue) {
+      // Recherche universelle (Ctrl+Espace) : quête choisie → ouverte ici (0.56.6).
+      try { const q = JSON.parse(e.newValue); if (q && q.id) choisirQuete({ id: q.id, nom: q.nom }, true); } catch (_) {}
+    } else if (e.key === "carte-objectif-fait" && e.newValue) {
       try { objectifFaitSurCarte(JSON.parse(e.newValue)); } catch (_) {}
     } else if (e.key === "couleurs-quetes") {
       const s = suivi();

@@ -19,7 +19,7 @@ use tauri::State;
 /// Un résultat de recherche, tel qu'affiché dans la barre.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Resultat {
-    /// donjon, monstre, zone, pnj, dofus ou carte.
+    /// donjon, monstre, zone, pnj, dofus, carte, quete (ouvre le guide) ou objet (nom copié).
     pub genre: String,
     pub nom: String,
     /// Petite ligne d'aide : niveau, zone…
@@ -32,6 +32,8 @@ pub struct Resultat {
     pub cle: String,
     /// Monstre : les zones où il vit, à choisir quand il y en a plusieurs.
     pub zones: Vec<(i64, String)>,
+    /// Quête ou objet : son id DofusDB (0 sinon).
+    pub id: i64,
 }
 
 impl Resultat {
@@ -45,6 +47,7 @@ impl Resultat {
             source: source.into(),
             cle: String::new(),
             zones: Vec::new(),
+            id: 0,
         }
     }
 }
@@ -289,6 +292,38 @@ fn cache_recherches() -> &'static Mutex<HashMap<String, Vec<Resultat>>> {
     C.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+/// Quêtes (recherche universelle, 0.56.6) : Entrée ouvre la quête dans le guide.
+async fn quetes(etat: &Etat, texte: &str) -> Vec<Resultat> {
+    let data = par_nom(etat, "/quests", texte, &["id", "name", "levelMin"], 8).await;
+    let v = data
+        .iter()
+        .filter_map(|q| {
+            let id = entier(&q["id"])?;
+            let niveau = entier(&q["levelMin"]).unwrap_or(0);
+            let mut r = Resultat::nouveau("quete", nom_fr(q), if niveau > 0 { format!("Niv. {niveau} · ouvrir dans le guide") } else { "Ouvrir dans le guide".into() }, "dofusdb");
+            r.id = id;
+            Some(r)
+        })
+        .collect();
+    trier(v, texte, 5)
+}
+
+/// Objets (recherche universelle, 0.56.6) : Entrée copie le nom (pour l'hôtel de vente).
+async fn objets(etat: &Etat, texte: &str) -> Vec<Resultat> {
+    let data = par_nom(etat, "/items", texte, &["id", "name", "level"], 8).await;
+    let v = data
+        .iter()
+        .filter_map(|o| {
+            let id = entier(&o["id"])?;
+            let niveau = entier(&o["level"]).unwrap_or(0);
+            let mut r = Resultat::nouveau("objet", nom_fr(o), format!("Niv. {niveau} · nom copié"), "dofusdb");
+            r.id = id;
+            Some(r)
+        })
+        .collect();
+    trier(v, texte, 5)
+}
+
 // ---------- Commandes de la barre ----------
 
 #[tauri::command]
@@ -307,13 +342,16 @@ pub async fn recherche_dofusdb(etat: State<'_, Etat>, texte: String) -> Result<V
     if let Some(r) = cache_recherches().lock().unwrap().get(&cle) {
         return Ok(r.clone());
     }
-    let (d, m, z, n) = tokio::join!(donjons(&etat, t), monstres(&etat, t), zones(&etat, t), pnjs(&etat, t));
+    let (d, m, z, n, q, o) = tokio::join!(donjons(&etat, t), monstres(&etat, t), zones(&etat, t), pnjs(&etat, t), quetes(&etat, t), objets(&etat, t));
     let mut tout: Vec<Resultat> = Vec::new();
     tout.extend(d);
     tout.extend(m);
     tout.extend(z);
     tout.extend(n);
-    // Le meilleur nom d'abord, tous genres confondus (à rang égal : donjon, monstre, zone, PNJ).
+    tout.extend(q);
+    tout.extend(o);
+    // Le meilleur nom d'abord, tous genres confondus (à rang égal : donjon, monstre, zone, PNJ,
+    // quête, objet).
     tout.sort_by_key(|r| rang(&r.nom, t).unwrap_or(9));
     if tout.is_empty() {
         // Peut-être une panne réseau : on le dit au lieu de répondre « rien trouvé ».

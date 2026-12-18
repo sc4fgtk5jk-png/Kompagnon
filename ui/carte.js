@@ -178,11 +178,18 @@
           <button class="km-btn km-cadrer" title="Recadrer sur les marqueurs">⌖</button>
           <button class="km-btn km-suivre" title="Suivre ma position">◎</button>
           <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
+          <button class="km-btn km-couches-btn" title="Couches : zaaps, zaapis, donjons, portails">◈</button>
         </div>
         <div class="km-ou" hidden></div>
         <div class="km-corriger" hidden>
           <span>Ce n'est pas le bon monde ?</span>
           <select class="km-corriger-monde" title="Choisis le bon monde : Kompagnon s'en souviendra pour cette zone"><option value="">Corriger…</option></select>
+        </div>
+        <div class="km-couches" hidden>
+          <label><input type="checkbox" data-couche="zaap"> 🌀 Zaaps</label>
+          <label><input type="checkbox" data-couche="zaapi"> ◦ Zaapis</label>
+          <label><input type="checkbox" data-couche="donjon"> 🏰 Donjons</label>
+          <label><input type="checkbox" data-couche="portail"> ✨ Portails notés</label>
         </div>
         <div class="km-calibration" hidden>
           <span class="km-calibration-texte">Nouvel écran : vérifions la lecture de ta position.</span>
@@ -392,6 +399,8 @@
           ctx.fillText(e.nom, px, py);
         }
       }
+      // Couches (0.56.6) : zaaps, zaapis, donjons (repères de DofusDB), portails notés.
+      dessinerCouches(s, visible);
       // Marqueurs : centre de chaque zone, et points (donjon, coordonnées…).
       const epingle = (x, y, couleur) => {
         const [px, py] = versEcran(x, y);
@@ -758,6 +767,7 @@
       for (const z of zonesDeCase(cle)) lignes.push("● " + z.nom + (selection.titre ? " (" + selection.titre + ")" : ""));
       if (objectif && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête") + (objectif.quete ? " (" + objectif.quete + ")" : ""));
       for (const t of team) if (t.x === x && t.y === y) lignes.push("🚩 " + t.perso + " : " + t.texte + " (" + t.quete + ")");
+      lignes.push(...repereEn(x, y));
       if (joueur && joueur.x === x && joueur.y === y) lignes.push("◉ Toi" + (joueur.perso ? " (" + joueur.perso + ")" : ""));
       if (placer) lignes.push("📍 Clic : je suis ici");
       if (visitees.has(cle)) lignes.push("✓ déjà visitée");
@@ -974,6 +984,55 @@
       }
       dessiner();
     }
+    // ---------- Couches (zaaps, zaapis, donjons, portails) ----------
+    const CLE_COUCHES = "carte-couches";
+    const ICONES_COUCHES = { zaap: "🌀", zaapi: "◦", donjon: "🏰", portail: "✨" };
+    let couches = lireJSON(CLE_COUCHES, { zaap: true });
+    let reperes = [];
+    let reperesDemandes = false;
+    function chargerReperes() {
+      if (reperesDemandes) return;
+      reperesDemandes = true;
+      invoke("carte_reperes").then((r) => { reperes = r || []; dessiner(); }).catch(() => { reperesDemandes = false; });
+    }
+    function portailsNotes() {
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem("portails") || "{}") || {}; } catch (_) {}
+      return Object.entries(d).map(([nom, p]) => ({ genre: "portail", nom: "Portail " + nom, x: p.x, y: p.y, monde: 1 }));
+    }
+    function reperesVisibles() {
+      const l = reperes.filter((r) => couches[r.genre] && r.monde === MONDE.id);
+      if (couches.portail && MONDE.id === 1) l.push(...portailsNotes());
+      return l;
+    }
+    function dessinerCouches(s, visible) {
+      if (!Object.values(couches).some(Boolean)) return;
+      chargerReperes();
+      const l = reperesVisibles();
+      if (!l.length) return;
+      const taillePx = Math.max(10, Math.min(18, s * 0.7));
+      ctx.font = `${taillePx}px "Segoe UI Emoji", "Segoe UI", sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const r of l) {
+        if (r.genre === "zaapi" && s < 8) continue; // trop serrés vus de loin
+        if (r.genre === "donjon" && s < 4) continue;
+        if (!visible(r.x, r.y)) continue;
+        const [px, py] = versEcran(r.x, r.y);
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillText(ICONES_COUCHES[r.genre], px + 1, py + 1);
+        ctx.fillStyle = r.genre === "zaapi" ? "#9fd8ff" : "#fff";
+        ctx.fillText(ICONES_COUCHES[r.genre], px, py);
+      }
+    }
+    // Nom du repère sous la souris (bulle de la case).
+    function repereEn(x, y) { return reperesVisibles().filter((r) => r.x === x && r.y === y).map((r) => ICONES_COUCHES[r.genre] + " " + r.nom); }
+    const boiteCouches = q(".km-couches");
+    for (const c of boiteCouches.querySelectorAll("input")) {
+      c.checked = !!couches[c.dataset.couche];
+      c.addEventListener("change", () => { couches[c.dataset.couche] = c.checked; ecrireJSON(CLE_COUCHES, couches); dessiner(); });
+    }
+    q(".km-couches-btn").addEventListener("click", () => { boiteCouches.hidden = !boiteCouches.hidden; q(".km-couches-btn").classList.toggle("actif", !boiteCouches.hidden); });
+    window.addEventListener("storage", (e) => { if (e.key === "portails" && couches.portail) dessiner(); });
     function majBoutons() {
       q(".km-suivre").classList.toggle("actif", suivre);
       q(".km-calque").classList.toggle("actif", !modeTuiles);

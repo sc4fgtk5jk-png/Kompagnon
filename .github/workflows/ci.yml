@@ -35,6 +35,8 @@ jobs:
           workspaces: src-tauri
       - name: Données JSON
         run: python3 outils/valider-json.py
+      - name: Audit des données (zones orphelines, coordonnées, doublons)
+        run: python3 outils/audit-donnees.py
       - name: Tests Rust
         working-directory: src-tauri
         run: cargo test

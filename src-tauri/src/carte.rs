@@ -394,3 +394,91 @@ mod tests {
         assert_eq!(trier_cartes_zone(13, &[]).centre, None);
     }
 }
+
+// ---------- Couches de la carte (feuille de route 0.56) ----------
+// Repères de la carte du monde de DofusDB (/hints, les icônes de la carte du jeu) : zaaps
+// (catégorie 9, « Zaap »), zaapis (« Zaapi »), donjons (catégorie 6). Données DofusDB, LPNC-IA 1.0.
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Repere {
+    /// zaap, zaapi ou donjon.
+    pub genre: String,
+    pub nom: String,
+    pub x: i64,
+    pub y: i64,
+    pub monde: u32,
+}
+
+/// Genre d'un repère d'après sa catégorie et son nom (None = pas affiché).
+pub fn genre_repere(categorie: i64, nom: &str) -> Option<&'static str> {
+    let n = nom.trim().to_lowercase();
+    if n.starts_with("zaapi") {
+        Some("zaapi")
+    } else if n == "zaap" || (categorie == 9 && n.starts_with("zaap")) {
+        Some("zaap")
+    } else if categorie == 6 {
+        Some("donjon")
+    } else {
+        None
+    }
+}
+
+pub fn reperes_depuis(liste: &[Value]) -> Vec<Repere> {
+    liste
+        .iter()
+        .filter_map(|h| {
+            let nom = nom_fr(h);
+            let genre = genre_repere(entier(&h["categoryId"]).unwrap_or(-1), &nom)?;
+            Some(Repere {
+                genre: genre.into(),
+                nom,
+                x: entier(&h["x"])?,
+                y: entier(&h["y"])?,
+                monde: entier(&h["worldMapId"]).unwrap_or(1).max(0) as u32,
+            })
+        })
+        .collect()
+}
+
+fn cache_reperes() -> &'static Mutex<Option<Vec<Repere>>> {
+    static C: std::sync::OnceLock<Mutex<Option<Vec<Repere>>>> = std::sync::OnceLock::new();
+    C.get_or_init(|| Mutex::new(None))
+}
+
+/// Zaaps, zaapis et donjons à dessiner sur la carte (une fois par lancement).
+#[tauri::command]
+pub async fn carte_reperes(etat: State<'_, Etat>) -> Result<Vec<Repere>, String> {
+    if let Some(r) = cache_reperes().lock().unwrap().clone() {
+        return Ok(r);
+    }
+    let mut params: Params = Vec::new();
+    choisir_champs(&mut params, &["id", "categoryId", "x", "y", "worldMapId", "name"]);
+    let liste = dofusdb::toutes_les_pages(&etat.http, "/hints", &params, 3000).await?;
+    let r = reperes_depuis(&liste);
+    if !r.is_empty() {
+        *cache_reperes().lock().unwrap() = Some(r.clone());
+    }
+    Ok(r)
+}
+
+#[cfg(test)]
+mod tests_reperes {
+    use super::*;
+
+    #[test]
+    fn reperes_de_dofusdb() {
+        assert_eq!(genre_repere(9, "Zaap"), Some("zaap"));
+        assert_eq!(genre_repere(9, "Zaapi"), Some("zaapi"));
+        assert_eq!(genre_repere(6, "Donjon des Tofus"), Some("donjon"));
+        assert_eq!(genre_repere(3, "Atelier des alchimistes"), None);
+        let l = vec![
+            serde_json::json!({"id": 2843, "categoryId": 9, "x": 5, "y": -18, "worldMapId": 1, "name": {"fr": "Zaap"}}),
+            serde_json::json!({"id": 3351, "categoryId": 9, "x": 3, "y": 0, "worldMapId": 2, "name": {"fr": "Zaap"}}),
+            serde_json::json!({"id": 1, "categoryId": 4, "x": 5, "y": -6, "worldMapId": 1, "name": {"fr": "Milice"}}),
+        ];
+        let r = reperes_depuis(&l);
+        assert_eq!(r.len(), 2);
+        assert_eq!((r[0].x, r[0].y, r[0].monde, r[0].genre.as_str()), (5, -18, 1, "zaap"));
+        assert_eq!(r[1].monde, 2, "zaap d'Incarnam");
+    }
+}

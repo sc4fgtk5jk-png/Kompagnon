@@ -88,8 +88,22 @@
   const { invoke } = window.__TAURI__.core;
   const { listen } = window.__TAURI__.event;
   const $ = (id) => document.getElementById(id);
-  const ICONES = { donjon: "🏰", monstre: "🐗", zone: "🗺️", pnj: "💬", dofus: "🥚", carte: "📍" };
-  const GENRES = { donjon: "Donjon", monstre: "Monstre", zone: "Zone", pnj: "PNJ", dofus: "Dofus", carte: "Carte" };
+  const ICONES = { donjon: "🏰", monstre: "🐗", zone: "🗺️", pnj: "💬", dofus: "🥚", carte: "📍", quete: "📜", objet: "🎒", portail: "🌀" };
+  const GENRES = { donjon: "Donjon", monstre: "Monstre", zone: "Zone", pnj: "PNJ", dofus: "Dofus", carte: "Carte", quete: "Quête", objet: "Objet", portail: "Portail" };
+
+  // Portails notés dans l'onglet Carte (même stockage) : « enu », « portail »… (0.56.6)
+  function portailsLocaux(texte) {
+    const c = sansAccents(texte.trim());
+    if (c.length < 3) return [];
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem("portails") || "{}") || {}; } catch (_) {}
+    return Object.entries(d)
+      .filter(([nom]) => sansAccents(nom).includes(c) || "portail".startsWith(c) || c.startsWith("portail"))
+      .map(([nom, p]) => {
+        const jours = Math.floor((Date.now() - p.date) / 86400000);
+        return { genre: "portail", nom: "Portail " + nom, detail: jours < 1 ? "noté aujourd'hui" : "noté il y a " + jours + " j" + (jours >= 7 ? " · à revérifier" : ""), x: p.x, y: p.y, source: "local", cle: "", zones: [], id: 0 };
+      });
+  }
   const CLE_RECENTS = "recherche-recents";
 
   let locaux = [], distants = [], erreurDistante = "";
@@ -223,6 +237,7 @@
     message("");
     clearTimeout(minuterie);
     try { locaux = texte.trim() ? await invoke("recherche_locale", { texte }) : []; } catch (_) { locaux = []; }
+    locaux = locaux.concat(portailsLocaux(texte));
     if (n !== numero) return;
     distants = [];
     const t = texte.trim();
@@ -257,6 +272,19 @@
   async function valider() {
     const r = liste[sel];
     if (!r) return;
+    if (r.genre === "quete") {
+      // Le guide (même stockage) ouvre la quête et se montre.
+      try { localStorage.setItem("guide-ouvrir-quete", JSON.stringify({ id: r.id, nom: r.nom, t: Date.now() })); } catch (_) {}
+      message("Quête ouverte dans le guide.", "ok");
+      try { await invoke("afficher_guide", { visible: true }); } catch (_) {}
+      invoke("fermer_recherche").catch(() => {});
+      return;
+    }
+    if (r.genre === "objet") {
+      message("Copié : " + r.nom, "ok");
+      try { await invoke("choisir_resultat", { texte: r.nom }); } catch (e) { message(String(e), "erreur"); }
+      return;
+    }
     if (r.x !== null && r.x !== undefined) return copier(r, r.x, r.y);
     if (r.genre === "monstre" && r.zones && r.zones.length > 1) {
       zonesDe = r; sel = 0; afficher(); return;
