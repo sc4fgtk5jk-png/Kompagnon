@@ -22,6 +22,7 @@ mod guide;
 mod installation;
 mod maj;
 mod minuteurs;
+mod mondes;
 mod notif;
 mod par_perso;
 mod placement;
@@ -1365,6 +1366,13 @@ fn demarrer(app: &AppHandle) {
     minuteurs::surveiller(app.clone(), montrer_alerte);
     surveillance::demarrer(app.clone());
     position::demarrer(app.clone());
+    // Table zone → monde : fichier gardé, puis sous-zones de DofusDB une fois par semaine.
+    let (a_mondes, client) = (app.clone(), app.state::<Etat>().http.clone());
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = mondes::mettre_a_jour(a_mondes, client, false).await {
+            config::journal(&format!("Mondes : sous-zones de DofusDB pas mises à jour ({e}), table intégrée utilisée"));
+        }
+    });
 }
 
 fn main() {
@@ -1454,6 +1462,9 @@ fn main() {
             installation::ouvrir_sauvegardes,
             reglage_annonce_tour,
             reglage_position_auto,
+            position::position_monde,
+            mondes::mondes_liste,
+            mondes::mondes_recharger,
             reglage_fermeture,
             choix_fermeture,
             voix::lire_voix_naturelle,

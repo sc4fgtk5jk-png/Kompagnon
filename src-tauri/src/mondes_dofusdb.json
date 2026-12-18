@@ -1,0 +1,1087 @@
+{
+"source": "DofusDB (api.dofusdb.fr) : /worlds, /super-areas, /areas, /subareas, relevé le 2026-12-18. Données sous licence LPNC-IA 1.0, attribution DofusDB.",
+"mondes": [
+[
+1,
+"Monde des Douze",
+6480,
+4944,
+69.5,
+49.7,
+10000,
+9664
+],
+[
+2,
+"Incarnam",
+1800,
+1940,
+380,
+260,
+4750,
+3904
+],
+[
+3,
+"Souterrain d'Astrub",
+362,
+3383,
+222,
+158,
+2980,
+3558
+],
+[
+4,
+"Labyrinthe du Minotoror",
+9130,
+2980,
+210,
+150,
+2463,
+1820
+],
+[
+5,
+"Labyrinthe du Dragon Cochon",
+900,
+-4330,
+211,
+150,
+3200,
+2000
+],
+[
+6,
+"Bibliothèque du Maître Corbac",
+3770,
+9900,
+210,
+150,
+2100,
+2100
+],
+[
+7,
+"Cavernes des Givrefoux",
+17214,
+11845,
+210,
+150,
+1800,
+1400
+],
+[
+8,
+"Canaux Méphitiques",
+9860,
+11200,
+260,
+184,
+2840,
+2162
+],
+[
+9,
+"Entrailles de Brâkmar",
+7454,
+-5652,
+257,
+182,
+2840,
+2162
+],
+[
+10,
+"Village de la Canopée",
+12855,
+-1225,
+209,
+150,
+3559,
+2804
+],
+[
+11,
+"Duty Free",
+0,
+0,
+207,
+148,
+2120,
+1530
+],
+[
+12,
+"Château de Harebourg",
+7240,
+6440,
+91,
+65,
+3274,
+2498
+],
+[
+13,
+"Enutrosor",
+2678,
+1925,
+204,
+147,
+4089,
+2589
+],
+[
+14,
+"Srambad",
+1050,
+1440,
+204,
+147,
+4750,
+3904
+],
+[
+15,
+"Xélorium",
+1248,
+1543,
+204,
+147,
+4171,
+3576
+],
+[
+16,
+"Ecaflipus",
+3200,
+4200,
+203,
+146,
+5069,
+5584
+],
+[
+17,
+"Profondeurs de Sufokia",
+-1810,
+-2950,
+150,
+122,
+3333,
+1719
+],
+[
+18,
+"Pyramide Maudite",
+-3000,
+17820,
+415,
+225,
+3529,
+2357
+],
+[
+19,
+"Mappemondes",
+0,
+0,
+91.5,
+65.5,
+2500,
+1904
+],
+[
+20,
+"Épaves Silencieuses",
+8385,
+10700,
+150,
+122,
+3333,
+1719
+],
+[
+21,
+"Île de Pwâk",
+2268,
+2565,
+286,
+205,
+3560,
+2802
+],
+[
+22,
+"Crocuzko",
+14604,
+2635,
+164,
+114,
+2016,
+1719
+],
+[
+24,
+"Blessures de Guerre",
+790,
+1165,
+289,
+195,
+2840,
+2170
+],
+[
+25,
+"Royaume Corrompu",
+775,
+718,
+260,
+182,
+2840,
+2162
+],
+[
+26,
+"Désert de Misère",
+770,
+717,
+258,
+185,
+2840,
+2170
+],
+[
+27,
+"Galère de Servitude",
+775,
+1266,
+257,
+183,
+2840,
+2162
+],
+[
+28,
+"Wukin et Wukang",
+1960,
+1390,
+352,
+251.7,
+4000,
+2900
+],
+[
+29,
+"Ecaflip City",
+422,
+880,
+210,
+150,
+1800,
+1400
+],
+[
+30,
+"Cauchemar",
+773,
+532,
+257,
+183,
+2840,
+2162
+],
+[
+31,
+"Galeries d'Ereboria",
+-6953,
+13663,
+257.5,
+185,
+2840,
+2881
+],
+[
+32,
+"Cavernes des Fungus",
+4432,
+-5250,
+279,
+199,
+2840,
+2162
+],
+[
+33,
+"Base Abyssale",
+-5028,
+-1932,
+280,
+198,
+2649,
+5396
+],
+[
+34,
+"Osavora",
+1284,
+1532,
+148,
+106,
+6350,
+5898
+],
+[
+35,
+"Dimension Obscure",
+320,
+185,
+508,
+369,
+3461,
+4096
+],
+[
+36,
+"Sanctuaire des Dragoeufs",
+1568,
+-2665,
+183,
+130,
+1842,
+1585
+],
+[
+37,
+"Gouffre du Gigalodon",
+-2,
+83,
+355,
+257,
+5013,
+4832
+],
+[
+38,
+"Village des Brigandins",
+9908,
+9402,
+510,
+366,
+4085,
+2861
+],
+[
+39,
+"Domaine de Draconiros",
+962,
+760,
+650,
+480,
+2482,
+1516
+],
+[
+40,
+"Sanctuaire des Jardins éternels",
+-2537,
+-1155,
+355,
+258,
+7226,
+5023
+],
+[
+41,
+"Temple Céleste",
+-395,
+-555,
+910,
+660,
+3763,
+2263
+],
+[
+42,
+"La Source",
+1550,
+1450,
+92,
+65,
+3274,
+2126
+],
+[
+43,
+"Profondeurs Turquoise",
+1055,
+350,
+404,
+287,
+2659,
+3149
+]
+],
+"super_zones": [
+[
+0,
+"Monde des Douze",
+1
+],
+[
+3,
+"Zone de départ",
+2
+],
+[
+4,
+"Convention",
+0
+],
+[
+5,
+"Ingloriom",
+0
+],
+[
+6,
+"Plan Astral",
+0
+],
+[
+7,
+"Plan Éthéré",
+0
+],
+[
+8,
+"Externam",
+0
+],
+[
+9,
+"Plan Matériel",
+0
+],
+[
+10,
+"Temporis",
+0
+],
+[
+12,
+"Raids",
+0
+]
+],
+"zones": [
+[
+0,
+"Amakna",
+0,
+0
+],
+[
+1,
+"Île des Wabbits",
+0,
+0
+],
+[
+2,
+"Île de Moon",
+0,
+0
+],
+[
+3,
+"Prison de Madrestam",
+0,
+0
+],
+[
+5,
+"Baie de Sufokia",
+0,
+0
+],
+[
+6,
+"Forêt des Abraknydes",
+0,
+0
+],
+[
+7,
+"Bonta",
+0,
+0
+],
+[
+8,
+"Plaines de Cania",
+0,
+0
+],
+[
+11,
+"Brâkmar",
+0,
+0
+],
+[
+12,
+"Landes de Sidimote",
+0,
+0
+],
+[
+15,
+"Foire du Trool",
+0,
+0
+],
+[
+18,
+"Astrub",
+0,
+0
+],
+[
+26,
+"Labyrinthe du Dragon Cochon",
+0,
+0
+],
+[
+28,
+"Montagne des Koalaks",
+0,
+0
+],
+[
+30,
+"Île du Minotoror",
+0,
+0
+],
+[
+42,
+"Île de Nowel",
+0,
+0
+],
+[
+45,
+"Incarnam",
+3,
+0
+],
+[
+46,
+"Île d'Otomaï",
+0,
+0
+],
+[
+48,
+"Île de Frigost",
+0,
+0
+],
+[
+49,
+"Île de Sakaï",
+0,
+0
+],
+[
+50,
+"Archipel de Vulkania",
+0,
+0
+],
+[
+51,
+"Îlots de la mer d'Asse",
+0,
+0
+],
+[
+52,
+"Convention",
+4,
+0
+],
+[
+53,
+"Enutrosor",
+5,
+13
+],
+[
+54,
+"Srambad",
+5,
+14
+],
+[
+55,
+"Xélorium",
+5,
+15
+],
+[
+56,
+"Zone privée",
+0,
+0
+],
+[
+57,
+"Île de Rok",
+0,
+0
+],
+[
+58,
+"Havres-Sacs",
+0,
+0
+],
+[
+59,
+"Ecaflipus",
+5,
+16
+],
+[
+60,
+"Domaine des fils d'Ecaflip",
+5,
+0
+],
+[
+61,
+"Saharach",
+0,
+0
+],
+[
+62,
+"Nimotopia",
+0,
+0
+],
+[
+63,
+"Profondeurs de Sufokia",
+0,
+0
+],
+[
+64,
+"Externam",
+8,
+19
+],
+[
+65,
+"Dimension Obscure",
+9,
+35
+],
+[
+66,
+"Mode tactique",
+0,
+0
+],
+[
+67,
+"Ingloriom",
+5,
+0
+],
+[
+68,
+"Rêve du Monde des Douze",
+6,
+19
+],
+[
+69,
+"Archipel des Écailles",
+0,
+0
+],
+[
+70,
+"Destin du Monde",
+0,
+0
+],
+[
+71,
+"Île de Pwâk",
+0,
+21
+],
+[
+72,
+"Anomalies temporelles",
+0,
+0
+],
+[
+74,
+"Eliocalypse",
+0,
+0
+],
+[
+75,
+"Profondeurs d'Astrub",
+0,
+0
+],
+[
+76,
+"Éther",
+7,
+0
+],
+[
+77,
+"Centre du Monde",
+0,
+0
+],
+[
+78,
+"Île de Pandala",
+0,
+0
+],
+[
+79,
+"Île de Grobe",
+0,
+0
+],
+[
+80,
+"Plan Astral",
+6,
+0
+],
+[
+81,
+"Fleuve vers Externam",
+6,
+19
+],
+[
+82,
+"Wukin et Wukang",
+6,
+28
+],
+[
+83,
+"Gelaxième dimension",
+9,
+0
+],
+[
+84,
+"Dimensions des Cavaliers",
+9,
+0
+],
+[
+85,
+"Dimension Abyssale",
+9,
+0
+],
+[
+86,
+"Atoll des Possédés",
+0,
+0
+],
+[
+87,
+"Dimension Éphémère",
+10,
+19
+],
+[
+88,
+"Cauchemar des Ravageurs",
+6,
+30
+],
+[
+91,
+"Tour des enclos",
+0,
+0
+],
+[
+92,
+"Forêt Maléfique",
+0,
+0
+],
+[
+93,
+"Archipel de Valonia",
+0,
+0
+],
+[
+95,
+"Îlots de la mer Kantil",
+0,
+0
+],
+[
+96,
+"Osavora",
+5,
+34
+],
+[
+97,
+"Expéditions",
+0,
+0
+],
+[
+99,
+"Hormonde",
+6,
+0
+],
+[
+100,
+"Arènes de Goultard",
+6,
+0
+],
+[
+101,
+"Horloge de Xélor",
+9,
+0
+],
+[
+102,
+"Sanctuaire des Jardins éternels",
+12,
+40
+],
+[
+103,
+"Gouffre du Gigalodon",
+12,
+37
+],
+[
+104,
+"La Source",
+0,
+0
+]
+],
+"sous_zones": [
+[
+1137,
+"Lac Originel",
+104,
+-1
+],
+[
+1163,
+"Souvenirs de Tiama",
+104,
+-1
+],
+[
+1138,
+"Profondeurs Turquoise",
+104,
+43
+],
+[
+1139,
+"Échos Hiératiques",
+104,
+43
+],
+[
+1140,
+"Écailles Pourpres",
+104,
+-1
+],
+[
+1141,
+"Arène Vitrifiée",
+104,
+-1
+],
+[
+1142,
+"Jardin Ocre",
+104,
+-1
+],
+[
+1143,
+"Archives d'Écorce",
+104,
+-1
+],
+[
+1144,
+"Mont Émeraude",
+104,
+-1
+],
+[
+1145,
+"Cachette du Vent Voyageur",
+104,
+-1
+],
+[
+1146,
+"Nécropole Ébène",
+104,
+-1
+],
+[
+1147,
+"Puits des Ombrâmes",
+104,
+-1
+],
+[
+1148,
+"Tour d'Ivoire",
+104,
+-1
+],
+[
+1149,
+"Ordalie des Justes",
+104,
+-1
+],
+[
+1164,
+"Pinacle du Temple",
+104,
+-1
+],
+[
+30,
+"Tainéla",
+18,
+-1
+],
+[
+82,
+"Cour du Bouftou Royal",
+18,
+-1
+],
+[
+95,
+"Cité d'Astrub",
+18,
+-1
+],
+[
+96,
+"Carrière d'Astrub",
+18,
+-1
+],
+[
+97,
+"Forêt d'Astrub",
+18,
+-1
+],
+[
+98,
+"Champs d'Astrub",
+18,
+-1
+],
+[
+99,
+"Souterrains d'Astrub",
+18,
+3
+],
+[
+100,
+"Égouts d'Astrub",
+18,
+3
+],
+[
+102,
+"Cimetière d'Astrub",
+18,
+-1
+],
+[
+173,
+"Prairies d'Astrub",
+18,
+-1
+],
+[
+306,
+"Grange du Tournesol Affamé",
+18,
+-1
+],
+[
+335,
+"Calanques d'Astrub",
+18,
+-1
+],
+[
+336,
+"Château Ensablé",
+18,
+-1
+],
+[
+842,
+"Cache de Kankreblath",
+18,
+-1
+],
+[
+843,
+"Planque des Vilinsekts",
+18,
+-1
+],
+[
+1118,
+"Hall de guilde astrubien",
+18,
+-1
+]
+]
+}

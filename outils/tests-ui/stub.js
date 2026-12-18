@@ -302,10 +302,17 @@
       }
       case "position_actuelle": return window.__position || null;
       case "position_definir": {
-        const p = { x: a.x, y: a.y, source: "manuel", perso: "Cra", date: 1 };
+        const p = { x: a.x, y: a.y, source: "manuel", perso: "Cra", date: 1, monde: config.monde_force || 1, fiable: true, confiance: 100 };
         window.__position = p; declencher("position-joueur", p); return null;
       }
-      case "position_diagnostic": return { fenetre: "Cra - Crâ - 3.4 - Release", texte: "Astrub\n5,-18", coordonnees: [5, -18], image: "C:\\position-capture.bmp" };
+      case "position_diagnostic": return { fenetre: "Cra - Crâ - 3.4 - Release", texte: "Astrub\n5,-18", coordonnees: [5, -18], zone: { nom: "Astrub", monde: 1 }, image: "C:\\position-capture.bmp" };
+      case "mondes_liste": return { attribution: "Données des mondes : DofusDB (licence LPNC-IA 1.0)", mondes: [
+        { id: 1, nom: "Monde des Douze", ox: 6480, oy: 4944, mw: 69.5, mh: 49.7, l: 10000, h: 9664, echelles: ["0.2", "0.4", "0.6", "0.8", "1"] },
+        { id: 2, nom: "Incarnam", ox: 1800, oy: 1940, mw: 380, mh: 260, l: 4750, h: 3904, echelles: ["0.25", "0.5", "0.75", "1"] },
+        { id: 13, nom: "Enutrosor", ox: 2678, oy: 1925, mw: 204, mh: 147, l: 4089, h: 2589, echelles: ["0.25", "0.5", "0.75", "1"] },
+        { id: 42, nom: "La Source", ox: 1550, oy: 1450, mw: 92, mh: 65, l: 3274, h: 2126, echelles: ["0.25", "0.5", "0.75", "1"] },
+      ] };
+      case "position_monde": config.monde_force = a.monde; return null;
       case "reglage_position_auto": config.position_auto = a.active; return null;
       case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;

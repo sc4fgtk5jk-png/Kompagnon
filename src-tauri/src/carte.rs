@@ -244,22 +244,36 @@ pub async fn carte_tuile(
     etat: State<'_, Etat>,
     echelle: String,
     numero: u32,
+    monde: Option<u32>,
 ) -> Result<tauri::ipc::Response, String> {
-    if !ECHELLES.contains(&echelle.as_str()) {
-        return Err("Échelle inconnue.".into());
-    }
-    let (c, l) = grille_tuiles(echelle.parse::<f64>().unwrap_or(1.0));
+    let monde = monde.unwrap_or(crate::mondes::MONDE_DOUZE);
+    let (c, l) = if monde == crate::mondes::MONDE_DOUZE {
+        if !ECHELLES.contains(&echelle.as_str()) {
+            return Err("Échelle inconnue.".into());
+        }
+        grille_tuiles(echelle.parse::<f64>().unwrap_or(1.0))
+    } else {
+        // Autres mondes (Incarnam, dimensions, La Source…) : géométrie de /worlds.
+        let m = crate::mondes::monde(monde).ok_or("Monde inconnu.")?;
+        if !m.echelles.contains(&echelle) {
+            return Err("Échelle inconnue.".into());
+        }
+        let e = echelle.parse::<f64>().unwrap_or(1.0);
+        ((m.l * e / TUILE).ceil() as u32, (m.h * e / TUILE).ceil() as u32)
+    };
     if numero == 0 || numero > c * l {
         return Err("Tuile hors de la carte.".into());
     }
-    let dossier = config::dossier(&app)?.join("tuiles-carte").join(&echelle);
+    // Le Monde des Douze garde son ancien dossier (tuiles déjà téléchargées).
+    let racine = config::dossier(&app)?.join("tuiles-carte");
+    let dossier = if monde == crate::mondes::MONDE_DOUZE { racine.join(&echelle) } else { racine.join(format!("monde-{monde}")).join(&echelle) };
     let fichier = dossier.join(format!("{numero}.jpg"));
     if let Ok(o) = std::fs::read(&fichier) {
         if est_un_jpeg(&o) {
             return Ok(tauri::ipc::Response::new(o));
         }
     }
-    let url = format!("{}/img/worlds/1/{echelle}/{numero}.jpg", dofusdb::base().trim_end_matches('/'));
+    let url = format!("{}/img/worlds/{monde}/{echelle}/{numero}.jpg", dofusdb::base().trim_end_matches('/'));
     let r = etat.http.get(&url).send().await.map_err(|_| dofusdb::ERR_RESEAU.to_string())?;
     if !r.status().is_success() {
         return Err(format!("DofusDB a répondu {} pour cette tuile.", r.status().as_u16()));

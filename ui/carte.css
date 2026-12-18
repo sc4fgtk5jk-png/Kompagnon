@@ -110,3 +110,7 @@
 }
 .km-prochain:hover { border-color: #f6d88a; }
 .km-prochain b { color: #f6d88a; }
+
+/* Mondes (Incarnam, dimensions, La Source…) et position incertaine. */
+.km-monde { max-width: 150px; font-size: 12px; }
+.km-ou.incertaine { color: #cfcfcf; border-color: rgba(200, 200, 200, 0.35); font-style: italic; }
