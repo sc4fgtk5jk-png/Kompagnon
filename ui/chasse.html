@@ -306,6 +306,14 @@
     ajouterPied(zone);
   }
 
+  // Cartes candidates montrées sur la mini-map (lu par la carte, rien n'est envoyé au jeu).
+  function publierCarte(depart, candidats, nom) {
+    try {
+      if (!depart) localStorage.removeItem("carte-chasse");
+      else localStorage.setItem("carte-chasse", JSON.stringify({ depart, candidats: candidats || [], nom: nom || "" }));
+    } catch (_) {}
+  }
+
   async function chercher(nom) {
     const rep = $("rep"), sugg = $("sugg");
     if (!rep) return;
@@ -315,6 +323,7 @@
     try { r = await invoke("resoudre_indice", { nom, x: suivi.position[0], y: suivi.position[1], direction: suivi.direction }); }
     catch (e) { message(e, "erreur"); return; }
     derniereReponse = r;
+    publierCarte(suivi.position, r.trouve ? [[r.trouve.x, r.trouve.y]].concat((r.autres || []).map((c) => [c.x, c.y])) : [], r.nom);
 
     if (r.trouve) {
       const bloc = el("div", "reponse trouvee");
@@ -423,6 +432,7 @@
     suivi.position = cible;
     suivi.direction = null;
     derniereReponse = null;
+    publierCarte(cible, [], "");
     indiceTape = "";
     await sauver();
     afficher();
@@ -479,6 +489,7 @@
     if (reussie) suivi.reussies = (suivi.reussies || 0) + 1;
     suivi.depart = null; suivi.position = null; suivi.direction = null; suivi.etapes = []; suivi.essais = 4;
     derniereReponse = null; indiceTape = "";
+    publierCarte(null);
     await sauver();
     message(reussie ? "Chasse comptée comme réussie. Les indices notés sont gardés." : "Chasse abandonnée. Les indices notés sont gardés.");
     afficher();

@@ -21,6 +21,7 @@
   const CLE_OBJECTIF = "carte-objectif";
   const CLE_SUIVRE = "carte-suivre";
   const CLE_TEAM = "carte-objectifs-team";      // 🎯 des autres persos (écrit par le guide)
+  const CLE_CHASSE = "carte-chasse";            // cartes candidates de l'indice de chasse (écrit par la chasse)
   const CLE_FAIT = "carte-objectif-fait";       // ✓ cliqué sur la carte (lu par le guide)
   const CLE_COULEURS_QUETES = "couleurs-quetes"; // couleurs choisies à la main, par quête
   const CLE_TOURNEE = "carte-tournee";          // tournée de la team affichée ou non
@@ -230,6 +231,7 @@
     let fond = null;
     let camera = { cx: 0, cy: -10, s: 5 };
     let selection = lireJSON(CLE_SELECTION, null);
+    let chasse = lireJSON(CLE_CHASSE, null);
     let visitees = new Set(lireJSON(CLE_VISITEES, []));
     let dernierTravel = lireJSON(CLE_TRAVEL, null);
     let survol = null;
@@ -445,6 +447,26 @@
         if ((t.monde || 1) !== MONDE.id) continue;
         if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
         drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
+      }
+      // Chasse au trésor (0.57) : départ de l'indice et cartes candidates surlignées.
+      if (chasse && MONDE.id === 1) {
+        const [ax, ay] = versEcran(0, 0), [bx, by] = versEcran(1, 1);
+        const cw = Math.abs(bx - ax), ch = Math.abs(by - ay);
+        (chasse.candidats || []).forEach((c, i) => {
+          const [cx, cy] = versEcran(c[0], c[1]);
+          ctx.save();
+          if (i === 0) { ctx.fillStyle = "rgba(230,180,80,0.38)"; ctx.fillRect(cx - cw / 2, cy - ch / 2, cw, ch); }
+          else ctx.setLineDash([4, 3]);
+          ctx.lineWidth = i === 0 ? 2.5 : 1.5;
+          ctx.strokeStyle = i === 0 ? "#e6b450" : "rgba(230,180,80,0.8)";
+          ctx.strokeRect(cx - cw / 2, cy - ch / 2, cw, ch);
+          ctx.restore();
+        });
+        if (chasse.depart) {
+          const [dx, dy] = versEcran(chasse.depart[0], chasse.depart[1]);
+          ctx.beginPath(); ctx.arc(dx, dy, Math.max(4, Math.min(8, cw * 0.25)), 0, Math.PI * 2);
+          ctx.fillStyle = "#5fe0c8"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.stroke();
+        }
       }
       // Objectif de la quête suivie dans le guide : drapeau dans SON monde (0.57), relié à ta position.
       if (objectif && (objectif.monde || 1) === MONDE.id) {
@@ -810,6 +832,11 @@
         dernierTravel = lireJSON(CLE_TRAVEL, null);
         // Un /travel copié ailleurs (recherche rapide…) : la carte s'y place tout de suite.
         if (dernierTravel) { camera.cx = dernierTravel.x; camera.cy = dernierTravel.y; camera.s = Math.max(camera.s, 12); }
+        dessiner();
+      } else if (e.key === CLE_CHASSE) {
+        chasse = lireJSON(CLE_CHASSE, null);
+        // Nouvel indice résolu : on montre le départ et la carte la plus probable.
+        if (chasse && chasse.candidats && chasse.candidats.length) cadrerSur([chasse.depart].concat(chasse.candidats.slice(0, 1)).filter(Boolean), 3);
         dessiner();
       } else if (e.key === CLE_TEAM) {
         team = lireJSON(CLE_TEAM, []) || [];

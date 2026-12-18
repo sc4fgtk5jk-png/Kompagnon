@@ -3,6 +3,7 @@ Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
 NOUVEAU dans la 0.57.1 :
 - Parcours d'une soirée (onglet Donjons) : 3 donjons remis dans l'ordre le plus court, avec le zaap le plus proche de chaque entrée et la marche restante.
+- Chasse au trésor : les cartes candidates de l'indice sont surlignées sur la mini-map.
 
 Dans la 0.57.0 :
 - Onglet Quêtes > La Source : les 9 quêtes dans l'ordre, l'avancement de chaque perso et le suivi du Dofus de la Source.

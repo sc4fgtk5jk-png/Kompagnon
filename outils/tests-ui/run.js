@@ -1013,6 +1013,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(r && r.x === -25 && r.y === -36 && r.direction === "droite", "résolution demandée avec la bonne position et direction → " + JSON.stringify(r));
     const rep = await page.textContent("#rep");
     verifier(rep.includes("2 cartes") && rep.includes("[-23,-36]"), "réponse : 2 cartes [-23,-36]");
+    const ch = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-chasse") || "null"));
+    verifier(ch && JSON.stringify(ch.depart) === "[-25,-36]" && JSON.stringify(ch.candidats) === "[[-23,-36],[-20,-36]]", "cartes candidates envoyées à la mini-map → " + JSON.stringify(ch));
     await page.screenshot({ path: CAPT + "/11-chasse-indice.png", fullPage: true });
     await page.click("#rep button:has-text('Copier /travel')");
     await page.waitForTimeout(100);
@@ -1020,6 +1022,8 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("button:has-text(\"C'est bon\")");
     await page.waitForTimeout(300);
     verifier((await page.textContent("#contenu")).includes("[-23,-36]"), "position avancée sur l'indice trouvé");
+    const ch2 = await page.evaluate(() => JSON.parse(localStorage.getItem("carte-chasse") || "null"));
+    verifier(ch2 && JSON.stringify(ch2.depart) === "[-23,-36]" && ch2.candidats.length === 0, "indice validé : la mini-map montre le nouveau départ");
     // indice inconnu
     await page.click("button.fleche:has-text('haut')");
     await page.waitForTimeout(200);
@@ -1845,6 +1849,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.textContent(".km-toast")).includes("objectif"), "message à l'arrivée sur l'objectif");
     verifier((await page.textContent(".km-suivi")).includes("tu y es"), "« tu y es » dans le suivi");
+    // Chasse au trésor : la carte se place sur le départ et la carte candidate.
+    await autre.evaluate(() => localStorage.setItem("carte-chasse", JSON.stringify({ depart: [-25, -36], candidats: [[-23, -36], [-20, -36]], nom: "Théière" })));
+    await page.waitForTimeout(200);
+    e = await etat();
+    verifier(Math.abs(e.camera.cx + 24) <= 1.5 && Math.abs(e.camera.cy + 36) <= 1.5, "chasse : la carte montre le départ et la carte candidate → " + e.camera.cx + "," + e.camera.cy);
+    await page.screenshot({ path: CAPT + "/22b-carte-chasse.png" });
+    await autre.evaluate(() => localStorage.removeItem("carte-chasse"));
     // Donjon repéré : bannière avec « Ouvrir la fiche ».
     await page.evaluate(() => window.__declencher("donjon-detecte", { id: 7, nom: "Pinacle du Temple", suggere: true }));
     await page.waitForTimeout(80);
