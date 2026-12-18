@@ -665,6 +665,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.10", [
+    "📦 Données à jour sans nouvelle version : les positions vérifiées, les événements (codes Zabelle…), les mondes et La Source arrivent maintenant dans un petit paquet téléchargé en fond (au lancement puis toutes les 6 h), vérifié par SHA-256. Il sert au démarrage suivant.",
+    "Outils › Mises à jour : version des données, ↻ Vérifier, ↩ retour aux données d'avant ou à celles de l'appli.",
+  ]],
   ["0.56.9", [
     "La Source intégrée à Kompagnon : ses 7 donjons (Arène Vitrifiée, Archives d'Écorce, Cachette du Vent Voyageur, Puits des Ombrâmes, Ordalie des Justes, Échos Hiératiques, Pinacle du Temple), leurs boss et leurs entrées marchent même sans Internet. Bouton 🌊 La Source dans l'onglet Donjons.",
     "Carte : toutes les sous-zones de La Source reconnues (y compris les zones des donjons).",

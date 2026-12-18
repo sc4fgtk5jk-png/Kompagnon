@@ -369,6 +369,10 @@
         { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
       ];
       case "position_corriger": window.__corrige = a; (window.__corrections = window.__corrections || {})[a.zone] = a.monde; return null;
+      case "donnees_etat": return window.__donnees || { version: "", en_attente: "", precedente: "", derniere_verif: "", erreur: "" };
+      case "donnees_verifier": window.__donnees = { version: "", en_attente: "2026-12-18-abc", precedente: "", derniere_verif: "2026-12-18 14:00", erreur: "" }; return window.__donnees;
+      case "donnees_integrees": window.__donnees = { version: "", en_attente: "", precedente: "2026-12-18-abc", derniere_verif: "2026-12-18 14:00", erreur: "" }; return window.__donnees;
+      case "donnees_revenir": return window.__donnees;
       case "donjons_la_source": return { donjons: [
         { id: 212, aventure: 211, nom: "Arène Vitrifiée", niveau: 200, boss: [8383, "Colère de la Protectrice"], famille: 337, entree: [14, 58], monde: 42, sous_zone: 1140 },
         { id: 220, aventure: 219, nom: "Échos Hiératiques", niveau: 200, boss: [8378, "Tiama"], famille: 336, entree: [2, 5], monde: 43, sous_zone: 1138 },

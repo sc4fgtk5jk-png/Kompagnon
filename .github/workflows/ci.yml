@@ -124,3 +124,33 @@ jobs:
           if [ "$CANAL" = "stable" ]; then
             curl -fsS -d "Kompagnon $version est sortie" https://ntfy.sh/kompagnon-releases-k7m2q9xp || true
           fi
+
+  # Paquet de données (0.56.10) : à chaque push sur main, si les données ont changé, la release
+  # « donnees » (pré-version, jamais proposée comme mise à jour de l'appli) reçoit le nouveau
+  # donnees.json + SHA-256. Les Kompagnon le téléchargent en fond, sans nouvelle version de l'exe.
+  donnees:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabrication du paquet
+        run: python3 outils/paquet-donnees.py sortie-donnees "$GITHUB_SHA"
+      - name: Publication si les données ont changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nouvelle="$(cat sortie-donnees/empreinte.txt)"
+          if ! gh release view donnees >/dev/null 2>&1; then
+            gh release create donnees --prerelease --title "Données Kompagnon" --target "$GITHUB_SHA" \
+              --notes "Paquet de données de Kompagnon (positions vérifiées, événements, mondes, La Source), téléchargé automatiquement par l'appli. Données de jeu : DofusDB (licence LPNC-IA 1.0, usage non commercial)."
+          fi
+          ancienne="$(gh release download donnees -p donnees.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("empreinte",""))' 2>/dev/null || true)"
+          if [ "$nouvelle" = "$ancienne" ]; then
+            echo "Données inchangées ($nouvelle) : rien à publier."
+          else
+            gh release upload donnees sortie-donnees/donnees.json sortie-donnees/donnees.json.sha256 --clobber
+            echo "Paquet $nouvelle publié (avant : ${ancienne:-aucun})."
+          fi

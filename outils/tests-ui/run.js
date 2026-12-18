@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.9", "version affichée v0.56.9");
+    verifier((await page.textContent("#version")) === "v0.56.10", "version affichée v0.56.10");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -287,6 +287,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#donjons-source");
     await page.locator("#section-donjons").screenshot({ path: CAPT + "/28-donjons.png" });
     await onglet(page, "outils");
+    // Paquet de données (0.56.10) : version, vérification, retour aux données de l'appli.
+    verifier((await page.textContent("#donnees-version")) === "celles de l'appli" && await page.$eval("#donnees-revenir", (b) => b.hidden), "données : celles de l'appli au départ, pas de retour possible");
+    await page.click("#donnees-verifier");
+    await page.waitForFunction(() => document.getElementById("donnees-info").textContent.includes("prochain démarrage"), null, { timeout: 3000 }).catch(() => {});
+    verifier((await page.textContent("#donnees-info")).includes("2026-12-18-abc") && !(await page.$eval("#donnees-integrees", (b) => b.hidden)), "↻ Vérifier : nouveau paquet prêt pour le prochain démarrage");
+    await page.click("#donnees-integrees");
+    await page.waitForFunction(() => !document.getElementById("donnees-revenir").hidden, null, { timeout: 3000 }).catch(() => {});
+    verifier(!(await page.$eval("#donnees-revenir", (b) => b.hidden)), "données de l'appli reprises : retour au paquet possible");
     // Mode sûr : une fonction a planté → listée dans Dépannage, Réactiver la retire.
     await page.evaluate(() => {
       window.__modeSur = { incidents: [{ cle: "position", nom: "Position automatique", fois: 2, date: "2026-12-18 04:00", message: "boum", coupee: true }], rapport: "Kompagnon 0.55.0 — rapport" };
@@ -434,7 +442,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.9 installée"), "après une mise à jour : « version 0.56.9 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.10 installée"), "après une mise à jour : « version 0.56.10 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));

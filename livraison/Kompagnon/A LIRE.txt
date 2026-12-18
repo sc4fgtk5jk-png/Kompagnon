@@ -1,7 +1,13 @@
-KOMPAGNON v0.56.9
+KOMPAGNON v0.56.10
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.9 :
+NOUVEAU dans la 0.56.10 :
+
+- Données (positions, codes d'événements, mondes, La Source) mises à jour en
+  fond sans nouvelle version de l'appli, avec retour arrière possible
+  (Outils > Mises à jour).
+
+Dans la 0.56.9 :
 
 - La Source intégrée : 7 donjons, boss et entrées, même sans Internet
   (bouton 🌊 La Source dans l'onglet Donjons).

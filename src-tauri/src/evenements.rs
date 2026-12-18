@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 
 fn donnees() -> &'static Value {
     static D: OnceLock<Value> = OnceLock::new();
-    D.get_or_init(|| serde_json::from_str(include_str!("evenements.json")).unwrap_or(Value::Null))
+    D.get_or_init(|| serde_json::from_str(&crate::donnees::texte("evenements.json", include_str!("evenements.json"))).unwrap_or(Value::Null))
 }
 
 /// Tous les événements connus (y compris passés).
