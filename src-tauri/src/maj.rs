@@ -13,12 +13,21 @@ use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// On revérifie au bout de 6 heures si l'appli reste ouverte.
-pub const INTERVALLE: Duration = Duration::from_secs(6 * 3600);
-/// La surveillance en fond se réveille toutes les 30 minutes : elle n'interroge GitHub
-/// que si la dernière vérification réussie date de plus de 6 heures (ou a échoué).
+/// On revérifie au bout de 15 minutes si l'appli reste ouverte (avant la 0.56.2 : 6 heures,
+/// Kevin attendait la nouvelle version des heures). 4 appels par heure, loin de la limite de
+/// GitHub (60 par heure sans compte).
+pub const INTERVALLE: Duration = Duration::from_secs(15 * 60);
+/// La surveillance en fond se réveille toutes les 5 minutes : elle n'interroge GitHub
+/// que si la dernière vérification réussie date de plus de 15 minutes (ou a échoué).
 /// Comptée à l'heure de l'horloge, pour que la mise en veille du PC ne décale rien.
-pub const TIC: Duration = Duration::from_secs(30 * 60);
+pub const TIC: Duration = Duration::from_secs(5 * 60);
+
+/// Sonnette des releases : la CI publie un message sur ce sujet ntfy.sh dès qu'une release
+/// stable sort ; Kompagnon l'écoute et vérifie GitHub tout de suite (MAJ quasi instantanée).
+/// Le message ne sert que de signal : la version et le zip viennent toujours de GitHub.
+pub const SONNETTE: &str = "https://ntfy.sh/kompagnon-releases-k7m2q9xp/json";
+/// Au plus une vérification forcée par minute, même si quelqu'un spamme le sujet.
+const ECART_SONNETTE: Duration = Duration::from_secs(60);
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct MiseAJour {
@@ -214,29 +223,75 @@ fn encore_frais(quand: SystemTime, maintenant: SystemTime) -> bool {
 }
 
 /// Faut-il prévenir la fenêtre ? Seulement pour une version pas encore annoncée
-/// (la même version retrouvée 6 heures plus tard ne refait pas apparaître le bandeau).
+/// (la même version retrouvée 15 minutes plus tard ne refait pas apparaître le bandeau).
 fn a_annoncer(trouvee: Option<&MiseAJour>, deja: &Option<String>) -> bool {
     trouvee.is_some_and(|m| deja.as_deref() != Some(m.version.as_str()))
 }
 
-/// Vérifie au démarrage puis toutes les 6 heures tant que l'appli reste ouverte
+/// Vérifie au démarrage puis toutes les 15 minutes (et dès que la sonnette ntfy sonne) tant que l'appli reste ouverte
 /// (nouvel essai 30 minutes après un échec, ex. pas d'internet) ; prévient la fenêtre
 /// principale quand une version pas encore annoncée apparaît.
 pub fn surveiller(app: AppHandle) {
+    let a = app.clone();
     tauri::async_runtime::spawn(async move {
-        let mut annoncee: Option<String> = None;
         loop {
-            let etat = app.state::<Etat>();
-            if let Ok(trouvee) = verifier(&etat).await {
-                if a_annoncer(trouvee.as_ref(), &annoncee) {
-                    let m = trouvee.unwrap();
-                    annoncee = Some(m.version.clone());
-                    let _ = app.emit("maj-disponible", m);
-                }
-            }
+            verifier_et_annoncer(&a).await;
             tokio::time::sleep(TIC).await;
         }
     });
+    tauri::async_runtime::spawn(ecouter_sonnette(app));
+}
+
+static ANNONCEE: Mutex<Option<String>> = Mutex::new(None);
+
+async fn verifier_et_annoncer(app: &AppHandle) {
+    let etat = app.state::<Etat>();
+    if let Ok(trouvee) = verifier(&etat).await {
+        let mut annoncee = ANNONCEE.lock().unwrap();
+        if a_annoncer(trouvee.as_ref(), &annoncee) {
+            let m = trouvee.unwrap();
+            *annoncee = Some(m.version.clone());
+            let _ = app.emit("maj-disponible", m);
+        }
+    }
+}
+
+/// Écoute la sonnette ntfy (flux JSON, une ligne par message) ; reconnexion après 30 s à 5 min.
+async fn ecouter_sonnette(app: AppHandle) {
+    let mut attente = 30u64;
+    let mut derniere_forcee: Option<std::time::Instant> = None;
+    loop {
+        let client = app.state::<Etat>().http.clone();
+        match client.get(SONNETTE).timeout(Duration::from_secs(24 * 3600)).send().await {
+            Ok(mut reponse) if reponse.status().is_success() => {
+                attente = 30;
+                let mut reste = String::new();
+                while let Ok(Some(morceau)) = reponse.chunk().await {
+                    reste.push_str(&String::from_utf8_lossy(&morceau));
+                    while let Some(i) = reste.find('\n') {
+                        let ligne: String = reste.drain(..=i).collect();
+                        if !est_un_message(&ligne) {
+                            continue;
+                        }
+                        if derniere_forcee.is_some_and(|t| t.elapsed() < ECART_SONNETTE) {
+                            continue;
+                        }
+                        derniere_forcee = Some(std::time::Instant::now());
+                        config::journal("Sonnette des releases : nouvelle version annoncée, vérification tout de suite");
+                        *app.state::<Etat>().maj.dernier.lock().unwrap() = None;
+                        verifier_et_annoncer(&app).await;
+                    }
+                }
+            }
+            _ => attente = (attente * 2).min(300),
+        }
+        tokio::time::sleep(Duration::from_secs(attente)).await;
+    }
+}
+
+/// Une ligne du flux ntfy est-elle un vrai message ? (les autres : « open », « keepalive »)
+fn est_un_message(ligne: &str) -> bool {
+    serde_json::from_str::<Value>(ligne.trim()).map(|v| v["event"] == "message").unwrap_or(false)
 }
 
 /// Appelé par la fenêtre principale. Répond vite (la fenêtre n'attend que 5 secondes) :
@@ -253,6 +308,14 @@ pub async fn verifier_maj(etat: State<'_, Etat>) -> Result<Option<MiseAJour>, St
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn sonnette_ne_reagit_qu_aux_messages() {
+        assert!(est_un_message(r#"{"id":"a","time":1,"event":"message","topic":"t","message":"Kompagnon v0.56.2"}"#));
+        assert!(!est_un_message(r#"{"id":"a","time":1,"event":"keepalive","topic":"t"}"#));
+        assert!(!est_un_message(r#"{"event":"open"}"#));
+        assert!(!est_un_message("pas du json"));
+    }
 
     #[test]
     fn comparaison_des_versions() {
@@ -314,8 +377,8 @@ mod tests {
     #[test]
     fn rythme_de_verification() {
         let t0 = SystemTime::UNIX_EPOCH + Duration::from_secs(1_800_000_000);
-        assert!(encore_frais(t0, t0 + Duration::from_secs(5 * 3600)), "5 h après : pas de nouvel appel");
-        assert!(!encore_frais(t0, t0 + INTERVALLE), "6 h après : on revérifie");
+        assert!(encore_frais(t0, t0 + Duration::from_secs(10 * 60)), "10 min après : pas de nouvel appel");
+        assert!(!encore_frais(t0, t0 + INTERVALLE), "15 min après : on revérifie");
         assert!(!encore_frais(t0, t0 + Duration::from_secs(30 * 3600)), "après une nuit en veille : on revérifie");
         assert!(!encore_frais(t0, t0 - Duration::from_secs(60)), "horloge reculée : on revérifie");
         assert!(TIC < INTERVALLE);
