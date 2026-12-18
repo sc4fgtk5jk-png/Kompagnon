@@ -670,6 +670,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.8", [
+    "🌍 English interface: Outils › Affichage › Langue → English. Les onglets, titres, boutons et bulles d'aide de la fenêtre principale passent en anglais. Les noms du jeu (monstres, quêtes, donjons) restent en français pour l'instant.",
+  ]],
   ["0.59.7", [
     "🗺 Mini-map : elle retrouve tout de suite le bon monde en sortant d'un donjon ou d'une dimension (l'écran est relu plus souvent tant que la position n'est pas sûre).",
     "Barre flottante : fini la bascule vertical / horizontal en boucle quand on change de sens. En mode étendu, les noms sont raccourcis pour que la team ne prenne plus tout l'écran, et chaque pastille prend la couleur de son compte (la même que le cadre).",
