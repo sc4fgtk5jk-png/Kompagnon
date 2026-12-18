@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.56.7</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.56.8</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -114,6 +114,18 @@
         <article id="donjon-fiche" class="donjon-fiche" hidden></article>
       </div>
       <p class="aide">Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Kompagnon ne coche rien à ta place. Ta stratégie, c'est toi qui l'écris (gardée sur ton PC).</p>
+    </section>
+    <section id="section-bestiaire">
+      <h2>Bestiaire</h2>
+      <div class="donjons-barre bestiaire-barre">
+        <select id="bestiaire-famille" title="Familles de monstres, par grande famille (Créatures de la Source…)"><option value="">Choisis une famille…</option></select>
+        <input id="bestiaire-cherche" type="search" placeholder="…ou tape le nom d'un monstre" autocomplete="off">
+      </div>
+      <div class="donjons-grille">
+        <ul id="bestiaire-liste" class="donjons-liste"><li class="vide">Choisis une famille ou cherche un monstre.</li></ul>
+        <article id="bestiaire-fiche" class="donjon-fiche" hidden></article>
+      </div>
+      <p class="aide">👑 boss · ⭐ archimonstre. Clic sur une zone : /travel copié. Clic sur un butin : nom copié. Données du jeu : DofusDB (licence LPNC-IA 1.0).</p>
     </section>
   </div>
 
@@ -396,6 +408,7 @@
   <script src="mode-sur.js"></script>
   <script src="donjons.js"></script>
   <script src="portails.js"></script>
+  <script src="bestiaire.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

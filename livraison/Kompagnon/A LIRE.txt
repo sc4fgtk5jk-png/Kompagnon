@@ -1,7 +1,12 @@
-KOMPAGNON v0.56.7
+KOMPAGNON v0.56.8
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.7 :
+NOUVEAU dans la 0.56.8 :
+
+- Onglet Donjons : bestiaire complet (familles, résistances, faiblesse, butins,
+  zones en /travel).
+
+Dans la 0.56.7 :
 
 - Carte : panneau des portails des dimensions (coller, ancienneté, /travel).
 - Mini-map : couches zaaps, zaapis, donjons, portails (bouton ◈).

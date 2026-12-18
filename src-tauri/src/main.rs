@@ -16,6 +16,7 @@ mod combat;
 mod config;
 mod dofus;
 mod dofusdb;
+mod bestiaire;
 mod donjons;
 mod evenements;
 mod fenetres;
@@ -1705,6 +1706,9 @@ fn main() {
             position::position_corrections,
             position::presse_papier_coordonnees,
             carte::carte_reperes,
+            bestiaire::bestiaire_familles,
+            bestiaire::bestiaire_monstres,
+            bestiaire::bestiaire_monstre,
             position::position_oublier_correction,
             mondes::mondes_liste,
             mondes::mondes_recharger,

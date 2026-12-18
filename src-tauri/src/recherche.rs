@@ -162,7 +162,7 @@ pub fn cartes_du_pnj(v: &Value) -> Vec<i64> {
 
 /// Éléments d'une liste DofusDB dont le nom contient le texte (sans tenir compte des accents
 /// grâce au « slug » ; sinon recherche sur le nom).
-async fn par_nom(etat: &Etat, chemin: &str, texte: &str, champs: &[&str], limite: usize) -> Vec<Value> {
+pub async fn par_nom(etat: &Etat, chemin: &str, texte: &str, champs: &[&str], limite: usize) -> Vec<Value> {
     let cle = normaliser(texte);
     let mut params: Params = vec![p("slug.fr[$regex]", dofusdb::echapper_regex(&cle)), p("$limit", limite)];
     choisir_champs(&mut params, champs);
