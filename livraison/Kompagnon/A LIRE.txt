@@ -1,7 +1,11 @@
-KOMPAGNON v0.56.3
+KOMPAGNON v0.56.4
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.3 :
+NOUVEAU dans la 0.56.4 :
+
+- Carte : bouton d'état de la position toujours visible ; en rouge, un clic calibre.
+
+Dans la 0.56.3 :
 
 - Position : diagnostic détaillé dans "Tester maintenant" (bouton Copier).
 

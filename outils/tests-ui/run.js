@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.3", "version affichée v0.56.3");
+    verifier((await page.textContent("#version")) === "v0.56.4", "version affichée v0.56.4");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -388,7 +388,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.3 installée"), "après une mise à jour : « version 0.56.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.56.4 installée"), "après une mise à jour : « version 0.56.4 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1739,6 +1739,13 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(300);
     verifier((await page.textContent(".km-ou")).includes("Position incertaine") && await page.$eval(".km-ou", (e) => e.classList.contains("incertaine")), "score trop bas : « Position incertaine » en gris, pas de point trompeur");
     await page.screenshot({ path: CAPT + "/25-position-incertaine.png" });
+    verifier(await page.evaluate(() => window.__etatPosition()) === "off", "lecture coupée plus haut : bouton « Position manuelle » gris");
+    await page.evaluate(() => { const c = document.querySelector(".km-auto"); c.checked = true; c.dispatchEvent(new Event("change")); });
+    await page.waitForTimeout(50);
+    verifier(await page.evaluate(() => window.__etatPosition()) === "doute", "bouton d'état visible : lecture douteuse (orange)");
+    await page.evaluate(() => window.__TAURI__.event.emit("position-joueur", { x: 9, y: 30, monde: 2, monde_nom: "Incarnam", zone: "Incarnam", confiance: 100, fiable: true, source: "ecran", perso: "Cra", date: 5 }));
+    await page.waitForTimeout(150);
+    verifier(await page.evaluate(() => window.__etatPosition()) === "ok" && (await page.textContent(".km-pos")).includes("Position auto"), "lecture fiable : bouton « Position auto » vert");
     await page.selectOption(".km-monde", "13");
     await page.waitForTimeout(200);
     verifier(JSON.stringify((await appels(page, "position_monde")).pop()) === JSON.stringify({ monde: 13 }) && (await etat()).monde === 13, "monde choisi à la main (Enutrosor) → position_monde(13), carte basculée");

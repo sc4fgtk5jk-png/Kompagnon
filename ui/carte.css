@@ -125,3 +125,12 @@
 .km-journal-liste { max-height: 140px; overflow: auto; font-family: Consolas, monospace; font-size: 10.5px; margin: 4px 0; }
 .km-journal-ligne.incertaine { color: #9a9a9a; font-style: italic; }
 .km-test-res { white-space: pre-line; }
+
+/* Bouton d'état de la position (toujours visible) */
+.km-pos { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.km-pos-point { width: 8px; height: 8px; border-radius: 50%; background: #6b7180; flex: none; }
+.km-pos[data-etat="ok"] .km-pos-point { background: #5fcf7a; }
+.km-pos[data-etat="doute"] .km-pos-point { background: #e3b23c; }
+.km-pos[data-etat="rien"] { border-color: #d9534f; color: #ffb3ad; animation: km-pos-clignote 1.4s ease-in-out infinite; }
+.km-pos[data-etat="rien"] .km-pos-point { background: #d9534f; }
+@keyframes km-pos-clignote { 50% { box-shadow: 0 0 8px rgba(217, 83, 79, 0.8); } }

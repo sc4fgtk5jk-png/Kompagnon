@@ -665,6 +665,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.56.4", [
+    "Carte : un bouton d'état de la position toujours visible en haut (vert = lue toute seule, orange = douteuse, rouge qui clignote = pas lue). En rouge, un clic lance le calibrage, et si rien n'est lu pendant 45 s, Kompagnon te le propose de lui-même.",
+  ]],
   ["0.56.3", [
     "Position : « Tester maintenant » montre chaque essai de lecture (texte lu ou erreur de Windows) et un bouton 📋 Copier le diagnostic, pour trouver pourquoi les coordonnées ne sont pas lues. La capture préparée est aussi gardée (position-capture-texte.bmp).",
   ]],
