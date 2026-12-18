@@ -99,49 +99,80 @@
     }
     a.appendChild(tete);
 
-    // 1. Stratégie (en premier, écrite par le joueur).
+    // 1. Stratégie (en premier) : remplie toute seule (données du jeu + conseils rédigés pour
+    // Kompagnon), tes notes perso restent possibles en dessous, repliées.
     const strat = section("🧭 Stratégie", "df-strategie");
+    const ecrit = f.guide || {};
+    const LIBELLES = Object.fromEntries(CHAMPS);
+    for (const [champ] of CHAMPS) {
+      if (!ecrit[champ]) continue;
+      const p = document.createElement("p");
+      p.className = "df-guide";
+      const b = document.createElement("b");
+      b.textContent = LIBELLES[champ] + " : ";
+      p.append(b, ecrit[champ]);
+      strat.appendChild(p);
+    }
+    if ((f.strategie || []).length) {
+      const ul = document.createElement("ul");
+      ul.className = "df-auto";
+      for (const ligne of f.strategie) {
+        const li = document.createElement("li");
+        li.textContent = ligne;
+        ul.appendChild(li);
+      }
+      strat.appendChild(ul);
+    }
     const s = strategies()[f.id] || {};
+    const notes = document.createElement("details");
+    notes.className = "df-notes";
+    notes.open = CHAMPS.some(([c]) => s[c]);
+    const sm = document.createElement("summary");
+    sm.textContent = "✏ Mes notes perso (facultatif)";
+    notes.appendChild(sm);
     for (const [champ, libelle] of CHAMPS) {
       const l = document.createElement("label");
       l.textContent = libelle;
       const t = document.createElement("textarea");
-      t.rows = champ === "resume" ? 3 : 2;
+      t.rows = champ === "resume" ? 2 : 1;
       t.dataset.champ = champ;
       t.value = s[champ] || "";
-      t.placeholder = champ === "resume" ? "Ta stratégie en 3 lignes (tu peux t'aider d'un guide, Kompagnon ne recopie pas leurs textes)" : "";
       t.addEventListener("input", () => sauverStrategie(f.id, champ, t.value));
       l.appendChild(t);
-      strat.appendChild(l);
+      notes.appendChild(l);
     }
-    const guide = document.createElement("button");
-    guide.className = "lien";
-    guide.textContent = "🔗 Chercher un guide de ce donjon";
-    guide.addEventListener("click", () => invoke("ouvrir_lien", { url: "https://www.google.com/search?q=" + encodeURIComponent("Dofus donjon " + f.nom + " guide") }).catch(() => {}));
-    strat.appendChild(guide);
+    strat.appendChild(notes);
     a.appendChild(strat);
 
-    // 2. Défis et succès (information seulement).
-    if (f.succes && f.succes.length) {
+    // 2. Défis : condition du jeu + conseil de placement (rempli tout seul), puis les succès.
+    const defis = f.defis || [];
+    if (defis.length || (f.succes && f.succes.length)) {
       const sc = section("🏆 Défis et succès du donjon", "df-succes");
       const ul = document.createElement("ul");
-      for (const x of f.succes) {
+      for (const x of f.succes || []) {
+        const d = defis.find((y) => y.succes === x.id);
         const li = document.createElement("li");
-        li.innerHTML = "<strong></strong> <span></span>";
-        li.querySelector("strong").textContent = x.nom;
-        li.querySelector("span").textContent = x.description ? "— " + x.description : "";
-        // Mon placement pour ce défi (écrit par le joueur, gardé sur son PC).
+        const st = document.createElement("strong");
+        st.textContent = x.nom;
+        li.appendChild(st);
+        if (d) {
+          li.append(" — " + d.nom + " : " + d.condition);
+          const c = document.createElement("div");
+          c.className = "df-conseil";
+          c.textContent = "📍 " + d.conseil;
+          li.appendChild(c);
+        } else if (x.description) li.append(" — " + x.description.replace(/\[[a-z]+,\d+\]/g, "").trim());
+        // Ma note de placement (facultative).
         const cle = "placement-" + x.id;
         const note = (strategies()[f.id] || {})[cle] || "";
         const btn = document.createElement("button");
         btn.className = "lien df-placement-btn";
-        btn.textContent = note ? " 📍 mon placement" : " 📍 noter mon placement";
+        btn.textContent = note ? " ✏ ma note" : " ✏ ajouter une note";
         const ta = document.createElement("textarea");
         ta.className = "df-placement";
         ta.rows = 2;
         ta.dataset.defi = x.id;
         ta.value = note;
-        ta.placeholder = "Où te placer, quoi éviter pour réussir ce défi…";
         ta.hidden = !note;
         ta.addEventListener("input", () => sauverStrategie(f.id, cle, ta.value));
         btn.addEventListener("click", () => { ta.hidden = !ta.hidden; if (!ta.hidden) ta.focus(); });
@@ -151,12 +182,12 @@
       sc.appendChild(ul);
       const n = document.createElement("p");
       n.className = "aide";
-      n.textContent = "Pour information : Kompagnon ne valide rien, c'est le jeu qui compte tes défis.";
+      n.textContent = "Conditions des défis : données du jeu. Conseils 📍 : rédigés pour Kompagnon. Kompagnon ne valide rien, c'est le jeu qui compte tes défis.";
       sc.appendChild(n);
       a.appendChild(sc);
     }
 
-    // 3. Boss : résistances et faiblesse.
+    // 3. Boss : résistances, faiblesse, particularités et sorts.
     for (const b of f.boss || []) {
       const bs = section("👑 " + b.nom + (b.niveau ? ` (niveau ${b.niveau})` : ""), "df-boss");
       const p = document.createElement("p");
@@ -171,24 +202,60 @@
         t.appendChild(c);
       }
       bs.appendChild(t);
+      if ((b.particularites || []).length) {
+        const q = document.createElement("p");
+        q.className = "df-particularites";
+        q.textContent = "⚠ " + b.particularites.join(" · ");
+        bs.appendChild(q);
+      }
+      if ((b.sorts || []).length) {
+        const ds = document.createElement("details");
+        ds.className = "df-sorts";
+        const s2 = document.createElement("summary");
+        s2.textContent = `Ses sorts (${b.sorts.length})`;
+        ds.appendChild(s2);
+        const ul = document.createElement("ul");
+        for (const [nom, effet] of b.sorts) {
+          const li = document.createElement("li");
+          const n = document.createElement("b");
+          n.textContent = nom;
+          li.append(n, effet ? " — " + effet : "");
+          ul.appendChild(li);
+        }
+        ds.appendChild(ul);
+        bs.appendChild(ds);
+      }
       a.appendChild(bs);
     }
 
-    // 4. Clé et monstres.
+    // 4. Clé et monstres (niveau, PV, faiblesse, particularités).
     const autres = section("🗝 Clé et monstres", "df-autres");
     const cle = document.createElement("p");
     cle.textContent = f.cle && f.cle.length ? "Clé : " + f.cle.map((c) => `${c[2]} × ${c[1] || "objet " + c[0]}`).join(", ") : "Pas de clé demandée.";
     autres.appendChild(cle);
     if (f.monstres && f.monstres.length) {
-      const m = document.createElement("p");
-      m.textContent = "Monstres : " + f.monstres.map((x) => x[1]).filter(Boolean).join(", ");
-      autres.appendChild(m);
+      const ul = document.createElement("ul");
+      ul.className = "df-monstres";
+      for (const m of f.monstres) {
+        const li = document.createElement("li");
+        const n = document.createElement("b");
+        n.textContent = m.nom;
+        li.append(n, ` · niv. ${m.niveau} · ${m.pv.toLocaleString("fr-FR")} PV · faiblesse ${m.faiblesses.map((e) => ELEMENTS[e]).join(", ")}` + (m.particularites.length ? " · ⚠ " + m.particularites.join(", ") : ""));
+        ul.appendChild(li);
+      }
+      autres.appendChild(ul);
     }
     a.appendChild(autres);
 
-    // 5. Plan des salles : une ligne par salle, écrite par le joueur (gardée sur son PC).
+    // 5. Plan des salles : tes notes par salle (facultatif, replié).
     if (f.salles > 0) {
       const plan = section("🗺 Plan des salles", "df-plan");
+      const st = strategies()[f.id] || {};
+      const det = document.createElement("details");
+      det.open = Object.keys(st).some((k) => k.startsWith("salle-") && st[k]);
+      const sm2 = document.createElement("summary");
+      sm2.textContent = `${f.salles} salles, la dernière est celle du boss. ✏ Tes notes par salle (facultatif)`;
+      det.appendChild(sm2);
       const ol = document.createElement("ol");
       ol.className = "df-salles";
       for (let i = 1; i <= f.salles; i++) {
@@ -196,16 +263,16 @@
         const inp = document.createElement("input");
         inp.type = "text";
         inp.dataset.salle = i;
-        inp.value = (strategies()[f.id] || {})["salle-" + i] || "";
-        inp.placeholder = i === f.salles ? "Salle du boss : placement, qui tape quoi…" : "Monstres, dangers, placement…";
+        inp.value = st["salle-" + i] || "";
+        inp.placeholder = i === f.salles ? "Salle du boss" : "";
         inp.addEventListener("input", () => sauverStrategie(f.id, "salle-" + i, inp.value));
         li.appendChild(inp);
         ol.appendChild(li);
       }
-      plan.appendChild(ol);
+      det.appendChild(ol);
+      plan.appendChild(det);
       a.appendChild(plan);
     }
-
   }
 
   async function ouvrir(id) {

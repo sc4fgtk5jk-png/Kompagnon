@@ -23,7 +23,7 @@ pub const URL_SHA: &str = "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/
 /// Format du paquet compris par cette version.
 pub const FORMAT: u64 = 1;
 /// Fichiers que le paquet peut remplacer.
-pub const FICHIERS: [&str; 5] = ["positions_connues.json", "evenements.json", "dofus_connus.json", "mondes_dofusdb.json", "la_source.json"];
+pub const FICHIERS: [&str; 6] = ["positions_connues.json", "evenements.json", "dofus_connus.json", "mondes_dofusdb.json", "la_source.json", "strategies_donjons.json"];
 const INTERVALLE_S: u64 = 6 * 3600;
 
 /// Paquet chargé au démarrage (None = données intégrées).

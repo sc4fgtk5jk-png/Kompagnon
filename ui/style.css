@@ -530,3 +530,12 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .classe-sorts { width: 100%; border-collapse: collapse; font-size: 0.93em; }
 .classe-sorts th, .classe-sorts td { text-align: left; padding: 3px 5px; border-bottom: 1px solid rgba(230, 180, 80, 0.12); vertical-align: top; }
 .classe-sorts td.desc { opacity: 0.85; }
+
+/* Fiches de donjon remplies toutes seules (0.59.3) */
+.df-auto { margin: 4px 0 6px 18px; padding: 0; }
+.df-auto li { margin: 2px 0; }
+.df-guide { margin: 3px 0; }
+.df-conseil { margin: 2px 0 4px 12px; font-size: 0.93em; color: #f3d58a; }
+.df-particularites { font-size: 0.93em; color: #e3b23c; margin: 3px 0; }
+.df-monstres { margin: 4px 0 0 18px; padding: 0; font-size: 0.93em; }
+.df-notes summary, .df-sorts summary, .df-plan summary { cursor: pointer; opacity: 0.9; }

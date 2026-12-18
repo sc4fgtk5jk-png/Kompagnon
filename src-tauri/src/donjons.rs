@@ -69,6 +69,22 @@ pub struct Boss {
     pub pm: i64,
     pub resistances: Resistances,
     pub faiblesses: Vec<&'static str>,
+    /// Sorts du boss (nom, effet), données du jeu.
+    #[serde(default)]
+    pub sorts: Vec<(String, String)>,
+    /// Ne peut pas être poussé, renvoie des dommages… (données du jeu).
+    #[serde(default)]
+    pub particularites: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct MonstreDonjon {
+    pub id: i64,
+    pub nom: String,
+    pub niveau: i64,
+    pub pv: i64,
+    pub faiblesses: Vec<&'static str>,
+    pub particularites: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -88,8 +104,14 @@ pub struct Fiche {
     pub entree: Option<(i64, i64)>,
     pub cle: Vec<(i64, String, i64)>,
     pub boss: Vec<Boss>,
-    pub monstres: Vec<(i64, String)>,
+    pub monstres: Vec<MonstreDonjon>,
     pub succes: Vec<Succes>,
+    /// Défis du donjon avec leur condition et un conseil de placement (rempli tout seul).
+    pub defis: Vec<crate::conseils::Defi>,
+    /// Stratégie remplie toute seule d'après les données du jeu.
+    pub strategie: Vec<String>,
+    /// Stratégie rédigée pour Kompagnon (strategies_donjons.json), si ce donjon en a une.
+    pub guide: Option<Value>,
 }
 
 /// Dernier grade d'un monstre (celui des donjons au niveau conseillé).
@@ -108,7 +130,70 @@ fn boss_depuis(v: &Value) -> Option<Boss> {
         pm: entier(&g["movementPoints"]).unwrap_or(0),
         faiblesses: resistances.faiblesses(),
         resistances,
+        sorts: Vec::new(),
+        particularites: crate::conseils::particularites(v, g),
     })
+}
+
+fn monstre_depuis(v: &Value) -> Option<MonstreDonjon> {
+    let id = entier(&v["id"])?;
+    let g = v["grades"].as_array()?.last()?;
+    Some(MonstreDonjon {
+        id,
+        nom: nom_fr(v),
+        niveau: entier(&g["level"]).unwrap_or(0),
+        pv: entier(&g["lifePoints"]).unwrap_or(0),
+        faiblesses: Resistances::depuis(g).faiblesses(),
+        particularites: crate::conseils::particularites(v, g),
+    })
+}
+
+fn res_liste(r: &Resistances) -> Vec<i64> {
+    vec![r.neutre, r.terre, r.feu, r.eau, r.air]
+}
+
+/// Stratégie écrite toute seule à partir des données du donjon (rien n'est copié d'un guide).
+pub fn strategie_auto(niveau: i64, niveau_min: i64, salles: usize, boss: &[Boss], monstres: &[MonstreDonjon], res_monstres: &[Vec<i64>], cle: &[(i64, String, i64)]) -> Vec<String> {
+    let mut l = Vec::new();
+    let mut t = format!("Niveau conseillé {niveau}");
+    if niveau_min > 0 && niveau_min != niveau {
+        t += &format!(" (minimum {niveau_min})");
+    }
+    if salles > 0 {
+        t += &format!(", {salles} salles");
+    }
+    l.push(t + ".");
+    let mut groupe: Vec<(Vec<i64>, bool)> = boss.iter().map(|b| (res_liste(&b.resistances), true)).collect();
+    groupe.extend(res_monstres.iter().map(|r| (r.clone(), false)));
+    let (bons, mauvais) = crate::conseils::elements_conseilles(&groupe);
+    if !bons.is_empty() {
+        let mut t = format!("Éléments à jouer : {}", bons.join(", "));
+        if !mauvais.is_empty() {
+            t += &format!(" ; à éviter : {}", mauvais.join(", "));
+        }
+        l.push(t + ". Compose ta team avec des persos qui tapent dans ces éléments.");
+    }
+    for b in boss {
+        let mut t = format!("{} : {} PV, {} PA, {} PM, faiblesse {}", b.nom, b.pv, b.pa, b.pm, b.faiblesses.join("/"));
+        if !b.particularites.is_empty() {
+            t += &format!(" ; {}", b.particularites.join(", "));
+        }
+        l.push(t + ".");
+    }
+    let mut dangereux: Vec<&MonstreDonjon> = monstres.iter().collect();
+    dangereux.sort_by_key(|m| -(m.pv * m.niveau.max(1)));
+    if !dangereux.is_empty() {
+        let noms: Vec<String> = dangereux.iter().take(2).map(|m| format!("{} ({} PV, faiblesse {})", m.nom, m.pv, m.faiblesses.join("/"))).collect();
+        l.push(format!("Monstres les plus solides à gérer en premier : {}.", noms.join(" et ")));
+    }
+    for m in monstres.iter().filter(|m| m.particularites.iter().any(|p| p.contains("renvoie") || p.contains("retire") || p.contains("invoque"))) {
+        let utiles: Vec<&String> = m.particularites.iter().filter(|p| p.contains("renvoie") || p.contains("retire") || p.contains("invoque")).collect();
+        l.push(format!("Attention à {} : {}.", m.nom, utiles.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")));
+    }
+    if !cle.is_empty() {
+        l.push(format!("N'oublie pas la clé : {}.", cle.iter().map(|c| format!("{} × {}", c.2, if c.1.is_empty() { "objet" } else { c.1.as_str() })).collect::<Vec<_>>().join(", ")));
+    }
+    l
 }
 
 fn resume_depuis(v: &Value) -> Option<ResumeDonjon> {
@@ -155,11 +240,30 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
         .map(|a| a.iter().filter_map(|o| Some((entier(&o["id"])?, entier(&o["quantity"]).unwrap_or(1)))).collect())
         .unwrap_or_default();
 
-    let boss_v = dofusdb::par_ids(client, "/monsters", &bosses, &["id", "name", "img", "grades"]).await?;
+    const CHAMPS_MONSTRE: [&str; 11] = ["id", "name", "img", "grades", "spells", "canMove", "canBePushed", "canSwitchPos", "canBeCarried", "canTackle", "isBoss"];
+    let boss_v = dofusdb::par_ids(client, "/monsters", &bosses, &CHAMPS_MONSTRE).await?;
     let mut boss: Vec<Boss> = boss_v.iter().filter_map(boss_depuis).collect();
     boss.sort_by_key(|b| bosses.iter().position(|x| *x == b.id));
-
-    let noms_monstres = dofusdb::noms(client, &etat.dofusdb, "monster", &monstres_ids).await.unwrap_or_default();
+    // Sorts des boss (nom et effet, données du jeu).
+    let ids_sorts: Vec<i64> = boss_v.iter().flat_map(|b| liste_entiers(&b["spells"])).collect();
+    let sorts_v = dofusdb::par_ids(client, "/spells", &ids_sorts, &["id", "name", "description"]).await.unwrap_or_default();
+    for b in boss.iter_mut() {
+        if let Some(v) = boss_v.iter().find(|v| entier(&v["id"]) == Some(b.id)) {
+            for sid in liste_entiers(&v["spells"]) {
+                if let Some(sv) = sorts_v.iter().find(|x| entier(&x["id"]) == Some(sid)) {
+                    let nom = nom_fr(sv);
+                    if !nom.is_empty() && !b.sorts.iter().any(|x| x.0 == nom) {
+                        b.sorts.push((nom, texte_fr(&sv["description"])));
+                    }
+                }
+            }
+        }
+    }
+    let monstres_v = dofusdb::par_ids(client, "/monsters", &monstres_ids, &CHAMPS_MONSTRE).await.unwrap_or_default();
+    let mut monstres: Vec<MonstreDonjon> = monstres_v.iter().filter_map(monstre_depuis).collect();
+    monstres.sort_by_key(|m| monstres_ids.iter().position(|x| *x == m.id));
+    let res_monstres: Vec<Vec<i64>> =
+        monstres_v.iter().filter_map(|v| v["grades"].as_array().and_then(|g| g.last()).map(|g| res_liste(&Resistances::depuis(g)))).collect();
     let noms_cles = dofusdb::noms(client, &etat.dofusdb, "item", &cles.iter().map(|c| c.0).collect::<Vec<_>>()).await.unwrap_or_default();
     let succes_ids = liste_entiers(&d["achievements"]);
     let succes_v = dofusdb::par_ids(client, "/achievements", &succes_ids, &["id", "name", "description"]).await.unwrap_or_default();
@@ -168,22 +272,35 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
         .filter_map(|v| Some(Succes { id: entier(&v["id"])?, nom: nom_fr(v), description: texte_fr(&v["description"]) }))
         .collect();
     succes.sort_by_key(|s| succes_ids.iter().position(|x| *x == s.id));
+    // Défis cités par les succès : condition du jeu + conseil de placement.
+    let ids_defis: Vec<i64> = succes.iter().filter_map(|s| crate::conseils::defi_cite(&s.description)).collect();
+    let defis_v = dofusdb::par_ids(client, "/challenges", &ids_defis, &["id", "name", "description"]).await.unwrap_or_default();
+    let defis: Vec<crate::conseils::Defi> = succes
+        .iter()
+        .filter_map(|s| {
+            let did = crate::conseils::defi_cite(&s.description)?;
+            let v = defis_v.iter().find(|v| entier(&v["id"]) == Some(did))?;
+            let nom = nom_fr(v);
+            let condition = crate::conseils::condition_propre(&texte_fr(&v["description"]));
+            Some(crate::conseils::Defi { succes: s.id, conseil: crate::conseils::conseil_defi(&nom, &condition), nom, condition })
+        })
+        .collect();
 
     let entree_id = entier(&d["entranceMapId"]).unwrap_or(0);
     let entree = dofusdb::positions_cartes(client, &etat.dofusdb, &[entree_id]).await.ok().and_then(|m| m.get(&entree_id).copied());
 
-    Ok(Fiche {
-        id,
-        nom: nom_fr(&d),
-        niveau: entier(&d["optimalPlayerLevel"]).unwrap_or(0),
-        niveau_min: entier(&d["minLevel"]).unwrap_or(0),
-        salles: d["mapIds"].as_array().map(|a| a.len()).unwrap_or(0),
-        entree,
-        cle: cles.iter().map(|(i, q)| (*i, noms_cles.get(i).cloned().unwrap_or_default(), *q)).collect(),
-        boss,
-        monstres: monstres_ids.iter().map(|m| (*m, noms_monstres.get(m).cloned().unwrap_or_default())).collect(),
-        succes,
-    })
+    let niveau = entier(&d["optimalPlayerLevel"]).unwrap_or(0);
+    let niveau_min = entier(&d["minLevel"]).unwrap_or(0);
+    let salles = d["mapIds"].as_array().map(|a| a.len()).unwrap_or(0);
+    let cle: Vec<(i64, String, i64)> = cles.iter().map(|(i, q)| (*i, noms_cles.get(i).cloned().unwrap_or_default(), *q)).collect();
+    let strategie = strategie_auto(niveau, niveau_min, salles, &boss, &monstres, &res_monstres, &cle);
+    Ok(Fiche { id, nom: nom_fr(&d), niveau, niveau_min, salles, entree, cle, boss, monstres, succes, defis, strategie, guide: guide_redige(id) })
+}
+
+/// Stratégie rédigée pour un donjon (fichier de données, mis à jour sans nouvelle version).
+pub fn guide_redige(id: i64) -> Option<Value> {
+    let v: Value = serde_json::from_str(&crate::donnees::texte("strategies_donjons.json", include_str!("strategies_donjons.json"))).ok()?;
+    v["donjons"].get(id.to_string()).cloned().filter(|g| g.is_object())
 }
 
 // ---------- La Source (feuille de route 0.56 : « donjons et boss de La Source inclus ») ----------
