@@ -34,9 +34,11 @@
   let RAPPORT = MONDE.mh / MONDE.mw;
   let ECHELLES = MONDE.echelles;
   let listeMondes = null;
+  const nomsMondes = { 1: "Monde des Douze", 2: "Incarnam" };
   function chargerMondes(invoke) {
     if (!listeMondes) {
       listeMondes = invoke("mondes_liste").then((r) => (r && r.mondes) || []).catch(() => []);
+      listeMondes.then((l) => { for (const m of l) nomsMondes[m.id] = m.nom; });
     }
     return listeMondes;
   }
@@ -399,7 +401,9 @@
           ctx.fillText(e.nom, px, py);
         }
       }
-      // Couches (0.56.6) : zaaps, zaapis, donjons (repères de DofusDB), portails notés.
+      } // fin du Monde des Douze seulement (zones, coches)
+      // Couches (0.56.6) : zaaps, zaapis, donjons (repères de DofusDB), portails notés. Dans tous
+      // les mondes (zaaps d'Incarnam…) depuis la 0.57.0.
       dessinerCouches(s, visible);
       // Marqueurs : centre de chaque zone, et points (donjon, coordonnées…).
       const epingle = (x, y, couleur) => {
@@ -412,10 +416,10 @@
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - r * 0.5, py - r * 0.6); ctx.lineTo(px + r * 0.5, py - r * 0.6); ctx.closePath();
         ctx.fill();
       };
-      for (const z of (selection && selection.zones) || []) if (z.centre) epingle(z.centre[0], z.centre[1], z.couleur);
-      for (const p of (selection && selection.points) || []) epingle(p.x, p.y, "#e6b450");
+      if (!ailleurs) for (const z of (selection && selection.zones) || []) if (z.centre) epingle(z.centre[0], z.centre[1], z.couleur);
+      if (!ailleurs) for (const p of (selection && selection.points) || []) epingle(p.x, p.y, "#e6b450");
       // Dernier /travel copié (ici ou dans la recherche rapide) : losange doré.
-      if (dernierTravel) {
+      if (dernierTravel && !ailleurs) {
         const [px, py] = versEcran(dernierTravel.x, dernierTravel.y);
         const r = Math.max(4, Math.min(7, s * 0.4));
         ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py); ctx.lineTo(px, py + r); ctx.lineTo(px - r, py); ctx.closePath();
@@ -437,11 +441,12 @@
         }
       };
       for (const t of team) {
+        if ((t.monde || 1) !== MONDE.id) continue;
         if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
         drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
       }
-      // Objectif de la quête suivie dans le guide : drapeau, relié à ta position.
-      if (objectif) {
+      // Objectif de la quête suivie dans le guide : drapeau dans SON monde (0.57), relié à ta position.
+      if (objectif && (objectif.monde || 1) === MONDE.id) {
         const coul = objectif.couleur || COULEUR_OBJECTIF;
         const [ox, oy] = versEcran(objectif.x, objectif.y);
         if (joueur && (joueur.x !== objectif.x || joueur.y !== objectif.y)) {
@@ -463,7 +468,7 @@
         drapeau(objectif.x, objectif.y, coul, r, "");
       }
       // Tournée de la team : trait doré dans l'ordre conseillé, numéro sur chaque arrêt.
-      if (tournee) {
+      if (tournee && !ailleurs) {
         const ordre = ordreTournee();
         if (ordre.length >= 2) {
           const pts = (joueur ? [joueur] : []).concat(ordre).map((a) => versEcran(a.x, a.y));
@@ -484,7 +489,6 @@
             ctx.fillStyle = "#f6d88a"; ctx.fillText(String(i + 1), x - 9, y + 2.5);
           });
         }
-      }
       }
       // Toi : point bleu entouré, comme sur la carte du jeu. Gris si la position est incertaine.
       if (joueur) {
@@ -867,12 +871,18 @@
       b.append(texteObj);
       if (o.etape && o.etapes) b.append(el("small", "km-obj-etape", o.etape + "/" + o.etapes));
       b.append(el("span", "km-obj-pos", "[" + o.x + "," + o.y + "]"));
-      if (joueur) {
+      const autreMonde = (o.monde || 1) !== MONDE.id;
+      if (autreMonde) {
+        const nom = nomsMondes[o.monde || 1] || "un autre monde";
+        b.append(el("small", "km-obj-dist km-obj-monde", "🌐 " + nom));
+        b.title += " (objectif dans " + nom + ")";
+      } else if (joueur) {
         const d = distance(joueur, o);
         b.append(el("small", "km-obj-dist", d === 0 ? "tu y es ✔" : d + " carte" + (d > 1 ? "s" : "")));
       }
       b.addEventListener("click", () => {
         copierTravel(o.x, o.y, o.texte || "", false);
+        if (autreMonde) return;
         cadrerSur(principal ? pointsSelection().slice(0, 2) : [[o.x, o.y]].concat(joueur ? [[joueur.x, joueur.y]] : []), 4);
       });
       ligne.append(pastille, b);

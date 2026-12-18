@@ -209,6 +209,10 @@ mod tests {
         let echos = d.iter().find(|x| x["nom"] == "Échos Hiératiques").unwrap();
         assert_eq!((echos["monde"].as_i64(), echos["entree"][0].as_i64()), (Some(43), Some(2)), "entrée dans les Profondeurs Turquoise");
         assert!(d.iter().all(|x| x["boss"][1].as_str().is_some_and(|n| !n.is_empty())));
+        let q = v["quetes"].as_array().unwrap();
+        assert_eq!(q.len(), 9, "les 9 quêtes de La Source");
+        assert_eq!((q[0][0].as_i64(), q[8][1].as_str()), (Some(2551), Some("Le nouveau gardien")));
+        assert_eq!(v["succes"]["recompense"][1], "Dofus de la Source");
     }
 
     #[test]

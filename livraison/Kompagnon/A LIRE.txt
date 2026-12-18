@@ -1,7 +1,11 @@
-KOMPAGNON v0.56.10
+KOMPAGNON v0.57.0
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.56.10 :
+NOUVEAU dans la 0.57.0 :
+- Onglet Quêtes > La Source : les 9 quêtes dans l'ordre, l'avancement de chaque perso et le suivi du Dofus de la Source.
+- Le drapeau d'objectif s'affiche dans le bon monde (dimensions, Incarnam, La Source) ; objectif dans un autre monde = nom du monde affiché, /travel copié quand même.
+
+Dans la 0.56.10 :
 
 - Données (positions, codes d'événements, mondes, La Source) mises à jour en
   fond sans nouvelle version de l'appli, avec retour arrière possible

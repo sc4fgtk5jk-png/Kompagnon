@@ -472,3 +472,11 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 
 /* Paquet de données (0.56.10) */
 .donnees-maj { display: grid; gap: 4px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--bord, #323743); border-radius: 6px; }
+
+/* Quêtes de La Source (0.57) */
+.source-tableau { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.source-tableau th, .source-tableau td { padding: 2px 6px; border-bottom: 1px solid var(--bord, #323743); text-align: left; }
+.source-case { text-align: center !important; width: 52px; }
+.source-case.fait { color: #8fd48a; }
+.source-case.encours { color: #9fdcff; }
+.source-case.prochaine { color: #e6b450; font-weight: 700; }

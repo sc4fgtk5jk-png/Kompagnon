@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.56.10", "version affichée v0.56.10");
+    verifier((await page.textContent("#version")) === "v0.57.0", "version affichée v0.57.0");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -63,6 +63,20 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(JSON.stringify((await appels(page, "afficher_chasse")).pop()) === JSON.stringify({ visible: true }) && await page.$eval("#ouvrir-chasse", (b) => b.classList.contains("actif")), "bouton Chasse au trésor → ouvre la chasse par-dessus le jeu");
     await page.click("#ouvrir-chasse");
     await page.waitForTimeout(100);
+    // La Source (0.57) : les 9 quêtes dans l'ordre, progression par perso d'après le guide.
+    await page.evaluate(async () => {
+      await window.__TAURI__.core.invoke("ecrire_progression", { progression: { Cra: { terminees: [2551, 2552], quete: { id: 2568, nom: "La fureur de la protectrice" }, faits: [], historique: [] } } });
+      await window.__laSource.rafraichir();
+    });
+    const lignesSource = await page.$$eval("#source-tableau tr", (l) => l.map((t) => t.textContent));
+    verifier(lignesSource.length === 10 && lignesSource[1].includes("1. Open Source") && lignesSource[9].includes("9. Le nouveau gardien"), "La Source : 9 quêtes dans l'ordre");
+    verifier(lignesSource[0].includes("Cra") && lignesSource[1].includes("✔") && lignesSource[3].includes("▶"), "progression du perso : ✔ terminées, ▶ en cours");
+    verifier((await page.textContent("#source-resume")).includes("Cra : 2/9 · prochaine : La fureur de la protectrice") && (await page.textContent("#source-succes")).includes("Dofus de la Source"), "résumé : 2/9, prochaine quête, succès → Dofus de la Source");
+    await page.click("#source-tableau button:has-text('Le nouveau gardien')");
+    await page.waitForTimeout(100);
+    verifier((await page.evaluate(() => JSON.parse(localStorage.getItem("guide-ouvrir-quete")))).id === 2574, "clic sur une quête de La Source → ouverte dans le guide");
+    await page.locator("#section-la-source").screenshot({ path: CAPT + "/31-la-source.png" });
+    await page.evaluate(() => window.__TAURI__.core.invoke("ecrire_progression", { progression: {} }));
     // Almanax de la semaine : un seul appel, 7 lignes, copie de la liste.
     await page.click(".alma-onglet:has-text('7 jours')");
     await page.waitForTimeout(150);
@@ -442,7 +456,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.56.10 installée"), "après une mise à jour : « version 0.56.10 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.57.0 installée"), "après une mise à jour : « version 0.57.0 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1800,6 +1814,15 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(100);
     verifier((await page.textContent(".km-toast")).includes("objectif"), "message à l'arrivée sur l'objectif");
     verifier((await page.textContent(".km-suivi")).includes("tu y es"), "« tu y es » dans le suivi");
+    // Objectif dans un autre monde : pas de distance, le nom du monde à la place, /travel quand même copié.
+    await autre.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 21, y: 64, monde: 42, texte: "Entrer dans le Pinacle", quete: "Open Source", perso: "Cra" })));
+    await page.waitForTimeout(200);
+    verifier((await page.textContent(".km-suivi")).includes("🌐") && !(await page.textContent(".km-suivi")).includes("tu y es"), "objectif dans un autre monde : monde affiché au lieu de la distance");
+    await page.click(".km-obj");
+    await page.waitForTimeout(80);
+    verifier((await page.evaluate(() => window.__copie)) === "/travel 21,64", "objectif d'un autre monde : /travel copié");
+    await autre.evaluate(() => localStorage.setItem("carte-objectif", JSON.stringify({ x: 4, y: -21, texte: "Aller voir Bob le PNJ", quete: "L'éveil du Tofu", perso: "Cra" })));
+    await page.waitForTimeout(200);
     // 📍 Je suis ici.
     await page.click(".km-ici");
     const [px, py] = await page.evaluate(() => document.getElementById("carte").__carte.versEcran(2, -19));

@@ -341,6 +341,8 @@ pub struct Caches {
     pub monstres: Mutex<HashMap<i64, (String, Vec<i64>)>>,
     /// carte → (x, y)
     pub cartes: Mutex<HashMap<i64, (i64, i64)>>,
+    /// carte → monde (worldMap : 1 Douze, 2 Incarnam, 13 Enutrosor, 42 La Source…)
+    pub mondes_cartes: Mutex<HashMap<i64, i64>>,
     /// quêtes complètes (avec étapes et objectifs)
     pub quetes: Mutex<HashMap<i64, Value>>,
     /// résumés de quêtes : id, nom, niveau, conditions
@@ -450,16 +452,25 @@ pub async fn positions_cartes(client: &Client, caches: &Caches, ids: &[i64]) -> 
         }
     }
     if !manquants.is_empty() {
-        let trouves = par_ids(client, "/map-positions", &manquants, &["id", "posX", "posY"]).await?;
+        let trouves = par_ids(client, "/map-positions", &manquants, &["id", "posX", "posY", "worldMap"]).await?;
         let mut cache = caches.cartes.lock().unwrap();
+        let mut mondes = caches.mondes_cartes.lock().unwrap();
         for v in trouves {
             if let (Some(id), Some(x), Some(y)) = (entier(&v["id"]), entier(&v["posX"]), entier(&v["posY"])) {
+                if let Some(m) = entier(&v["worldMap"]).filter(|m| *m > 0) {
+                    mondes.insert(id, m);
+                }
                 cache.insert(id, (x, y));
                 resultat.insert(id, (x, y));
             }
         }
     }
     Ok(resultat)
+}
+
+/// Monde d'une carte déjà vue par positions_cartes (None si inconnu).
+pub fn monde_de_carte(caches: &Caches, id: i64) -> Option<i64> {
+    caches.mondes_cartes.lock().unwrap().get(&id).copied()
 }
 
 /// Retire les doublons en gardant l'ordre.
