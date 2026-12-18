@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.6</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.59.7</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
@@ -34,11 +34,6 @@
       <div id="carte-principale" class="carte-principale"></div>
     </section>
 
-    <section id="section-portails">
-      <h2>Portails des dimensions</h2>
-      <p class="aide">Les portails changent de place : copie leur position (chat, /travel, [x,y]) puis « 📋 Coller ». Kompagnon garde la date pour savoir si elle est encore bonne.</p>
-      <div id="portails-liste" class="portails"></div>
-    </section>
 
     <section id="section-en-jeu">
       <h2>Fenêtres par-dessus le jeu</h2>
@@ -182,12 +177,6 @@
       <div id="equipe-code"></div>
     </section>
 
-    <section id="section-classes">
-      <h2>📖 Fiches de classe</h2>
-      <div class="donjons-barre"><select id="classe-choix" title="Classe"><option value="21">Bellaphone</option></select></div>
-      <div id="classe-fiche"><p class="aide">Chargement…</p></div>
-      <p class="aide">Sorts, niveau d'obtention, PA, portée, lancers par tour et relance : données du jeu, DofusDB (licence LPNC-IA 1.0).</p>
-    </section>
 
     <section id="section-fenetres">
       <h2>Repérer tes fenêtres</h2>
@@ -462,6 +451,21 @@
         <div class="boutons"><button id="copier-rapport" hidden title="Copie le rapport de plantage (rien n'est envoyé : tu le colles où tu veux)">📋 Copier le rapport de plantage</button></div>
       </div>
     </section>
+    <section id="section-avis">
+      <h2>💬 Donner mon avis</h2>
+      <div class="calc-ligne">
+        <select id="avis-genre">
+          <option value="general">Avis sur Kompagnon</option>
+          <option value="idee">Suggestion, idée</option>
+          <option value="bug">Problème, bug</option>
+        </select>
+        <span id="avis-etoiles" class="avis-etoiles" title="Ta note (facultative)"><button data-note="1">☆</button><button data-note="2">☆</button><button data-note="3">☆</button><button data-note="4">☆</button><button data-note="5">☆</button></span>
+      </div>
+      <textarea id="avis-texte" rows="3" maxlength="2000" placeholder="Ce qui te plaît, ce qui manque, ce qui ne marche pas…"></textarea>
+      <div class="calc-ligne"><button id="avis-envoyer" class="principal">Envoyer</button> <span id="avis-etat" class="aide"></span></div>
+      <p class="aide">Ton message part directement chez le créateur de Kompagnon, avec seulement ta note et la version de l'appli (aucun nom de perso ni de compte).</p>
+    </section>
+
     <section id="section-credits">
       <h2>À propos et crédits</h2>
       <p class="aide">Kompagnon est un outil gratuit et open source (licence MIT). Il ne lit jamais le jeu et ne lui envoie rien.</p>
@@ -516,7 +520,6 @@
   <script src="mode-sur.js"></script>
   <script src="soiree.js"></script>
   <script src="donjons.js"></script>
-  <script src="portails.js"></script>
   <script src="bestiaire.js"></script>
   <script src="donnees.js"></script>
   <script src="la-source.js"></script>
@@ -524,7 +527,7 @@
   <script src="equipe.js"></script>
   <script src="farm.js"></script>
   <script src="calculateurs.js"></script>
-  <script src="classes.js"></script>
+  <script src="avis.js"></script>
 <script src="onglets.js"></script>
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>

@@ -183,7 +183,7 @@
           <button class="km-btn km-cadrer" title="Recadrer sur les marqueurs">⌖</button>
           <button class="km-btn km-suivre" title="Suivre ma position">◎</button>
           <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
-          <button class="km-btn km-couches-btn" title="Couches : zaaps, donjons, temples, ateliers, hôtels de vente, banques, passages, portails">◈</button>
+          <button class="km-btn km-couches-btn" title="Couches : zaaps, donjons, temples, ateliers, hôtels de vente, banques, passages">◈</button>
         </div>
         <div class="km-ou" hidden></div>
         <div class="km-corriger" hidden>
@@ -194,7 +194,6 @@
           <label><input type="checkbox" data-couche="zaap"> 🌀 Zaaps</label>
           <label><input type="checkbox" data-couche="zaapi"> ◦ Zaapis</label>
           <label><input type="checkbox" data-couche="donjon"> 🏰 Donjons</label>
-          <label><input type="checkbox" data-couche="portail"> ✨ Portails notés</label>
           <label><input type="checkbox" data-couche="passage"> 🚪 Passages et accès cachés</label>
           <label><input type="checkbox" data-couche="temple"> ⛩ Temples de classe</label>
           <label><input type="checkbox" data-couche="atelier"> 🔨 Ateliers</label>
@@ -1072,7 +1071,6 @@
     }
     function reperesVisibles() {
       const l = reperes.filter((r) => couches[r.genre] && r.monde === MONDE.id);
-      if (couches.portail && MONDE.id === 1) l.push(...portailsNotes());
       return l;
     }
     function dessinerCouches(s, visible) {
@@ -1269,6 +1267,9 @@
         const d = e.payload || {};
         if (d.pause) { if (Date.now() - derniereLectureEcran < 20000) derniereLectureEcran = Date.now(); }
         else { derniereLectureEcran = Date.now(); derniereFiable = d.fiable !== false; }
+        // Lecture sûre dans un autre monde (sortie de donjon ou de dimension) : la carte suit tout
+        // de suite, sans attendre que la position change (0.59.7).
+        if (d.fiable && d.monde != null && d.monde !== MONDE.id && !+choixMonde.value) basculerMonde(d.monde);
         majBoutonPos();
       });
     } catch (_) {}

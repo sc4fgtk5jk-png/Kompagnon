@@ -1,7 +1,13 @@
-KOMPAGNON v0.59.6
+KOMPAGNON v0.59.7
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
 
-NOUVEAU dans la 0.59.6 :
+NOUVEAU dans la 0.59.7 :
+- Mini-map : bon monde retrouvé tout de suite en sortant d'un donjon ou d'une dimension.
+- Barre flottante : plus de bascule en boucle, noms courts, couleur de chaque compte.
+- Bouton « Donner mon avis » et « Signaler une erreur » sur les fiches de donjon.
+- Retirés : portails des dimensions, fiche de classe.
+
+Dans la 0.59.6 :
 - Donjons : filtre par mode (normal, Aventure, Expéditions, avec stratégie rédigée ✍).
 
 Dans la 0.59.5 :

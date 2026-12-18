@@ -34,6 +34,10 @@ use tauri::{AppHandle, Emitter, Manager, State};
 const PAS_MS: u64 = 500;
 const PAS_ARRET_MS: u64 = 1500;
 const ARRET_APRES_S: u64 = 10;
+/// Relecture forcée (même image) : toutes les 3 s si la dernière lecture n'était pas sûre,
+/// toutes les 15 s sinon.
+const RELIRE_INCERTAIN_S: u64 = 3;
+const RELIRE_SUR_S: u64 = 15;
 /// Taille de la zone lue (en % de la fenêtre de jeu) : réglée par l'assistant de calibration.
 static ZONE_LECTURE: Mutex<(u8, u8)> = Mutex::new((42, 26));
 /// Zones essayées par l'assistant de calibration (largeur %, hauteur %), la 1re par défaut.
@@ -309,7 +313,9 @@ pub fn blanchir(img: &mut Image, x0: i32, y0: i32, x1: i32, y1: i32) {
 pub fn empreinte(img: &Image) -> u64 {
     let mut h: u64 = 1469598103934665603;
     for (n, octet) in img.bgra.iter().enumerate() {
-        if n % 4 == 3 || n % 28 >= 4 {
+        // Tous les pixels (avant 0.59.7 : 1 sur 7, et un nom de zone fin pouvait changer sans
+        // changer l'empreinte : la carte restait sur le donjon ou la dimension quittée).
+        if n % 4 == 3 {
             continue;
         }
         h ^= (*octet as u64) >> 3;
@@ -577,6 +583,10 @@ pub fn demarrer(app: AppHandle) {
         let mut detecteur = crate::donjons::Detecteur::default();
         let mut dans_donjon = false;
         let mut dernier_changement = std::time::Instant::now();
+        // Relecture de secours même si l'image semble identique : souvent tant que la dernière
+        // lecture n'était pas sûre (sortie de donjon, de dimension, fin de chargement).
+        let mut derniere_ocr = std::time::Instant::now();
+        let mut derniere_sure = false;
         {
             let etat_app = app.state::<crate::Etat>();
             let c = etat_app.config.lock().unwrap();
@@ -619,9 +629,13 @@ pub fn demarrer(app: AppHandle) {
             verifier_signature(&app, f.hwnd);
             let Some(img) = imp::capturer_coin(f.hwnd) else { continue };
             let e = empreinte(&img);
-            if e != derniere_empreinte {
+            let delai_relecture = if derniere_sure { RELIRE_SUR_S } else { RELIRE_INCERTAIN_S };
+            if e != derniere_empreinte || derniere_ocr.elapsed().as_secs() >= delai_relecture {
+                if e != derniere_empreinte {
+                    dernier_changement = std::time::Instant::now();
+                }
                 derniere_empreinte = e;
-                dernier_changement = std::time::Instant::now();
+                derniere_ocr = std::time::Instant::now();
                 match lire_fenetre(&f, &mut moteur) {
                     Ok((texte, _)) => {
                         derniere_lecture = lire_coordonnees(&texte);
@@ -633,6 +647,7 @@ pub fn demarrer(app: AppHandle) {
                             Some((x, y)) => evaluer(x, y, derniere_zone.as_ref(), precedente == Some((x, y)), force, courant),
                             None => (choisir_monde(force, derniere_zone.as_ref(), courant), 0, false),
                         };
+                        derniere_sure = fiable && derniere_zone.is_some();
                         noter_journal(
                             &app,
                             LigneJournal {
@@ -675,6 +690,9 @@ pub fn demarrer(app: AppHandle) {
                         }
                         None => {
                             let _ = app.emit("donjon-detecte", serde_json::Value::Null);
+                            // Sortie de donjon : relire tout de suite pour retrouver la carte.
+                            derniere_sure = false;
+                            derniere_empreinte = 0;
                         }
                     }
                 }

@@ -43,7 +43,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.59.6", "version affichée v0.59.6");
+    verifier((await page.textContent("#version")) === "v0.59.7", "version affichée v0.59.7");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -248,24 +248,6 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(80);
     verifier(JSON.stringify(await appels(page, "reglage_donjon_detection")) === JSON.stringify([{ mode: "auto" }]), "détection de donjon réglée sur « auto »");
     await page.selectOption("#donjon-detection", "suggerer");
-    // Portails des dimensions (0.56.6) : coller, ancienneté, /travel.
-    await onglet(page, "carte");
-    verifier((await page.$$(".portail")).length === 4 && (await page.textContent(".portail[data-nom='Enutrosor']")).includes("position inconnue"), "portails : 4 dimensions, position inconnue au départ");
-    await page.evaluate(() => { window.__pressePapier = [12, -7]; });
-    await page.click(".portail[data-nom='Enutrosor'] button:has-text('Coller')");
-    await page.waitForFunction(() => document.querySelector(".portail[data-nom='Enutrosor']").textContent.includes("[12,-7]"), null, { timeout: 3000 }).catch(() => {});
-    verifier((await page.textContent(".portail[data-nom='Enutrosor']")).includes("[12,-7]") && (await page.textContent(".portail[data-nom='Enutrosor'] .portail-age")).includes("à l'instant"), "📋 Coller → position notée « à l'instant »");
-    await page.click(".portail[data-nom='Enutrosor'] button:has-text('/travel')");
-    await page.waitForTimeout(100);
-    verifier(JSON.stringify((await appels(page, "copier")).pop()) === JSON.stringify({ texte: "/travel 12,-7" }), "/travel du portail copié");
-    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("portails")); d.Srambad = { x: 1, y: 2, date: Date.now() - 9 * 86400000 }; localStorage.setItem("portails", JSON.stringify(d)); window.__portails.afficher(); });
-    verifier((await page.textContent(".portail[data-nom='Srambad'] .portail-age")).includes("il y a 9 j · à revérifier") && await page.$eval(".portail[data-nom='Srambad'] .portail-age", (e) => e.classList.contains("perime")), "portail vieux de 9 jours : « à revérifier » en rouge");
-    await page.click(".portail[data-nom='Xélorium'] button:has-text('✎')");
-    await page.fill(".portail-champ", "/travel -3, 8");
-    await page.press(".portail-champ", "Enter");
-    await page.waitForTimeout(100);
-    verifier((await page.textContent(".portail[data-nom='Xélorium']")).includes("[-3,8]"), "✎ position tapée à la main");
-    await page.locator("#section-portails").screenshot({ path: CAPT + "/29-portails.png" });
     // Fiches de donjon (0.56) : liste chargée à l'ouverture de l'onglet, recherche, fiche.
     await onglet(page, "donjons");
     // Bestiaire (0.56.8) : familles groupées, liste, fiche, zone → /travel, butin → nom copié.
@@ -307,6 +289,11 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const blocs = await page.$$eval("#donjon-fiche .df-bloc h3", (l) => l.map((h) => h.textContent));
     verifier(blocs[0].includes("Stratégie") && blocs[1].includes("Défis") && blocs[2].includes("Bouftou Royal"), "fiche : stratégie d'abord, puis défis, puis boss → " + JSON.stringify(blocs));
     verifier((await page.textContent("#donjon-fiche .df-boss")).includes("Faiblesse : 🟢 Air"), "faiblesse du boss affichée (air)");
+    await page.click("#donjon-fiche .df-signaler button");
+    await page.fill("#donjon-fiche .df-signaler textarea", "Le boss a changé");
+    await page.click("#donjon-fiche .df-signaler button:has-text('Envoyer')");
+    await page.waitForTimeout(100);
+    verifier(await page.evaluate(() => (window.__avis || []).some((x) => x.genre === "donjon" && x.donjon === "Cour du Bouftou Royal" && x.texte === "Le boss a changé")), "fiche de donjon : erreur signalée avec le nom du donjon");
     // Fiche remplie toute seule (0.59.3) : stratégie, défis avec conseil, sorts, monstres.
     const strategie = await page.textContent("#donjon-fiche .df-strategie");
     verifier(strategie.includes("Tuer les Boufton d'abord") && strategie.includes("Éléments à jouer : air"), "stratégie remplie toute seule (rédigée + données du jeu)");
@@ -399,6 +386,12 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(JSON.parse(await page.evaluate(() => localStorage.getItem("prix-hdv")))["289"] === 100, "craft : prix retenus pour la prochaine fois");
     await page.fill("#calc-degats", "1000"); await page.fill("#calc-res-pc", "70"); await page.fill("#calc-res-fixe", "100");
     verifier((await page.textContent("#calc-degats-resultat")).includes("Dégâts reçus : 450") && (await page.textContent("#calc-degats-resultat")).includes("plafonnée"), "dégâts : (1000 − 100) × 50 % = 450, plafond joueur");
+    // Avis (0.59.7) : note + texte envoyés, champ vidé.
+    await page.click("#avis-etoiles button[data-note='4']");
+    await page.fill("#avis-texte", "Super appli");
+    await page.click("#avis-envoyer");
+    await page.waitForTimeout(100);
+    verifier(JSON.stringify(await page.evaluate(() => window.__avis.filter((x) => x.genre === "general")[0])) === JSON.stringify({ genre: "general", note: 4, texte: "Super appli", donjon: null }) && (await page.textContent("#avis-etat")).includes("Merci"), "avis : note et texte envoyés, merci affiché");
     // Second écran (0.59.5) : l'autre écran est proposé par défaut.
     verifier((await page.$eval("#ecran-cible", (s) => s.value)) === "1", "second écran : l'écran non principal est choisi par défaut");
     await page.click("#ecran-envoyer");
@@ -426,13 +419,6 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(enr.length === 1 && enr[0].config.persos.length === 3, "Enregistrer envoie la team complète");
     verifier(enr[0].config.mixeur_actif === true && enr[0].config.mixeur_niveau === 30 && enr[0].config.mixeur_fondu_ms === 250, "Enregistrer garde les réglages du mixeur");
     verifier(enr[0].config.mixeur_persos.Eni.niveau === 0 && !enr[0].config.mixeur_persos.Enu, "Enregistrer garde les profils de son");
-    // Fiche de classe (0.59) : Bellaphone par défaut.
-    await page.waitForFunction(() => document.querySelectorAll(".classe-sorts tr").length > 1, null, { timeout: 3000 }).catch(() => {});
-    const sorts = await page.$$eval(".classe-sorts tr", (l) => l.map((t) => t.textContent));
-    verifier(sorts.length === 3 && sorts[1].includes("Zéphyr") && sorts[1].includes("2 PA") && sorts[2].includes("1–4 PO (modifiable) · en ligne") && sorts[2].includes("relance 2 t."), "fiche Bellaphone : sorts, PA, portée, relance → " + JSON.stringify(sorts));
-    await page.selectOption("#classe-choix", "9");
-    await page.waitForTimeout(150);
-    verifier((await page.textContent(".classe-sorts")).includes("Flèche magique"), "autre classe choisie : sa fiche s'affiche");
     // Équipe par code (0.58).
     verifier(await page.isVisible("#equipe-code-saisi") && await page.isVisible("#equipe-pseudo-creer"), "équipe : créer ou rejoindre avec un code");
     await page.fill("#equipe-code-saisi", "k7m2o9qxp");
@@ -589,7 +575,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.59.6 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.59.7 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -729,6 +715,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier(JSON.stringify(await appels(page, "aller_a")) === JSON.stringify([{ nom: "Eni" }]), "clic sur Eni → aller_a(Eni)");
     verifier((await page.getAttribute("#persos .perso:nth-child(2)", "class")).includes("actif"), "Eni passe en surbrillance");
     verifier((await appels(page, "ajuster_barre")).length >= 1, "la barre demande sa taille");
+    verifier(await page.$eval("#persos .perso:nth-child(1) .pastille", (e) => e.classList.contains("coloree") && e.style.getPropertyValue("--couleur-compte") === "#3b9cff"), "pastille de Cra à la couleur de son compte");
     await page.screenshot({ path: CAPT + "/3-barre.png" });
     // Boutons dans l'ordre par défaut, puis ⚔ Donjon (grisé hors donjon), ◧ état et ⇅ sens.
     const ids = await page.$$eval("#outils .outil", (l) => l.map((b) => b.id));
@@ -1704,13 +1691,6 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.keyboard.press("Enter");
     await page.waitForTimeout(100);
     verifier((await copie()) === "Gelano", "objet trouvé → nom copié (hôtel de vente)");
-    await page.evaluate(() => localStorage.setItem("portails", JSON.stringify({ Enutrosor: { x: 12, y: -7, date: Date.now() } })));
-    await page.fill("#texte", "enutro");
-    await page.waitForTimeout(150);
-    verifier((await page.textContent("#liste")).includes("Portail Enutrosor"), "portail noté trouvé par la recherche");
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(100);
-    verifier((await copie()) === "/travel 12,-7", "portail → /travel copié");
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();
   }
@@ -2122,6 +2102,14 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { pause: true }));
     await page.waitForTimeout(100);
     verifier(await page.evaluate(() => window.__etatPosition()) === "ok", "signe de vie fiable puis pause : bouton toujours vert");
+    // Sortie de dimension (0.59.7) : une lecture sûre dans un autre monde fait basculer la carte tout de suite.
+    await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { fiable: true, monde: 13, x: 1, y: 1 }));
+    await page.waitForTimeout(100);
+    const mondeApres = await page.evaluate(() => document.querySelector(".km-carte").dataset.monde);
+    await page.evaluate(() => window.__TAURI__.event.emit("position-lecture", { fiable: true, monde: 1, x: 5, y: -18 }));
+    await page.waitForTimeout(100);
+    const mondeRetour = await page.evaluate(() => document.querySelector(".km-carte").dataset.monde);
+    verifier(mondeApres === "13" && mondeRetour === "1", "lecture sûre dans un autre monde → la mini-map bascule (13 puis retour au Douze) → " + mondeApres + "/" + mondeRetour);
     await page.evaluate(() => window.__TAURI__.event.emit("calibration-conseillee", { ecran: "2560x1440@144", premiere: false }));
     await page.waitForTimeout(100);
     verifier(await page.isVisible(".km-calibration") && (await page.textContent(".km-calibration")).includes("2560x1440@144"), "écran changé : bandeau « Calibrer » proposé");

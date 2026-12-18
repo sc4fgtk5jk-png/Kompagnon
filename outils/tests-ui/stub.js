@@ -258,6 +258,7 @@
         { id: 101, nom: "L'éveil du Tofu", niveau: 12, au_choix_parmi: 0 },
       ];
       case "categories_quetes": return [{ id: 1, nom: "Astrub", quetes: [101, 102] }, { id: 2, nom: "Incarnam", quetes: [103] }];
+      case "envoyer_avis": window.__avis = (window.__avis || []).concat([a]); return null;
       case "ecrans_liste": return [{ index: 0, nom: "Écran 1 (DISPLAY1)", largeur: 1920, hauteur: 1080, principal: true }, { index: 1, nom: "Écran 2 (DISPLAY2)", largeur: 2560, hauteur: 1440, principal: false }];
       case "envoyer_sur_ecran": window.__envoiEcran = a; return 4;
       case "recherche_objets":

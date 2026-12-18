@@ -552,3 +552,8 @@ body.ancienne-interface .panneau[hidden] { display: block !important; }
 .calc-prix { width: 90px; }
 .calc-sous-total { opacity: .8; font-variant-numeric: tabular-nums; }
 .calc-resultat { font-weight: 600; margin: 6px 0; }
+
+/* Avis (0.59.7) */
+#avis-texte { width: 100%; box-sizing: border-box; }
+.avis-etoiles button { background: none; border: none; font-size: 1.3em; color: #e0a24a; cursor: pointer; padding: 0 2px; }
+.df-signaler textarea { width: 100%; box-sizing: border-box; margin-top: 4px; }

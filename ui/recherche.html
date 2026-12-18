@@ -237,7 +237,6 @@
     message("");
     clearTimeout(minuterie);
     try { locaux = texte.trim() ? await invoke("recherche_locale", { texte }) : []; } catch (_) { locaux = []; }
-    locaux = locaux.concat(portailsLocaux(texte));
     if (n !== numero) return;
     distants = [];
     const t = texte.trim();

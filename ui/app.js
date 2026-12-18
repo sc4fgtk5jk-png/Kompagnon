@@ -670,6 +670,12 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.59.7", [
+    "🗺 Mini-map : elle retrouve tout de suite le bon monde en sortant d'un donjon ou d'une dimension (l'écran est relu plus souvent tant que la position n'est pas sûre).",
+    "Barre flottante : fini la bascule vertical / horizontal en boucle quand on change de sens. En mode étendu, les noms sont raccourcis pour que la team ne prenne plus tout l'écran, et chaque pastille prend la couleur de son compte (la même que le cadre).",
+    "💬 Donner mon avis (en haut à côté de « Quoi de neuf », ou onglet Outils) : une note, une idée ou un problème, envoyé directement. Sur chaque fiche de donjon : « Signaler une erreur sur cette fiche ».",
+    "Retirés : le panneau des portails des dimensions (depuis Unity ils n'ont plus de position fixe) et la fiche de classe.",
+  ]],
   ["0.59.6", [
     "🧭 Mode Aventure dans l'onglet Donjons : filtre par mode (normal, Aventure, Expéditions) et explication sur la fiche (monstres au niveau de ton équipe, moins d'ennemis, butin réduit ; obligatoire pendant les quêtes de La Source).",
     "✍ Les donjons qui ont une stratégie rédigée sont marqués dans la liste, avec un filtre pour ne voir qu'eux.",

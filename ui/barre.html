@@ -101,6 +101,12 @@
     body:not(.etendue) button.perso:not(.actif) .nom { display: none; }
     body:not(.etendue) button.perso:not(.actif) { padding: 2px; }
     .nom { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; }
+    /* Barre étendue (0.59.7) : noms courts pour que la team ne prenne pas tout l'écran. */
+    body.etendue .nom { max-width: 6ch; }
+    body.etendue.nombreux .nom { max-width: 4ch; }
+    /* Couleur de chaque compte (la même que son cadre) sur sa pastille. */
+    button.perso .pastille.coloree { box-shadow: inset 0 0 0 2px var(--couleur-compte); color: var(--couleur-compte); }
+    button.perso.actif .pastille.coloree { background: var(--couleur-compte); color: #14101c; box-shadow: none; }
     #cadre { gap: 2px; padding: 2px 4px; }
     #persos { gap: 2px; }
   </style>
@@ -243,12 +249,15 @@
     if (persos.length === 0) {
       zone.innerHTML = '<span class="vide">Aucun perso</span>';
     }
+    document.body.classList.toggle("nombreux", persos.length > 4);
     for (const p of persos) {
       const b = document.createElement("button");
       b.className = "perso" + (p.nom === actif ? " actif" : "") + (ouvert(p.nom) ? "" : " absent");
       b.title = p.nom;
       b.innerHTML = '<span class="pastille"></span><span class="nom"></span>';
-      b.querySelector(".pastille").textContent = (p.nom[0] || "?").toUpperCase();
+      const pastille = b.querySelector(".pastille");
+      pastille.textContent = (p.nom[0] || "?").toUpperCase();
+      if (/^#[0-9a-f]{6}$/i.test(p.couleur || "")) { pastille.classList.add("coloree"); pastille.style.setProperty("--couleur-compte", p.couleur); }
       b.querySelector(".nom").textContent = p.nom;
       b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));
       zone.appendChild(b);
