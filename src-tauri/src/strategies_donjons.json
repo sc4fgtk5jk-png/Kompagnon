@@ -760,6 +760,70 @@
    "pieges": "L'interception de Nelween protège les monstres proches. Exhalation Toxique baisse tes résistances de 30 % autour d'elle. Le Croc Gland retire tes bonus. Les Maciens se régénèrent si vous restez alignés et groupés. Évitez le contact des Scorbutes et Crowneilles.",
    "compo": "Une équipe avec du placement pour isoler la boss et des dégâts à distance.",
    "erreurs": "Taper les monstres collés à Nelween (dégâts interceptés) ; rester groupés et alignés ; finir au contact des Scorbutes."
+  },
+  "90": {
+   "resume": "Tout premier donjon, au cimetière d'Incarnam (niveau 10, 5 salles). Kardorim tape fort au contact, donne des PM à ses alliés proches et invoque un Kardorib qui repousse. Presque tous les Chafers sont au corps à corps : recule et tape.",
+   "salles": "4 salles de Chafers (Éclaireur, Débutant, Furtif, Piquier, Sergent), puis Kardorim. On ressort par l'entrée.",
+   "roles": "Garde tes distances et frappe en reculant. Tue l'Éclaireur tôt (seul tireur). Dans la salle du boss, fonce sur Kardorim : sans lui, plus d'invocation ni de bonus de PM.",
+   "pieges": "Le Sergent booste la puissance de ses alliés, le Piquier leur vitalité (ça s'additionne s'il y en a plusieurs). Le Furtif devient invisible 2 tours. Craquement d'Os donne +2 PM aux monstres collés au boss.",
+   "compo": "N'importe quel perso de bas niveau ; un perso à distance est le plus confortable.",
+   "erreurs": "Laisser les Chafers venir au contact ; finir son tour à côté de Kardorim quand il vient de donner des PM."
+  },
+  "80": {
+   "resume": "Donjon niveau 130 du Cirque de Cania. La Haute Truche devient invulnérable plusieurs tours dès qu'on la frappe avec une arme : n'utilise que des sorts sur elle. Elle tape partout sur la carte en retirant des PM, et ses alliés érodent ta vie.",
+   "salles": "4 salles de Truches (Truchon, Truchtine, Truchideur, Truchmuche, Gruche), puis la Haute Truche avec Gruche, Truchmuche et Truchtine.",
+   "roles": "Tout le monde reste à distance de la Gruche. Cachez-vous de la ligne de vue du Truchmuche (un compagnon ou une invocation peut la bloquer). Tapez la boss uniquement aux sorts.",
+   "pieges": "Frapper la boss à l'arme la rend invulnérable. Tête dans le sable touche toute la carte et retire jusqu'à 3 PM. La Gruche fait très mal au contact et casse les résistances. Truchmuche et Truchideur cumulent de l'érosion. Le Truchon peut rendre ses alliés invulnérables ou les protéger.",
+   "compo": "Une équipe qui joue aux sorts et à distance, avec des PV en réserve contre l'érosion.",
+   "erreurs": "Taper la boss à l'arme ; rester près de la Gruche ; laisser l'érosion s'accumuler sans finir le combat."
+  },
+  "88": {
+   "resume": "Donjon niveau 40 dans le grenier de Kérubim (il faut une Baguette Rikiki pour entrer). Kankreblath tape en feu au contact et en zone, se soigne avec ses alliés tous les 3 tours, et peut devenir invisible, sauter ou invoquer. Ses monstres punissent les groupes serrés.",
+   "salles": "4 salles d'insectes (Cafarcher, Céglumen, Mirgrillon, Pyrasite, Sakarien) avec une salle annexe, puis Kankreblath.",
+   "roles": "Espacez-vous et gardez les monstres à distance. Tuez d'abord le Pyrasite et le Cafarcher, les plus dangereux. Sur le boss, notez où il était et combien de PM il a pour le retrouver s'il devient invisible.",
+   "pieges": "Kankroulahoup frappe et soigne dans un rayon de 3 cases. Le Céglumen pose un glyphe qui retire des PM et attire. Le Pyrasite tape en cône et empoisonne. Le Mirgrillon retire des PA au contact.",
+   "compo": "N'importe quelle équipe ; de la résistance feu aide beaucoup.",
+   "erreurs": "Rester groupés (zones partout) ; oublier la Baguette Rikiki ; perdre la trace du boss invisible."
+  },
+  "89": {
+   "resume": "Donjon niveau 90 du Bois des Arak-Haï. La Reine Nyée pond un œuf tous les deux tours ; les œufs éclosent en Trégénaires qui la soignent et peuvent exploser quand elle les appelle. Le vrai danger vient de la Néfileuse (cocon) et de l'Arapex (qui exécute les cibles en cocon).",
+   "salles": "4 salles d'araignées (Arapex, Néfileuse, Dardalaine, Gargantûl, Saltik), puis la Reine Nyée.",
+   "roles": "Tuez la Néfileuse en premier, puis l'Arapex. Un perso libère ou protège celui qui est en cocon. Servez-vous des œufs et des invocations de la reine comme couverture contre les tirs.",
+   "pieges": "Cocon + Arapex = mort instantanée. Les Trégénaires deviennent rouges et explosent sur les cases collées quand la reine les rappelle. La Dardalaine renvoie les dégâts au contact. Le Gargantûl donne des boucliers.",
+   "compo": "Une équipe qui joue à distance avec de quoi tuer vite une cible prioritaire.",
+   "erreurs": "Taper la reine tant que les Trégénaires sont vivants ; laisser la Néfileuse et l'Arapex jouer ensemble ; se coller à la Dardalaine."
+  },
+  "100": {
+   "resume": "Donjon niveau 80 du désert de Saharach (Pandala). Le Mantiscore tape au corps à corps, enracine à moyenne portée et attire de 3 cases. Presque tout le donjon retire des PM : le danger, c'est de se retrouver collé et immobile.",
+   "salles": "4 salles (Fennex, Ouroboulos, Léolhyène, Boulépique, Scordion Bleu), puis le Mantiscore.",
+   "roles": "Jouez à distance et laissez les monstres venir à vous. Tuez en priorité les voleurs de PM (Boulépique, Ouroboulos, Scordion Bleu). Un perso solide peut encaisser le contact du boss pendant que les autres tapent.",
+   "pieges": "Le Léolhyène empoisonne en feu à chaque PA dépensé, le Fennex à chaque PM. Le Scordion Bleu devient invisible et pose un glyphe qui retire PM et vitalité. Tombeau du Désert enracine 2 tours. Provocaspion attire de 3 cases.",
+   "compo": "Une équipe qui joue à distance, avec un perso capable d'encaisser le corps à corps.",
+   "erreurs": "Rester au contact des voleurs de PM ; se faire attirer puis enraciner près du boss ; dépenser tous ses PA sous le poison du Léolhyène."
+  },
+  "105": {
+   "resume": "Donjon niveau 90 sous un chapiteau de la Route des Roulottes. Choudini empoisonne selon les PM que tu dépenses, retire des PM, échange sa place avec ses cibles et repousse en croix. Il fuit beaucoup : il faut le coincer.",
+   "salles": "4 salles d'artistes (Graboule, Roukouto, Pirolienne, Tivelo, Bozoteur), puis Choudini.",
+   "roles": "Tuez le Roukouto en premier (il fait chuter ta puissance), puis le Bozoteur (il vole la portée et échange de place). Un perso soigne l'équipe. Sur Choudini, bloquez ses déplacements plutôt que de lui courir après.",
+   "pieges": "Le poison de Reste assis fait mal si tu bouges beaucoup. La Pirolienne frappe en zone : ne vous groupez pas près d'elle. La Graboule pose des pièges qui retirent PA, PM et esquive. Détriktus repousse tout ce qui est en croix autour de la cible.",
+   "compo": "Une équipe avec un soigneur et du blocage (tacle, retrait de PM).",
+   "erreurs": "Courir après Choudini sous le poison ; laisser le Roukouto en vie ; se regrouper près de la Pirolienne."
+  },
+  "85": {
+   "resume": "Donjon niveau 120 du Xélorium (clé à fabriquer, le trousseau ne marche pas). Une seule salle avec 5 vagues de monstres, une nouvelle tous les 5 tours. Une aiguille au sol décide si vos attaques blessent ou soignent, selon les PV de Fraktale et votre distance à lui.",
+   "salles": "Une salle, 5 vagues (Brikablak, Éklatleth, Farfacette, Gromorso, Segmantid) puis Fraktale. Si une vague est vidée tôt, la suivante arrive tout de suite.",
+   "roles": "Regardez l'aiguille à chaque tour. Tant que Fraktale a plus de la moitié de ses PV, restez à plus de 4 cases de lui ; en dessous de la moitié, rapprochez-vous à 4 cases ou moins. Un perso qui pousse ou attire peut déplacer Fraktale pour remettre l'aiguille dans le bon sens.",
+   "pieges": "Quand l'aiguille recule, vos attaques soignent tout le monde, ennemis compris. Les monstres renvoient une partie des dégâts à 2 cases et encaissent 30 % de moins. Le Gromorso peut tuer au contact. Fraktale vole de la vie à tous ses ennemis d'un coup.",
+   "compo": "Une équipe à distance avec du placement (poussée, attirance) ; un gros frappeur aide à finir Fraktale vite.",
+   "erreurs": "Taper sans regarder l'aiguille ; finir son tour au contact du Gromorso ; vider les vagues trop vite et se faire submerger."
+  },
+  "113": {
+   "resume": "Donjon niveau 60 de l'île de Pwâk. Mawabouaino garde ses distances, retire des PM et casse ta résistance terre ; il invoque un Twakeuf. Ensuite, chaque monstre tué laisse un glyphe qui donne 3 PA et 300 de puissance à qui marche dessus.",
+   "salles": "4 salles de Wabbits chocolatés (Waccro, Warkaïk, Wadulant, Wadnozéam, Twakeuf), puis Mawabouaino.",
+   "roles": "Tuez d'abord le Wadulant (il soigne et booste). Restez à 4-5 cases du Waccro et hors de l'alignement du Wadnozéam. Servez-vous des glyphes laissés par les monstres morts pour finir le boss.",
+   "pieges": "Le Wadnozéam attire en ligne et retire un PM. Le Twakeuf se téléporte à côté de sa cible. Le Warkaïk tape de très loin. Les glyphes servent aussi aux monstres : ne les laissez pas les prendre.",
+   "compo": "Une équipe avec de la portée et un peu de mobilité ; les monstres fuient souvent.",
+   "erreurs": "Courir après les monstres qui fuient ; rester aligné avec le Wadnozéam ; laisser le Wadulant soigner tout le combat."
   }
  },
  "alias": {
