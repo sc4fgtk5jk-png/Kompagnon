@@ -179,6 +179,15 @@
           <button class="km-btn km-calque" title="Vraie carte / carte schématique">▦</button>
         </div>
         <div class="km-ou" hidden></div>
+        <div class="km-corriger" hidden>
+          <span>Ce n'est pas le bon monde ?</span>
+          <select class="km-corriger-monde" title="Choisis le bon monde : Kompagnon s'en souviendra pour cette zone"><option value="">Corriger…</option></select>
+        </div>
+        <div class="km-calibration" hidden>
+          <span class="km-calibration-texte">Nouvel écran : vérifions la lecture de ta position.</span>
+          <button class="km-btn km-calibrer-vite">Calibrer</button>
+          <button class="km-btn km-calibration-non" title="Plus tard">✕</button>
+        </div>
       </div>
       <div class="km-pied">
         <span>Clic : /travel copié + case cochée · Clic droit : cocher/décocher · Molette : zoom</span>
@@ -187,7 +196,13 @@
           <label><input type="checkbox" class="km-auto"> Lire ma position dans le coin de l'écran de Dofus</label>
           <p>Kompagnon regarde seulement les coordonnées affichées en haut à gauche du jeu (reconnaissance de texte de Windows). Rien n'est lu dans le jeu, rien ne lui est envoyé. Sinon : copie des coordonnées, ou 📍.</p>
           <button class="km-btn km-test">Tester maintenant</button>
+          <button class="km-btn km-calibrer" title="Essaie plusieurs tailles de zone sur ta fenêtre Dofus et garde la meilleure">🎯 Calibrer</button>
           <div class="km-test-res"></div>
+          <details class="km-journal">
+            <summary>Journal des 50 dernières lectures</summary>
+            <div class="km-journal-liste"></div>
+            <button class="km-btn km-journal-copier" title="Copie le journal (sans nom de perso) pour le partager">Copier le journal</button>
+          </details>
         </details>
       </div>
       <div class="km-toast" hidden></div>`;
@@ -919,12 +934,14 @@
     }
     function afficherOu() {
       ou.hidden = !joueur;
-      if (!joueur) return;
+      if (!joueur) { boiteCorriger.hidden = true; return; }
       let z = joueur.zone || (MONDE.id === 1 ? nomCase(joueur.x, joueur.y) : "");
       if (z && z === joueur.monde_nom) z = "";
       const monde = joueur.monde && joueur.monde !== 1 ? (joueur.monde_nom || "Autre monde") + " · " : "";
       ou.textContent = (joueur.fiable === false ? "◌ Position incertaine · " : "◉ ") + (joueur.perso ? joueur.perso + " : " : "") + monde + "[" + joueur.x + "," + joueur.y + "]" + (z ? " " + z : "") + " · " + (SOURCES[joueur.source] || "");
       ou.classList.toggle("incertaine", joueur.fiable === false);
+      // « Corriger » : quand la position vient de l'écran (zone lue) ou qu'elle est incertaine.
+      boiteCorriger.hidden = !(joueur.source === "ecran" && (joueur.zone || joueur.fiable === false));
       ou.title = (joueur.source === "ecran" ? "Position lue dans le coin de l'écran de Dofus" : joueur.source === "manuel" ? "Position donnée avec 📍" : "Coordonnées copiées dans le presse-papier") +
         (joueur.confiance != null ? " · confiance " + joueur.confiance + " %" : "") +
         (joueur.fiable === false ? "\nCes coordonnées n'existent pas dans ce monde : choisis le bon monde dans la liste en haut, ou attends la prochaine lecture." : "");
@@ -991,15 +1008,84 @@
       tic();
     });
     // ---------- Mondes ----------
-    const choixMonde = q(".km-monde");
+    const choixMonde = q(".km-monde"), corrigerMonde = q(".km-corriger-monde"), boiteCorriger = q(".km-corriger");
+    // « Corriger » (2 clics) : la zone lue est rattachée au bon monde, et c'est retenu.
+    corrigerMonde.addEventListener("change", () => {
+      const id = +corrigerMonde.value;
+      if (!id || !joueur) return;
+      const zone = joueur.zone || "";
+      invoke("position_corriger", { zone, monde: id })
+        .then(() => annoncer("✔ " + (zone ? "« " + zone + " » est maintenant rattachée à " : "Monde corrigé : ") + nomMonde(id) + "."))
+        .catch((e) => annoncer(String(e), "erreur"))
+        .finally(() => { corrigerMonde.value = ""; });
+    });
+    // Assistant de calibration : 3 s pour cliquer sur Dofus, puis essais de plusieurs zones.
+    const boiteCalib = q(".km-calibration");
+    function calibrer() {
+      const res = q(".km-test-res");
+      q(".km-reglages").open = true;
+      boiteCalib.hidden = true;
+      let n = 3;
+      const tic = async () => {
+        if (n > 0) { res.textContent = "Clique sur ta fenêtre Dofus… calibration dans " + n + " s"; n--; setTimeout(tic, 1000); return; }
+        res.textContent = "Calibration…";
+        try {
+          const essais = await invoke("position_calibrer");
+          const bon = essais.find((e) => e.retenu);
+          res.textContent = (bon
+            ? "✔ Calibré : zone " + bon.largeur + " % × " + bon.hauteur + " % · [" + bon.coordonnees[0] + "," + bon.coordonnees[1] + "]" + (bon.zone ? " · " + bon.zone.nom + " (" + nomMonde(bon.zone.monde) + ")" : " · zone non reconnue")
+            : "✖ Coordonnées introuvables : vérifie qu'elles sont bien affichées en haut à gauche de Dofus, puis recommence.") +
+            "\n" + essais.map((e) => (e.retenu ? "★ " : "· ") + e.largeur + "×" + e.hauteur + " % : " + (e.coordonnees ? "[" + e.coordonnees.join(",") + "]" : "rien") + (e.zone ? " " + e.zone.nom : "")).join("\n");
+          if (bon) annoncer("🎯 Position calibrée.");
+        } catch (e) { res.textContent = "✖ " + String(e); }
+      };
+      tic();
+    }
+    q(".km-calibrer").addEventListener("click", calibrer);
+    q(".km-calibrer-vite").addEventListener("click", calibrer);
+    q(".km-calibration-non").addEventListener("click", () => { boiteCalib.hidden = true; });
+    try {
+      tauri.event.listen("calibration-conseillee", (e) => {
+        const d = e.payload || {};
+        q(".km-calibration-texte").textContent = d.premiere ? "Première fois : vérifions la lecture de ta position." : "Taille ou échelle d'écran changée (" + (d.ecran || "") + ") : on revérifie ?";
+        boiteCalib.hidden = false;
+      });
+    } catch (_) {}
+    // Journal de diagnostic.
+    let lignesJournal = [];
+    async function afficherJournal() {
+      try { lignesJournal = await invoke("position_journal"); } catch (_) { lignesJournal = []; }
+      const zone = q(".km-journal-liste");
+      zone.replaceChildren();
+      if (!lignesJournal.length) { zone.append(el("div", "km-vide", "Aucune lecture pour l'instant.")); return; }
+      for (const l of lignesJournal.slice().reverse()) {
+        const d = new Date(l.date * 1000);
+        const heure = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+        const ligne = el("div", "km-journal-ligne" + (l.fiable ? "" : " incertaine"),
+          heure + "  " + (l.coordonnees ? "[" + l.coordonnees.join(",") + "]" : "rien de lisible") + "  " + nomMonde(l.monde) + (l.zone ? " · " + l.zone : "") + "  " + l.confiance + " %" + (l.source !== "ecran" ? " (" + (SOURCES[l.source] || l.source) + ")" : ""));
+        zone.append(ligne);
+      }
+    }
+    q(".km-journal").addEventListener("toggle", () => { if (q(".km-journal").open) afficherJournal(); });
+    q(".km-journal-copier").addEventListener("click", async () => {
+      await afficherJournal();
+      const texte = "Journal de position Kompagnon (" + lignesJournal.length + " lectures)\n" + lignesJournal.map((l) =>
+        [new Date(l.date * 1000).toISOString(), l.coordonnees ? l.coordonnees.join(",") : "-", l.monde, l.zone || "-", l.confiance + "%", l.fiable ? "fiable" : "incertaine", l.source].join(" | ")).join("\n");
+      invoke("copier", { texte }).then(() => annoncer("Journal copié.")).catch((e) => annoncer(String(e), "erreur"));
+    });
     let mondes = [];
     function nomMonde(id) {
       if (!id) return "carte locale";
       const m = mondes.find((m) => m.id === id);
       return m ? m.nom : "monde " + id;
     }
+    const CLE_ZOOM = "carte-zoom-monde";
     function basculerMonde(id) {
+      const zooms = lireJSON(CLE_ZOOM, {}) || {};
+      zooms[MONDE.id] = camera.s;
+      ecrireJSON(CLE_ZOOM, zooms);
       geometrie(id === 1 ? null : mondes.find((m) => m.id === id) || { id, nom: nomMonde(id) });
+      if (zooms[MONDE.id]) camera.s = zooms[MONDE.id];
       racine.dataset.monde = String(MONDE.id);
       if (!joueur) cadrer();
       dessiner();
@@ -1018,6 +1104,7 @@
         o.value = String(m.id);
         o.textContent = m.nom;
         choixMonde.append(o);
+        corrigerMonde.append(o.cloneNode(true));
       }
       return invoke("lire_config");
     }).then((c) => {

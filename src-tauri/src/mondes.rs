@@ -299,8 +299,28 @@ fn base_integree() -> Value {
     serde_json::from_str(include_str!("mondes_dofusdb.json")).unwrap_or(Value::Null)
 }
 
+/// Corrections du joueur (bouton « Corriger ») : zone → monde, prioritaires sur la table.
+fn corrections() -> &'static Mutex<HashMap<String, u32>> {
+    static C: OnceLock<Mutex<HashMap<String, u32>>> = OnceLock::new();
+    C.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub fn definir_corrections(liste: &std::collections::BTreeMap<String, u32>) {
+    *corrections().lock().unwrap() = liste.iter().map(|(z, m)| (cle(z), *m)).collect();
+}
+
+pub fn appliquer_corrections(zone: Option<ZoneLue>, corr: &HashMap<String, u32>) -> Option<ZoneLue> {
+    zone.map(|mut z| {
+        if let Some(&m) = corr.get(&cle(&z.nom)) {
+            z.monde = m;
+        }
+        z
+    })
+}
+
 pub fn detecter(texte: &str) -> Option<ZoneLue> {
-    table().lock().unwrap().detecter(texte)
+    let z = table().lock().unwrap().detecter(texte);
+    appliquer_corrections(z, &corrections().lock().unwrap())
 }
 
 pub fn monde(id: u32) -> Option<Monde> {
@@ -436,6 +456,16 @@ mod tests {
         let (x0, x1, y0, y1) = incarnam.bornes();
         assert!(x0 <= -4 && x1 >= 7 && y0 <= -7 && y1 >= 6, "{:?}", incarnam.bornes());
         assert!(!incarnam.contient(5, -18), "les coordonnées d'Astrub n'existent pas dans Incarnam");
+    }
+
+    #[test]
+    fn correction_du_joueur_prioritaire() {
+        let t = t();
+        let corr: HashMap<String, u32> = [(cle("Jardin Ocre"), 43)].into();
+        let z = appliquer_corrections(t.detecter("La Source, Jardin Ocre"), &corr).unwrap();
+        assert_eq!((z.nom.as_str(), z.monde), ("Jardin Ocre", 43));
+        let z = appliquer_corrections(t.detecter("Astrub"), &corr).unwrap();
+        assert_eq!(z.monde, 1, "les autres zones ne bougent pas");
     }
 
     #[test]

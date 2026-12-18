@@ -1628,6 +1628,27 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.waitForTimeout(300);
     em = await etat();
     verifier(em.monde === 1 && (await page.textContent(".km-ou")).includes("[5,-18] Astrub"), "retour dans le Monde des Douze : zone lue affichée");
+    // « Corriger » en 2 clics, calibration, journal.
+    verifier(await page.isVisible(".km-corriger"), "« Corriger » proposé sous une position lue à l'écran");
+    await page.selectOption(".km-corriger-monde", "2");
+    await page.waitForTimeout(150);
+    verifier(JSON.stringify((await appels(page, "position_corriger")).pop()) === JSON.stringify({ zone: "Astrub", monde: 2 }), "Corriger → position_corriger(zone lue, monde choisi)");
+    await page.evaluate(() => window.__TAURI__.event.emit("calibration-conseillee", { ecran: "2560x1440@144", premiere: false }));
+    await page.waitForTimeout(100);
+    verifier(await page.isVisible(".km-calibration") && (await page.textContent(".km-calibration")).includes("2560x1440@144"), "écran changé : bandeau « Calibrer » proposé");
+    await page.click(".km-calibrer-vite");
+    await page.waitForTimeout(3600);
+    const resCalib = await page.textContent(".km-test-res");
+    verifier(resCalib.includes("Calibré : zone 42 % × 26 %") && resCalib.includes("Astrub (Monde des Douze)") && !(await page.isVisible(".km-calibration")), "calibration : meilleure zone retenue, résultats des 4 essais");
+    await page.click(".km-journal summary");
+    await page.waitForTimeout(150);
+    const lignesJ = await page.$$eval(".km-journal-ligne", (l) => l.map((e) => e.textContent));
+    verifier(lignesJ.length === 2 && lignesJ[0].includes("rien de lisible") && lignesJ[1].includes("[5,-18]") && lignesJ[1].includes("100 %"), "journal : dernières lectures avec score");
+    await page.click(".km-journal-copier");
+    await page.waitForTimeout(150);
+    const copieJ = await page.evaluate(() => window.__copie || "");
+    verifier(copieJ.includes("2 lectures") && copieJ.includes("5,-18") && !copieJ.includes("Cra"), "journal copié sans nom de perso");
+    await page.screenshot({ path: CAPT + "/25-calibration.png" });
     await autre.close();
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
     await contexte.close();

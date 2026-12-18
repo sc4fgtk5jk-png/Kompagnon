@@ -313,6 +313,17 @@
         { id: 42, nom: "La Source", ox: 1550, oy: 1450, mw: 92, mh: 65, l: 3274, h: 2126, echelles: ["0.25", "0.5", "0.75", "1"] },
       ] };
       case "position_monde": config.monde_force = a.monde; return null;
+      case "position_calibrer": return [
+        { largeur: 42, hauteur: 26, texte: "Astrub\n5,-18", coordonnees: [5, -18], zone: { nom: "Astrub", monde: 1 }, retenu: true },
+        { largeur: 32, hauteur: 20, texte: "5,-18", coordonnees: [5, -18], zone: null, retenu: false },
+        { largeur: 55, hauteur: 34, texte: "", coordonnees: null, zone: null, retenu: false },
+        { largeur: 25, hauteur: 15, texte: "", coordonnees: null, zone: null, retenu: false },
+      ];
+      case "position_journal": return [
+        { date: 1766030000, coordonnees: [5, -18], zone: "Astrub", monde: 1, confiance: 100, fiable: true, source: "ecran" },
+        { date: 1766030005, coordonnees: null, zone: "", monde: 1, confiance: 0, fiable: false, source: "ecran" },
+      ];
+      case "position_corriger": window.__corrige = a; return null;
       case "reglage_position_auto": config.position_auto = a.active; return null;
       case "afficher_carte": config.carte_visible = a.visible; declencher("config-maj", config); return null;
       case "fermer_recherche": case "ajuster_recherche": case "ouvrir_recherche": return null;

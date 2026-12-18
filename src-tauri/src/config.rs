@@ -37,6 +37,12 @@ fn cent() -> u32 {
 fn trois() -> u32 {
     3
 }
+fn quarante_deux() -> u8 {
+    42
+}
+fn vingt_six() -> u8 {
+    26
+}
 fn quinze() -> u8 {
     15
 }
@@ -198,6 +204,17 @@ pub struct Config {
     /// Monde choisi à la main sur la carte (0 = automatique, d'après le nom de zone lu).
     #[serde(default)]
     pub monde_force: u32,
+    /// Corrections du joueur : zone → monde (bouton « Corriger » de la mini-map).
+    #[serde(default)]
+    pub mondes_corriges: std::collections::BTreeMap<String, u32>,
+    /// Zone lue dans le coin de l'écran, en % de la fenêtre (réglée par la calibration).
+    #[serde(default = "quarante_deux")]
+    pub lecture_largeur: u8,
+    #[serde(default = "vingt_six")]
+    pub lecture_hauteur: u8,
+    /// Écran (« 1920x1080@96 ») de la dernière calibration ("" = jamais calibré).
+    #[serde(default)]
+    pub calibration_ecran: String,
     /// Le guide et la chasse s'ouvrent pour un perso à la fois : en passant sur un autre
     /// perso, ils prennent l'état de celui-ci (ouverts s'il les avait ouverts, sinon cachés).
     #[serde(default = "vrai")]
@@ -297,6 +314,10 @@ impl Default for Config {
             carte_visible: false,
             position_auto: true,
             monde_force: 0,
+            mondes_corriges: Default::default(),
+            lecture_largeur: 42,
+            lecture_hauteur: 26,
+            calibration_ecran: String::new(),
             overlays_par_perso: true,
             guide_persos: Vec::new(),
             chasse_persos: Vec::new(),
