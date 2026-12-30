@@ -18,13 +18,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $depart = '0.62.0'
-          $empreinte = '0c1e4e113766343bc401da0bd4dd5f4740fec9dbd5cc37f4d2c3f7e451ba14a5'
+          $depart = '0.62.1'
+          $empreinte = '22ebde1afba46bf24ae494d992452f14363ffc763b78174fdc78e2eeaef35b52'
           # Avant publication, valider le parcours entre les deux versions déjà en ligne.
           if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
             $version = $depart
-            $depart = '0.61.27'
-            $empreinte = 'dd69467e8383b4771ada4371eba1e975cad6d8dc75cc6b68b3378a170ec0d08d'
+            $depart = '0.62.0'
+            $empreinte = '0c1e4e113766343bc401da0bd4dd5f4740fec9dbd5cc37f4d2c3f7e451ba14a5'
           }
           $base = 'https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download'
           $dir = Join-Path $env:RUNNER_TEMP ('maj-' + [guid]::NewGuid())

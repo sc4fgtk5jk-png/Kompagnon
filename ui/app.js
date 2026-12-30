@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.63.0", [
+    "Réglages → Mises à jour → Transférer mon profil. Exporte ton profil dans Téléchargements et retrouve tes parcours et outils sur un autre PC.",
+    "Vérifie les personnages avant de remplacer les données. Une copie de secours est créée avant la restauration."
+  ]],
   ["0.62.1", [
     "Guide → Parcours. Choisis le tri par zone ou par proximité pour chaque personnage.",
     "Retrouve les indications d’entrée et les choix à préciser pour les temples, camps et milices."

@@ -38,7 +38,7 @@ fn protege(nom: &str) -> bool {
     )
 }
 
-fn valide(nom: &str, v: &Value) -> bool {
+pub(crate) fn valide(nom: &str, v: &Value) -> bool {
     if !v.is_object() {
         return false;
     }
@@ -192,6 +192,71 @@ fn publier(d: &Path, nom: &str, v: &Value) -> io::Result<()> {
         }
     }
     remplacer(d, nom, &nouveau, true)
+}
+
+// Lot limité aux fichiers personnels. Même ordre de verrouillage que version_courante.
+pub fn importer_lot(d: &Path, lot: &[(&str, &Value, &Value)]) -> Result<(), String> {
+    appliquer_lot(d,lot,publier)
+}
+
+fn appliquer_lot(d: &Path, lot: &[(&str, &Value, &Value)], ecrire: impl Fn(&Path,&str,&Value) -> io::Result<()>) -> Result<(), String> {
+    let verrous: Vec<_> = lot.iter().map(|(nom,_,_)| verrou(d,nom)).collect();
+    let _gardes: Vec<_> = verrous.iter().map(|v| v.lock().unwrap_or_else(|e|e.into_inner())).collect();
+    let mut originaux = Vec::new();
+    for &(nom, ancien, nouveau) in lot {
+        if !protege(nom) || !valide(nom,nouveau) {return Err(format!("Import refusé • {nom}"))}
+        let bak = format!("{nom}.bak");
+        let a = lire_octets(&d.join(nom)).map_err(|e|e.to_string())?;
+        let b = lire_octets(&d.join(&bak)).map_err(|e|e.to_string())?;
+        if nom != "config.json" {
+            let actuel = a.as_deref().and_then(|v|decoder(nom,v))
+                .or_else(||b.as_deref().and_then(|v|decoder(nom,v)))
+                .unwrap_or_else(||serde_json::json!({}));
+            if &actuel != ancien {return Err(format!("Données modifiées • {nom}"))}
+        }
+        originaux.push((nom.to_string(),a));
+        originaux.push((bak,b));
+    }
+    for (i,&(nom,_,nouveau)) in lot.iter().enumerate() {
+        if let Err(e)=ecrire(d,nom,nouveau) {
+            let mut erreur=false;
+            for (f,octets) in originaux[..(i+1)*2].iter().rev() {
+                let r=match octets {
+                    Some(v)=>remplacer(d,f,v,true),
+                    None=>match fs::remove_file(d.join(f)) {
+                        Err(e) if e.kind()==io::ErrorKind::NotFound=>Ok(()),
+                        r=>r,
+                    },
+                };
+                erreur |= r.is_err();
+            }
+            return Err(if erreur {format!("Restauration incomplète. Utilise la copie avant import. {e}")}
+                else {format!("Import annulé • {e}")});
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn panne_apres_premier_fichier() {
+    use serde_json::json;
+    let d=std::env::temp_dir().join(format!("kp-import-{}-{}",std::process::id(),crate::maintenant_ms()));
+    fs::create_dir(&d).unwrap();
+    let a=json!({"Cra":{"faits":[1]}});
+    let b=json!({"Eni":{"faits":[2]}});
+    ecrire(&d,"progression.json",&a).unwrap();
+    let lot=[("progression.json",&a,&b),("pl.json",&json!({}),&json!({"archives":[]}))];
+    let r=appliquer_lot(&d,&lot,|d,nom,v| {
+        if nom=="pl.json" {
+            assert_eq!(decoder("progression.json",&fs::read(d.join("progression.json")).unwrap()),Some(b.clone()));
+            return Err(io::Error::other("Panne simulée"));
+        }
+        publier(d,nom,v)
+    });
+    assert!(r.is_err());
+    assert_eq!(decoder("progression.json",&fs::read(d.join("progression.json")).unwrap()),Some(a));
+    assert!(!d.join("pl.json").exists());
+    assert!(!d.join("pl.json.bak").exists());
 }
 
 pub fn ecrire(d: &Path, nom: &str, v: &Value) -> io::Result<()> {

@@ -677,6 +677,75 @@ assert.deepEqual(await planState(),[[1,2,5],[1,8,5],[2,2,5]]);
 assert((await planner.textContent("#plan-list")).includes("Zones indisponibles"));
 await planner.evaluate(()=>{localStorage.removeItem("plan-v1/Plan A");localStorage.removeItem("carte-plan-v1")});
 await planner.close();
+// Transfert de profil dans un contexte isolé sans fichier ni redémarrage réel.
+const transfer = await browser.newContext({locale:"fr-FR",viewport:{width:560,height:670}});
+try {
+  await transfer.route(/^https?:/,r=>r.abort());
+  await transfer.addInitScript({content:'('+stub.trim()+')('+JSON.stringify(fixtures)+')'});
+  await transfer.addInitScript(() => {
+    window.localStorage.setItem("plan-v1/Cra",JSON.stringify({ids:[10],order:[]}));
+    window.localStorage.setItem("carte-objectif-fait","interdit");
+    window.localStorage.setItem("metier-stock/A","{}");
+    window.localStorage.setItem("metier-prix-v1/B",'{"1":0}');
+  });
+  const pr=await transfer.newPage();
+  pr.on("pageerror",e=>errors.push(e.message));
+  await pr.goto(pathToFileURL(path.resolve("ui","index.html")).href);
+  await pr.evaluate(()=>{
+    const real=window.__TAURI__.core.invoke;
+    window.__copies=[];
+    window.__TAURI__.core.invoke=async (name,a)=>{
+      if(name==="profil_bilan")return {version:"test",normaux:4,secours:1,erreurs:0,copies:2};
+      if(name==="profil_lire")return {version:1,format:"Kompagnon",reglages:{persos:[{nom:"Cra"}]},fichiers:{"progression.json":{Cra:{faits:[2]}}},outils:a.outils};
+      if(name==="profil_exporter"){window.__copies.push(a);return "copie.json"}
+      if(name==="profil_verifier")return;
+      if(name==="profil_importer"){if(!window.__succes)throw Error("échec simulé");window.__importe=a.profil;return}
+      return real(name,a);
+    };
+  });
+  await pr.evaluate(()=>document.querySelector("#profil-refresh").onclick());
+  assert((await pr.textContent("#profil-bilan")).includes("Secours utilisés • 1"));
+  assert(!(await pr.textContent("#profil-bilan")).includes("Cra"));
+  const exporte=await pr.evaluate(async()=>{await document.querySelector("#profil-export").onclick();return window.__copies[0].profil});
+  assert.equal(exporte.outils["carte-objectif-fait"],undefined);
+  assert.equal(exporte.outils["metier-prix-v1/B"],'{"1":0}');
+  const nouveau=structuredClone(exporte);
+  nouveau.outils={"plan-v1/Eni":JSON.stringify({ids:[12],order:[]})};
+  nouveau.fichiers["progression.json"].Eni={faits:[3]};
+  const charger=async contenu=>pr.evaluate(async text=>{
+    const f=document.querySelector("#profil-file");
+    const dt=new DataTransfer();
+    dt.items.add(new File([text],"profil.json",{type:"application/json"}));
+    f.files=dt.files;
+    await f.onchange();
+    return !document.querySelector("#profil-preview").hidden;
+  },contenu);
+  assert.equal(await charger("{"),false);
+  assert.equal(await charger(JSON.stringify({...nouveau,version:99})),false);
+  assert.equal(await charger(JSON.stringify({...nouveau,outils:{"carte-objectif-fait":"{}"}})),false);
+  assert.equal(await charger(JSON.stringify(nouveau)),true);
+  assert((await pr.textContent("#profil-summary")).includes("Eni"));
+  const apply=()=>pr.evaluate(()=>document.querySelector("#profil-apply").onclick());
+  await apply();
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("plan-v1/Cra")),exporte.outils["plan-v1/Cra"]);
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("plan-v1/Eni")),null);
+  await pr.evaluate(()=>{
+    const set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      if(k==="plan-v1/Eni"){ Storage.prototype.setItem=set;throw Error("Quota simulé"); }
+      return set.call(this,k,v);
+    };
+  });
+  await apply();
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("plan-v1/Cra")),exporte.outils["plan-v1/Cra"]);
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("metier-prix-v1/B")),'{"1":0}');
+  await pr.evaluate(()=>{window.__succes=true});
+  await apply();
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("plan-v1/Eni")),nouveau.outils["plan-v1/Eni"]);
+  assert.equal(await pr.evaluate(()=>localStorage.getItem("carte-objectif-fait")),"interdit");
+  assert.equal(await pr.evaluate(()=>window.__copies.at(-1).secours),true);
+  assert.deepEqual(await pr.evaluate(()=>window.__importe),nouveau);
+} finally { await transfer.close(); }
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
