@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.64.0", [
+    "Accueil → Personnaliser. Choisis un à quatre favoris et retrouve tes trois dernières rubriques.",
+    "Ouvre ton parcours depuis l’accueil. Les raccourcis d’origine restent disponibles avec Par défaut puis Appliquer."
+  ]],
   ["0.63.0", [
     "Réglages → Mises à jour → Transférer mon profil. Exporte ton profil dans Téléchargements et retrouve tes parcours et outils sur un autre PC.",
     "Vérifie les personnages avant de remplacer les données. Une copie de secours est créée avant la restauration."

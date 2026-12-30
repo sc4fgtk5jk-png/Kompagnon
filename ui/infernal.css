@@ -231,3 +231,32 @@ body:not(.ancienne-interface) .panneau>section.outside-group,
 .atelier-lot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}
 #metier-guide .atelier-lot .budget-metier{display:block;width:auto;margin:0}
 #metier-guide [hidden]{display:none}
+
+/* Accueil personnalisable */
+#home{container-type:inline-size}
+.home-heading,.pin-actions,#recent-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-heading{justify-content:space-between;margin:16px 0 10px}
+#home .home-heading h3{margin:0}
+#quick{grid-template-columns:repeat(var(--count,4),minmax(0,1fr))}
+#home #quick button,#pin-options button{white-space:normal;min-width:0;justify-content:center}
+#home #quick button{padding:12px 4px;line-height:1.35}
+#home #roster span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home #roster div{gap:7px;flex-wrap:wrap}
+#roster span{flex:1 1 80px}
+#pin-picker{width:min(490px,90vw);max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px;border-radius:16px;background:#1f192c;color:#fff4e5;border:1px solid #735095}
+#pin-picker::backdrop{background:#090513b8}
+#home #pin-count{margin-top:0}
+#pin-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+#home #pin-options button{padding:10px 4px;gap:5px;font-size:13px}
+#pin-options button[aria-pressed=true]{color:#ffcb86;border-color:#ffb05b;background:#482e28}
+#pin-options button[aria-pressed=true]::before{content:"✓"}
+#pin-options button:disabled{opacity:.55}
+.pin-actions{margin-top:18px;justify-content:flex-end}
+#pin-reset{margin-right:auto}
+#home #recent-links button,#home #edit-pins{font-size:13px;padding:7px 11px;border-radius:18px}
+#recent-links svg{color:#ffbd76}
+#home-info:not(:empty){padding:10px;color:#ffc780}
+@container(max-width:485px){
+  #home #quick{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+  #dashboard{grid-template-columns:1fr}
+}
