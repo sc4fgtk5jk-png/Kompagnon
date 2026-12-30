@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.19", [
+    "29 objectifs documentés et cinq parcours à cocher par personnage à Pandala."
+  ]],
   ["0.61.18", [
     "19 objectifs documentés et suivi par personnage des fleurs et des espions de Guerre."
   ]],
