@@ -19465,5 +19465,223 @@
       "https://www.dofuspourlesnoobs.com/la-seinoise.html",
       "https://dofus-portals.fr/quetes/la-seinoise/"
     ]
+  },
+  "8715": {
+    "quete": 1538,
+    "monde": 14,
+    "cartes": [
+      [
+        6,
+        2
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        8,
+        3
+      ]
+    ],
+    "note": "Réunis les trois sommes avant de payer les Malveilleurs. Détourne l’attention d’Alradin pour prendre son sac, accepte l’avance de Luc Chateaulent, puis fouille le sac au fond bleu.",
+    "sources": [
+      "https://dofus-portals.fr/quetes/fanfouille/",
+      "https://www.dofuserie.com/quetes/fanfouille/"
+    ]
+  },
+  "8947": {
+    "quete": 1562,
+    "monde": 14,
+    "cartes": [
+      [
+        4,
+        1
+      ]
+    ],
+    "note": "Ouvre la caisse en [4,1] pour récupérer les explosifs. Le bâtiment à démolir se trouve sur une autre carte.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/os-sitot-dit-aussitot-fait/",
+      "https://dofus-portals.fr/quetes/os-sitot-dit-aussitot-fait/"
+    ]
+  },
+  "15781": {
+    "quete": 2114,
+    "variable": true,
+    "note": "La montre de Martalo te transporte dans le passé. Dans la Tour des Voyageurs Dimensionnels, interroge Pandora sur Septange.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15782": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Défends Pandora contre Bavdur et ses sbires. Combats en solo et garde Pandora en vie.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15783": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Après le combat, explique à Pandora que Servitude cherche à s’emparer de la boite.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15784": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Parle encore à Pandora. Xélor s’exprime à travers elle et te demande d’attirer Servitude dans le passé.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15792": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Lorsque Servitude réclame Bavdur, mets Pandora en cause. Accompagne Servitude à l’époque de Pandora.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15793": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Une fois dans le passé, parle à Pandora pour affronter seul les cinq chaînes de Servitude.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "15794": {
+    "quete": 2114,
+    "variable": true,
+    "note": "Après la victoire, reparle à Pandora pour connaître la suite du plan de Xélor avant de rendre Bavdur.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-boite-pour-les-asservir-tous/",
+      "https://www.dofuspourlesnoobs.com/une-boite-pour-les-asservir-tous.html"
+    ]
+  },
+  "18487": {
+    "quete": 2445,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -35
+      ]
+    ],
+    "note": "À Plantala, examine la statue du Pandawa en méditation en bas à droite de la carte.",
+    "sources": [
+      "https://dofus-portals.fr/quetes/rester-plante-la/",
+      "https://www.dofuserie.com/quetes/rester-plante-la/"
+    ]
+  },
+  "18490": {
+    "quete": 2445,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -35
+      ],
+      [
+        24,
+        -33
+      ],
+      [
+        25,
+        -31
+      ],
+      [
+        26,
+        -30
+      ]
+    ],
+    "note": "Approche-toi de la Lumière dorée pour la toucher. Répète le geste à chaque arrêt jusqu’à la Bambusaie.",
+    "sources": [
+      "https://dofus-portals.fr/quetes/rester-plante-la/",
+      "https://www.dofuserie.com/quetes/rester-plante-la/"
+    ]
+  },
+  "18494": {
+    "quete": 2445,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        -59
+      ]
+    ],
+    "note": "Dans le Bois de Litneg, cherche les Troolls qui profanent la tombe du bûcheron.",
+    "sources": [
+      "https://dofus-portals.fr/quetes/rester-plante-la/",
+      "https://www.dofuserie.com/quetes/rester-plante-la/"
+    ]
+  },
+  "18499": {
+    "quete": 2445,
+    "variable": true,
+    "note": "Équipe l’Anneau Ocre confié par Otomaï, puis double-clique sur l’Ambre spirituel dans tes objets de quête.",
+    "sources": [
+      "https://dofus-portals.fr/quetes/rester-plante-la/",
+      "https://www.dofuserie.com/quetes/rester-plante-la/"
+    ]
+  },
+  "19385": {
+    "quete": 2526,
+    "variable": true,
+    "note": "Désamorce cinq pièges dans l’Osavane. Leur emplacement varie. Vérifie les cartes [4,13], [5,13], [6,13], [6,12], [5,12], [4,11], [5,11], [6,11] et [6,10]. Arrête dès le cinquième piège.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
+      "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
+    ]
+  },
+  "19386": {
+    "quete": 2526,
+    "monde": 34,
+    "cartes": [
+      [
+        4,
+        11
+      ]
+    ],
+    "note": "Espionne le Braconnier méfiant après avoir retiré les cinq pièges. Note sa direction dans le dernier dialogue.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
+      "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
+    ]
+  },
+  "19387": {
+    "quete": 2526,
+    "variable": true,
+    "note": "Suis la direction indiquée par le braconnier. Au nord-ouest, va en [4,10]. Au nord-est, va en [5,9]. Au sud, va en [4,12]. Suis-le pour entrer dans le repaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
+      "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
+    ]
+  },
+  "19388": {
+    "quete": 2526,
+    "variable": true,
+    "note": "Dans le repaire, parle au Chef des braconniers pour affronter son groupe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
+      "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
+    ]
+  },
+  "19389": {
+    "quete": 2526,
+    "variable": true,
+    "note": "Après le combat, parle à un zarbivore captif, puis ouvre toutes les cages du repaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
+      "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
+    ]
   }
 }
