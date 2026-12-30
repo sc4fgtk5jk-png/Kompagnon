@@ -367,9 +367,20 @@ for(const scale of [1,1.25,1.5]){
 // Compatibilité des fenêtres historiques sans actions clavier ou souris.
 assert.equal(await p.locator('#son-actif').count(),0);
 assert.equal(await p.locator('.onglet').count(),6);
-for (const file of ["pl.html","barre.html","vignettes.html","carte.html","chasse.html","recherche.html"]) {
+for (const file of ["alerte.html","pl.html","barre.html","vignettes.html","carte.html","chasse.html","recherche.html"]) {
  const fenetre=await page(file);
  assert(await fenetre.evaluate(()=>!!document.body?.children.length),file);
+ assert(await fenetre.evaluate(()=>Array.from(document.styleSheets).some(s=>s.href?.endsWith('/overlays.css')) && getComputedStyle(document.querySelector('#cadre')).backgroundImage.includes('linear-gradient')),file);
+ if(['pl.html','chasse.html','carte.html'].includes(file)){
+   await fenetre.setViewportSize({width:300,height:440});
+   for(const compact of [false,true]){
+     await fenetre.evaluate(c=>document.documentElement.classList.toggle('overlay-compact',c),compact);
+     assert(await fenetre.evaluate(()=>Array.from(document.querySelectorAll('header button,.km-texte,.km-pos')).every(b=>{
+       const r=b.getBoundingClientRect();
+       return r.left>=0 && r.right<=innerWidth && r.width>0 && (!b.matches('.km-texte') || r.width>=140);
+     })),file+' à 300 px, compact='+compact);
+   }
+ }
  if(file==='barre.html'){
    assert.deepEqual(await fenetre.locator('#outils button').evaluateAll(bs=>bs.map(b=>b.id)),
     ['b-carte','b-quetes','b-chasse','b-pl','b-son','b-kompagnon','b-donjon','b-etat','b-sens']);
