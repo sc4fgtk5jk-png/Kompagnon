@@ -680,6 +680,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.4", [
+    "Affichage • libellés lisibles et commandes adaptées à la largeur de la fenêtre."
+  ]],
   ["0.61.3", [
     "Clic droit près de l’horloge • ouvrir Kompagnon, afficher ou masquer les overlays, accéder aux paramètres ou quitter.",
     "Si aucun overlay n’est ouvert, le menu te conduit directement au choix des fenêtres."

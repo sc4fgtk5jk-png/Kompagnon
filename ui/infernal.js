@@ -181,6 +181,8 @@
   }
   for(const key of ['focus-auto','ordre-auto','maj-auto'])id(key).addEventListener('change',summary);
   Object.assign(window.KOMPAGNON_EN||{},{
+    'Taille des fenêtres en jeu':'In-game window size','Guide, carnet PL, chasse et carte':'Guide, PL log, hunts and map',
+    'Suggérer la fiche du donjon':'Suggest the dungeon guide','Donjon repéré en jeu':'Dungeon detected in game',
     'Rechercher…':'Search…','Rechercher dans Kompagnon':'Search Kompagnon',
     'Chef, initiative, raccourcis…':'Leader, initiative, shortcuts…',
     'Les personnages connectés apparaissent ici. Ajuste leur ordre avec les flèches, puis enregistre ton équipe.':'Connected characters appear here. Use the arrows to reorder them, then save your team.'
