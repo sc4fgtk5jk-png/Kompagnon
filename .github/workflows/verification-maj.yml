@@ -1,0 +1,50 @@
+name: Test de mise à jour Windows
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/verification-maj.yml'
+permissions:
+  contents: read
+jobs:
+  installation:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mise à jour réelle depuis le ZIP public 0.61.1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $base = 'https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download'
+          $dir = Join-Path $env:RUNNER_TEMP ('maj-' + [guid]::NewGuid())
+          New-Item -ItemType Directory $dir | Out-Null
+          Invoke-WebRequest "$base/v0.61.1/Kompagnon-0.61.1-Windows.zip" -OutFile "$dir/ancienne.zip"
+          if ((Get-FileHash "$dir/ancienne.zip").Hash -ne 'e2ef3ca94a4fa9ee4fd3d4af307732cfc4a56e1acaa9485a6d9969b7b725e364') { throw 'Archive de départ incorrecte' }
+          Expand-Archive "$dir/ancienne.zip" "$dir/test"
+          Invoke-WebRequest "$base/v$version/Kompagnon-$version-Windows.zip" -OutFile "$dir/nouvelle.zip"
+          Expand-Archive "$dir/nouvelle.zip" "$dir/reference"
+          $hash = (Get-FileHash "$dir/reference/Kompagnon-$version/Kompagnon.exe").Hash
+          $exe = (Get-Item -LiteralPath "$dir/test/Kompagnon-0.61.1/Kompagnon.exe").FullName
+          $profil = "$env:APPDATA/fr.organiseurdofus.app"
+          if (Test-Path $profil) { throw 'Profil non vierge' }
+          $log = "$profil/journal.txt"
+          $old = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          for ($i=0; $i -lt 100; $i++) {
+            Start-Sleep 2
+            if (!(Test-Path $log)) { continue }
+            $lines = Get-Content $log -Raw
+            if ($old.HasExited -and $lines.Contains("Mise à jour vers $version installée") -and $lines.Contains("Démarrage de Kompagnon $version")) {
+              Start-Sleep 10
+              $new = Get-Process -Name Kompagnon | Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 -and $_.Responding }
+              if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Exécutable différent du ZIP officiel' }
+              if (!$new) { throw 'Fenêtre mise à jour absente ou sans réponse' }
+              Write-Output "Version active $($new.MainModule.FileVersionInfo.ProductVersion), fenêtre réactive, SHA-256 $hash"
+              Write-Output "Installation automatique et redémarrage confirmés de 0.61.1 vers $version. Exécutable identique au ZIP public."
+              exit 0
+            }
+          }
+          if (Test-Path $log) { Select-String -Path $log -Pattern 'Mise à jour|Démarrage de Kompagnon' }
+          throw 'Mise à jour non confirmée dans le délai prévu'
