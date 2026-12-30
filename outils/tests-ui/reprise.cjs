@@ -62,6 +62,7 @@ assert(await guide.evaluate(()=>{
 }));
 assert(await guide.evaluate(()=>{
   for(const [id,g] of Object.entries(window.parcoursGroupes)){
+    if(!g.lieux.length||!g.ids.length||new Set(g.ids).size!==g.ids.length)return false;
     const q={id:+id},e={objectifs:g.ids.map(id=>({id}))};
     const bloc=perso=>parcoursGroupe(q,e,perso);
     const coche=bloc("testA").querySelector("input");
@@ -96,7 +97,10 @@ async function afficher(id){
 const choix17=await afficher(14115);
 assert(choix17.contenu.includes("Emplacements possibles"));
 // Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
-for(const [id,quete,attendu] of [[1052,258,[[-35,-56,1],[-35,-55,1]]],
+for(const [id,quete,attendu] of [[12284,1853,[[-68,31,1],[-20,39,1]]],
+                                [19005,2491,[[1,-15,1],[1,-18,1],[5,-16,1]]],
+                                [19700,2569,[[18,56,1],[20,56,1],[21,55,1],[21,54,1],[20,53,1],[19,54,1]]],
+                                [1052,258,[[-35,-56,1],[-35,-55,1]]],
                                 [11700,1794,[[16,-59,1],[16,-60,1],[15,-60,1]]],
                                 [11899,1816,[[16,-57,1],[15,-57,1]]],
                                 [12203,1845,[[-28,-31,1],[-63,29,1]]],
@@ -232,8 +236,9 @@ for (const [id,nom] of [[18601,'Orsaine'],[18602,'Ganymède'],[18988,'Oraurme'],
 }
 const groupes=new Set(await guide.evaluate(()=>Object.values(window.parcoursGroupes).flatMap(g=>g.ids)));
 const objectifsCatalogue=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs));
-const commun=objectifsCatalogue.find(o=>groupes.has(o.id)&&o.x==null&&!o.variable);
-if(commun){
+const communs=objectifsCatalogue.filter(o=>groupes.has(o.id)&&o.x==null&&!o.variable);
+assert.deepEqual(new Set(communs.map(o=>o.id)),groupes,'Objectifs des parcours communs');
+for(const commun of communs){
  const vue=await afficher(commun.id);
  assert(!vue.cible&&vue.contenu.includes('Voir le parcours commun'));
 }
