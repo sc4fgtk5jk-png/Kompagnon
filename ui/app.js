@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.15", [
+    "Mémoire allégée pour les fenêtres masquées et libération des images de carte après 30 secondes hors écran."
+  ]],
   ["0.61.14", [
     "Journal allégé pour les lectures de position répétées. Les erreurs restent consignées immédiatement."
   ]],

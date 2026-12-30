@@ -107,6 +107,14 @@
   let tuilesEnCours = 0, tuilesOk = 0;
   const abonnes = new Set();
   let prevenirPrevu = false, repriseTuiles;
+  function viderTuiles() {
+    clearTimeout(repriseTuiles);
+    fileTuiles.length = 0;
+    for (const t of tuiles.values()) t.img?.close();
+    tuiles.clear();
+    tuilesOk = 0;
+    // Les décodages déjà lancés se terminent et libèrent leur propre emplacement.
+  }
   function prevenir() {
     if (prevenirPrevu) return;
     prevenirPrevu = true;
@@ -125,8 +133,12 @@
       const [m, e, n] = cle.split("/");
       invoke("carte_tuile", { echelle: e, numero: +n, monde: +m })
         .then((octets) => createImageBitmap(new Blob([octets], { type: "image/jpeg" })))
-        .then((img) => { t.img = img; t.etat = "ok"; tuilesOk++; })
+        .then((img) => {
+          if (tuiles.get(cle) !== t) { img.close(); return; }
+          t.img = img; t.etat = "ok"; tuilesOk++;
+        })
         .catch(() => {
+          if (tuiles.get(cle) !== t) return;
           t.etat = "erreur"; t.reessai = Date.now() + 30000;
           // Regrouper les nouvelles tentatives même si la carte reste immobile.
           clearTimeout(repriseTuiles);
@@ -341,7 +353,29 @@
       for (const z of (selection && selection.zones) || []) if (z.cles.has(cle)) r.push(z);
       return r;
     }
+    // Une carte par document. Garder la caméra et les données de suivi en mémoire.
+    let fenetreVisible = true, enRepos = false, delaiRepos;
+    function horsEcran() {
+      return !fenetreVisible || document.hidden || !canvas.clientWidth || !canvas.clientHeight;
+    }
+    function actualiserVue() {
+      if (!horsEcran()) {
+        clearTimeout(delaiRepos);
+        delaiRepos = undefined;
+        enRepos = false;
+        dessiner();
+      } else if (!enRepos && delaiRepos === undefined) {
+        delaiRepos = setTimeout(() => {
+          delaiRepos = undefined;
+          if (!horsEcran()) return;
+          enRepos = true;
+          viderTuiles();
+          canvas.width = canvas.height = 0;
+        }, 30000);
+      }
+    }
     function dessiner() {
+      if (enRepos || !fenetreVisible || document.hidden) return;
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
@@ -1366,7 +1400,22 @@
     try { tauri.event.listen("position-joueur", (e) => recevoirPosition(e.payload)); } catch (_) {}
     invoke("position_actuelle", { perso: null }).then(recevoirPosition).catch(() => {});
 
-    new ResizeObserver(() => dessiner()).observe(vue);
+    new ResizeObserver(actualiserVue).observe(vue);
+    document.addEventListener("visibilitychange", actualiserVue);
+    let signalRecu = false;
+    tauri.event.listen("visibilite-carte", ({ payload }) => {
+      signalRecu = true;
+      fenetreVisible = payload;
+      actualiserVue();
+    }).then(async () => {
+      // La fenêtre peut avoir été masquée avant le chargement du document.
+      const visible = await tauri.window.getCurrentWindow().isVisible();
+      if (!signalRecu && typeof visible === "boolean") {
+        fenetreVisible = visible;
+        actualiserVue();
+      }
+    }).catch(() => {});
+    actualiserVue();
 
     // ---------- Fond ----------
     // Message sur le fond (chargement, panne) : remis après un message passager.

@@ -404,6 +404,25 @@ for (const file of ["alerte.html","pl.html","barre.html","vignettes.html","carte
    assert.equal(await signal.evaluate(b=>getComputedStyle(b).animationName),'none');
    await fenetre.evaluate(()=>window.__declencher('position-joueur',{x:1,y:2,monde:1,fiable:true,source:'ecran',perso:'Cra'}));
    await fenetre.waitForFunction(()=>document.querySelector('.km-pos').dataset.etat==='ok');
+   const tailles = await fenetre.evaluate(()=>{
+     const canvas=document.querySelector('.km-vue canvas');
+     const signal=visible=>window.__declencher('visibilite-carte',visible);
+     const original=window.setTimeout, annuler=window.clearTimeout;
+     let rappel;
+     try {
+       window.setTimeout=(f,ms,...a)=>{if(ms!==30000)return original(f,ms,...a); rappel=f;return -5;};
+       window.clearTimeout=id=>{if(id===-5)rappel=undefined;else annuler(id);};
+       signal(false);signal(true);
+       const retourRapide=!rappel && canvas.width>0;
+       signal(false);rappel();
+       const vide=canvas.width===0 && canvas.height===0;
+       window.__declencher('position-joueur',{x:3,y:4,monde:1,fiable:true,source:'ecran',perso:'Cra'});
+       const repos=canvas.width===0;
+       signal(true);
+       return [retourRapide,vide,repos,canvas.width>0,document.querySelector('#carte').__carte.etat().joueur.x];
+     } finally {window.setTimeout=original;window.clearTimeout=annuler;}
+   });
+   assert.deepEqual(tailles,[true,true,true,true,3]);
  }
  if(file==='barre.html'){
    assert.deepEqual(await fenetre.locator('#outils button').evaluateAll(bs=>bs.map(b=>b.id)),
