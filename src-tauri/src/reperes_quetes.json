@@ -24075,5 +24075,621 @@
       "https://www.dofuspourlesnoobs.com/la-memoire-de-l-eau.html",
       "https://gremiowhitewolves.com/fr/quete-la-memoire-de-leau"
     ]
+  },
+  "1251": {
+    "quete": 331,
+    "monde": 1,
+    "cartes": [
+      [
+        -47,
+        16
+      ]
+    ],
+    "note": "Au village côtier d’Otomaï, interroge Hélas de Ciwillekh sur les marchandises livrées à Divad.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/comploteur-malgreacute-lui.html",
+      "https://www.dofuserie.com/quetes/comploteur-malgre-lui/"
+    ]
+  },
+  "1285": {
+    "quete": 335,
+    "monde": 1,
+    "cartes": [
+      [
+        6,
+        -21
+      ]
+    ],
+    "note": "Après ta rencontre avec l’Esprit de Lumière, explique à Maskara, à Astrub, quelle poupée il te faut.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/esprit-es-tu-la.html",
+      "https://www.dofuserie.com/quetes/esprit-es-tu-la/"
+    ]
+  },
+  "1722": {
+    "quete": 422,
+    "monde": 1,
+    "cartes": [
+      [
+        3,
+        0
+      ]
+    ],
+    "note": "Dans l’atelier des paysans d’Amakna, demande à Kelog Korflex la recette du gâteau pour Kaffra.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/apprentissage-champion-du-chaos.html",
+      "https://www.dofuserie.com/quetes/apprentissage-champion-du-chaos/"
+    ]
+  },
+  "2847": {
+    "quete": 286,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        7
+      ]
+    ],
+    "note": "Au campement des Bworks, interroge Jibworknouille avant de poursuivre tes recherches à Bonta.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ambition-ambigue.html",
+      "https://www.dofuserie.com/quetes/ambition-ambigue/"
+    ]
+  },
+  "3101": {
+    "quete": 456,
+    "monde": 1,
+    "cartes": [
+      [
+        -18,
+        8
+      ]
+    ],
+    "note": "Dans la montagne des Koalaks, parle à Grepin, le chasseur de dragodindes, pour retrouver la piste de Meuh Sieurchance.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pense-bete.html",
+      "https://www.dofuserie.com/quetes/pense-bete/"
+    ]
+  },
+  "3115": {
+    "quete": 457,
+    "monde": 1,
+    "cartes": [
+      [
+        -45,
+        -68
+      ]
+    ],
+    "note": "Fouille les fioles sur l’îlot Estitch puis examine la fiole obtenue dans ton inventaire de quête.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-eclat-de-l-aube.html",
+      "https://www.dofuserie.com/quetes/l-eclat-de-l-aube/"
+    ]
+  },
+  "3621": {
+    "quete": 527,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        6
+      ]
+    ],
+    "note": "Dans le campement des Bworks, retrouve Ze Rork et prépare-toi à l’affronter.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/laisse-pas-trainer-tes-fils.html",
+      "https://www.dofuserie.com/quetes/laisse-pas-trainer-tes-fils-527/"
+    ]
+  },
+  "4175": {
+    "quete": 596,
+    "monde": 1,
+    "cartes": [
+      [
+        -78,
+        -75
+      ]
+    ],
+    "note": "À la taverne du village enseveli, questionne Salah Connol puis descends à la cave. Lulu Cotte est disponible entre 8 h et 20 h.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deacutepocirct-de-ravitaillement.html",
+      "https://www.dofuserie.com/quetes/depot-de-ravitaillement/"
+    ]
+  },
+  "4300": {
+    "quete": 677,
+    "monde": 1,
+    "cartes": [
+      [
+        -64,
+        -55
+      ]
+    ],
+    "note": "Devant le donjon des Mansots, parle à Mel de l’attaque de la créature avant de poursuivre sur le lac gelé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-remegravede-agrave-tous-les-maux.html",
+      "https://www.dofuserie.com/quetes/un-remede-a-tous-les-maux/"
+    ]
+  },
+  "4420": {
+    "quete": 597,
+    "monde": 1,
+    "cartes": [
+      [
+        -61,
+        -69
+      ]
+    ],
+    "note": "Entre dans les Cavernes du Kolosso. Arrête-toi dans la quatrième salle pour parler à Francis avant de continuer.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-ami-qui-ne-vous-veut-pas-que-du-bien.html",
+      "https://www.dofuserie.com/quetes/un-ami-qui-ne-vous-veut-pas-que-du-bien/"
+    ]
+  },
+  "4733": {
+    "quete": 751,
+    "monde": 1,
+    "cartes": [
+      [
+        -55,
+        44
+      ]
+    ],
+    "note": "Accès à l’îlot Zamodasse. Paie 100 kamas pour la pirogue puis examine le panier de poires en [-57,46] pour retrouver Dekster.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lamegravere-liselle-a-perdu-son-chacha.html",
+      "https://www.dofuserie.com/quetes/l-amere-liselle-a-perdu-son-chacha/"
+    ]
+  },
+  "4819": {
+    "quete": 757,
+    "monde": 1,
+    "cartes": [
+      [
+        -53,
+        37
+      ],
+      [
+        -55,
+        36
+      ]
+    ],
+    "note": "À la pointe de la baie, utilise la Fée d’Artifice de Contrebande. Rejoins ensuite la Capitaine Hébreuze sur la plage.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-secret-de-la-baie-tarad.html",
+      "https://www.dofuserie.com/quetes/le-secret-de-la-baie-tarad/"
+    ]
+  },
+  "5394": {
+    "quete": 860,
+    "monde": 1,
+    "cartes": [
+      [
+        5,
+        -15
+      ]
+    ],
+    "note": "À Astrub, demande au Roublard Bapapa où trouver Zam Bono.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/copains-comme-cochons.html",
+      "https://www.dofuserie.com/quetes/copains-comme-cochons/"
+    ]
+  },
+  "5511": {
+    "quete": 894,
+    "variable": true,
+    "note": "Ouvre La Légende de Steff Taff dans ton inventaire de quête. Tourne toutes les pages jusqu’à la fin pour pouvoir retourner te plaindre à Prim.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mieux-vaut-ne-pas-se-fier-a-la-premiere-impression.html",
+      "https://www.dofuserie.com/quetes/mieux-vaut-ne-pas-se-fier-a-la-premiere-impression/"
+    ]
+  },
+  "5599": {
+    "quete": 920,
+    "variable": true,
+    "note": "Combats les Rats d’Égoutant dans les égouts d’Astrub jusqu’à obtenir la page déchirée. Tu peux changer de carte dans les égouts.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/guewwe-et-paix.html",
+      "https://www.dofuserie.com/quetes/guewwe-et-paix/"
+    ]
+  },
+  "7186": {
+    "quete": 1317,
+    "variable": true,
+    "note": "Termine la quête « L’essentiel est dans Lac Gelé » pour que la maire Cantile accepte de poursuivre la discussion à la Bourgade.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/maleacutediction.html",
+      "https://www.dofuserie.com/quetes/malediction/"
+    ]
+  },
+  "7194": {
+    "quete": 1317,
+    "monde": 1,
+    "cartes": [
+      [
+        -54,
+        -76
+      ]
+    ],
+    "note": "Dans le Berceau d’Alma, examine le tonnelet pour faire apparaître le spectre de Badmorva.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/maleacutediction.html",
+      "https://www.dofuserie.com/quetes/malediction/"
+    ]
+  },
+  "7213": {
+    "quete": 1318,
+    "monde": 1,
+    "cartes": [
+      [
+        -71,
+        -83
+      ]
+    ],
+    "note": "Après Grobidet, rejoins l’Hypogée de l’Obsidiantre. Parle à Lave Azza pour entrer et prends à gauche pour rejoindre la secte.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mission-solution.html",
+      "https://www.dofuserie.com/quetes/mission-solution/"
+    ]
+  },
+  "7276": {
+    "quete": 1326,
+    "monde": 12,
+    "cartes": [
+      [
+        -61,
+        -81
+      ]
+    ],
+    "note": "Au pied de la tour, actionne la tourelle puis la porte du piton rocheux. Essaie d’ouvrir les Géofourneaux avant de fouiller le petit coffre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chaud-et-froid.html",
+      "https://www.dofuserie.com/quetes/chaud-et-froid/"
+    ]
+  },
+  "7282": {
+    "quete": 1326,
+    "monde": 12,
+    "cartes": [
+      [
+        -68,
+        -78
+      ]
+    ],
+    "note": "Devant le château de Harebourg, demande à Mina Spirite comment venir en aide à Hazieff.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chaud-et-froid.html",
+      "https://www.dofuserie.com/quetes/chaud-et-froid/"
+    ]
+  },
+  "8140": {
+    "quete": 1466,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        25
+      ]
+    ],
+    "note": "Au village des Dragœufs, entre dans la deuxième maison en partant de la droite. Prends l’escalier de gauche pour trouver Maître Nabur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lamour-perdu-de-nabur.html",
+      "https://www.dofuserie.com/quetes/l-amour-perdu-de-nabur/"
+    ]
+  },
+  "8141": {
+    "quete": 1466,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        24
+      ]
+    ],
+    "note": "Entre dans le Kanojedo et interroge Ziho sur le passé du village dévasté.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lamour-perdu-de-nabur.html",
+      "https://www.dofuserie.com/quetes/l-amour-perdu-de-nabur/"
+    ]
+  },
+  "8142": {
+    "quete": 1466,
+    "monde": 1,
+    "cartes": [
+      [
+        -3,
+        24
+      ]
+    ],
+    "note": "Demande à l’éleveur de Dragœufs ce que sont devenus Nabura et les descendants de Nabur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lamour-perdu-de-nabur.html",
+      "https://www.dofuserie.com/quetes/l-amour-perdu-de-nabur/"
+    ]
+  },
+  "8154": {
+    "quete": 1467,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        -56
+      ]
+    ],
+    "note": "Près de la milice de Bonta, parle à Nikono Klaste ou à Profana Tryss pour confronter les profanateurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/naissance-dune-vocation.html",
+      "https://www.dofuserie.com/quetes/naissance-d-une-vocation/"
+    ]
+  },
+  "8170": {
+    "quete": 1467,
+    "variable": true,
+    "note": "Après l’attaque du Dark Vlad, ressuscite au phénix. Examine ensuite la boussole de Mériana dans ton inventaire de quête.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/naissance-dune-vocation.html",
+      "https://www.dofuserie.com/quetes/naissance-d-une-vocation/"
+    ]
+  },
+  "8181": {
+    "quete": 1471,
+    "monde": 2,
+    "cartes": [
+      [
+        0,
+        -3
+      ]
+    ],
+    "note": "Passe par le Temple des Douze à Astrub pour monter à Incarnam. À la taverne, parle à Grobid puis à un habitué.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ultime-reacuteminiscence.html",
+      "https://www.dofuserie.com/quetes/ultime-reminiscence/"
+    ]
+  },
+  "8195": {
+    "quete": 1471,
+    "monde": 2,
+    "cartes": [
+      [
+        4,
+        -4
+      ]
+    ],
+    "note": "À l’Aire de l’Envol, parle à Strig pour rejoindre la Queue du Dragon puis suis le sentier.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ultime-reacuteminiscence.html",
+      "https://www.dofuserie.com/quetes/ultime-reminiscence/"
+    ]
+  },
+  "8214": {
+    "quete": 1473,
+    "monde": 1,
+    "cartes": [
+      [
+        8,
+        -2
+      ]
+    ],
+    "note": "Au port de Madrestam, aborde Tibière de la part de Lokuste.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/laccuseacute-de-la-reacuteception.html",
+      "https://www.dofuserie.com/quetes/l-accuse-de-la-reception/"
+    ]
+  },
+  "8224": {
+    "quete": 1474,
+    "monde": 1,
+    "cartes": [
+      [
+        -15,
+        -44
+      ]
+    ],
+    "note": "Dans les pics de Cania, examine la diligence accidentée pour entendre les cris.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-monstres-aboient-la-diligence-casse.html",
+      "https://www.dofuserie.com/quetes/les-monstres-aboient-la-diligence-casse/"
+    ]
+  },
+  "8226": {
+    "quete": 1474,
+    "monde": 1,
+    "cartes": [
+      [
+        -15,
+        -42
+      ]
+    ],
+    "note": "Remonte de deux cartes au nord de l’accident pour porter secours à la Bontarienne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-monstres-aboient-la-diligence-casse.html",
+      "https://www.dofuserie.com/quetes/les-monstres-aboient-la-diligence-casse/"
+    ]
+  },
+  "8277": {
+    "quete": 1477,
+    "variable": true,
+    "note": "Pour accepter les kamas, reste avec Lalat en [-6,-53]. Si tu refuses, va dénoncer le trafic à Danathor au palais de Bonta en [-36,-60].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/niera-bien-qui-niera-le-dernier.html",
+      "https://www.dofuserie.com/quetes/niera-bien-qui-niera-le-dernier/"
+    ]
+  },
+  "8394": {
+    "quete": 1493,
+    "monde": 13,
+    "cartes": [
+      [
+        -1,
+        -1
+      ]
+    ],
+    "note": "À l’avant-poste d’Enutrosor, propose tes services au Colonel Mortimort pour en savoir plus sur le Koffrefor volé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pour-quelques-kamas-de-plus.html",
+      "https://www.dofuserie.com/quetes/pour-quelques-kamas-de-plus/"
+    ]
+  },
+  "8805": {
+    "quete": 1544,
+    "monde": 14,
+    "cartes": [
+      [
+        8,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "note": "À Srambad, prélève les quatre œufs dans cet ordre. Prépare-toi à des combats en solo sur les deux premières cartes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/eacutepideacutemiologie.html",
+      "https://www.dofuserie.com/quetes/epidemiologie/"
+    ]
+  },
+  "8824": {
+    "quete": 1545,
+    "monde": 14,
+    "cartes": [
+      [
+        6,
+        9
+      ]
+    ],
+    "note": "Dans les Catacombes, parle à Lala puis essaie d’attraper un des enfants avant de prévenir Serpentine.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tique-attaque.html",
+      "https://www.dofuserie.com/quetes/tique-attaque/"
+    ]
+  },
+  "8828": {
+    "quete": 1546,
+    "monde": 14,
+    "cartes": [
+      [
+        6,
+        8
+      ]
+    ],
+    "note": "Dans les Catacombes, aborde l’un des enfants et demande-lui ce que le groupe fait ici.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sa-majesteacute-des-neacutecrotiques.html",
+      "https://www.dofuserie.com/quetes/sa-majeste-des-necrotiques/"
+    ]
+  },
+  "8860": {
+    "quete": 1537,
+    "monde": 14,
+    "cartes": [
+      [
+        4,
+        8
+      ]
+    ],
+    "note": "Dans les Catacombes, passe par la bouche d’égout. Clique à droite pour ouvrir le passage secret qui mène à Euph.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/meacutemoires-doutre-tombe.html",
+      "https://www.dofuserie.com/quetes/memoires-d-outre-tombe/"
+    ]
+  },
+  "10274": {
+    "quete": 334,
+    "monde": 1,
+    "cartes": [
+      [
+        -78,
+        -68
+      ]
+    ],
+    "note": "Dans la Forêt Pétrifiée, prélève l’écorce sur le tronc qui dépasse de la neige.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/si-j-avais-un-marteau.html",
+      "https://www.dofuserie.com/quetes/si-j-avais-un-marteau/"
+    ]
+  },
+  "10366": {
+    "quete": 457,
+    "monde": 1,
+    "cartes": [
+      [
+        -47,
+        -69
+      ]
+    ],
+    "note": "Utilise le trèfle pour ouvrir la grille puis entre dans la grotte de Rob Mirbelec.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-eclat-de-l-aube.html",
+      "https://www.dofuserie.com/quetes/l-eclat-de-l-aube/"
+    ]
+  },
+  "10371": {
+    "quete": 332,
+    "monde": 1,
+    "cartes": [
+      [
+        -49,
+        9
+      ]
+    ],
+    "note": "Sur l’île d’Otomaï, rejoins Hélène Meyer et expose-lui le problème d’Oto Mustam.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-roi-estitch.html",
+      "https://www.dofuserie.com/quetes/le-roi-estitch/"
+    ]
+  },
+  "10372": {
+    "quete": 332,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        40
+      ]
+    ],
+    "note": "Parle à Pu Shan pour repérer les Troolls. Reviens avec le masque avant de passer derrière le garde.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-roi-estitch.html",
+      "https://www.dofuserie.com/quetes/le-roi-estitch/"
+    ]
+  },
+  "10379": {
+    "quete": 332,
+    "monde": 1,
+    "cartes": [
+      [
+        -45,
+        -70
+      ]
+    ],
+    "note": "Inspecte les tonneaux et les sacs pour récupérer la fiole de l’îlot Estitch. Écoute la créature qu’elle contient.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-roi-estitch.html",
+      "https://www.dofuserie.com/quetes/le-roi-estitch/"
+    ]
+  },
+  "10380": {
+    "quete": 332,
+    "monde": 1,
+    "cartes": [
+      [
+        -47,
+        -69
+      ]
+    ],
+    "note": "Devant la caverne, clique sur le trèfle à trois feuilles pour ouvrir la grille et rejoindre le maître de la créature.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-roi-estitch.html",
+      "https://www.dofuserie.com/quetes/le-roi-estitch/"
+    ]
   }
 }
