@@ -32,6 +32,7 @@ mod guide;
 mod installation;
 mod maj;
 mod minuteurs;
+mod memoire;
 mod mondes;
 mod notif;
 mod objets_quete;
@@ -184,7 +185,7 @@ fn marquer_actif(app: &AppHandle, nom: &str) {
 fn montrer_principale(app: &AppHandle) {
     if let Some(f) = app.get_webview_window("main") {
         let _ = f.unminimize();
-        let _ = f.show();
+        memoire::afficher(&f, true);
         let _ = f.set_focus();
     }
 }
@@ -193,7 +194,7 @@ fn montrer_principale(app: &AppHandle) {
 fn montrer_alerte(app: &AppHandle) {
     if let Some(f) = app.get_webview_window("alerte") {
         if !f.is_visible().unwrap_or(false) {
-            let _ = f.show();
+            memoire::afficher(&f, true);
         }
         let _ = f.set_always_on_top(true);
     }
@@ -202,7 +203,7 @@ fn montrer_alerte(app: &AppHandle) {
 #[tauri::command]
 fn cacher_alerte(app: AppHandle) {
     if let Some(f) = app.get_webview_window("alerte") {
-        let _ = f.hide();
+        memoire::afficher(&f, false);
     }
 }
 
@@ -211,9 +212,9 @@ fn montrer(app: &AppHandle, label: &str, visible: bool) -> bool {
     let Some(f) = app.get_webview_window(label) else { return false };
     let deja = f.is_visible().unwrap_or(false);
     if visible && !deja {
-        let _ = f.show();
+        memoire::afficher(&f, true);
     } else if !visible && deja {
-        let _ = f.hide();
+        memoire::afficher(&f, false);
     }
     if label == "vignettes" && !visible {
         // Panneau caché : on rend la main à Windows (plus aucun aperçu à composer).
@@ -804,7 +805,7 @@ fn basculer_overlay(app: &AppHandle) {
         for label in FENETRES_OVERLAY {
             if let Some(f) = app.get_webview_window(label) {
                 if f.is_visible().unwrap_or(false) {
-                    let _ = f.hide();
+                    memoire::afficher(&f, false);
                     cache.push(label.to_string());
                 }
             }
@@ -813,7 +814,7 @@ fn basculer_overlay(app: &AppHandle) {
     } else {
         for label in cache.drain(..) {
             if let Some(f) = app.get_webview_window(&label) {
-                let _ = f.show();
+                memoire::afficher(&f, true);
             }
         }
         let _ = app.emit("overlay-cache", false);
@@ -1025,7 +1026,7 @@ fn basculer_recherche(app: &AppHandle) -> Result<(), String> {
         let y = pos.y + (taille.height as f64 * 0.18) as i32;
         let _ = f.set_position(tauri::PhysicalPosition::new(x, y));
     }
-    let _ = f.show();
+    memoire::afficher(&f, true);
     let _ = f.set_focus();
     #[cfg(windows)]
     if let Ok(h) = f.hwnd() {
@@ -1040,7 +1041,7 @@ fn basculer_recherche(app: &AppHandle) -> Result<(), String> {
 /// Cache la barre ; `revenir` = remettre devant la fenêtre d'avant (pour coller le /travel).
 fn fermer_recherche_et_revenir(app: &AppHandle, revenir: bool) -> Result<(), String> {
     if let Some(f) = app.get_webview_window("recherche") {
-        let _ = f.hide();
+        memoire::afficher(&f, false);
     }
     let avant = AVANT_RECHERCHE.lock().unwrap().take();
     if revenir {
@@ -1414,7 +1415,7 @@ fn fermer_principale(app: &AppHandle, choix: &str) {
     if choix == "quitter" {
         quitter_kompagnon(app);
     } else if let Some(f) = app.get_webview_window("main") {
-        let _ = f.hide();
+        memoire::afficher(&f, false);
     }
 }
 
@@ -1571,8 +1572,9 @@ fn creer_fenetres(app: &AppHandle) {
         if app.get_webview_window(&f.label).is_some() {
             continue;
         }
-        if let Err(e) = tauri::WebviewWindowBuilder::from_config(app, f).and_then(|b| b.build()) {
-            config::journal(&format!("Fenêtre {} impossible à créer : {e}", f.label));
+        match tauri::WebviewWindowBuilder::from_config(app, f).and_then(|b| b.build()) {
+            Ok(vue) => memoire::initialiser(&vue),
+            Err(e) => config::journal(&format!("Fenêtre {} impossible à créer : {e}", f.label)),
         }
     }
 }
@@ -1724,7 +1726,7 @@ fn main() {
                     let choix = app.state::<Etat>().config.lock().unwrap().fermeture.clone();
                     if choix == "demander" {
                         if fenetre.emit_to("main", "demander-fermeture", ()).is_err() {
-                            let _ = fenetre.hide();
+                            memoire::masquer(fenetre);
                         }
                     } else {
                         fermer_principale(app, &choix);
@@ -1735,11 +1737,11 @@ fn main() {
             }
             WindowEvent::Resized(_) if fenetre.label() == "main" && fenetre.is_minimized().unwrap_or(false) => {
                 // Réduire range aussi Kompagnon près de l'horloge.
-                let _ = fenetre.hide();
+                memoire::masquer(fenetre);
             }
             // La recherche se ferme dès qu'on clique ailleurs, comme Spotlight.
             WindowEvent::Focused(false) if fenetre.label() == "recherche" => {
-                let _ = fenetre.hide();
+                memoire::masquer(fenetre);
             }
             WindowEvent::Moved(_) | WindowEvent::Resized(_) if fenetre.label() == "recherche" => {}
             WindowEvent::Moved(_) if fenetre.label() == "barre" => {

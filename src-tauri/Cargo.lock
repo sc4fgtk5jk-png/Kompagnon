@@ -2200,7 +2200,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
 name = "organiseur-dofus"
-version = "0.61.14"
+version = "0.61.15"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2216,6 +2216,7 @@ dependencies = [
  "tokio",
  "tungstenite",
  "webpki-roots",
+ "webview2-com",
  "windows",
  "windows-sys 0.59.0",
  "zip",

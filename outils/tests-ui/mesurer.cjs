@@ -15,7 +15,7 @@ async function carte() {
     },
   };
   const expose = 'window.sonde = { tuile, tuiles, enCours:()=>tuilesEnCours, vue:()=>{' +
-    (avant ? '' : 'vueTuiles++;') + '}' + (avant ? '' : ', abonnes') + ' };';
+    (avant ? '' : 'vueTuiles++;') + '}' + (avant ? '' : ', abonnes, viderTuiles') + ' };';
   vm.runInNewContext(lire("carte.js").replace("window.KompagnonCarte = { monter };", expose), contexte);
   const c = contexte.window.sonde;
   const invoke = async () => { requetes++; return new Uint8Array(4); };
@@ -56,6 +56,18 @@ async function carte() {
   await attente();
   assert(c.tuile(invoke,0.2,1));
   assert.equal(c.enCours(),0);
+  c.vue();
+  for(let i=1;i<=30;i++) c.tuile(invoke,0.3,i);
+  assert.equal(c.enCours(),6);
+  c.viderTuiles();
+  assert.equal(c.tuiles.size,0);
+  // Même clé redemandée avant que le précédent décodage se termine.
+  c.tuile(invoke,0.3,1);
+  await attente();
+  assert(c.tuile(invoke,0.3,1));
+  assert.equal(creees-fermees,1);
+  c.viderTuiles();
+  assert.equal(creees,fermees);
 }
 function carnet() {
   let horloge, ajouts = 0, temps = 0;
