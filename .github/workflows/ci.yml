@@ -69,16 +69,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-gnu
+          toolchain: stable-x86_64-pc-windows-gnu
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-          key: windows-native
+          key: windows-native-gnu
       - name: Compilation native Windows
         working-directory: src-tauri
         run: |
           gcc --version
-          cargo build --locked --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
+          cargo +stable-x86_64-pc-windows-gnu build --locked --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
       - name: Zip + SHA-256
         shell: pwsh
         run: |
