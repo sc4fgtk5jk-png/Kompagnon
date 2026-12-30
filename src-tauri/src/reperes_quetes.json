@@ -24691,5 +24691,484 @@
       "https://www.dofuspourlesnoobs.com/le-roi-estitch.html",
       "https://www.dofuserie.com/quetes/le-roi-estitch/"
     ]
+  },
+  "9126": {
+    "quete": 1589,
+    "variable": true,
+    "note": "Rapporte la caisse à outils du Doc à l’agent. Dauredine se déplace selon l’heure : [4,-1] de 0 h à 5 h 59, [5,0] de 6 h à 11 h 59, [6,1] de 12 h à 17 h 59 ou [0,3] de 18 h à 23 h 59.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/failles-spatio-temporelles.html",
+      "https://www.dofuserie.com/quetes/failles-spatio-temporelles/"
+    ]
+  },
+  "9127": {
+    "quete": 1589,
+    "variable": true,
+    "note": "Réunis quatre pièces différentes sur les monstres du Jour présent et trois au sol. Dauredine se déplace selon l’heure : [4,-1] de 0 h à 5 h 59, [5,0] de 6 h à 11 h 59, [6,1] de 12 h à 17 h 59 ou [0,3] de 18 h à 23 h 59.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/failles-spatio-temporelles.html",
+      "https://www.dofuserie.com/quetes/failles-spatio-temporelles/"
+    ]
+  },
+  "9128": {
+    "quete": 1589,
+    "variable": true,
+    "note": "Reparle à l’agent après la livraison. Vérifie l’heure si elle a disparu. Dauredine se déplace selon l’heure : [4,-1] de 0 h à 5 h 59, [5,0] de 6 h à 11 h 59, [6,1] de 12 h à 17 h 59 ou [0,3] de 18 h à 23 h 59.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/failles-spatio-temporelles.html",
+      "https://www.dofuserie.com/quetes/failles-spatio-temporelles/"
+    ]
+  },
+  "9182": {
+    "quete": 1596,
+    "monde": 15,
+    "cartes": [
+      [
+        1,
+        6
+      ]
+    ],
+    "note": "Dans l’avant-poste, interroge Pascal à l’entrepôt puis Rachelle Kiki dans les cuisines.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tout-ce-quil-te-faut-cest-tuer.html",
+      "https://www.dofuserie.com/quetes/tout-ce-qu-il-te-faut-c-est-tuer/"
+    ]
+  },
+  "9185": {
+    "quete": 1596,
+    "monde": 15,
+    "cartes": [
+      [
+        3,
+        6
+      ]
+    ],
+    "note": "Hors de l’avant-poste, examine la dalle qui dépasse du sol pour retrouver la piste.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tout-ce-quil-te-faut-cest-tuer.html",
+      "https://www.dofuserie.com/quetes/tout-ce-qu-il-te-faut-c-est-tuer/"
+    ]
+  },
+  "9186": {
+    "quete": 1596,
+    "monde": 15,
+    "cartes": [
+      [
+        3,
+        7
+      ]
+    ],
+    "note": "Descends d’une carte depuis la dalle et confronte Seith Avant-gardiste.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tout-ce-quil-te-faut-cest-tuer.html",
+      "https://www.dofuserie.com/quetes/tout-ce-qu-il-te-faut-c-est-tuer/"
+    ]
+  },
+  "9197": {
+    "quete": 1600,
+    "variable": true,
+    "note": "Dans les Lendemains incertains, cherche la première trace en [2,-5], [5,-5] ou [5,-4]. La carte varie selon le personnage.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-visiteurs-du-futur.html",
+      "https://www.dofuserie.com/quetes/les-visiteurs-du-futur/"
+    ]
+  },
+  "9198": {
+    "quete": 1600,
+    "monde": 15,
+    "cartes": [
+      [
+        1,
+        -4
+      ]
+    ],
+    "note": "Après la première trace, rejoins l’Égarée blessée pour la suite de la piste d’Haël.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-visiteurs-du-futur.html",
+      "https://www.dofuserie.com/quetes/les-visiteurs-du-futur/"
+    ]
+  },
+  "9200": {
+    "quete": 1600,
+    "monde": 15,
+    "cartes": [
+      [
+        2,
+        -3
+      ]
+    ],
+    "note": "Après le dialogue avec Florin, examine la lueur en bas à droite pour récupérer la figurine.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-visiteurs-du-futur.html",
+      "https://www.dofuserie.com/quetes/les-visiteurs-du-futur/"
+    ]
+  },
+  "11911": {
+    "quete": 1817,
+    "monde": 1,
+    "cartes": [
+      [
+        15,
+        -57
+      ]
+    ],
+    "note": "Après le pari, reparle à Ray Deter puis sors du Sabloon. Interroge Droupik sur Pokerhoyle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-mine-de-deterre.html",
+      "https://www.dofuserie.com/quetes/une-mine-de-deterre/"
+    ]
+  },
+  "11912": {
+    "quete": 1817,
+    "monde": 1,
+    "cartes": [
+      [
+        14,
+        -56
+      ]
+    ],
+    "note": "Demande à Charlot Darvin de préparer les croquettes à l’Épice pour Droupik.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-mine-de-deterre.html",
+      "https://www.dofuserie.com/quetes/une-mine-de-deterre/"
+    ]
+  },
+  "11917": {
+    "quete": 1817,
+    "monde": 1,
+    "cartes": [
+      [
+        14,
+        -56
+      ]
+    ],
+    "note": "Une fois les croquettes prêtes, donne-les à Droupik sur la carte de Charlot Darvin pour obtenir le livre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-mine-de-deterre.html",
+      "https://www.dofuserie.com/quetes/une-mine-de-deterre/"
+    ]
+  },
+  "12335": {
+    "quete": 1849,
+    "variable": true,
+    "note": "Au camp, cherche Narco Leptik ou Chasram en [-67,31]. Si ton indice vient de Misha Braque, interroge plutôt le Marin bougon en [-68,31].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-a-fui-il-a-tout-compris.html",
+      "https://www.dofuserie.com/quetes/il-a-fui-il-a-tout-compris/"
+    ]
+  },
+  "12336": {
+    "quete": 1849,
+    "monde": 1,
+    "cartes": [
+      [
+        -67,
+        32
+      ]
+    ],
+    "note": "Fouille les troncs brisés à droite de la carte pour suivre la gerbouille.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-a-fui-il-a-tout-compris.html",
+      "https://www.dofuserie.com/quetes/il-a-fui-il-a-tout-compris/"
+    ]
+  },
+  "12338": {
+    "quete": 1849,
+    "variable": true,
+    "note": "Écarte les deux classes citées par Rem pour éviter un combat. Cherche le Crâ en [-65,31], le Sram en [-66,31] ou le Pandawa en [-66,32].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-a-fui-il-a-tout-compris.html",
+      "https://www.dofuserie.com/quetes/il-a-fui-il-a-tout-compris/"
+    ]
+  },
+  "12341": {
+    "quete": 1849,
+    "variable": true,
+    "note": "Suis la consigne de Rem. Bouchonnois éventé en [-62,31], poussiéreux en [-68,30] ou débouchonné en [-63,32]. Pour ce dernier, prends la bouteille renversée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-a-fui-il-a-tout-compris.html",
+      "https://www.dofuserie.com/quetes/il-a-fui-il-a-tout-compris/"
+    ]
+  },
+  "12758": {
+    "quete": 1887,
+    "variable": true,
+    "note": "Entre dans les égouts de Bonta en [-32,-58]. Cherche Profaigri en [-31,-55] ou [-32,-54] avant de te lancer à sa poursuite.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/c-est-toujours-dur-le-matin.html",
+      "https://www.dofuserie.com/quetes/c-est-toujours-dur-le-matin/"
+    ]
+  },
+  "12774": {
+    "quete": 1887,
+    "monde": 1,
+    "cartes": [
+      [
+        8,
+        -2
+      ]
+    ],
+    "note": "Au port de Madrestam, montre les graines à Heûl Leise puis parle à Oumou Skaille dès son apparition.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/c-est-toujours-dur-le-matin.html",
+      "https://www.dofuserie.com/quetes/c-est-toujours-dur-le-matin/"
+    ]
+  },
+  "12779": {
+    "quete": 1887,
+    "monde": 1,
+    "cartes": [
+      [
+        29,
+        8
+      ]
+    ],
+    "note": "Après avoir accosté sur Moon, examine la pastèque entamée au sol pour retrouver la piste des marins.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/c-est-toujours-dur-le-matin.html",
+      "https://www.dofuserie.com/quetes/c-est-toujours-dur-le-matin/"
+    ]
+  },
+  "13090": {
+    "quete": 1909,
+    "monde": 1,
+    "cartes": [
+      [
+        -74,
+        -53
+      ]
+    ],
+    "note": "Accès au Rocher des mouettes depuis Frigost. Descends au radeau, parle au Mansot de Galaethiel et navigue vers l’ouest.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nordalie.html",
+      "https://www.dofuserie.com/quetes/nordalie/"
+    ]
+  },
+  "13091": {
+    "quete": 1909,
+    "variable": true,
+    "note": "Sur le récif atteint en naviguant vers l’ouest, parle à Galaethiel puis incline-toi devant elle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nordalie.html",
+      "https://www.dofuserie.com/quetes/nordalie/"
+    ]
+  },
+  "13092": {
+    "quete": 1909,
+    "variable": true,
+    "note": "Reste sur le récif. Après Galaethiel, parle à Maewin et incline-toi à nouveau pour révéler sa forme divine.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nordalie.html",
+      "https://www.dofuserie.com/quetes/nordalie/"
+    ]
+  },
+  "13159": {
+    "quete": 1909,
+    "variable": true,
+    "note": "Pour découvrir le passé d’Hyrkul, termine la quête « Le guerrier noir » avant de reprendre le fil de Dardondakal.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nordalie.html",
+      "https://www.dofuserie.com/quetes/nordalie/"
+    ]
+  },
+  "13591": {
+    "quete": 1954,
+    "variable": true,
+    "note": "Dans le Domaine des dieux, accepte puis termine « La guerre des Marches » auprès de la prêtresse d’Ouginak.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-coeurs-livides.html",
+      "https://www.dofuserie.com/quetes/les-coeurs-livides/"
+    ]
+  },
+  "13593": {
+    "quete": 1954,
+    "variable": true,
+    "note": "Prends l’escalier de gauche du Domaine des dieux pour rejoindre le prêtre de Sram. Termine « La quête sous l’eau ».",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-coeurs-livides.html",
+      "https://www.dofuserie.com/quetes/les-coeurs-livides/"
+    ]
+  },
+  "13695": {
+    "quete": 1954,
+    "variable": true,
+    "note": "Termine « Craquements de cœur », la mission du prêtre de Iop dans le Domaine des dieux.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-coeurs-livides.html",
+      "https://www.dofuserie.com/quetes/les-coeurs-livides/"
+    ]
+  },
+  "15067": {
+    "quete": 2083,
+    "variable": true,
+    "note": "Dans la scène du passé, adresse-toi à Tyzerion puis à Osamodas. Répète ces deux dialogues dans le même ordre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-temps-des-secrets.html",
+      "https://www.dofuserie.com/quetes/le-temps-des-secrets/"
+    ]
+  },
+  "15068": {
+    "quete": 2083,
+    "variable": true,
+    "note": "Une fois revenu dans le présent, reparle à Fraouctor avant de repartir pour Crocuzko.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-temps-des-secrets.html",
+      "https://www.dofuserie.com/quetes/le-temps-des-secrets/"
+    ]
+  },
+  "15070": {
+    "quete": 2083,
+    "variable": true,
+    "note": "Après la téléportation dans la jungle d’Inglorium, parle à Osamodas sur place. Tylezia te rejoint.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-temps-des-secrets.html",
+      "https://www.dofuserie.com/quetes/le-temps-des-secrets/"
+    ]
+  },
+  "15071": {
+    "quete": 2083,
+    "variable": true,
+    "note": "Dans la jungle d’Inglorium, affronte l’invocation avec Tylezia. Le combat se lance en solo et demande de faire apparaître quatre cercles blancs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-temps-des-secrets.html",
+      "https://www.dofuserie.com/quetes/le-temps-des-secrets/"
+    ]
+  },
+  "16152": {
+    "quete": 2138,
+    "variable": true,
+    "note": "Termine « L’avis de la Mort » auprès de Maisial au temple Xélor en [3,1]. Sa mission sur Cania ne peut pas être menée en parallèle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/prise-de-conscience.html",
+      "https://www.dofuserie.com/quetes/prise-de-conscience/"
+    ]
+  },
+  "16153": {
+    "quete": 2138,
+    "variable": true,
+    "note": "Termine « La guerre de Cania n’aura pas lieu » donnée par Maisial en [3,1]. Si « L’avis de la Mort » est en cours, finis-la d’abord.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/prise-de-conscience.html",
+      "https://www.dofuserie.com/quetes/prise-de-conscience/"
+    ]
+  },
+  "18054": {
+    "quete": 2406,
+    "variable": true,
+    "note": "Termine « Par ce serment s’écrit le monde ». Tu peux aider les trois Pandaliens dans l’ordre de ton choix.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-l-eveil-n-est-qu-un-songe.html",
+      "https://www.dofuserie.com/quetes/quand-l-eveil-n-est-qu-un-songe/"
+    ]
+  },
+  "18055": {
+    "quete": 2406,
+    "variable": true,
+    "note": "Termine « Le dernier rempart » pour montrer aux Pandaliens les conséquences de la division.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-l-eveil-n-est-qu-un-songe.html",
+      "https://www.dofuserie.com/quetes/quand-l-eveil-n-est-qu-un-songe/"
+    ]
+  },
+  "18056": {
+    "quete": 2406,
+    "variable": true,
+    "note": "Termine « Une bien étrange prophétie ». Une fois les trois missions achevées, retourne voir Draconiros en [21,-33].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-l-eveil-n-est-qu-un-songe.html",
+      "https://www.dofuserie.com/quetes/quand-l-eveil-n-est-qu-un-songe/"
+    ]
+  },
+  "18259": {
+    "quete": 2421,
+    "monde": 30,
+    "cartes": [
+      [
+        4,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "note": "Dans le cauchemar, aide les joueurs de boufball, le Nimbos derrière la statue puis les orphelins. Au pont, combats le Trooll et le Craqueleur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-danse-de-la-dissonance.html",
+      "https://www.dofuserie.com/quetes/la-danse-de-la-dissonance/"
+    ]
+  },
+  "18261": {
+    "quete": 2421,
+    "monde": 30,
+    "cartes": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "note": "Examine la chaise du Grand Krakal puis les ossements de Julith. Passe derrière la statue du roi de Bonta et parle au Roi Grimaçant avec exactement 0 en Sagesse.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-danse-de-la-dissonance.html",
+      "https://www.dofuserie.com/quetes/la-danse-de-la-dissonance/"
+    ]
+  },
+  "18262": {
+    "quete": 2421,
+    "monde": 30,
+    "cartes": [
+      [
+        3,
+        1
+      ]
+    ],
+    "note": "Parle au Trépassé douillet près de la machine. Prévois trois vagues de combat, avec des alliés si besoin.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-danse-de-la-dissonance.html",
+      "https://www.dofuserie.com/quetes/la-danse-de-la-dissonance/"
+    ]
+  },
+  "18267": {
+    "quete": 2421,
+    "monde": 30,
+    "cartes": [
+      [
+        4,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "note": "Les groupes comptent respectivement 2, 3, 1 et 4 démons. Il faut 12 Peurs viscérales. Refais un groupe d’au moins deux démons après le premier passage.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-danse-de-la-dissonance.html",
+      "https://www.dofuserie.com/quetes/la-danse-de-la-dissonance/"
+    ]
   }
 }
