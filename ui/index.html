@@ -12,25 +12,31 @@
 <body class="principale">
 <main>
   <header>
-    <h1 id="page-title">Kompagnon</h1><select id="jump"></select>
+    <h1 id="page-title">Kompagnon</h1><button id="find-feature" aria-label="Rechercher dans Kompagnon"><span>Rechercher…</span></button>
     <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<small id="version">v0.61.1</small></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.61.2</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
-    <button class="onglet" role="tab" data-onglet="carte" title="Mini-map, recherche, fenêtres par-dessus le jeu (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
+    <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
-    <button class="onglet" role="tab" data-onglet="donjons" title="Combat et donjons (Ctrl+3)"><span class="onglet-ico">⚔</span><span>Donjons</span></button>
-    <button class="onglet" role="tab" data-onglet="equipe" title="Ta team, tes fenêtres Dofus, gardien et temps de jeu (Ctrl+4)"><span class="onglet-ico">⚜</span><span>Équipe</span></button>
-    <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, carnet de farm, calculateurs, second écran (Ctrl+5)"><span class="onglet-ico">🧰</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
+    <button class="onglet" role="tab" data-onglet="donjons" title="Fiches de donjon et bestiaire (Ctrl+3)"><span class="onglet-ico">⚔</span><span>Donjons</span></button>
+    <button class="onglet" role="tab" data-onglet="equipe" title="Équipe, combat, chef et alertes (Ctrl+4)"><span class="onglet-ico">⚜</span><span>Équipe</span></button>
+    <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, carnet de farm, métiers, calculateurs (Ctrl+5)"><span class="onglet-ico">🧰</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
     <button class="onglet" role="tab" data-onglet="reglages" title="Son, raccourcis, affichage, barre, mises à jour, dépannage (Ctrl+6)"><span class="onglet-ico">⚙</span><span>Réglages</span></button>
   </nav></aside>
+  <nav id="groups" aria-label="Rubriques"></nav>
+  <dialog id="finder" aria-labelledby="finder-title">
+    <div><strong id="finder-title">Rechercher dans Kompagnon</strong><button id="close-find" aria-label="Fermer">×</button></div>
+    <input type="search" id="query" aria-labelledby="finder-title" placeholder="Chef, initiative, raccourcis…" autocomplete="off">
+    <div id="matches"></div>
+  </dialog>
   <div id="home" role="tabpanel" hidden>
     <div id="hero"><small id="date-home"></small><strong>Kompagnon</strong><button data-go="team">Gérer mon équipe</button></div>
-    <h3>Accès rapide</h3>
+    <div id="pulse"></div><h3>Accès rapide</h3>
     <div id="quick"><button data-go="carte">Mini-map</button><button data-go="almanax">Almanax</button><button data-go="forgemagie">Forgemagie</button><button data-go="metiers">Métiers</button></div>
     <div id="dashboard"><article><button data-go="team">Mon équipe</button><div id="roster"></div></article>
     <article><button data-go="checklist">Checklist du jour</button><div id="daily"></div><progress id="done" max="1" value="0"></progress><button data-go="minuteurs">Minuteurs</button><div id="timers"></div></article></div>
@@ -45,30 +51,7 @@
     </section>
 
 
-    <section id="section-en-jeu">
-      <h2>Fenêtres par-dessus le jeu</h2>
-      <div class="reglages">
-        <label class="case"><input type="checkbox" id="barre"> Barre flottante de la team</label>
-        <span></span>
-        <label class="case"><input type="checkbox" id="guide-visible"> Guide de quêtes</label>
-        <span></span>
-        <label class="case"><input type="checkbox" id="pl-visible"> Carnet PL (comptes, combats, calculatrice, chrono)</label>
-        <span></span>
-        <label class="case"><input type="checkbox" id="chasse-visible"> Assistant de chasse au trésor</label>
-        <span></span>
-        <label class="case"><input type="checkbox" id="carte-visible"> Mini-map (zones des monstres → /travel)</label>
-        <label class="case" title="Le guide et la chasse ouverts sur un perso ne s'affichent que sur lui. En passant sur un autre perso, l'overlay reprend l'état de celui-ci : libre s'il n'avait rien ouvert."><input type="checkbox" id="overlays-par-perso"> Guide et chasse propres à chaque perso</label>
-        <label title="Quand tu passes sur une autre fenêtre Dofus, le guide peut changer de perso tout seul, te le proposer, ou attendre que tu cliques sur le perso dans sa barre.">Le guide suit le perso :
-          <select id="suivi-perso">
-            <option value="auto">Automatique (perso devant)</option>
-            <option value="suggestion">Suggestion (il te le propose)</option>
-            <option value="manuel">Manuel (barre de persos du guide)</option>
-          </select></label>
-        <span></span>
-        <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
-        <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
-      </div>
-    </section>
+
   </div>
 
   <!-- ===================== Onglet QUÊTES ===================== -->
@@ -119,22 +102,7 @@
 
   <!-- ===================== Onglet DONJONS ===================== -->
   <div class="panneau" role="tabpanel" data-panneau="donjons">
-    <section id="section-combat">
-      <h2>Pendant le combat</h2>
-      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Le retour au chef utilise en option la reconnaissance de texte de Windows.</p>
-      <div class="reglages">
-        <label class="case"><input type="checkbox" id="focus-auto"> Passer tout seul sur le perso dont c'est le tour</label>
-        <span></span>
-        <label class="case" title="Même voix que la narration du guide (Ariane naturelle par défaut). Rien n'est dit pour le perso déjà devant toi."><input type="checkbox" id="annonce-tour"> Dire « Tour de [perso] » à voix haute</label>
-        <span><button id="essai-annonce" class="lien" title="Écouter l'annonce avec le premier perso de la team">▶ Écouter</button></span>
-        <div class="retour-chef"><label for="chef-fin">Retour au chef après combat</label>
-          <select id="chef-fin"><option value="">Désactivé</option></select>
-        <p class="note">Expérimental • lecture locale de l’écran du jeu au premier plan par Windows. Deux lectures concordantes du bilan après un tour visible ou un combat éclair détecté. Enregistre la team avant de choisir le chef.</p><details><summary>Diagnostic local</summary><div id="etat-switch">En attente d’un clignotement de la team</div><span id="etat-chef">En attente du détecteur</span><div id="temps-chef" class="note"></div></details></div>
-        <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
-        <span></span>
-      </div>
-      <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
-    </section>
+
     <section id="section-donjons">
       <h2>Fiches de donjon</h2>
       <div id="donjons-secours" class="secours" hidden></div>
@@ -182,7 +150,7 @@
         <h2>Ma team</h2>
         <button id="actualiser">Actualiser</button>
       </div>
-      <p class="aide">Tes persos connectés apparaissent ici tout seuls. Pendant ton 1er combat, Kompagnon apprend l'ordre de jeu réel et range la team tout seul. Tu peux aussi la ranger à la main avec les flèches, puis « Enregistrer et activer ».</p>
+      <p class="aide">Les personnages connectés apparaissent ici. Ajuste leur ordre avec les flèches, puis enregistre ton équipe.</p>
       <div id="team"></div>
       <div class="boutons">
         <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
@@ -190,6 +158,22 @@
       </div>
     </section>
 
+    <section id="section-combat">
+      <h2>Pendant le combat</h2><div id="battle-summary"></div>
+      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Le retour au chef utilise en option la reconnaissance de texte de Windows.</p>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="focus-auto"> Passer tout seul sur le perso dont c'est le tour</label>
+        <span></span>
+        <label class="case" title="Même voix que la narration du guide (Ariane naturelle par défaut). Rien n'est dit pour le perso déjà devant toi."><input type="checkbox" id="annonce-tour"> Dire « Tour de [perso] » à voix haute</label>
+        <span><button id="essai-annonce" class="lien" title="Écouter l'annonce avec le premier perso de la team">▶ Écouter</button></span>
+        <div class="retour-chef"><label for="chef-fin">Retour au chef après combat</label>
+          <select id="chef-fin"><option value="">Désactivé</option></select>
+        <p class="note">Expérimental • lecture locale de l’écran du jeu au premier plan par Windows. Deux lectures concordantes du bilan après un tour visible ou un combat éclair détecté. Enregistre la team avant de choisir le chef.</p><details><summary>Diagnostic local</summary><div id="etat-switch">En attente d’un clignotement de la team</div><span id="etat-chef">En attente du détecteur</span><div id="temps-chef" class="note"></div></details></div>
+        <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
+        <span></span>
+      </div>
+      <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
+    </section>
     <section id="section-equipe-code">
       <h2>👥 Équipe par code</h2>
       <p class="aide">Joue avec tes amis : chacun voit qui est en ligne, sur quel perso, à quelle étape de quête (celles que tu valides dans le guide), et peut donner un rendez-vous. Relais : ntfy.sh (gratuit). Rien n'est lu ni envoyé au jeu.</p>
@@ -228,6 +212,18 @@
       <div id="garde-liste" class="garde-liste"></div>
     </section>
 
+    <section id="section-notif">
+      <h2>Alertes sur le téléphone</h2>
+      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Kompagnon y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
+      <div class="reglages">
+        <label for="notif-sujet">Sujet ntfy</label>
+        <span class="notif-sujet"><input id="notif-sujet" placeholder="vide = coupé" spellcheck="false" autocomplete="off"> <button id="notif-generer" class="lien" title="Crée un sujet au hasard, difficile à deviner">🎲 créer</button> <button id="notif-tester" class="lien" title="Envoie un message d'essai sur le téléphone">▶ Tester</button></span>
+        <label class="case"><input type="checkbox" id="notif-deco"> Un perso se déconnecte ou plante (Gardien)</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="notif-tour"> « Tour de … » quand je ne touche plus au PC depuis</label>
+        <span><select id="notif-absent"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></span>
+      </div>
+    </section>
     <section id="section-temps">
       <div class="entete-section">
         <h2>Temps de jeu</h2>
@@ -251,18 +247,7 @@
       </div>
     </section>
 
-    <section id="section-notif">
-      <h2>Alertes sur le téléphone</h2>
-      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Kompagnon y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
-      <div class="reglages">
-        <label for="notif-sujet">Sujet ntfy</label>
-        <span class="notif-sujet"><input id="notif-sujet" placeholder="vide = coupé" spellcheck="false" autocomplete="off"> <button id="notif-generer" class="lien" title="Crée un sujet au hasard, difficile à deviner">🎲 créer</button> <button id="notif-tester" class="lien" title="Envoie un message d'essai sur le téléphone">▶ Tester</button></span>
-        <label class="case"><input type="checkbox" id="notif-deco"> Un perso se déconnecte ou plante (Gardien)</label>
-        <span></span>
-        <label class="case"><input type="checkbox" id="notif-tour"> « Tour de … » quand je ne touche plus au PC depuis</label>
-        <span><select id="notif-absent"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></span>
-      </div>
-    </section>
+
   </div>
 
   <!-- ===================== Onglet OUTILS ===================== -->
@@ -341,15 +326,7 @@
       <p id="calc-degats-resultat" class="calc-resultat"></p>
     </section>
 
-    <section id="section-second-ecran" data-resume="Envoyer les fenêtres d'aide sur ton autre écran.">
-      <h2>🖥 Second écran</h2>
-      <div class="calc-ligne" id="second-ecran">
-        <select id="ecran-cible" title="Écran où envoyer les fenêtres d'aide"></select>
-        <label class="case"><input type="checkbox" id="ecran-principale"> avec cette fenêtre</label>
-        <button id="ecran-envoyer">🖥 Envoyer le guide, le PL, la chasse, la carte et les vignettes sur cet écran</button>
-      </div>
-      <p class="aide" id="ecran-aide">Pratique avec deux écrans : le jeu sur l'un, l'aide sur l'autre. Ensuite chaque fenêtre retient sa place comme d'habitude. La barre reste près du jeu.</p>
-    </section>
+
 
   </div>
 
@@ -424,6 +401,30 @@
       </div>
     </section>
 
+    <section id="section-en-jeu" data-resume="Choisis les fenêtres visibles par-dessus Dofus.">
+      <h2>Fenêtres par-dessus le jeu</h2>
+      <div class="reglages">
+        <label class="case"><input type="checkbox" id="barre"> Barre flottante de la team</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="guide-visible"> Guide de quêtes</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="pl-visible"> Carnet PL (comptes, combats, calculatrice, chrono)</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="chasse-visible"> Assistant de chasse au trésor</label>
+        <span></span>
+        <label class="case"><input type="checkbox" id="carte-visible"> Mini-map (zones des monstres → /travel)</label>
+        <label class="case" title="Le guide et la chasse ouverts sur un perso ne s'affichent que sur lui. En passant sur un autre perso, l'overlay reprend l'état de celui-ci : libre s'il n'avait rien ouvert."><input type="checkbox" id="overlays-par-perso"> Guide et chasse propres à chaque perso</label>
+        <label title="Quand tu passes sur une autre fenêtre Dofus, le guide peut changer de perso tout seul, te le proposer, ou attendre que tu cliques sur le perso dans sa barre.">Le guide suit le perso :
+          <select id="suivi-perso">
+            <option value="auto">Automatique (perso devant)</option>
+            <option value="suggestion">Suggestion (il te le propose)</option>
+            <option value="manuel">Manuel (barre de persos du guide)</option>
+          </select></label>
+        <span></span>
+        <label>Recherche rapide (monstre, donjon, PNJ, zone → /travel) <button id="ouvrir-recherche" class="lien" title="Ouvre la barre de recherche : monstre, donjon, PNJ, zone ou Dofus → /travel copié">essayer</button></label>
+        <input class="raccourci" id="r-recherche" readonly title="Ouvre une barre de recherche par-dessus le jeu. Efface la touche pour désactiver.">
+      </div>
+    </section>
     <section id="section-barre" data-resume="Repli automatique, bords de l'écran, boutons et leur ordre.">
       <h2>Barre flottante</h2>
       <div class="reglages" id="barre-reglages">
@@ -441,6 +442,15 @@
       <ul id="barre-boutons" class="liste-boutons"></ul>
     </section>
 
+    <section id="section-second-ecran" data-resume="Envoyer les fenêtres d'aide sur ton autre écran.">
+      <h2>🖥 Second écran</h2>
+      <div class="calc-ligne" id="second-ecran">
+        <select id="ecran-cible" title="Écran où envoyer les fenêtres d'aide"></select>
+        <label class="case"><input type="checkbox" id="ecran-principale"> avec cette fenêtre</label>
+        <button id="ecran-envoyer">🖥 Envoyer le guide, le PL, la chasse, la carte et les vignettes sur cet écran</button>
+      </div>
+      <p class="aide" id="ecran-aide">Pratique avec deux écrans : le jeu sur l'un, l'aide sur l'autre. Ensuite chaque fenêtre retient sa place comme d'habitude. La barre reste près du jeu.</p>
+    </section>
     <section id="section-maj" data-resume="Mises à jour automatiques, version d'avant, données.">
       <h2>Mises à jour</h2>
       <div class="reglages">
@@ -517,7 +527,7 @@
 
     <section id="section-credits" data-resume="Licence, sources des données.">
       <h2>À propos et crédits</h2>
-      <p class="aide">Kompagnon est un outil gratuit et open source (licence MIT). Il ne lit jamais le jeu et ne lui envoie rien.</p>
+      <p class="aide">Kompagnon est un outil gratuit et open source (licence MIT). La reconnaissance facultative du bilan de combat fonctionne localement.</p>
       <ul class="credits">
         <li>Données du jeu (quêtes, monstres, zones, mondes, cartes) : <strong>DofusDB</strong> (api.dofusdb.fr), licence LPNC-IA 1.0.</li>
         <li>Almanax : <strong>dofusdu.de</strong>.</li>
@@ -534,7 +544,7 @@
     <span id="message"></span>
   </div>
 
-  <p class="garantie">Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche : il change seulement la fenêtre au premier plan, comme Alt+Tab.</p>
+  <p class="garantie">Kompagnon change la fenêtre active sans envoyer de clic ni de touche à Dofus.</p>
 </main>
 
 <div id="fermeture-fond" class="fermeture-fond" hidden>

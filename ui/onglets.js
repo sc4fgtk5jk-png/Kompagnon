@@ -10,8 +10,9 @@
   const noms = boutons.map((b) => b.dataset.onglet);
 
   // Anciens onglets (0.51 à 0.55) → nouveaux, pour retrouver la rubrique où on était.
-  const ANCIENS = { team: "equipe", combat: "donjons", journee: "quetes" };
+  const ANCIENS = { team: "equipe", combat: "equipe", journee: "quetes" };
   function choisir(nom, retenir = true) {
+    const combat = nom === "combat";
     if (ANCIENS[nom]) nom = ANCIENS[nom];
     if (!noms.includes(nom)) nom = noms[0];
     for (const b of boutons) {
@@ -25,6 +26,7 @@
     document.body.dataset.onglet = nom;
     document.getElementById("page-title").textContent = boutons[noms.indexOf(nom)].children[1].textContent;
     document.dispatchEvent(new Event("rubrique-visible"));
+    if (combat) window.ouvrirRubrique("section-combat");
     if (retenir) { try { localStorage.setItem(CLE, nom); } catch (_) {} }
     window.scrollTo(0, 0);
   }
@@ -81,7 +83,7 @@
     }
   }
   // Boutons « Guide de quêtes », « Chasse au trésor »… : ils cochent la case correspondante
-  // (même effet que dans Carte → Fenêtres par-dessus le jeu) et montrent si c'est ouvert.
+  // (même effet que dans Réglages → Affichage → Fenêtres par-dessus le jeu) et montrent si c'est ouvert.
   const boutonsCases = Array.from(document.querySelectorAll("button[data-case]"));
   function majBoutonsCases() {
     for (const b of boutonsCases) {

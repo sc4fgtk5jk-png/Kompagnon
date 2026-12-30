@@ -100,3 +100,54 @@ body[data-onglet=accueil] .pied{position:static;background:none;border:0;padding
  .equipe-accueil{grid-template-columns:1fr}
  .principale .panneau section{overflow-x:auto}
 }
+
+/* Navigation par activité */
+body:not(.ancienne-interface) .panneau>section.outside-group,
+.ancienne-interface #groups,#groups[hidden],.ancienne-interface #find-feature{display:none}
+#rail .brand #version{display:block;color:#c4afd9;padding:2px 0;background:none;border:0;font:500 11px var(--corps-police)}
+#rail .brand #version:hover{color:var(--or);text-decoration:underline}
+#groups{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#120f1b;border:1px solid #392e4e;border-radius:12px;margin:0 0 15px}
+#groups button{flex:1 1 auto;padding:9px 10px;background:none;border:1px solid transparent;color:#bab0cc;font:600 12px var(--corps-police);border-radius:8px;white-space:nowrap;box-shadow:none}
+#groups button:hover{background:#251e36;color:white}
+#groups button[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#503477,#392855);border-color:#76549d}
+#find-feature{display:flex;align-items:center;gap:9px;padding:7px 12px;color:#c9bddc;background:#120f1b;border:1px solid #433657;font:500 12px var(--corps-police)}
+#find-feature svg,#battle-summary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#finder{padding:18px;border:1px solid #70528d;background:#1a1526;color:var(--texte);border-radius:17px;width:min(460px,85vw);box-shadow:0 20px 70px #08051099}
+#finder::backdrop{background:#080610b8;backdrop-filter:blur(4px)}
+#finder>div:first-child,#matches button{display:flex;justify-content:space-between;align-items:center}
+#close-find{padding:1px 9px;font-size:19px}
+#query{width:100%;margin:14px 0;background:#100c19;color:var(--texte);border:1px solid #725391;border-radius:9px;padding:12px;font:inherit}
+#matches{max-height:46vh;overflow:auto}
+#matches button{width:100%;padding:11px 9px;gap:10px;text-align:left;background:none;border:none;color:var(--texte);font:550 13px var(--corps-police)}
+#matches button:is(:hover,:focus-visible,:first-child){background:#342647}
+#matches small{font-size:11px;color:#d4b8ff}
+#pulse,#battle-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#home #pulse button,#battle-summary>*{display:flex;align-items:center;padding:11px;gap:10px;text-align:left;min-width:0;background:#221a30;border:1px solid #403151;border-radius:10px;font:500 11px var(--corps-police);color:var(--texte-2)}
+#home #pulse button:hover,#battle-summary button:hover{border-color:var(--amethyste)}
+#pulse span,#battle-summary span{min-width:0}
+#pulse strong,#battle-summary strong{display:block;color:#faf8ff;font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+:is(#pulse,#battle-summary) svg{color:#bb95ff}
+:is(#pulse,#battle-summary)>:first-child svg{color:#ffc57c}
+:is(#pulse,#battle-summary)>:last-child svg{color:#72dfb1}
+#section-combat .retour-chef{padding:14px;background:linear-gradient(105deg,#ffac5010,#39274740);border:1px solid #735039;border-radius:11px}
+#section-combat .retour-chef label{font-weight:650;color:var(--or-clair)}
+#section-combat .retour-chef select{padding:9px;border-radius:7px}
+#section-combat .reglages{row-gap:12px}
+#section-combat input[type=checkbox]{accent-color:#b88aff;width:17px;height:17px;flex-shrink:0}
+#section-combat .note{color:#cbc1d7}
+#section-combat details[open] summary{margin-bottom:8px}
+.principale section:focus{outline:none}
+.principale section:focus-visible{outline:2px solid #ae82ee}
+@media(max-width:860px){
+ #home #pulse button,#battle-summary>*{gap:6px;padding:10px 7px}
+ #groups button{padding:8px 6px}
+ .principale main>header{gap:8px}
+}
+@media(max-width:680px){
+ #find-feature span{display:none}
+ #find-feature{padding:7px}
+ #groups button{font-size:11px;padding:8px 4px}
+ #home #pulse button,#battle-summary>*{flex-direction:column;align-items:flex-start}
+ .principale main>header h1{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.principale .panneau{animation:none}}
