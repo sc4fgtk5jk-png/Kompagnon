@@ -592,6 +592,57 @@ await Promise.all([
   if(attendu)assert((await fen.textContent('#banniere-maj')).includes('redémarre'));
  }finally{await profil.close()}
 }));
+// Le contexte est fictif et hors réseau. Aucun événement envoyé au jeu.
+const planner = await page("guide.html");
+await planner.setViewportSize({width:300,height:500});
+const testPlan = async () => planner.evaluate(async () => {
+  for (const [id,monde,x] of [[9001,1,2],[9002,1,2],[9003,2,2],[9004,null,null],[9005,1,8]]) {
+    quetes[id] = {id,nom:"Essai "+id,etapes:[{objectifs:[{id:id+50000,texte:"Repère",x,y:5,monde}]}]};
+  }
+  await window.actualiserPlan();
+});
+await planner.evaluate(() => {
+  perso = "Plan A";
+  localStorage.setItem("plan-v1/Plan A",JSON.stringify({ids:[9001,9002,9003,9004,9005]}));
+});
+await testPlan();
+const planState = () => planner.evaluate(() => JSON.parse(localStorage.getItem("carte-plan-v1"))?.pins.map(p=>[p.monde,p.x,p.y]) || []);
+assert.deepEqual(await planState(),[[1,2,5],[1,8,5],[2,2,5]]);
+const planBefore = await planner.evaluate(() => JSON.stringify(progression));
+await planner.evaluate(async () => { document.querySelector("#plan").showModal(); await window.actualiserPlan(); });
+assert.equal(await planner.locator("#plan-list section").count(),3);
+assert.equal(await planner.locator("#plan-list .plan-row").count(),5);
+assert(await planner.evaluate(()=>document.querySelector("#plan").scrollWidth <= document.querySelector("#plan").clientWidth+1));
+await planner.evaluate(async () => {
+  document.querySelector('#plan-list button[title="Descendre cet arrêt"]').onclick();
+  await window.actualiserPlan();
+});
+assert.deepEqual(await planState(),[[1,8,5],[1,2,5],[2,2,5]]);
+await planner.evaluate(async () => {
+  document.querySelector('#plan-list button[title="Masquer pour cette session"]').onclick();
+  await window.actualiserPlan();
+});
+assert.equal((await planState()).length,2);
+await planner.evaluate(async () => { perso="Plan B"; await window.actualiserPlan(); });
+assert.deepEqual(await planState(),[]);
+await planner.evaluate(async () => { perso="Plan A"; await window.actualiserPlan(); });
+assert.equal((await planState()).length,2);
+assert.equal(await planner.evaluate(() => JSON.stringify(progression)),planBefore);
+await planner.reload();
+await planner.waitForFunction(()=>document.querySelector("#perso").textContent==="Cra");
+await planner.evaluate(()=>{perso="Plan A"});
+await testPlan();
+assert.deepEqual(await planState(),[[1,8,5],[1,2,5],[2,2,5]]);
+const mapPlan = await page("carte.html");
+assert.equal(await mapPlan.locator(".km-plan button").count(),3);
+await planner.evaluate(async () => {
+  progression["Plan A"]={faits:[59001,59002]};
+  await window.actualiserPlan();
+});
+assert.deepEqual(await planState(),[[1,8,5],[2,2,5]]);
+await planner.evaluate(()=>{localStorage.removeItem("plan-v1/Plan A");localStorage.removeItem("carte-plan-v1")});
+await mapPlan.close();
+await planner.close();
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

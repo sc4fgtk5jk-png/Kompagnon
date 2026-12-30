@@ -264,6 +264,7 @@
   <link rel="stylesheet" href="theme-dragon.css">
   <link rel="stylesheet" href="infernal.css">
   <link rel="stylesheet" href="overlays.css">
+<link rel="stylesheet" href="plan.css">
 </head>
 <body>
 <div id="cadre">
@@ -281,6 +282,7 @@
     <button class="petit-bouton" id="taire" title="Arrêter la lecture">■</button>
   </div>
   <div id="alma-guide" class="alma-guide" style="display:none"></div>
+  <button id="plan-open" type="button">Parcours</button>
   <main id="contenu"></main>
   <footer id="pied"></footer>
   <div id="message"></div>
@@ -1300,6 +1302,7 @@
   }
 
   async function afficher() {
+    window.actualiserPlan?.();
     $("perso").textContent = perso || "aucun perso";
     dessinerPersos();
     const s = suivi();
@@ -2224,6 +2227,17 @@
     }
   }
 
+</script>
+<dialog id="plan" aria-label="Parcours multi-quêtes">
+  <div id="plan-head" class="plan-tools"><b>Parcours · <span id="plan-who"></span></b><button id="plan-close">Fermer</button></div>
+  <input id="plan-query" type="search" autocomplete="off" placeholder="Rechercher une quête…" aria-label="Ajouter une quête">
+  <div id="plan-results"></div>
+  <button id="plan-add" hidden>+ Quête active</button>
+  <p id="plan-status" role="status"></p>
+  <div id="plan-list"></div>
+</dialog>
+<script src="plan.js"></script>
+<script>
   demarrer();
 </script>
 </body>

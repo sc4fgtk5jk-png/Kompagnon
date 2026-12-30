@@ -283,6 +283,11 @@
     // 🚩 de tes autres persos (guide) + ceux des membres de l'équipe par code.
     const lireTeam = () => (lireJSON(CLE_TEAM, []) || []).concat(lireJSON(CLE_EQUIPE, []) || []);
     let team = lireTeam();
+    const lirePlan = () => {
+      const plan = lireJSON("carte-plan-v1", null);
+      return Array.isArray(plan?.pins) ? plan : null;
+    };
+    let plan = lirePlan(), planOuvert = false;
     let tournee = !!lireJSON(CLE_TOURNEE, false);
     let suivre = lireJSON(CLE_SUIVRE, true);
     let arriveSignale = "";
@@ -331,7 +336,8 @@
     function pointsSelection() {
       const pts = [];
       if (objectif?.monde === MONDE.id) pts.push([objectif.x, objectif.y]);
-      if (objectif?.monde === MONDE.id && joueur) pts.push([joueur.x, joueur.y]);
+      if (objectif?.monde === MONDE.id && departTournee()) pts.push([joueur.x, joueur.y]);
+      for (const p of plan?.pins || []) if (p.monde === MONDE.id) pts.push([p.x, p.y]);
       if (!selection) return pts.concat(team.filter(t=>t.monde===MONDE.id).map((t) => [t.x, t.y]));
       for (const z of selection.zones || []) pts.push(...z.cartes);
       for (const p of selection.points || []) pts.push([p.x, p.y]);
@@ -511,7 +517,7 @@
       };
       for (const t of team) {
         if (t.monde !== MONDE.id) continue;
-        if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
+        if (objectif && t.monde === objectif.monde && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
         drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
       }
       // Marqueurs partagés par l'équipe : losange turquoise avec le nom de qui l'a posé.
@@ -564,10 +570,10 @@
         drapeau(objectif.x, objectif.y, coul, r, "");
       }
       // Tournée de la team : trait doré dans l'ordre conseillé, numéro sur chaque arrêt.
-      if (tournee && !ailleurs) {
+      if (tournee) {
         const ordre = ordreTournee();
         if (ordre.length >= 2) {
-          const pts = (joueur ? [joueur] : []).concat(ordre).map((a) => versEcran(a.x, a.y));
+          const pts = (departTournee() ? [joueur] : []).concat(ordre).map((a) => versEcran(a.x, a.y));
           ctx.save();
           ctx.lineCap = "round"; ctx.lineJoin = "round";
           ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,10,5,0.5)";
@@ -586,8 +592,21 @@
           });
         }
       }
+      plan?.pins.forEach((p, i) => {
+        if (p.monde !== MONDE.id) return;
+        const [x,y] = versEcran(p.x,p.y);
+        ctx.save();
+        ctx.fillStyle = "#ffb56b";
+        ctx.strokeStyle = "#2a152a";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x+10,y-10,9,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#241122"; ctx.font = "bold 11px Segoe UI";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(i+1),x+10,y-10);
+        ctx.restore();
+      });
       // Toi : point bleu entouré, comme sur la carte du jeu. Gris si la position est incertaine.
-      if (joueur) {
+      if (departTournee()) {
         const incertain = joueur.fiable === false;
         const [jx, jy] = versEcran(joueur.x, joueur.y);
         const r = Math.max(5, Math.min(10, s * 0.3));
@@ -905,7 +924,11 @@
 
     // ---------- Synchronisation entre la fenêtre flottante et l'onglet Outils ----------
     window.addEventListener("storage", (e) => {
-      if (e.key === CLE_VISITEES) { visitees = new Set(lireJSON(CLE_VISITEES, [])); afficherPuces(); dessiner(); }
+      if (e.key === "carte-plan-v1") {
+        plan = lirePlan();
+        afficherSuivi();
+        dessiner();
+      } else if (e.key === CLE_VISITEES) { visitees = new Set(lireJSON(CLE_VISITEES, [])); afficherPuces(); dessiner(); }
       else if (e.key === CLE_SELECTION) { selection = preparerSelection(lireJSON(CLE_SELECTION, null)); afficherPuces(); cadrer(); }
       else if (e.key === CLE_TRAVEL) {
         dernierTravel = lireJSON(CLE_TRAVEL, null);
@@ -986,7 +1009,7 @@
         const nom = o.monde ? (nomsMondes[o.monde] || "un autre monde") : "Monde non confirmé";
         b.append(el("small", "km-obj-dist km-obj-monde", "🌐 " + nom));
         b.title += " (objectif dans " + nom + ")";
-      } else if (joueur) {
+      } else if (departTournee()) {
         const d = distance(joueur, o);
         b.append(el("small", "km-obj-dist", d === 0 ? "tu y es ✔" : d + " carte" + (d > 1 ? "s" : "")));
       }
@@ -1006,16 +1029,19 @@
     }
     // ---------- Tournée de la team ----------
     // Tous les 🎯/🚩 de la team, remis dans l'ordre du plus proche au plus proche depuis toi.
+    function departTournee() {
+      return joueur && (joueur.monde ?? 1) === MONDE.id ? joueur : null;
+    }
     function arrets() {
       const l = [];
       if (objectif) l.push({ ...objectif, principal: true });
       for (const t of team) l.push(t);
-      return l;
+      return l.filter(a => a.monde && a.monde === MONDE.id);
     }
     function ordreTournee() {
       const restants = arrets();
       if (restants.length < 2) return restants;
-      let ici = joueur || restants[0];
+      let ici = departTournee() || restants[0];
       const ordre = [];
       while (restants.length) {
         let meilleur = 0, d = Infinity;
@@ -1027,14 +1053,16 @@
     }
     function prochainArret() {
       const ordre = ordreTournee();
-      return ordre.find((a) => !joueur || distance(joueur, a) > 0) || null;
+      const ici = departTournee();
+      return ordre.find((a) => !ici || distance(ici, a) > 0) || null;
     }
     function nomArret(a) { return (a.principal ? "🎯 " : "🚩 " + a.perso + " · ") + (a.texte || "Objectif"); }
     function ligneTournee() {
+      const joueur = departTournee();
       const n = arrets().length;
       const ligne = el("div", "km-tournee-ligne");
       const b = el("button", "km-btn km-tournee" + (tournee ? " actif" : ""), "🧭 Tournée · " + n + " arrêts");
-      b.title = "Remet les objectifs de toute la team dans le meilleur ordre depuis ta position";
+      b.title = "Classe les objectifs du monde affiché par proximité";
       b.addEventListener("click", () => {
         tournee = !tournee; ecrireJSON(CLE_TOURNEE, tournee);
         afficherSuivi();
@@ -1056,13 +1084,35 @@
             cadrerSur([[p.x, p.y]].concat(joueur ? [[joueur.x, joueur.y]] : []), 4);
           });
           ligne.append(suiv);
-        } else ligne.append(el("span", "km-obj-dist", "Tu es sur le dernier arrêt ✔"));
+        } else ligne.append(el("span", "km-obj-dist", "Tous les arrêts de ce monde sont ici"));
       }
       return ligne;
     }
     function afficherSuivi() {
       suiviQuete.innerHTML = "";
-      suiviQuete.hidden = !objectif && !team.length;
+      suiviQuete.hidden = !objectif && !team.length && !plan;
+      if (plan) {
+        const panel = el("details", "km-plan");
+        const summary = el("summary", "", "Parcours · " + plan.name + " · " + plan.pins.length);
+        panel.open = planOuvert;
+        summary.style.cssText = "color:#ffc283;cursor:pointer;padding:5px";
+        panel.append(summary);
+        panel.ontoggle = () => { if (panel.isConnected) planOuvert = panel.open; };
+        plan.pins.forEach((p,i) => {
+          const b = el("button","km-btn", (i+1) + ". " + p.label + " · " + nomMonde(p.monde) + " [" + p.x + "," + p.y + "]");
+          b.style.cssText = "display:block;width:100%;white-space:normal;height:auto;text-align:left;padding:5px";
+          b.title = "Centrer la carte sur cet arrêt";
+          b.onclick = () => {
+            if (MONDE.id !== p.monde) {
+              annoncer("Sélectionne " + nomMonde(p.monde) + " dans la liste des mondes.");
+              return;
+            }
+            cadrerSur([[p.x,p.y]], 4);
+          };
+          panel.append(b);
+        });
+        suiviQuete.append(panel);
+      }
       if (objectif) suiviQuete.append(ligneQuete(objectif, true));
       for (const t of team) suiviQuete.append(ligneQuete(t, false));
       if (arrets().length >= 2) suiviQuete.append(ligneTournee());
@@ -1366,10 +1416,12 @@
       if (zooms[MONDE.id]) camera.s = zooms[MONDE.id];
       racine.dataset.monde = String(MONDE.id);
       if (!joueur) cadrer();
+      afficherSuivi();
       dessiner();
     }
     chargerMondes(invoke).then((l) => {
       mondes = l;
+      if (plan) afficherSuivi();
       // Les mondes qu'on visite vraiment d'abord, puis le reste par ordre alphabétique.
       const premiers = [1, 2, 13, 14, 15, 16, 34, 42, 43];
       const tries = l.slice().sort((a, b) => {
