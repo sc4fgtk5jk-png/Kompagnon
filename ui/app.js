@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.18", [
+    "19 objectifs documentés et suivi par personnage des fleurs et des espions de Guerre."
+  ]],
   ["0.61.17", [
     "62 objectifs documentés, dont 49 avec des repères. Suivi par personnage pour trois nouveaux parcours."
   ]],
