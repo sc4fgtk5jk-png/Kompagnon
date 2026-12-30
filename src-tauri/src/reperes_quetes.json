@@ -19342,5 +19342,50 @@
       "https://www.dofuspourlesnoobs.com/la-colere-des-dieux.html"
     ],
     "variable": true
+  },
+  "4767": {
+    "quete": 754,
+    "monde": 1,
+    "cartes": [
+      [
+        -49,
+        36
+      ]
+    ],
+    "note": "Accès commun aux trois sels. À Vulkania, paie 100 kamas à Pinkala en [-49,36] pour rejoindre l’îlot Sans Nom. Sur place, récolte les deux dépôts tout à gauche en [-47,33], puis celui près du totem au centre en [-47,34].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ccedila-manque-de-sel.html",
+      "https://www.dofutheque.com/ca-manque-de-sel"
+    ]
+  },
+  "4768": {
+    "quete": 754,
+    "monde": 1,
+    "cartes": [
+      [
+        -49,
+        36
+      ]
+    ],
+    "note": "Accès commun aux trois sels. À Vulkania, paie 100 kamas à Pinkala en [-49,36] pour rejoindre l’îlot Sans Nom. Sur place, récolte les deux dépôts tout à gauche en [-47,33], puis celui près du totem au centre en [-47,34].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ccedila-manque-de-sel.html",
+      "https://www.dofutheque.com/ca-manque-de-sel"
+    ]
+  },
+  "4769": {
+    "quete": 754,
+    "monde": 1,
+    "cartes": [
+      [
+        -49,
+        36
+      ]
+    ],
+    "note": "Accès commun aux trois sels. À Vulkania, paie 100 kamas à Pinkala en [-49,36] pour rejoindre l’îlot Sans Nom. Sur place, récolte les deux dépôts tout à gauche en [-47,33], puis celui près du totem au centre en [-47,34].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ccedila-manque-de-sel.html",
+      "https://www.dofutheque.com/ca-manque-de-sel"
+    ]
   }
 }
