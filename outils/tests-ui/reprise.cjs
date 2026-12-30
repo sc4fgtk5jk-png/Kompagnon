@@ -96,7 +96,10 @@ async function afficher(id){
 const choix17=await afficher(14115);
 assert(choix17.contenu.includes("Emplacements possibles"));
 // Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
-for(const [id,quete,attendu] of [[18259,2421,[[4,3,30],[3,3,30],[2,4,30],[2,2,30]]],
+for(const [id,quete,attendu] of [[17005,2204,[[-2,-2,28],[-1,-3,28]]],
+                                [18060,2408,[[-11,-13,1],[25,-33,1]]],
+                                [19404,2518,[[10,5,34],[23,26,34],[5,12,34],[1,17,34],[7,12,34]]],
+                                [18259,2421,[[4,3,30],[3,3,30],[2,4,30],[2,2,30]]],
                                 [18261,2421,[[1,3,30],[1,1,30],[0,1,30]]],
                                 [18267,2421,[[4,1,30],[2,1,30],[0,2,30],[1,4,30]]],
                                 [4819,757,[[-53,37,1],[-55,36,1]]],

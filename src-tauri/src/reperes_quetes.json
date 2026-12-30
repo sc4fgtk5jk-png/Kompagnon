@@ -25170,5 +25170,368 @@
       "https://www.dofuspourlesnoobs.com/la-danse-de-la-dissonance.html",
       "https://www.dofuserie.com/quetes/la-danse-de-la-dissonance/"
     ]
+  },
+  "8917": {
+    "quete": 1559,
+    "variable": true,
+    "note": "Dans la Dimension Obscure, combats un monstre de chaque type pour réunir quatre masques différents. Double-clique sur la Roche obscure avant d’entrer en [3,7].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/courir-apregraves-des-ombres.html",
+      "https://www.dofuserie.com/quetes/courir-apres-des-ombres/"
+    ]
+  },
+  "9474": {
+    "quete": 1612,
+    "monde": 15,
+    "cartes": [
+      [
+        1,
+        2
+      ]
+    ],
+    "note": "Dans le Xélorium, cherche le Dévoreur de livres. Prépare-toi à le combattre seul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cest-dans-la-boicircte.html",
+      "https://www.dofuserie.com/quetes/c-est-dans-la-boite/"
+    ]
+  },
+  "9480": {
+    "quete": 1612,
+    "variable": true,
+    "note": "Dans le Xélorium, refuse de payer la première Chasseuse. Utilise tes montres pour rejoindre les trois autres chasseurs. Chaque duel rapporte un Bout de Temps.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cest-dans-la-boicircte.html",
+      "https://www.dofuserie.com/quetes/c-est-dans-la-boite/"
+    ]
+  },
+  "10233": {
+    "quete": 1673,
+    "monde": 1,
+    "cartes": [
+      [
+        29,
+        10
+      ]
+    ],
+    "note": "Après le combat contre Himik dans la forêt des Masques, récupère le colis et ouvre-le pour libérer Gobagrum.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-combat-des-chefs/",
+      "https://www.dofuspourlesnoobs.com/le-combat-des-chefs.html"
+    ]
+  },
+  "10319": {
+    "quete": 1678,
+    "monde": 1,
+    "cartes": [
+      [
+        38,
+        -21
+      ]
+    ],
+    "note": "Dans le temple des Huppermages, reviens sur tes pas depuis Maikel Koormoc. Entre dans le bâtiment le plus à droite et consulte le livre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/devotion-a-la-balance-krosmique.html",
+      "https://www.dofuserie.com/quetes/devotion-a-la-balance-krosmique/"
+    ]
+  },
+  "11322": {
+    "quete": 1770,
+    "monde": 1,
+    "cartes": [
+      [
+        -12,
+        -38
+      ]
+    ],
+    "note": "Bois une Potion astromagique du Bworky avant d’arriver sur la carte. Parle au Gobelin inquiet sous cette apparence.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/la-foire-aux-gobs/",
+      "https://www.dofuspourlesnoobs.com/la-foire-aux-gobs.html"
+    ]
+  },
+  "11326": {
+    "quete": 1770,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -39
+      ]
+    ],
+    "note": "Défie le Gobelin joueur au 421. Si tu perds, tu peux relancer les dés jusqu’à la victoire.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/la-foire-aux-gobs/",
+      "https://www.dofuspourlesnoobs.com/la-foire-aux-gobs.html"
+    ]
+  },
+  "11656": {
+    "quete": 1791,
+    "monde": 1,
+    "cartes": [
+      [
+        16,
+        -62
+      ]
+    ],
+    "note": "Sur Saharach, clique dans les hautes herbes à gauche. Parle à l’arbre qui apparaît pour le défendre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-des-foret.html",
+      "https://www.dofuserie.com/quetes/le-dragon-des-forets/"
+    ]
+  },
+  "11660": {
+    "quete": 1791,
+    "monde": 1,
+    "cartes": [
+      [
+        -17,
+        23
+      ]
+    ],
+    "note": "Dans les Terres Désacrées, examine la petite pierre à gauche puis parle à l’arbre pour le protéger.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-des-foret.html",
+      "https://www.dofuserie.com/quetes/le-dragon-des-forets/"
+    ]
+  },
+  "12176": {
+    "quete": 1842,
+    "monde": 1,
+    "cartes": [
+      [
+        8,
+        -67
+      ]
+    ],
+    "note": "Dans le temple d’Ouginak, reviens dans la pièce précédente après avoir parlé à Chalcas et clique sur le livre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/devotion-a-ouginak.html",
+      "https://dofusdb.com/quetes/devotion-a-ouginak"
+    ]
+  },
+  "12922": {
+    "quete": 1895,
+    "variable": true,
+    "note": "Après la récolte dans la cave de Bowisse en [5,1], double-clique sur la Fleur de Sutol dans les objets de quête pour la mélanger au jus sacré.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/enigma/",
+      "https://www.dofuspourlesnoobs.com/enigma.html"
+    ]
+  },
+  "12945": {
+    "quete": 1896,
+    "variable": true,
+    "note": "Après la récolte dans la cave de Bowisse en [5,1], double-clique sur la Fleur de Sutol dans les objets de quête pour la mélanger au jus sacré.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cryptomane.html",
+      "https://www.dofuserie.com/quetes/cryptomane/"
+    ]
+  },
+  "13936": {
+    "quete": 1960,
+    "monde": 1,
+    "cartes": [
+      [
+        10,
+        -19
+      ]
+    ],
+    "note": "Entre dans la mine de la carrière. Avance d’une salle puis prends le passage discret à droite pour parler à un Gardoa vétéran.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ca-sent-le-gaz.html",
+      "https://www.dofuserie.com/quetes/ca-sent-le-gaz/"
+    ]
+  },
+  "13995": {
+    "quete": 1960,
+    "monde": 1,
+    "cartes": [
+      [
+        10,
+        -19
+      ]
+    ],
+    "note": "Depuis les Gardoas, reviens à gauche puis monte fouiller la sacoche. Redescends d’une salle et double-clique sur la Fée de signalisation dans tes objets de quête.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ca-sent-le-gaz.html",
+      "https://www.dofuserie.com/quetes/ca-sent-le-gaz/"
+    ]
+  },
+  "15615": {
+    "quete": 2107,
+    "monde": 1,
+    "cartes": [
+      [
+        4,
+        -6
+      ]
+    ],
+    "note": "Entre au château d’Amakna. Depuis la salle du trône, prends à droite vers les appartements royaux et interroge le garde de Blanquette.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-boufette-nommee-blanquette.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=une-boufette-nommee-blanquette"
+    ]
+  },
+  "15618": {
+    "quete": 2107,
+    "monde": 1,
+    "cartes": [
+      [
+        4,
+        -6
+      ]
+    ],
+    "note": "Donne une croquette à Blanquette dans les appartements royaux. Pour les quatre suivantes, visite les pièces situées en bas, à gauche, à droite puis en haut de la salle du banquet.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-boufette-nommee-blanquette.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=une-boufette-nommee-blanquette"
+    ]
+  },
+  "15845": {
+    "quete": 2116,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        -10
+      ]
+    ],
+    "note": "Arrive par le nord et clique sur l’épée plantée dans la tombe du Chevalier de l’Automne avec la pierre d’âme fabriquée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/voyage-au-bout-de-l-externam.html",
+      "https://www.dofuserie.com/quetes/voyage-au-bout-de-l-externam/"
+    ]
+  },
+  "15937": {
+    "quete": 2120,
+    "monde": 1,
+    "cartes": [
+      [
+        14,
+        26
+      ]
+    ],
+    "note": "Accès par le portail à droite du zaap de Sufokia. Dans la salle de droite du temple Eliotrope, lis les notes après le sort de Maître Hiboukin puis parle à Maisial.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/reves-translucides.html",
+      "https://www.dofuserie.com/quetes/reves-translucides/"
+    ]
+  },
+  "16784": {
+    "quete": 2198,
+    "monde": 1,
+    "cartes": [
+      [
+        35,
+        -40
+      ]
+    ],
+    "note": "Sur Grobe, bois l’Élixir des Trépasseurs sans autre bénédiction active. Rejoins ensuite le phénix pour trouver la lanterne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/jusqu-a-leur-dernier-soupir.html",
+      "https://www.dofuserie.com/quetes/jusqu-a-leur-dernier-soupir/"
+    ]
+  },
+  "17005": {
+    "quete": 2204,
+    "monde": 28,
+    "cartes": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -3
+      ]
+    ],
+    "note": "Dépose l’encre sur les pierres en haut à gauche puis sur l’arbre en papier. Sors par Daoh et le sanctuaire. À Aerdala en [20,-40], vise le bambou coupé au pied des marches pour la dernière goutte.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/de-l-encre-spectaculaire.html",
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/"
+    ]
+  },
+  "18060": {
+    "quete": 2408,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -13
+      ],
+      [
+        25,
+        -33
+      ]
+    ],
+    "note": "Demande de l’aide à Silvosse puis retourne à Plantala. Affronte l’Esprit de contagion et élimine les Germildiou pour lever son invulnérabilité.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-ce-serment-s-ecrit-le-monde.html",
+      "https://www.dofuserie.com/quetes/par-ce-serment-s-ecrit-le-monde/"
+    ]
+  },
+  "18079": {
+    "quete": 2408,
+    "variable": true,
+    "note": "Après les cinq serments, utilise la Main de Pandawa dans les objets de quête. Une fois dans le jardin secret, parle à Imagirorukam.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-ce-serment-s-ecrit-le-monde.html",
+      "https://www.dofuserie.com/quetes/par-ce-serment-s-ecrit-le-monde/"
+    ]
+  },
+  "18280": {
+    "quete": 2422,
+    "variable": true,
+    "note": "Sur le navire, reparle au Mâne Timonier. Quand Helzbeth apparaît, écoute sa proposition et prépare-toi à un combat en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/descendre-aux-cendres.html",
+      "https://www.dofuserie.com/quetes/descendre-aux-cendres/"
+    ]
+  },
+  "18287": {
+    "quete": 2423,
+    "monde": 9,
+    "cartes": [
+      [
+        -21,
+        37
+      ]
+    ],
+    "note": "Descends dans les égouts de Brâkmar en [-21,36]. Une carte plus bas, suis le Rat bibliovore le long de la chaîne et affronte le Grimoire démoniaque.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-heritage-tourmente.html",
+      "https://www.dofuserie.com/quetes/un-heritage-tourmente/"
+    ]
+  },
+  "19404": {
+    "quete": 2518,
+    "monde": 34,
+    "cartes": [
+      [
+        10,
+        5
+      ],
+      [
+        23,
+        26
+      ],
+      [
+        5,
+        12
+      ],
+      [
+        1,
+        17
+      ],
+      [
+        7,
+        12
+      ]
+    ],
+    "note": "Offre les marques aux quatre premiers esprits. Dans la grotte du croc géant, montre la marque de rôtisseur, consulte Hemyt puis brûle trois Squames du Graogarm avant de reparler à l’esprit.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-union-sacree.html",
+      "https://www.dofuserie.com/quetes/l-union-sacree/"
+    ]
   }
 }
