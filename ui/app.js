@@ -680,6 +680,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.10", [
+    "26 objectifs guidés et deux parcours à cocher dans les Royaumes d’encre et de papier."
+  ]],
   ["0.61.9", [
     "18 objectifs guidés, dont deux parcours à cocher à Srambad et Plantala et les variantes de la chasse à Osavora."
   ]],

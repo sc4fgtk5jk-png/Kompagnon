@@ -1647,7 +1647,7 @@
   // Seules les collectes où chaque emplacement compte utilisent cette liste.
   function cleLieux(o,nom) { return JSON.stringify(["lieux-v1",nom,o.id]); }
   function lieuxRestants(o,nom) {
-    if (o.origine!=="guide" || ![7119,8445,8509,8593,8594,8682,8715,13151,14770,15000,15322,18154,18156,18198,18490,18635,18861].includes(o.id) || !o.positions?.length) return null;
+    if (o.origine!=="guide" || ![7119,8445,8509,8593,8594,8682,8715,13151,14770,15000,15322,17037,17045,18154,18156,18198,18490,18635,18861].includes(o.id) || !o.positions?.length) return null;
     const visites=lireLocal(cleLieux(o,nom),[]);
     return o.positions.filter(p=>!Array.isArray(visites)||!visites.includes(p.join(",")));
   }

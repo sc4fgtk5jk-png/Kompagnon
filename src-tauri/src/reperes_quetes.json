@@ -19683,5 +19683,367 @@
       "https://www.dofuspourlesnoobs.com/que-la-chasse-commence.html",
       "https://www.dofuserie.com/quetes/que-la-chasse-commence/"
     ]
+  },
+  "9103": {
+    "quete": 1583,
+    "monde": 15,
+    "cartes": [
+      [
+        1,
+        7
+      ]
+    ],
+    "note": "Depuis les Chemins d’hier, avance ta montre une fois ici. Complimente le gourdin du Seith Psychologue.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/les-demons-de-midi/",
+      "https://www.dofuspourlesnoobs.com/les-deacutemons-de-midi.html"
+    ]
+  },
+  "9285": {
+    "quete": 1583,
+    "monde": 15,
+    "cartes": [
+      [
+        6,
+        6
+      ]
+    ],
+    "note": "Rejoins cette carte dans les Chemins d’hier. Avance ta montre une fois pour interroger le Trantroa Désœuvré dans le Jour présent.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/les-demons-de-midi/",
+      "https://www.dofuspourlesnoobs.com/les-deacutemons-de-midi.html"
+    ]
+  },
+  "12402": {
+    "quete": 1862,
+    "monde": 1,
+    "cartes": [
+      [
+        -19,
+        21
+      ]
+    ],
+    "note": "À l’auberge du Goldeun Ouaive, interroge Mamée Talika sur les visiteurs du village.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "12539": {
+    "quete": 1862,
+    "monde": 1,
+    "cartes": [
+      [
+        -16,
+        20
+      ]
+    ],
+    "note": "Après ton rapport à Gad Jayte, cherche le livre au sol à l’extérieur de la maison.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "12540": {
+    "quete": 1862,
+    "monde": 1,
+    "cartes": [
+      [
+        -16,
+        22
+      ]
+    ],
+    "note": "Suis la piste vers le sud et fouille la sacoche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "12541": {
+    "quete": 1862,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        22
+      ]
+    ],
+    "note": "Pars vers l’est. Parler au Bwork Mercenaire déclenche un combat contre quatre Bworks élémentaires.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "12572": {
+    "quete": 1862,
+    "variable": true,
+    "note": "Passe par la trappe derrière le sectateur. Dans la salle du rituel, élimine les Shushus pour réduire la résistance des sectateurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "12601": {
+    "quete": 1862,
+    "variable": true,
+    "note": "Dans la tour, actionne le levier près de l’entrée. Le Sectateur discret apparaît devant la trappe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-entree-des-artistes.html",
+      "https://www.overgame.com/l-entree-des-artistes-dofus/"
+    ]
+  },
+  "17000": {
+    "quete": 2204,
+    "monde": 28,
+    "cartes": [
+      [
+        -1,
+        -4
+      ]
+    ],
+    "note": "Dans la Sigillaire des Kianzhi, examine le bloc gravé pour obtenir le Caractère du Sage.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/",
+      "https://guidedofus.com/v2/de-l-encre-spectaculaire"
+    ]
+  },
+  "17003": {
+    "quete": 2204,
+    "monde": 28,
+    "cartes": [
+      [
+        -3,
+        -1
+      ]
+    ],
+    "note": "Cherche la Cygrue théâtrale dans le Royaume d’encre. Prépare les gouttes d’encre avant de lui parler.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/",
+      "https://guidedofus.com/v2/de-l-encre-spectaculaire"
+    ]
+  },
+  "17007": {
+    "quete": 2204,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -32
+      ]
+    ],
+    "note": "Entre dans la Taverne interdite et cherche la Chachatte comédienne.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/",
+      "https://guidedofus.com/v2/de-l-encre-spectaculaire"
+    ]
+  },
+  "17012": {
+    "quete": 2204,
+    "monde": 1,
+    "cartes": [
+      [
+        22,
+        -27
+      ]
+    ],
+    "note": "Monte à l’étage de la taverne du Fermenthé et examine le pot pour y installer le piège.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/",
+      "https://guidedofus.com/v2/de-l-encre-spectaculaire"
+    ]
+  },
+  "17016": {
+    "quete": 2204,
+    "monde": 28,
+    "cartes": [
+      [
+        -2,
+        2
+      ]
+    ],
+    "note": "Dans le Royaume de papier, examine le bloc marqué d’une empreinte de patte. Prépare-toi à combattre avec Kugutsu.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-encre-spectaculaire/",
+      "https://guidedofus.com/v2/de-l-encre-spectaculaire"
+    ]
+  },
+  "17022": {
+    "quete": 2201,
+    "monde": 1,
+    "cartes": [
+      [
+        38,
+        -40
+      ]
+    ],
+    "note": "Sur Grobe, entre dans la crypte et demande à Tareo Dokodo de consulter le testament de Musashwan.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17025": {
+    "quete": 2201,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -24
+      ]
+    ],
+    "note": "À l’entrepoterie de Terrdala, demande à Tanuha Ping où trouver le vase de Tanukang Jei.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17032": {
+    "quete": 2201,
+    "variable": true,
+    "note": "Un seul accès suffit. Pour le Wukang, entre dans la caverne en [15,-31] et va à droite. Pour le Wukin, rejoins le Kwak des sommets en [20,-38].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17033": {
+    "quete": 2201,
+    "variable": true,
+    "note": "Dans le sanctuaire choisi, parle à Daoh. À ta première visite, réponds à ses questions pour obtenir le Symbole de l’Iroru, puis sors du temple vers les Royaumes célestes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17034": {
+    "quete": 2201,
+    "monde": 28,
+    "cartes": [
+      [
+        -3,
+        -1
+      ]
+    ],
+    "note": "Entre dans la Mémoire d’Orukam du côté du Royaume d’encre. Interroge les créatures de la première salle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17037": {
+    "quete": 2201,
+    "monde": 28,
+    "cartes": [
+      [
+        -1,
+        -5
+      ],
+      [
+        -2,
+        -3
+      ]
+    ],
+    "note": "Prends une offrande chez Daoh. Utilise-la sur l’autel du Royaume d’encre puis examine le Puits de Feu Noir.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17039": {
+    "quete": 2201,
+    "monde": 28,
+    "cartes": [
+      [
+        -3,
+        2
+      ]
+    ],
+    "note": "Entre dans la caverne d’Orukam et montre au dragon les formes de tes Kianzhi.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17042": {
+    "quete": 2201,
+    "monde": 28,
+    "cartes": [
+      [
+        2,
+        0
+      ]
+    ],
+    "note": "Entre dans le Souvenir d’Imagiro du côté du Royaume de papier. Interroge les créatures de la première salle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "17045": {
+    "quete": 2201,
+    "monde": 28,
+    "cartes": [
+      [
+        -1,
+        4
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "note": "Prends une offrande chez Daoh. Dépose-la sur l’autel du Royaume de papier puis examine le Puits de Feu Blanc.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-souffles-une-inspiration.html",
+      "https://www.dofuserie.com/quetes/deux-souffles-une-inspiration/"
+    ]
+  },
+  "19281": {
+    "quete": 2516,
+    "monde": 34,
+    "cartes": [
+      [
+        8,
+        15
+      ]
+    ],
+    "note": "Cette entrée de l’Osavane mène au nid. Le Réducteur dimensionnel automatique te permet d’y entrer.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vol-des-bourdons.html",
+      "https://www.dofuserie.com/quetes/le-vol-des-bourdons/"
+    ]
+  },
+  "19298": {
+    "quete": 2516,
+    "monde": 34,
+    "cartes": [
+      [
+        23,
+        27
+      ]
+    ],
+    "note": "Dans la Toorbz Boorzzbz, rejoins le Quadrabz curieux près de la sonde.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vol-des-bourdons.html",
+      "https://www.dofuserie.com/quetes/le-vol-des-bourdons/"
+    ]
+  },
+  "19313": {
+    "quete": 2516,
+    "variable": true,
+    "note": "Accepte la quête Dérive insectaire auprès du Krosmoglob du caporal Gobastol. Avance dans cette enquête pour identifier les constructeurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vol-des-bourdons.html",
+      "https://www.dofuserie.com/quetes/le-vol-des-bourdons/"
+    ]
+  },
+  "19325": {
+    "quete": 2516,
+    "variable": true,
+    "note": "Poursuis Dérive insectaire jusqu’à son terme pour neutraliser la secte, puis reprends Le vol des bourdons.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vol-des-bourdons.html",
+      "https://www.dofuserie.com/quetes/le-vol-des-bourdons/"
+    ]
   }
 }
