@@ -1,0 +1,102 @@
+:root{
+ --fond:#100e18;--fond-2:#0e0c15;--carte:#1c1928;--carte-2:#272135;--bord:#393148;
+ --or:#ffc07a;--or-clair:#ffdbac;--or-sombre:#835838;--accent:#ffc07a;--accent-fond:#ffad521a;
+ --texte:#f5f1ff;--texte-2:#b5aec7;--amethyste:#ab82ff;--lueur:#c4a4ff;--lueur-fond:#af87ff22;
+ --ok:#72dfb1;--nacre:linear-gradient(110deg,#a177f322,transparent);--ecailles:none
+}
+#cadre{background:linear-gradient(135deg,#21192f,#12101c 75%);border-color:#765992}
+#cadre::after{border-color:#b995ff33}
+#cadre header, #cadre footer,#barre-bas{background:linear-gradient(110deg,#312344,#191524);border-color:#504064}
+#cadre header .titre::before{content:'';display:inline-block;width:16px;height:17px;background:url(oeuf.png) center/contain no-repeat;vertical-align:middle}
+#cadre :is(.petit,.petit-bouton,button.b,.actions button,footer button,.modes button):not(.actif):not(:hover){background:#2b233b;border-color:#514062}
+#cadre :is(.objectif,.carte-obj,.alma-guide){border-color:var(--bord);background-color:var(--carte)}
+body.principale{--rail:clamp(154px,18vw,196px);padding-left:var(--rail);background:radial-gradient(ellipse at 75% 0,#241836,transparent 58%) fixed,var(--fond);font-family:var(--corps-police)}
+body.principale main{max-width:1080px;padding:0 clamp(16px,2.4vw,36px) 20px}
+.principale main>header{display:flex;align-items:center;gap:12px;background:none;border:0;padding:16px 0;margin:0;box-shadow:none;flex-wrap:wrap}
+.principale main h1{font:700 19px var(--corps-police);letter-spacing:-.4px;color:var(--texte);text-shadow:none;margin:0}
+.principale main h1:before,.principale section:before,.principale section:after{display:none}
+#jump{max-width:28%;padding:6px;border-radius:8px;font-size:12px}
+#jump[hidden],#home[hidden]{display:none}
+.principale .sous-titre{margin:0 0 0 auto;font-size:12px;letter-spacing:0;font-family:inherit}
+#etat-appli{display:inline-block;padding:5px 10px;background:#67e1ae10;border-radius:18px;border:1px solid #67e1ae33;margin-right:8px}
+#rail{position:fixed;inset:0 auto 0 0;z-index:10;width:var(--rail);background:linear-gradient(175deg,#20192e,#15121f 45%,#120f1a);border-right:1px solid #332a43;overflow:auto;box-sizing:border-box}
+.brand{display:flex;align-items:center;font-size:clamp(14px,1.55vw,18px);letter-spacing:-.5px;gap:5px;padding:20px 8px 26px}
+.brand img{width:26%;filter:drop-shadow(0 1px 9px #a354ff59)}
+.brand small{display:block;color:var(--texte-2);font:500 11px var(--corps-police);letter-spacing:.4px;margin-top:3px}
+#rail #onglets{position:static;flex-direction:column;gap:5px;margin:0;padding:0 9px;background:none;border:0}
+#rail #onglets button{display:flex;flex:none;align-items:center;justify-content:flex-start;gap:10px;padding:0 11px;height:42px;border-radius:9px;font:550 13px var(--corps-police);letter-spacing:0;color:#c0b9d1;border:1px solid transparent;background:none;box-shadow:none;text-shadow:none;margin:0}
+#rail #onglets button:is(:nth-child(2),:nth-child(6)){margin-top:16px}
+#rail #onglets button:hover{background:#ffffff09;color:white}
+#rail #onglets button.actif{background:linear-gradient(100deg,#512f83,#30204e);color:white;border-color:#7950af;box-shadow:inset 3px 0 #c6a2ff}
+#rail .onglet-ico{color:#b29bd4;display:flex}
+#rail .actif .onglet-ico{color:#efe4ff}
+#rail .pastille{margin-left:auto;font-size:10px;padding:1px 3px}
+#rail svg,#home svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.principale section,#dashboard article,#home #quick button{background:linear-gradient(120deg,#211c30,#191624);border:1px solid #393049;border-radius:14px;box-shadow:0 4px 12px #08051033}
+.principale section{padding:16px;margin-bottom:14px;scroll-margin-top:12px}
+.principale section h2,#home h3{font:650 16px var(--corps-police);letter-spacing:-.25px;color:var(--texte);text-shadow:none}
+.principale section h2:after{background:linear-gradient(90deg,#ac80f5,transparent)}
+.principale .ligne,.principale .minu,.principale .alma-jour{background:#252034;border-color:#403652;border-radius:9px}
+.principale button:not(.lien,.principal,.actif,.alma-offrande){background:#302740;border-color:#504164;box-shadow:none;border-radius:8px}
+.principale button:not(.principal):hover,#home #quick button:hover{border-color:#ac83f6;box-shadow:0 0 10px #985aff20}
+.principale button.principal,#home #hero button{background:linear-gradient(#ffca85,#ffa14e);color:#281402;border:1px solid #ffc37a;border-radius:9px;text-shadow:none;font:700 13px var(--corps-police);box-shadow:0 3px 14px #ff8e341c}
+.principale .pied{background:#100e18f5}
+body[data-onglet=accueil]:not(.ancienne-interface) #enregistrer,.ancienne-interface #home,.ancienne-interface #rail,.ancienne-interface #jump{display:none}
+body.principale.ancienne-interface{padding-left:0}
+body[data-onglet=accueil] .pied{position:static;background:none;border:0;padding:0}
+#hero{background:linear-gradient(90deg,#0e0919db,transparent 72%),url(citadelle.png) 61% 50%/cover;border-radius:17px;border:1px solid #59406e;display:flex;align-items:flex-start;justify-content:center;min-height:clamp(174px,22vw,255px);padding:0 4%;gap:9px}
+#hero,#home #quick button{flex-direction:column}
+#hero small{color:#ffd39b;font:650 10px var(--corps-police);text-transform:uppercase;letter-spacing:2px}
+#hero strong{font:700 clamp(26px,4vw,50px) var(--titre-police);line-height:1.2;color:#fff4e5;text-shadow:0 2px 9px #090312}
+#home button{display:flex;align-items:center;gap:10px}
+#home #hero button{padding:9px 14px;margin-top:7px}
+#home #hero button:hover{filter:brightness(1.1)}
+#home h3{margin:21px 0 12px}
+#quick,#dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#home #quick button{padding:15px 3px;color:var(--texte);font:600 13px var(--corps-police);gap:8px}
+#quick button:nth-child(1){--tone:#b590ff}
+#quick button:nth-child(2){--tone:#ffc16f}
+#quick button:nth-child(3){--tone:#7adbea}
+#quick button:nth-child(4){--tone:#ff8984}
+#home #quick svg,#roster b{width:24px;height:24px;color:var(--tone);background:color-mix(in srgb,currentColor 12%,transparent);padding:7px;box-sizing:content-box;border-radius:12px}
+#dashboard{grid-template-columns:1fr 1fr;margin-top:18px}
+#dashboard article{min-width:0;padding:16px;color:var(--texte-2);font-size:13px}
+#home #dashboard button{width:100%;justify-content:space-between;font:650 15px var(--corps-police);color:var(--texte);background:none;border:none;padding:0;margin-bottom:12px}
+#home #dashboard button:hover{color:var(--lueur);box-shadow:none}
+#dashboard svg{color:var(--lueur)}
+#roster div{display:flex;align-items:center;gap:10px;margin-top:7px}
+#roster span{color:var(--texte);font-weight:550;overflow-wrap:anywhere}
+#roster b{display:grid;place-items:center;padding:5px;border-radius:50%;flex:none}
+#roster svg{color:var(--or)}
+#done{display:block;width:100%;height:6px;border:none;border-radius:8px;overflow:hidden;margin:9px 0 19px}
+#done::-webkit-progress-bar{background:#3a304c}
+#done::-webkit-progress-value{background:#b18aed}
+@media(max-width:759px){
+ body.principale{--rail:57px}
+ #rail #onglets{padding:0 6px}
+ #rail #onglets button{justify-content:center;padding:0}
+ #rail button span:not(.onglet-ico),.brand b{display:none}
+ .brand img{width:100%}
+ #dashboard,#quick{gap:7px}
+ #home #quick button{font-size:11px}
+ .principale section,#dashboard article{padding:11px}
+}
+@media(max-width:520px){#dashboard,#quick{grid-template-columns:1fr 1fr}#dashboard{grid-template-columns:1fr}}
+
+#team .ligne{flex-wrap:wrap;gap:6px}
+#team .titre{min-width:105px}
+#team .ligne button{flex-shrink:0}
+.equipe-carte,.equipe-carte input{min-width:0}
+.principale .entete-section{flex-wrap:wrap}
+#rail button:focus-visible,#home button:focus-visible{outline:2px solid var(--lueur)}
+@media(max-width:860px){
+ #team .ligne .titre{flex-basis:calc(100% - 115px)}
+ #team .ligne .ini{width:63px}
+ #team .ligne .raccourci{width:95px}
+ .principale .panneau section{overflow-wrap:anywhere}
+ .principale #section-checklist,.principale #section-ecart,.principale #section-dofus,.principale #section-la-source{overflow-x:auto}
+}
+@media(max-width:620px){
+ .equipe-accueil{grid-template-columns:1fr}
+ .principale .panneau section{overflow-x:auto}
+}

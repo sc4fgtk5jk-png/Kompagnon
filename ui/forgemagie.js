@@ -90,12 +90,12 @@
   function chances(l, puissance) {
     const v = valeur(l);
     const apres = v + puissance;
-    const w = poidsRune(l, puissance);
+    if (!Number.isFinite(apres) || !Number.isFinite(l.poids) || l.poids <= 0 || puissance <= 0 || apres > limite(l)) return { sc: 0, neutre: 0, echec: 1, impossible: true };
     const remplissage = Math.min(1.2, poidsMax() ? poidsTotal() / poidsMax() : 0);
     let sc;
     if (l.exo) {
       sc = EXOS.find((x) => x.effet === l.effet)?.chance ?? 0.01;
-      if (puits >= w) sc = Math.max(sc, 0.4);
+      return { sc, neutre: 0, echec: 1 - sc, impossible: false };
     } else if (malus(l) || apres <= l.max) {
       sc = 0.62 - 0.32 * remplissage - 0.18 * (l.max > 0 ? Math.max(0, v) / l.max : 0);
       sc = Math.min(0.7, Math.max(0.08, sc));
@@ -104,7 +104,7 @@
       if (apres > lim) return { sc: 0, neutre: 0, echec: 1, impossible: true };
       sc = 0.16 * (1 - (v - l.max) / Math.max(1, lim - l.max));
       sc = Math.max(0.02, sc);
-      if (puits >= w) sc = Math.max(sc, 0.45);
+
     }
     const reste = 1 - sc;
     return { sc, neutre: reste * 0.5, echec: reste * 0.5, impossible: false };
@@ -144,7 +144,7 @@
     const avant = valeur(l);
     if (tirage < c.sc) {
       valeurs[l.effet] = avant + rune.puissance;
-      if ((l.exo || avant + rune.puissance > l.max) && puits >= w) puits -= w;
+
       noter("✨ Succès critique : +" + rune.puissance + " " + l.nom, "sc");
     } else if (tirage < c.sc + c.neutre) {
       valeurs[l.effet] = avant + rune.puissance;
@@ -267,7 +267,7 @@
     for (const e of EXOS) {
       if (lignes().some((l) => l.effet === e.effet)) continue;
       const b = el("button", "", "+ " + e.nom);
-      b.title = "Ajoute une ligne " + e.nom + " que l'objet n'a pas (environ " + Math.round(e.chance * 100) + " % de réussite, très coûteux)";
+      b.title = "Ajoute une ligne " + e.nom + " que l'objet n'a pas (simulation théorique)";
       b.addEventListener("click", () => { exos.push(e.effet); valeurs[e.effet] = 0; sauver(); dessiner(); });
       barreExo.append(b);
     }
@@ -300,6 +300,49 @@
     return d;
   }
 
+  // Comptages saisis par le joueur, indépendants du générateur aléatoire.
+  function mesures(l,rune) {
+    const bloc=el("details","fm-regles");
+    const cle=["fm-observations",objet.id,l.effet,rune.puissance,valeur(l),l.exo,arrondi(puits),arrondi(poidsTotal())].join("/");
+    bloc.append(el("summary","","Mes essais réels pour ce jet et cette rune"));
+    bloc.append(el("p","note","Même équipement, caractéristique, jet, puissance, puits et poids total. Ne compte que les essais réalisés dans le jeu."));
+    let chiffres;
+    try { chiffres=JSON.parse(localStorage.getItem(cle)); } catch (_) {}
+    const champs=["Critiques","Neutres","Échecs"].map((nom,i)=>{
+      const label=el("label","case",nom+" ");
+      const champ=el("input");
+      Object.assign(champ,{type:"number",min:"0",max:"1000000",step:"1",value:chiffres?.[i]??0});
+      champ.style.width="7em";label.append(champ);bloc.append(label);return champ;
+    });
+    const resume=el("p","note");bloc.append(resume);
+    function calcul(sauver){
+      if(champs.some(c=>!c.validity.valid || c.value==="")){resume.textContent="Entre trois nombres entiers positifs ou nuls.";return;}
+      const [sc,sn,e]=champs.map(c=>c.valueAsNumber),n=sc+sn+e;
+      if(sauver)localStorage.setItem(cle,JSON.stringify([sc,sn,e]));
+      if(!n){resume.textContent="Aucune observation pour ce réglage.";return;}
+      const p=(sc+sn)/n,z=1.96,d=1+z*z/n,centre=(p+z*z/(2*n))/d;
+      const marge=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;
+      const pct=x=>Math.round(Math.min(1,Math.max(0,x))*100)+" %";
+      resume.textContent=(sc+sn)+" réussites sur "+n+" ("+pct(p)+"). Intervalle de Wilson à 95 % : "+pct(centre-marge)+" à "+pct(centre+marge)+". Valable pour des essais comparables et indépendants. Aucun taux officiel.";
+    }
+    const annuler=el("button","bouton-texte","Annuler la dernière saisie");
+    let precedent=null;
+    annuler.disabled=true;
+    champs.forEach(c=>c.addEventListener("focus",()=>{
+      precedent=champs.map(x=>x.value);
+    }));
+    champs.forEach(c=>c.addEventListener("input",()=>{
+      annuler.disabled=!precedent;calcul(true);
+    }));
+    annuler.addEventListener("click",()=>{
+      if(!precedent)return;
+      champs.forEach((c,i)=>c.value=precedent[i]);
+      precedent=null;annuler.disabled=true;calcul(true);
+    });
+    bloc.append(annuler);calcul(false);
+    return bloc;
+  }
+
   function dessinerConseil() {
     const z = $("fm-conseil");
     if (!z) return;
@@ -328,11 +371,14 @@
     }
     if (cible && rune) {
       const c = chances(cible, rune.puissance);
-      const bloc = el("div", "fm-chances");
-      bloc.append(el("div", "note", "Chances estimées pour " + rune.nom + " sur " + cible.nom + " :"));
+      const bloc = el("details", "fm-chances");
+      bloc.open=simulation;
+      bloc.append(el("summary", "note", "Scénario de simulation pour " + rune.nom + " sur " + cible.nom + " :"));
       if (c.impossible) bloc.append(el("div", "fm-alerte", "Impossible : la ligne dépasserait sa limite (poids 101)."));
       else bloc.append(barreChance("Succès critique", c.sc, "sc"), barreChance("Succès neutre", c.neutre, "neutre"), barreChance("Échec", c.echec, "echec"));
+      bloc.append(el("div","note","Hypothèses du simulateur uniquement. Taux réels inconnus. Le puits absorbe les pertes sans augmenter les chances. Hors exo, le reste après succès critique est réparti à parts égales par convention."));
       z.append(bloc);
+      if(!simulation && !c.impossible) z.append(mesures(cible,rune));
     }
     const regles = el("details", "fm-regles");
     regles.append(el("summary", "", "Les règles à connaître (5)"));
@@ -344,7 +390,7 @@
       "Une ligne ne dépasse pas 101 de poids (ex. 505 Vitalité, 101 Force), sauf si son jet normal va plus haut. Les over et les exo sautent en premier en cas d'échec.",
       "Loin du max : runes Ra ou Pa. Près du max : rune de base, pour ne pas dépasser et casser le reste.",
     ]) ul.append(el("li", "", t));
-    regles.append(ul, el("p", "note", "Poids : données du jeu (DofusDB). Règles recoupées sur JeuxOnline et Gamosaurus. Les pourcentages sont des estimations : le jeu ne publie pas sa formule."));
+    regles.append(ul, el("p", "note", "Poids : données du jeu (DofusDB). Règles recoupées sur JeuxOnline et Gamosaurus. Les pourcentages illustrent le modèle local et ne prédisent pas les jets du jeu."));
     z.append(regles);
   }
 

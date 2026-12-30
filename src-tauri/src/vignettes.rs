@@ -85,7 +85,8 @@ pub fn placer_vignettes(app: AppHandle, cases: Vec<Case>) -> Result<Vec<Source>,
     if crate::mode_test() {
         return Ok(Vec::new());
     }
-    imp::placer(&fenetre, &cases)
+    let jeux: Vec<_> = cases.into_iter().filter(|c| crate::fenetres::decrire(c.hwnd).is_some()).collect();
+    imp::placer(&fenetre, &jeux)
 }
 
 /// Retire toutes les vignettes (panneau caché).
@@ -142,6 +143,9 @@ mod imp {
             }
             garder
         });
+        if let Some(tailles) = TAILLES.lock().unwrap().as_mut() {
+            tailles.retain(|h, _| unsafe { IsWindow(*h as HWND) != 0 });
+        }
         let mut sources = Vec::new();
         for c in cases {
             // Fenêtre réduite jamais vue en grand : taille inconnue, la vignette prend la case.
@@ -173,7 +177,11 @@ mod imp {
                 fVisible: 1,
                 fSourceClientAreaOnly: 1,
             };
-            unsafe { DwmUpdateThumbnailProperties(id, &proprietes) };
+            if unsafe { DwmUpdateThumbnailProperties(id, &proprietes) } < 0 {
+                // Si la composition change, réenregistrer cette vignette au prochain placement.
+                unsafe { DwmUnregisterThumbnail(id); }
+                vignettes.retain(|(_, existant)| *existant != id);
+            }
         }
         Ok(sources)
     }

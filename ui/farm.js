@@ -6,7 +6,10 @@
   if (!$("section-farm")) return;
   const CLE = "carnet-farm";
   const lire = () => { try { return Object.assign({ session: null, archives: [] }, JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (_) { return { session: null, archives: [] }; } };
-  const ecrire = (c) => { try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (_) {} };
+  function ecrire(c) {
+    try { localStorage.setItem(CLE, JSON.stringify(c)); return true; }
+    catch (_) { dire("Carnet non enregistré. Vérifie l’espace disponible.", "erreur"); return false; }
+  }
   const dire = (t, type) => { if (typeof message === "function") message(t, type); };
 
   // Calculs (exposés pour les tests).
@@ -21,22 +24,26 @@
   }
   const kamas = (n) => Math.round(n).toLocaleString("fr-FR") + " k";
 
+  function actualiserRythme(s) {
+    const ms = duree(s, Date.now());
+    const h = parHeure(s.qte, ms);
+    $("farm-rythme").textContent = hms(ms) + " · " + h + " / h" + (s.prix ? " · " + kamas(h * s.prix) + " / h" : "");
+  }
+
   function afficher() {
     const c = lire();
     const s = c.session;
     $("farm-nouvelle").hidden = !!s;
     $("farm-session").hidden = !s;
     if (s) {
-      const ms = duree(s, Date.now());
       $("farm-titre").textContent = "🌾 " + s.nom + (s.perso ? " · " + s.perso : "");
       $("farm-compte").textContent = s.qte;
-      const h = parHeure(s.qte, ms);
-      $("farm-rythme").textContent = hms(ms) + " · " + h + " / h" + (s.prix ? " · " + kamas(h * s.prix) + " / h" : "");
+      actualiserRythme(s);
       $("farm-pause").textContent = s.pause_ms != null ? "▶ Reprendre" : "⏸ Pause";
     }
     const ul = $("farm-archives");
     ul.innerHTML = "";
-    const meilleurs = {};
+    const meilleurs = Object.create(null);
     for (const a of c.archives) meilleurs[a.nom] = Math.max(meilleurs[a.nom] || 0, parHeure(a.qte, a.ms));
     for (const a of c.archives.slice().reverse().slice(0, 15)) {
       const li = document.createElement("li");
@@ -51,7 +58,7 @@
     const c = lire();
     if (!c.session) return;
     c.session.qte = Math.max(0, c.session.qte + n);
-    ecrire(c);
+    if (!ecrire(c)) return;
     afficher();
   }
 
@@ -60,7 +67,7 @@
     if (!nom) { dire("Dis ce que tu farmes (ressource ou monstre).", "erreur"); return; }
     const c = lire();
     c.session = { nom, perso: $("farm-perso").value.trim(), prix: Number($("farm-prix").value) || 0, qte: 0, debut: Date.now(), pause_ms: null };
-    ecrire(c);
+    if (!ecrire(c)) return;
     afficher();
   });
   for (const b of document.querySelectorAll("[data-farm]")) b.addEventListener("click", () => ajouter(Number(b.dataset.farm)));
@@ -76,7 +83,7 @@
     if (!s) return;
     if (s.pause_ms != null) { s.debut = Date.now() - s.pause_ms; s.pause_ms = null; }
     else s.pause_ms = Date.now() - s.debut;
-    ecrire(c);
+    if (!ecrire(c)) return;
     afficher();
   });
   $("farm-finir").addEventListener("click", () => {
@@ -87,11 +94,18 @@
     if (s.qte > 0) c.archives.push({ nom: s.nom, perso: s.perso, prix: s.prix, qte: s.qte, ms, date: new Date().toLocaleDateString("fr-FR") });
     c.archives = c.archives.slice(-100);
     c.session = null;
-    ecrire(c);
+    if (!ecrire(c)) return;
     afficher();
     if (s.qte > 0) dire(`🌾 Session gardée : ${s.qte} ${s.nom} → ${parHeure(s.qte, ms)} / h.`);
   });
-  setInterval(() => { if (lire().session && !$("farm-session").hidden) afficher(); }, 1000);
+  function actualiserHorloge() {
+    if (document.hidden || $("farm-session").hidden) return;
+    const s = lire().session;
+    if (s && s.pause_ms == null) actualiserRythme(s);
+  }
+  setInterval(actualiserHorloge, 1000);
+  document.addEventListener("visibilitychange", actualiserHorloge);
+  window.addEventListener("storage", (e) => { if (e.key === CLE) afficher(); });
   window.__farm = { afficher, parHeure, hms };
   afficher();
 })();

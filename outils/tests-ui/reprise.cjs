@@ -1,0 +1,358 @@
+// Test local sans clic ni frappe. Les données des fenêtres et les commandes Tauri sont factices.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const {pathToFileURL}=require('url');
+// La CI n'a pas accès au cache de travail. Elle vérifie les composants avec
+// des données fictives. Le contrôle complet local reste le mode par défaut.
+const horsLigne=process.argv.includes('--hors-ligne');
+const data=horsLigne?[{id:310,nom:'Essai',niveau:1,departs:[],prerequis:[],objets:[],sous_zones:[],
+ etapes:[{id:1,nom:'Test',objectifs:[{id:1161,texte:'Repère de test',x:-27,y:-31,monde:1,origine:'guide',positions:[],objets:[],mondes_possibles:[]}]}]}]:require('../../audit-cache/fiches.json');
+const stub=fs.readFileSync(path.join(__dirname,'stub.js'),'utf8');
+const read=n=>require('../../src-tauri/src/'+n+'.json');
+// En CI les objectifs DofusDB sont absents. Utiliser les repères livrés
+// dans des quêtes minimales pour vérifier leur affichage sans accès au jeu.
+if(horsLigne){
+ const modele=data[0], exemple=modele.etapes[0].objectifs[0];
+ const ajouter=(id,coord,monde,variable=false,positions=[])=>{
+  const [x,y]=coord??[null,null];
+  const objectif={...exemple,id,x,y,monde,variable,positions};
+  data.push({...modele,id:100000+id,etapes:[{...modele.etapes[0],objectifs:[objectif]}]});
+ };
+ for(const [id,r] of Object.entries(read('reperes_quetes'))){
+  if(!r.camp)ajouter(Number(id),r.cartes?.[0],r.monde,!!r.variable,r.cartes?.length>1?r.cartes:[]);
+ }
+ for(const r of read('mondes_quetes'))for(const id of r.objectifs)ajouter(id,r.position,r.monde);
+ ajouter(999998,null,null);
+}
+const fixtures={dofus:read('dofus_connus').dofus,evenements:read('evenements').evenements};
+(async()=>{
+const browser=await chromium.launch({executablePath:process.env.CHROME||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,chromiumSandbox:true});
+try{
+const ctx=await browser.newContext({locale:'fr-FR'});
+await ctx.route(/^https?:/,r=>r.abort());
+await ctx.addInitScript({content:'('+stub.trim()+')('+JSON.stringify(fixtures)+')'});
+const errors=[];
+async function page(file){
+ const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(pathToFileURL(path.resolve('ui',file)).href);await p.waitForTimeout(500);return p;
+}
+const guide=await page('guide.html');
+const checks=await guide.evaluate(fiches=>{
+ let n=0;
+ for(const q of fiches)for(const e of q.etapes)for(const o of e.objectifs){
+  const c=cibleDe({etapes:[{objectifs:[o]}]},{faits:[],etape:0});
+  if(o.conflit||o.hors_atlas||o.x==null){if(c)throw Error('fausse cible '+o.id);}
+  else if(!c||c.x!==o.x||c.y!==o.y||c.monde!==(o.monde||undefined)||boutonPosition(c.x,c.y,'').textContent!=='['+o.x+','+o.y+']')throw Error('coordonnées '+o.id);
+  n++;
+ }
+ return n;
+},data);
+console.log('Objectifs contrôlés',checks);
+async function afficher(id){
+ const q=data.find(q=>q.etapes.some(e=>e.objectifs.some(o=>o.id===id)));
+ return guide.evaluate(async ({q,id})=>{
+  quetes[q.id]=q;
+  if (q.id===2108) suiviComplet().directionLired = id>=15644 && id<=15663 ? directionsLired[Math.floor((id-15644)/5)] : "";
+  Object.assign(suiviComplet(),{quete:{id:q.id,nom:q.nom},etape:q.etapes.findIndex(e=>e.objectifs.some(o=>o.id===id)),faits:q.etapes.flatMap(e=>e.objectifs.filter(o=>o.id!==id).map(o=>o.id))});
+  await afficher();
+  return {contenu:document.getElementById('contenu').textContent,cible:JSON.parse(localStorage.getItem('carte-objectif'))};
+ },{q,id});
+}
+// Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
+for(const [id,quete,attendu] of [[18861,2475,[[27,-87,1],[26,-87,1],[27,-86,1]]],
+                                [18154,2411,[[-2,8,1],[-4,10,1]]],
+                                [18156,2411,[[-10,-38,1],[-5,-23,1],[-3,-29,1]]],
+                                [18635,2465,[[37,-79,1],[39,-81,1],[37,-82,1]]],
+                                [13151,1913,[[-10,-13,1],[4,8,1]]],
+                                [8682,1525,[[-43,-17,1],[-43,-19,1],[-40,-18,1],[-41,-17,1],[-41,-16,1]]],
+                                [14770,2054,[[-68,-86,1],[-66,-85,1],[-72,-86,1],[-71,-84,1],[-76,-85,1]]],
+                                [15000,2079,[[-2,26,36],[-4,27,36],[-5,27,36],[-6,28,36]]],
+                                [18198,2415,[[39,-55,1],[43,-58,1]]]]){
+await afficher(id);
+assert.deepEqual(await guide.evaluate(async({id,quete})=>{
+ const q=quetes[quete],o=q.etapes.flatMap(e=>e.objectifs).find(o=>o.id===id);
+ const parcours=[];
+ for(const p of o.positions){
+   const cible=JSON.parse(localStorage.getItem('carte-objectif'));
+   parcours.push([cible.x,cible.y,cible.monde]);
+   noterLieu(o,cle(),p,true);
+   await afficher();
+ }
+ for(const p of o.positions)noterLieu(o,cle(),p,false);
+ await afficher();
+ return parcours;
+},{id,quete:horsLigne?100000+id:quete}),attendu,"parcours "+id);
+}
+if(horsLigne){
+ const vide=await afficher(999998);
+ assert(!vide.cible&&vide.contenu.includes('Position inconnue'));
+ for(const [id,r] of Object.entries(read('reperes_quetes'))){
+  if(r.camp)continue;
+  const vue=await afficher(Number(id));
+  if(r.variable)assert(!vue.cible,'étape sans trajet '+id);
+  else assert.deepEqual([vue.cible?.x,vue.cible?.y,vue.cible?.monde],[...r.cartes[0],r.monde],'repère '+id);
+ }
+}else{
+for(const t of Object.values(read('passages_temple')))for(const id of t.objectifs){
+ const v=await afficher(id);
+ assert(!v.cible && v.contenu.includes('Accès par ton temple') && v.contenu.includes('Domaine des dieux'),'temple '+id);
+}
+for(const r of read('mondes_quetes'))for(const id of r.objectifs){
+ const v=await afficher(id);
+ assert.deepEqual([v.cible?.x,v.cible?.y,v.cible?.monde],[...r.position,r.monde],"monde "+id);
+}
+for(const [id,r] of Object.entries(read('reperes_quetes'))){
+ const vue=await afficher(+id);
+ if(r.camp||r.variable)assert(!vue.cible,'mobile '+id);
+ else assert.deepEqual([vue.cible?.x,vue.cible?.y,vue.cible?.monde],[...r.cartes[0],r.monde],'destination '+id);
+}
+assert(await guide.evaluate(async q=>{
+ const base=q.etapes[0].objectifs.filter(o=>o.id<15644).map(o=>o.id);
+ const s={etape:0,faits:base};
+ if(cibleDe(q,s)!==null || !etapePourSuivi(q,s,0).attenteLired)return false;
+ for(const [i,directionLired] of directionsLired.entries()){
+   const chemin={...s,directionLired};
+   const ids=etapePourSuivi(q,chemin,0).objectifs.map(o=>o.id).filter(id=>id>=15644&&id<=15663);
+   if(ids.length!==5||ids[0]!==15644+5*i||ids[4]!==15648+5*i)return false;
+   if(cibleDe(q,chemin)?.id!==ids[0])return false;
+ }
+ quetes[q.id]=q;
+ Object.assign(suiviComplet(),s,{quete:{id:q.id,nom:q.nom},directionLired:'Sud'});
+ await afficher();
+ if(document.querySelector('#direction-lired')?.value!=='Sud')return false;
+ await objectifFaitSurCarte({id:15645,perso:cle(),quete_id:q.id,x:16,y:21});
+ if(suiviComplet().faits.includes(15645))return false;
+ return cibleDe(q,s)===null && cibleDe(q,suiviComplet())?.id===15649;
+},data.find(q=>q.id===2108)));
+for(const choix of ["0","1"]){
+ await guide.evaluate(v=>ecrireLocal("camp-vulkania-"+cle(),v),choix);
+ const {cible}=await afficher(8631);
+ assert.deepEqual([cible.x,cible.y, cible.monde],choix==="0"?[-54,34,1]:[-49,47,1]);
+}
+const temoin=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs)).find(o=>o.id===3535);
+assert.equal(temoin.y,-24);
+temoin.conflit=[7,-26]; // désaccord synthétique futur
+const c=await afficher(3535);assert(!c.cible&&c.contenu.includes('À vérifier'));
+for (const [id,nom] of [[18601,'Orsaine'],[18602,'Ganymède'],[18988,'Oraurme'],[18989,'temple']]) {
+ const vue=await afficher(id);
+ assert(!vue.cible && vue.contenu.includes(nom) && !vue.contenu.includes("Position inconnue"),"tutoriel "+id);
+}
+const sansRepere=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs)).find(o=>o.x==null&&!o.camp&&!o.variable&&!o.milice&&!o.conflit&&!o.hors_atlas);
+if(sansRepere){
+const inconnu=await afficher(sansRepere.id);assert(!inconnu.cible&&inconnu.contenu.includes('Position inconnue'));
+}
+const corrige=await afficher(3730);assert.equal(corrige.cible.x,-1);assert.equal(corrige.cible.y,-39);
+const incertain=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs)).find(o=>o.mondes_possibles?.length>1) ??
+ {id:999999,x:1,y:0,monde:null,positions:[],mondes_possibles:[[1,'Monde des Douze'],[30,'Cauchemar des Ravageurs']]};
+assert(await guide.evaluate(o=>{
+ const q={etapes:[{objectifs:[o]}]};
+ if(cibleDe(q,{}).monde)return false;
+ const monde=o.mondes_possibles[1][0];
+ ecrireLocal(cleMonde(o),monde);
+ return cibleDe(q,{}).monde===monde;
+},incertain));
+assert(await guide.evaluate(q=>{
+ const pages=[5423,5424,5425,5426,5427];
+ return pages.every((_,i)=>!cibleDe(q,{faits:pages.slice(0,i)})) &&
+   cibleDe(q,{faits:pages})?.id===5428;
+},data.find(q=>q.id===866)));
+for(const id of [5423,5424,5425,5426,5427]){
+ const page=await afficher(id);
+ assert(!page.cible && page.contenu.includes('Kanigrous hivernaux'));
+}
+const docker=await afficher(5428);assert.deepEqual([docker.cible.x,docker.cible.y],[-30,-84]);
+const kwapa=await afficher(16710);assert(!kwapa.cible && kwapa.contenu.includes('[21,-21]'));
+for(const id of [7044,7045,7393,18601,19163,19534]){
+ const vue=await afficher(id);
+ assert(!vue.cible && vue.contenu.includes(data.find(q=>q.etapes.some(e=>e.objectifs.some(o=>o.id===id))).aide));
+}
+for(const id of [3697,3698,3699,3700]) {const bateau=await afficher(id);assert(!bateau.cible && bateau.contenu.includes('Reste à bord'));}
+for(const a of Object.values(read('acces_quetes')))for(const id of a.objectifs){
+ const v=await afficher(id);
+ assert.deepEqual([v.cible?.x,v.cible?.y,v.cible?.monde],[...a.entree,a.monde],"entrée "+id);
+ assert(v.contenu.includes("Entrée") && v.contenu.includes("Salle intérieure"));
+}
+const sacs=await afficher(8445);assert.equal(sacs.cible.monde,13);
+assert(await guide.evaluate(async()=>{
+ const fiche=document.querySelector('.signalement-position[data-objectif="8445"]');
+ if(!fiche)throw Error("Fiche absente");
+ const ouverture=new Promise(resolve=>fiche.addEventListener("toggle",resolve,{once:true}));
+ fiche.open=true;await ouverture;
+ const texte=fiche.querySelector("textarea");
+ const ok=["Quête 1502","Objectif 8445","Monde 13","[3,-4]"].every(t=>texte.value.includes(t));
+ texte.value+="Exemple local";texte.dispatchEvent(new Event("input"));
+ return ok && fiche.querySelector("summary").textContent.includes("brouillon");
+}));
+assert(await guide.evaluate(async()=>{
+ const q=quetes[1502],s=suiviComplet(),o=q.etapes.flatMap(e=>e.objectifs).find(o=>o.id===8445);
+ const ok=()=>JSON.parse(localStorage.getItem('carte-objectif'));
+ for(const [i,p] of o.positions.entries()){
+   if(ok()?.x!==p[0]||ok()?.y!==p[1])return false;
+   if(i===0)await objectifFaitTouche();
+   else await objectifFaitSurCarte({id:o.id,quete_id:q.id,perso:cle(),x:p[0],y:p[1]});
+   await objectifFaitSurCarte({id:o.id,quete_id:q.id,perso:cle(),x:p[0],y:p[1]});
+   if(s.faits.includes(o.id))return false;
+   if(cibleDe(q,s,'Autre perso').x!==3)return false;
+ }
+ if(ok() || s.faits.includes(8445))return false;
+ noterLieu(o,cle(),o.positions[1],false);await afficher();
+ return ok().x===1 && ok().y===-3 && document.querySelectorAll('[aria-label^="Lieu visité"]:checked').length===3;
+}));
+const mil=await afficher(10336);assert(!mil.cible && mil.contenu.includes('Bonta'));
+await guide.evaluate(()=>ecrireLocal("milice-"+cle(),"1"));
+const choix=await afficher(10336);assert.equal(choix.cible.x,-25);assert.equal(choix.cible.y,33);
+}
+assert(await guide.evaluate(()=>{
+ const o={id:100001,texte:"Aller voir Ganymède"},e={id:1,objectifs:[o]};
+ const q={id:981,etapes:[e,{id:2,objectifs:[{...o,id:100002}]}]};
+ const n=(window.__appelsRepliques||[]).length;
+ blocReponse(q,e,o);
+ return n===(window.__appelsRepliques||[]).length;
+}));
+// Notes de l'ancienne version, et distinction entre deux étapes du même PNJ.
+assert(await guide.evaluate(()=>{
+ const o={id:101001,texte:'Aller voir Ganymède'}, e={id:8,objectifs:[o]};
+ const q={id:655,nom:'Test',etapes:[e]};
+ localStorage.setItem('quete-reponses',JSON.stringify({101001:'Ancienne note'}));
+ const lire=etape=>blocReponse(q,etape,o)?.querySelector('.rep-texte')?.textContent;
+ if(lire(e)!=='Ancienne note')return false;
+ const suite={id:9,objectifs:[o]};q.etapes.push(suite);
+ if(lire(suite))return false;
+ localStorage.setItem('quete-reponses',JSON.stringify({101001:'Ancienne note','655|8|101001|Ganymède':'Premier passage'}));
+ return lire(e)==='Premier passage' && !lire(suite);
+}));
+const v=await afficher(1161);assert(v.contenu.includes('[-27,-31]'));assert.equal(v.cible.monde,1);
+assert(await guide.evaluate(async()=>{
+ const cible=JSON.parse(localStorage.getItem('carte-objectif'));
+ await copierTrajetObjectif(cible.x,cible.y);
+ const copie=window.__copie;
+ await copierTrajetObjectif(null,0);
+ await copierTrajetObjectif(1.2,0);
+ if(copie!=='/travel -27,-31'||window.__copie!==copie)return false;
+ await copierTrajetObjectif(0,-2);
+ return window.__copie==='/travel 0,-2';
+}));
+const p=await page('index.html');
+console.log('Carte',await p.locator('.km-obj-pos').allTextContents());
+assert((await p.locator('.km-obj-pos').allTextContents()).includes('[-27,-31]'));
+const result=await p.evaluate(async()=>{
+ const $=id=>document.getElementById(id);
+ $('metier-choix').value='28';$('metier-niveau').value='1';await window.__metiers.afficher();
+ const zone=$('metier-guide'),avant=zone.querySelector('.principale');
+ const form=zone.querySelector('details form');
+ for(const i of form.querySelectorAll('input'))i.value=i.placeholder==='Stock'?'1':i.parentElement.textContent.includes('Blé')?'2':'100';
+ form.requestSubmit();
+ const montant=()=>zone.querySelector('.principale')?.textContent||'';
+ if(!montant().includes("à dépenser 6 kamas"))throw Error("stock "+montant());
+ const lot=zone.querySelector(".budget-metier select");lot.value="10";lot.dispatchEvent(new Event("change"));
+ if(!montant().includes("à dépenser 78 kamas"))throw Error("lot");
+ function serveur(nom){const f=zone.querySelector(".budget-metier");f.querySelector("input").value=nom;f.requestSubmit();}
+ serveur("Serveur B");
+ if(montant())throw Error("prix mélangés");
+ serveur("Par défaut");
+ if(!montant().includes("78 kamas"))throw Error("profil perdu");
+ $('metier-niveau').value='25';await window.__metiers.afficher();
+ if(!zone.querySelector('.metier-maintenant')?.textContent.includes('Pain aux Céréales') ||
+    !zone.querySelector('.metier-phrase')?.textContent.includes("jusqu'au niveau 40") ||
+    zone.querySelectorAll('.metier-parcours').length!==2)throw Error('Parcours métier historique');
+ $('metier-niveau').value='1';await window.__metiers.afficher();
+ await window.__forgemagie.ouvrir(2411);
+ if(document.querySelectorAll('.fm-chance').length!==3 ||
+    document.querySelectorAll('.fm-ligne').length!==5 ||
+    !document.querySelector('.fm-tete')?.textContent.includes('Coiffe du Bouftou'))throw Error('Équipement historique');
+ const mesures=document.querySelectorAll('#fm-conseil details input');
+ if(mesures.length!==3)throw Error('mesures absentes');
+ mesures[0].value='3';mesures[1].value='2';mesures[2].value='5';
+ mesures[0].dispatchEvent(new Event('input'));
+ if(!document.getElementById('fm-conseil').textContent.includes('5 réussites sur 10 (50 %)'))throw Error('fréquence');
+ return [!!avant,zone.querySelector('.principale')?.textContent,document.querySelector('.fm-chances')?.textContent,$('chef-fin').options.length];
+});
+console.log(result,errors);assert(!result[0]&&result[1].includes('8 kamas')&&result[1].includes('Pain'));assert(result[2].includes('Taux réels inconnus'));assert(result[3]>1);
+// Après rechargement, retrouver la note, les prix et les stocks du bon serveur.
+await p.reload();
+await p.waitForFunction(()=>window.__metiers?.afficher);
+assert(await p.evaluate(async()=>{
+ const $=id=>document.getElementById(id);
+ $('metier-choix').value='28';$('metier-niveau').value='1';await window.__metiers.afficher();
+ const notes=JSON.parse(localStorage.getItem('quete-reponses'));
+ return notes[101001]==='Ancienne note' && notes['655|8|101001|Ganymède']==='Premier passage'
+   && $('metier-guide').querySelector('.principale')?.textContent.includes('78 kamas');
+}));
+assert(await p.evaluate(async()=>{
+ await window.__TAURI__.event.emit("temps-chef","Capture et lecture • 123 ms");
+ await window.__TAURI__.event.emit("etat-chef","Chef absent");
+ return document.getElementById("temps-chef").textContent.includes("123 ms") &&
+   document.getElementById("etat-chef").textContent==="Chef absent";
+}));
+if(process.env.GITHUB_ACTIONS==='true'){
+ const dossier=path.join(__dirname,'captures');
+ fs.mkdirSync(dossier,{recursive:true});
+ for(const [nom,vue] of [['guide',guide],['principal',p]])await vue.screenshot({path:path.join(dossier,nom+'.png')});
+}
+// Densité émulée dans Chromium, complément des contrôles natifs Windows.
+for(const scale of [1,1.25,1.5]){
+ const echelle=await browser.newContext({locale:'fr-FR',deviceScaleFactor:scale,
+   viewport:{width:Math.floor(800/scale),height:Math.floor(740/scale)}});
+ await echelle.route(/^https?:/,r=>r.abort());
+ await echelle.addInitScript({content:'('+stub.trim()+')('+JSON.stringify(fixtures)+')'});
+ const vue=await echelle.newPage();
+ vue.on('pageerror',e=>errors.push(e.message));
+ await vue.goto(pathToFileURL(path.resolve('ui','index.html')).href);
+ await vue.waitForFunction(()=>window.__metiers?.afficher);
+ assert.equal(await vue.evaluate(()=>window.devicePixelRatio),scale);
+ assert(await vue.evaluate(()=>{
+ for(const nom of ['accueil','carte','quetes','donjons','equipe','outils','reglages']){
+   window.choisirOnglet(nom,false);
+   const active=document.querySelector('#onglets [aria-selected=true]');
+   if(active?.dataset.onglet!==nom || document.documentElement.scrollWidth>innerWidth+1)
+     throw Error('navigation infernale '+nom+' '+innerWidth+' / '+document.documentElement.scrollWidth);
+   if(nom==='accueil' && document.querySelectorAll('#quick button').length!==4)return false;
+ }
+ const chef=document.querySelector(".retour-chef");
+ for(let e=chef;e && e!==document.body;e=e.parentElement){e.hidden=false;e.classList.remove("replie");if(getComputedStyle(e).display==="none")e.style.display="block";}
+ const r=chef.getBoundingClientRect(),select=chef.querySelector("select").getBoundingClientRect(),note=chef.querySelector(".note").getBoundingClientRect();
+ return r.width>0 && select.right<=r.right+1 && note.top>=select.bottom-1;
+ }),"chef "+scale);
+ await echelle.close();
+}
+// Compatibilité des fenêtres historiques sans actions clavier ou souris.
+assert.equal(await p.locator('#son-actif').count(),0);
+assert.equal(await p.locator('.onglet').count(),6);
+for (const file of ["pl.html","barre.html","vignettes.html","carte.html","chasse.html","recherche.html"]) {
+ const fenetre=await page(file);
+ assert(await fenetre.evaluate(()=>!!document.body?.children.length),file);
+ if(file==='barre.html'){
+   assert.deepEqual(await fenetre.locator('#outils button').evaluateAll(bs=>bs.map(b=>b.id)),
+    ['b-carte','b-quetes','b-chasse','b-pl','b-son','b-kompagnon','b-donjon','b-etat','b-sens']);
+   assert(await fenetre.locator('#b-donjon').isDisabled());
+ }
+}
+// Même cycle que les contrôles historiques, avec un installateur factice.
+// Chaque fenêtre a son propre profil. Les requêtes réseau sont bloquées.
+await Promise.all([
+ ['automatique',{},1],
+ ['désactivée',{__majAuto:false},0],
+ ['après redémarrage',{__apresMaj:true},0],
+ ['sans archive',{__majManuelle:true},0],
+ ['version restaurée',{__majAutoSauf:'0.37'},0],
+].map(async ([nom,options,attendu])=>{
+ const profil=await browser.newContext({locale:'fr-FR',serviceWorkers:'block'});
+ try{
+  await profil.route(/^https?:/,r=>r.abort());
+  const config=JSON.stringify({__majAuto:true,...options});
+  await profil.addInitScript({content:'Object.assign(window,'+config+');('+stub.trim()+')('+JSON.stringify(fixtures)+')'});
+  const fen=await profil.newPage();
+  fen.on('pageerror',e=>errors.push(nom+' '+e.message));
+  await fen.goto(pathToFileURL(path.resolve('ui','index.html')).href);
+  await fen.waitForFunction(()=>window.__appels?.some(([cmd])=>cmd==='verifier_maj'));
+  const total=()=>fen.evaluate(()=>window.__appels.filter(([cmd])=>cmd==='installer_maj').length);
+  await fen.waitForTimeout(500);
+  assert.equal(await total(),0,nom+' avant échéance');
+  assert.equal((await fen.textContent('#banniere-maj')).includes('installation automatique dans'),!!attendu,nom);
+  await fen.waitForTimeout(5500);
+  assert.equal(await total(),attendu,nom+' après échéance');
+  if(attendu)assert((await fen.textContent('#banniere-maj')).includes('redémarre'));
+ }finally{await profil.close()}
+}));
+assert.deepEqual(errors,[]);
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

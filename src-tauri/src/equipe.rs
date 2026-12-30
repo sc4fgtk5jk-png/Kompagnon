@@ -427,14 +427,12 @@ async fn ecouter(app: AppHandle, generation: u64) {
         match client.get(&url).timeout(Duration::from_secs(6 * 3600)).send().await {
             Ok(mut r) if r.status().is_success() => {
                 attente = 5;
-                let mut reste = String::new();
+                let mut flux = crate::donnees::Lignes::default();
                 while let Ok(Some(morceau)) = r.chunk().await {
                     if *app.state::<EtatEquipe>().generation.lock().unwrap() != generation {
                         return;
                     }
-                    reste.push_str(&String::from_utf8_lossy(&morceau));
-                    while let Some(i) = reste.find('\n') {
-                        let ligne: String = reste.drain(..=i).collect();
+                    for ligne in flux.recevoir(&morceau) {
                         traiter_ligne(&app, &ligne).await;
                     }
                 }

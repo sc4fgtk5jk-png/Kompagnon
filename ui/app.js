@@ -92,6 +92,10 @@ function persosConnectes() {
 }
 
 function afficherTeam() {
+  const choixChef = $("chef-fin");
+  const actuel = choixChef.value || config.chef_fin || "";
+  choixChef.replaceChildren(new Option("Désactivé",""),...config.persos.filter(p=>p.actif!==false && p.nom).map(p=>new Option(p.nom,p.nom)));
+  choixChef.value = actuel;
   const zone = $("team");
   zone.innerHTML = "";
   const visibles = persosConnectes();
@@ -273,6 +277,7 @@ async function enregistrer() {
   if ($("suivi-perso")) config.suivi_perso = $("suivi-perso").value;
   config.vignettes_visible = $("vignettes-visible").checked;
   config.focus_auto = $("focus-auto").checked;
+  config.chef_fin = $("chef-fin").value;
   config.ordre_auto = $("ordre-auto").checked;
   config.cadres_visibles = $("cadres").checked;
   config.nom_cadres = $("nom-cadres").value;
@@ -376,6 +381,8 @@ async function demarrer() {
     invoke("afficher_guide", { visible: $("guide-visible").checked }).catch((e) => message(e, "erreur"))
   );
   $("focus-auto").checked = config.focus_auto !== false;
+  $("chef-fin").addEventListener("change", enregistrer);
+  $("chef-fin").value = config.chef_fin || "";
   $("ordre-auto").checked = config.ordre_auto !== false;
   // Cadres de couleur : cocher / décocher ou changer la place du nom s'applique tout de suite.
   $("cadres").checked = config.cadres_visibles !== false;
@@ -415,6 +422,9 @@ async function demarrer() {
   try {
     await listen("perso-actif", (e) => { persoActif = e.payload; afficherTeam(); });
     // Début du tour d'un perso qui n'est pas devant (réglage « Tour de [perso] »).
+    await listen("temps-chef", e => { $("temps-chef").textContent=String(e.payload || ""); });
+    await listen("etat-switch", e => { $("etat-switch").textContent=String(e.payload); });
+    await listen("etat-chef", e => { $("etat-chef").textContent=String(e.payload); });
     await listen("annonce-tour", (e) => direAnnonce(String(e.payload || "")));
     await listen("erreur", (e) => message(e.payload, "erreur"));
     // Clic sur ✕ : Réduire près de l'horloge ou Quitter ?
@@ -670,6 +680,14 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.0", [
+    "Quêtes • positions vérifiées, choix du monde, suivi des collectes par personnage et signalement local.",
+    "Dialogues • indices prudents et notes par étape. Les réponses incertaines restent à confirmer.",
+    "Combat • retour optionnel au chef, indépendant de l’initiative. Reconnaissance locale expérimentale.",
+    "Métiers • prix et stock par serveur, coût par lot et liste de courses.",
+    "Forgemagie • observations personnelles séparées des simulations, avec correction de la saisie.",
+    "Windows • démarrage sans console et prise en compte des points de quête intégrés."
+  ]],
   ["0.60.0", [
     "📜 Guide de quêtes : la barre des persos ne montre plus que ceux dont la fenêtre Dofus est ouverte.",
     "💬 Dialogues : la bonne réplique à choisir s'affiche directement sous l'objectif (d'après Dofus pour les Noobs, source citée). Plus besoin de la taper.",

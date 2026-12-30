@@ -42,6 +42,13 @@ pub struct Objectif {
     pub y: Option<i64>,
     /// « jeu » (position donnée par le jeu) ou « guide » (position vérifiée ajoutée par Kompagnon).
     pub origine: Option<String>,
+    pub conflit: Option<[i64;2]>,
+    pub variable: bool,
+    pub via_temple: bool,
+    pub milice: bool,
+    pub camp: bool,
+    pub hors_atlas: bool,
+    pub mondes_possibles: Vec<(i64,String)>,
     /// Plusieurs cartes pour un même objectif (ex. « Récupérer 4 paquetages »).
     pub positions: Vec<[i64; 2]>,
     /// Donjon où se trouve le monstre demandé.
@@ -75,6 +82,9 @@ pub struct Etape {
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Quete {
+    pub aide: Option<String>,
+    pub acces: Option<[i64;2]>,
+    pub departs: Vec<[i64;2]>,
     pub id: i64,
     pub nom: String,
     pub niveau: i64,
@@ -110,6 +120,7 @@ pub struct Incomplete {
     pub niveau: i64,
     pub objectifs: usize,
     pub sans_position: Vec<i64>,
+    pub fixes: usize,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -117,6 +128,9 @@ pub struct Bilan {
     pub quetes: usize,
     pub objectifs: usize,
     pub avec_position: usize,
+    pub conflits: usize,
+    pub variables: usize,
+    pub aucune: usize,
     pub monstres_avec_zone: usize,
     pub incompletes: Vec<Incomplete>,
 }
@@ -371,10 +385,39 @@ pub fn analyser_positions(texte: &str) -> HashMap<i64, PositionConnue> {
     m
 }
 
+// Les paquets historiques ne portent pas de révision. Ils peuvent compléter
+// la base sans remplacer une correction intégrée dans une version plus récente.
+fn fusion_positions(base: &str, paquet: &str) -> HashMap<i64, PositionConnue> {
+    let mut m = analyser_positions(base);
+    if paquet == base { return m; }
+    let revision = |s: &str| serde_json::from_str::<Value>(s).ok()
+        .and_then(|v| v["_revision"].as_u64()).unwrap_or(0);
+    let recent = revision(paquet) >= revision(base);
+    for (id, p) in analyser_positions(paquet) {
+        if (recent || !m.contains_key(&id)) && (!p.cartes.is_empty() || p.note.is_some()) {
+            m.insert(id, p);
+        }
+    }
+    m
+}
+
+#[test]
+fn paquet_historique_ne_masque_pas_une_correction() {
+    let base = r#"{"_revision":1,"objectifs":{"1":[3,-2]}}"#;
+    let ancien = r#"{"objectifs":{"1":[9,9],"2":[4,4]}}"#;
+    let m = fusion_positions(base, ancien);
+    assert_eq!(m[&1].cartes, vec![[3,-2]]);
+    assert_eq!(m[&2].cartes, vec![[4,4]]);
+    let nouveau = r#"{"_revision":2,"objectifs":{"1":[0,1]}}"#;
+    assert_eq!(fusion_positions(base, nouveau)[&1].cartes, vec![[0,1]]);
+    assert_eq!(fusion_positions(base, "invalide")[&1].cartes, vec![[3,-2]]);
+}
+
 pub fn positions_connues() -> &'static HashMap<i64, PositionConnue> {
     static POSITIONS: OnceLock<HashMap<i64, PositionConnue>> = OnceLock::new();
     POSITIONS.get_or_init(|| {
-        let mut m = analyser_positions(&crate::donnees::texte("positions_connues.json", include_str!("positions_connues.json")));
+        let base = include_str!("positions_connues.json");
+        let mut m = fusion_positions(base, crate::donnees::texte("positions_connues.json", base));
         // Quêtes d'événements : gardées dans leur propre fichier, ajoutées ici pour le guide.
         m.extend(analyser_positions(&crate::evenements::positions_json().to_string()));
         m
@@ -427,6 +470,118 @@ fn texte_zones(ids: &[i64], zones: &HashMap<i64, String>) -> Option<String> {
     Some(t)
 }
 
+// Conserver la paire source complète pour ne jamais écraser une mise à jour du jeu.
+fn carte_recoupee(id:i64, direct:(i64,i64), carte:Option<(i64,i64)>)->bool {
+    static REGISTRE:OnceLock<Value>=OnceLock::new();
+    let reg=REGISTRE.get_or_init(||serde_json::from_str(include_str!("cartes_recoupees.json")).unwrap());
+    let Some(c)=reg["objectifs"].get(id.to_string()) else {return false;};
+    let (Some((a,b)),Some((x,y)))=(carte_de(&c["ancienne"]).map(|[a,b]|(a,b)),carte) else{return false;};
+    (a,b)==direct && carte_de(&c["carte"])==Some([x,y]) &&
+        c["sources"].as_array().is_some_and(|s|s.len()>=2 && s[0]!=s[1])
+}
+
+fn carte_objectif(o: &Value) -> Option<i64> {
+    entier(&o["mapId"]).filter(|id| *id>0).or_else(|| {
+        let ids = dofusdb::sans_doublons(elements_cites(&texte_fr(&o["text"])).into_iter()
+            .filter(|(g,id)| g=="map" && *id>0).map(|(_,id)| id));
+        if ids.len()==1 { Some(ids[0]) } else { None }
+    })
+}
+
+fn departs(q: &Value) -> Vec<i64> {
+    dofusdb::sans_doublons(q["startPosition"].as_array().into_iter().flatten()
+        .filter_map(|s| entier(&s["mapId"]).filter(|id| *id>0)))
+}
+
+#[derive(serde::Deserialize)]
+struct Repere {
+    #[serde(default)]
+    camp: bool,
+    #[serde(default)]
+    cartes: Vec<[i64; 2]>,
+    monde: Option<i64>,
+    note: Option<String>,
+    #[serde(default)]
+    variable: bool,
+}
+
+#[derive(serde::Deserialize)]
+struct Acces {
+    salle: [i64; 2],
+    entree: [i64; 2],
+    monde: i64,
+    note: String,
+    objectifs: Vec<i64>,
+}
+
+#[derive(serde::Deserialize)]
+struct PassageTemple {
+    salle: [i64; 2],
+    note: String,
+    objectifs: Vec<i64>,
+}
+
+fn passage_temple(carte: i64, id: i64, salle: [i64; 2]) -> Option<&'static PassageTemple> {
+    static PASSAGES: OnceLock<HashMap<i64, PassageTemple>> = OnceLock::new();
+    PASSAGES.get_or_init(|| serde_json::from_str(include_str!("passages_temple.json")).unwrap())
+        .get(&carte)
+        .filter(|p| p.salle == salle && p.objectifs.contains(&id))
+}
+
+#[test]
+fn salle_du_domaine_limitee_aux_objectifs_confirmes() {
+    assert!(passage_temple(188219392,13471,[0,0]).is_some());
+    assert!(passage_temple(188219392,13471,[1,0]).is_none());
+    assert!(passage_temple(188220416,13471,[0,0]).is_none());
+    assert!(passage_temple(188219392,1,[0,0]).is_none());
+}
+
+fn acces_verifie(carte: i64, id: i64, salle: [i64; 2]) -> Option<&'static Acces> {
+    static ACCES: OnceLock<HashMap<i64, Acces>> = OnceLock::new();
+    ACCES.get_or_init(|| serde_json::from_str(include_str!("acces_quetes.json")).unwrap())
+        .get(&carte)
+        .filter(|a| a.salle == salle && a.objectifs.contains(&id))
+}
+
+#[test]
+fn entree_uniquement_pour_la_salle_verifiee() {
+    assert!(acces_verifie(0, 5663, [-47, 33]).is_some());
+    assert!(acces_verifie(0, 5663, [-47, 32]).is_none());
+    assert!(acces_verifie(0, 5662, [-47, 33]).is_none());
+    assert!(acces_verifie(61868036, 4433, [-61, -70]).is_some());
+    assert!(acces_verifie(61868036, 4433, [-61, -69]).is_none());
+    assert!(acces_verifie(61868036, 4432, [-61, -70]).is_none());
+}
+
+#[derive(serde::Deserialize)]
+struct MondeQuete {
+    objectifs: Vec<i64>,
+    position: [i64; 2],
+    monde: i64,
+}
+
+// Limité aux identifiants et coordonnées contrôlés ensemble. Si la carte
+// change, conserver le choix du joueur plutôt que de réutiliser l'ancien monde.
+fn monde_verifie(id: i64, position: [i64; 2]) -> Option<i64> {
+    static REGISTRE: OnceLock<Vec<MondeQuete>> = OnceLock::new();
+    REGISTRE.get_or_init(|| serde_json::from_str(include_str!("mondes_quetes.json")).unwrap())
+        .iter().find(|r| r.position == position && r.objectifs.contains(&id))
+        .map(|r| r.monde)
+}
+
+#[test]
+fn monde_limite_aux_objectifs_et_positions_verifies() {
+    assert_eq!(monde_verifie(642, [-2,-1]), Some(1));
+    assert_eq!(monde_verifie(642, [-2,-2]), None);
+    assert_eq!(monde_verifie(643, [-2,-1]), None);
+    assert_eq!(monde_verifie(2608, [-55,15]), Some(10));
+}
+
+fn repere(id: i64) -> Option<&'static Repere> {
+    static REPERES: OnceLock<HashMap<i64, Repere>> = OnceLock::new();
+    REPERES.get_or_init(|| serde_json::from_str(include_str!("reperes_quetes.json")).unwrap()).get(&id)
+}
+
 fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
     let id = entier(&o["id"]).unwrap_or(0);
     let brut = texte_fr(&o["text"]);
@@ -454,29 +609,26 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
 
     let mut ob = Objectif { id, texte: texte.trim().to_string(), ..Default::default() };
 
-    // Position donnée par le jeu : coordonnées directes, ou carte de l'objectif.
-    if let Some(c) = o.get("coords").filter(|c| c.is_object()) {
-        if let (Some(x), Some(y)) = (entier(&c["x"]), entier(&c["y"])) {
-            ob.x = Some(x);
-            ob.y = Some(y);
+    let direct = entier(&o["coords"]["x"]).zip(entier(&o["coords"]["y"]));
+    let id_carte = carte_objectif(o);
+    let liee = id_carte.filter(|id| entier(&o["map"]["id"]).is_none_or(|m| m==*id));
+    let carte = id_carte.and_then(|id| ctx.cartes.get(&id).copied())
+        .or_else(|| liee.and_then(|_| entier(&o["map"]["posX"]).zip(entier(&o["map"]["posY"]))));
+    if let Some((x,y)) = direct.or(carte) {
+        ob.x=Some(x); ob.y=Some(y);
+        ob.origine=Some("jeu".into());
+        ob.monde=id_carte.and_then(|id|ctx.mondes.get(&id).copied())
+            .or_else(||liee.and_then(|_|entier(&o["map"]["worldMap"]).filter(|m|*m>0)));
+        if ob.monde.is_none() && liee.is_some(){
+            ob.monde=entier(&o["map"]["subAreaId"]).and_then(crate::mondes::monde_sous_zone);
         }
-    }
-    if ob.x.is_none() {
-        let carte = entier(&o["mapId"]).unwrap_or(0);
-        if carte > 0 {
-            let pos = match (entier(&o["map"]["posX"]), entier(&o["map"]["posY"])) {
-                (Some(x), Some(y)) => Some((x, y)),
-                _ => ctx.cartes.get(&carte).copied(),
-            };
-            if let Some((x, y)) = pos {
-                ob.x = Some(x);
-                ob.y = Some(y);
-            }
-            ob.monde = entier(&o["map"]["worldMap"]).filter(|m| *m > 0).or_else(|| ctx.mondes.get(&carte).copied());
+        if carte_recoupee(id,(x,y),carte) {
+            (ob.x,ob.y)=carte.unzip();
+            ob.origine=Some("recoupee".into());
+            if matches!(id,3730..=3735|3737){ ob.monde=Some(1); }
+        } else {
+            ob.conflit=carte.filter(|c| *c != (x,y)).map(|(a,b)|[a,b]);
         }
-    }
-    if ob.x.is_some() {
-        ob.origine = Some("jeu".into());
     }
 
     // Positions vérifiées à la main.
@@ -490,9 +642,99 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
                 ob.x = Some(c[0]);
                 ob.y = Some(c[1]);
                 ob.origine = Some("guide".into());
+                ob.monde=match id {
+                    1138|1161|3466|3797|3810|3811|4008|7162|8936|8937 => Some(1),
+                    7159..=7161|13049 => Some(12),
+                    12162..=12164 => Some(1),
+                    12165 => Some(18),
+                    8445|8509|8593|8594 => Some(13), // Enutrosor
+                    _ => None,
+                };
             }
         }
         note = pc.note.clone();
+    }
+
+    // Le relevé manuel complète uniquement les données absentes.
+    let mut mobile = false;
+    if ob.x.is_none() {
+        if let Some(r) = repere(id) {
+            mobile = r.variable;
+            if r.camp {
+                ob.camp = true;
+                ob.positions = r.cartes.clone();
+            } else if let Some(&[x, y]) = r.cartes.first() {
+                ob.x = Some(x);
+                ob.y = Some(y);
+                ob.monde = r.monde;
+                ob.origine = Some("guide".into());
+                if r.cartes.len() > 1 { ob.positions = r.cartes.clone(); }
+            }
+            note = r.note.clone().or(note);
+        }
+    }
+
+    // Une carte intérieure peut ne pas avoir de position sur une carte du monde.
+    // Ne projeter la coordonnée que si le monde est attesté ou unique.
+    if let Some((x,y))=ob.x.zip(ob.y) {
+        static ATLAS:OnceLock<Value>=OnceLock::new();
+        let atlas=ATLAS.get_or_init(||serde_json::from_str(include_str!("atlas.json")).unwrap());
+        let mondes=liste_entiers(&atlas[format!("{x},{y}")]);
+        ob.hors_atlas=mondes.is_empty();
+        let explicite=id_carte.is_some_and(|id|ctx.mondes.contains_key(&id)) ||
+            entier(&o["map"]["worldMap"]).is_some_and(|m|m>0);
+        if !explicite && !ob.monde.is_some_and(|m|mondes.contains(&m)){
+            ob.monde=match mondes.as_slice(){ [unique] if !matches!(id,4512|4535) => Some(*unique), _=>None };
+        }
+        if !explicite && ob.monde.is_none() && ob.conflit.is_none() {
+            ob.monde = monde_verifie(id, [x, y]).filter(|m| mondes.contains(m));
+        }
+        if ob.monde.is_none(){
+            ob.mondes_possibles=mondes.into_iter().filter_map(|id|
+                crate::mondes::monde(id as u32).map(|m|(id,m.nom))).collect();
+        }
+    }
+
+    // Conserver la salle dans l'indice, utiliser l'accès extérieur pour la carte.
+    if (ob.hors_atlas || ob.monde.is_none()) && ob.conflit.is_none() {
+        // La clé zéro désigne uniquement une coordonnée directe sans carte.
+        // Une référence présente mais contradictoire ne doit jamais y aboutir.
+        let cle = if id_carte.is_none() { Some(0) } else { liee };
+        if let (Some(mid), Some(x), Some(y)) = (cle, ob.x, ob.y) {
+            if let Some(a) = acces_verifie(mid, id, [x, y]) {
+                ob.x = Some(a.entree[0]);
+                ob.y = Some(a.entree[1]);
+                ob.monde = Some(a.monde);
+                ob.hors_atlas = false;
+                ob.mondes_possibles.clear();
+                ob.origine = Some("acces".into());
+                note = Some(format!("{} Salle intérieure [{x},{y}].", a.note));
+            } else if let Some(p) = passage_temple(mid, id, [x, y]) {
+                // Les coordonnées de la salle ne désignent pas une destination terrestre.
+                ob.x = None;
+                ob.y = None;
+                ob.origine = None;
+                ob.monde = None;
+                ob.hors_atlas = false;
+                ob.mondes_possibles.clear();
+                ob.via_temple = true;
+                mobile = true;
+                note = Some(p.note.clone());
+            }
+        }
+    }
+
+    // La terre banquise : les cartes du bateau défilent pendant le dialogue.
+    if ob.hors_atlas && ob.conflit.is_none() && matches!((id, ob.x.zip(ob.y)),
+        (3697, Some((-46, -25))) | (3698, Some((-65, -21))) |
+        (3699, Some((-83, -31))) | (3700, Some((-82, -36)))) {
+        mobile = true;
+        ob.x = None;
+        ob.y = None;
+        ob.origine = None;
+        ob.hors_atlas = false;
+        ob.monde = None;
+        note = Some("Reste à bord et reparle au capitaine Ardier à chaque arrêt.".into());
     }
 
     // « Finir la quête X » : lien vers X.
@@ -515,6 +757,13 @@ fn construire_objectif(o: &Value, ctx: &Contexte) -> Objectif {
     let monstre = elements_cites(&brut).into_iter().find(|(g, _)| g == "monster").map(|(_, i)| i);
     let zones = monstre.and_then(|m| ctx.monstres.get(&m)).and_then(|(_, z)| texte_zones(z, &ctx.zones));
     ob.indice = note.or(if ob.donjon.is_none() { zones } else { None });
+    ob.milice=ob.x.is_none() && brut.contains("à la milice") &&
+        matches!(id,10336|10338|10340|10342|10344|10346|10348|10350|10352|13391|13393|13389|13397|13401|13403|13405|13407|13409|13411);
+    if ob.milice { ob.positions=vec![[-32,-57],[-25,33]]; }
+    // Pages de Nowel, avis de Frigost et manipulations du tutoriel sans destination.
+    let sans_trajet = matches!(id, 5423..=5427 | 7393..=7398 | 19163..=19168 | 19170 | 19250 | 19608 | 19534);
+    ob.variable = ob.x.is_none() && (mobile || sans_trajet || matches!(entier(&o["typeId"]),Some(5|14|17)) || matches!(id,977..=1010|5451..=5453|7044|7045) || brut.starts_with("Trouver et ouvrir un coffre de ")
+        || nom_quete_a_finir(&brut).is_some() || brut.to_lowercase().starts_with("localiser et neutraliser "));
     ob.objets = objets_de_l_objectif(o, &brut);
     ob.dialogue = entier(&o["dialogId"]).filter(|d| *d > 0);
     ob
@@ -613,8 +862,8 @@ pub fn objets_de_l_objectif(o: &Value, brut: &str) -> Vec<ObjetRequis> {
     let p1 = entier(&par["parameter1"]);
     let p2 = entier(&par["parameter2"]).filter(|n| *n > 0);
     for (i, id) in cites.iter().enumerate() {
-        let q = if p1 == Some(*id) && p2.is_some() {
-            p2.unwrap()
+        let q = if let Some(qte) = p2.filter(|_| p1 == Some(*id)) {
+            qte
         } else if ecrites.len() == cites.len() {
             ecrites[i]
         } else {
@@ -679,7 +928,7 @@ async fn quetes_par_noms(client: &Client, noms: &[String]) -> HashMap<String, i6
 async fn preparer_contexte(client: &Client, caches: &Caches, q: &Value) -> Contexte {
     let mut genres: HashMap<String, Vec<i64>> = HashMap::new();
     let mut donjons: Vec<i64> = Vec::new();
-    let mut cartes: Vec<i64> = Vec::new();
+    let mut cartes: Vec<i64> = departs(q);
     let mut a_finir: Vec<String> = Vec::new();
     for e in etapes_triees(q) {
         for o in objectifs_tries(e) {
@@ -695,7 +944,7 @@ async fn preparer_contexte(client: &Client, caches: &Caches, q: &Value) -> Conte
             }
             donjons.extend(liste_entiers(&o["need"]["generated"]["dungeons"]));
             let carte = entier(&o["mapId"]).unwrap_or(0);
-            if carte > 0 && (entier(&o["map"]["posX"]).is_none() || entier(&o["map"]["worldMap"]).is_none()) {
+            if carte > 0 && (entier(&o["map"]["posX"]).is_none() || entier(&o["map"]["posY"]).is_none() || entier(&o["map"]["id"]).is_some_and(|id|id!=carte) || entier(&o["map"]["worldMap"]).is_none()) {
                 cartes.push(carte);
             }
             if let Some(n) = nom_quete_a_finir(&brut) {
@@ -753,6 +1002,15 @@ fn objets_de(q: &Value) -> Vec<(i64, i64)> {
 
 fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
     let r = resume_de(q);
+    static AIDES: OnceLock<Value> = OnceLock::new();
+    let aides = AIDES.get_or_init(|| serde_json::from_str(include_str!("aides_quetes.json")).unwrap());
+    let fiche = &aides[r.id.to_string()];
+    let ids = departs(q);
+    let mut lieux: Vec<_> = ids.iter().filter_map(|id| ctx.cartes.get(id).map(|&(x,y)| [x,y])).collect();
+    // Ne jamais remplacer un départ fourni par le jeu, même en cas de panne réseau.
+    if ids.is_empty() {
+        lieux.extend(carte_de(&fiche["depart"]));
+    }
     let etapes = etapes_triees(q)
         .into_iter()
         .map(|e| Etape {
@@ -763,6 +1021,9 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         })
         .collect();
     Quete {
+        aide: fiche["aide"].as_str().map(str::to_owned),
+        acces: carte_de(&fiche["acces"]),
+        departs: lieux,
         id: r.id,
         nom: r.nom,
         niveau: r.niveau,
@@ -1037,13 +1298,10 @@ enum Aide {
     Rien,
 }
 
-fn aide_de_l_objectif(o: &Value) -> Aide {
-    let id = entier(&o["id"]).unwrap_or(0);
-    let coords = o.get("coords").filter(|c| c.is_object()).map(|c| entier(&c["x"]).is_some()).unwrap_or(false);
-    let pc = positions_connues().get(&id);
-    if coords || entier(&o["mapId"]).unwrap_or(0) > 0 || pc.map(|p| !p.cartes.is_empty()).unwrap_or(false) {
-        return Aide::Position;
-    }
+fn aide_de_l_objectif(o: &Value, ob:&Objectif) -> Aide {
+    if ob.conflit.is_some() || ob.hors_atlas { return Aide::Rien; }
+    if ob.x.is_some() || ob.milice || ob.camp { return Aide::Position; }
+    let pc=positions_connues().get(&ob.id);
     let brut = texte_fr(&o["text"]);
     if pc.and_then(|p| p.note.as_ref()).is_some()
         || nom_quete_a_finir(&brut).is_some()
@@ -1059,7 +1317,7 @@ fn aide_de_l_objectif(o: &Value) -> Aide {
 }
 
 /// Passe une page de quêtes en revue. Renvoie, pour les monstres sans carte, (quête, objectif, monstre).
-fn controler_quetes(quetes: &[Value], bilan: &mut Bilan) -> Vec<(usize, i64, i64)> {
+fn controler_quetes(quetes: &[Value], bilan: &mut Bilan, ctx: &Contexte) -> Vec<(usize, i64, i64)> {
     let mut monstres = Vec::new();
     for q in quetes {
         let r = resume_de(q);
@@ -1070,15 +1328,20 @@ fn controler_quetes(quetes: &[Value], bilan: &mut Bilan) -> Vec<(usize, i64, i64
                 let oid = entier(&o["id"]).unwrap_or(0);
                 inc.objectifs += 1;
                 bilan.objectifs += 1;
-                match aide_de_l_objectif(o) {
-                    Aide::Position => bilan.avec_position += 1,
+                let ob=construire_objectif(o,ctx);
+                if ob.conflit.is_some() { bilan.conflits+=1; }
+                if ob.variable { bilan.variables+=1; }
+                if !ob.variable && !ob.milice && !ob.camp && (ob.x.is_none() || ob.conflit.is_some() || ob.hors_atlas) { inc.sans_position.push(oid); }
+                match aide_de_l_objectif(o,&ob) {
+                    Aide::Position => {bilan.avec_position += 1;inc.fixes+=1;},
                     Aide::Indication => {}
                     Aide::Monstre(m) => monstres_q.push((oid, m)),
-                    Aide::Rien => inc.sans_position.push(oid),
+                    Aide::Rien => {},
                 }
             }
         }
         bilan.quetes += 1;
+        if inc.fixes==0 {bilan.aucune+=1;}
         if inc.objectifs == 0 {
             continue;
         }
@@ -1104,7 +1367,12 @@ pub async fn verifier_positions(app: AppHandle, etat: State<'_, Etat>) -> Result
         let pages = total.div_ceil(dofusdb::PAGE as u64).max(1);
         page += 1;
         let _ = app.emit("verification-progres", (page.min(pages), pages));
-        monstres.extend(controler_quetes(&data, &mut bilan));
+        let mut ctx=Contexte::default();
+        let ids: Vec<_>=data.iter().flat_map(etapes_triees).flat_map(objectifs_tries)
+            .filter(|o| entier(&o["map"]["posX"]).is_none() || entier(&o["map"]["posY"]).is_none())
+            .filter_map(carte_objectif).collect();
+        ctx.cartes=dofusdb::positions_cartes(client,&etat.dofusdb,&ids).await?;
+        monstres.extend(controler_quetes(&data, &mut bilan,&ctx));
         skip += data.len() as u64;
         if data.is_empty() || skip >= total {
             break;
@@ -1113,12 +1381,11 @@ pub async fn verifier_positions(app: AppHandle, etat: State<'_, Etat>) -> Result
     // Monstres sans carte : on vérifie que DofusDB connaît bien leurs zones.
     let ids: Vec<i64> = dofusdb::sans_doublons(monstres.iter().map(|m| m.2));
     let infos = dofusdb::monstres(client, &etat.dofusdb, &ids).await.unwrap_or_default();
-    for (rang, oid, m) in monstres {
+    for (_, _, m) in monstres {
         let a_des_zones = infos.get(&m).map(|(_, z)| !z.is_empty()).unwrap_or(false);
         if a_des_zones {
             bilan.monstres_avec_zone += 1;
-        } else if let Some(inc) = bilan.incompletes.get_mut(rang) {
-            inc.sans_position.push(oid);
+
         }
     }
     bilan.incompletes.retain(|q| !q.sans_position.is_empty());
@@ -1197,6 +1464,13 @@ mod tests {
 
     #[test]
     fn positions_verifiees_embarquees() {
+        let ctx = Contexte::default();
+        let docker = construire_objectif(&serde_json::json!({"id":5428}), &ctx);
+        assert_eq!((docker.x, docker.y, docker.monde), (Some(-30), Some(-84), Some(1)));
+        for id in 5451..=5453 {
+            let mobile = construire_objectif(&serde_json::json!({"id":id}), &ctx);
+            assert!(mobile.variable && mobile.x.is_none() && mobile.indice.is_some());
+        }
         let p = positions_connues();
         assert_eq!(p[&8438].cartes, vec![[-5, -2]]);
         assert_eq!(p[&8445].cartes.len(), 4);
@@ -1303,15 +1577,68 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "instantané DofusDB local requis"]
+    fn audit_catalogue() {
+        let lire=|p: &str| -> Value { serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap() };
+        let mut ctx=Contexte::default();
+        for m in lire("../audit-cache/cartes.json").as_array().unwrap() {
+            let id=entier(&m["id"]).unwrap();
+            ctx.cartes.insert(id,(entier(&m["posX"]).unwrap(),entier(&m["posY"]).unwrap()));
+            if let Some(w)=entier(&m["worldMap"]).filter(|w|*w>0){ctx.mondes.insert(id,w);}
+        }
+        let mut sortie=vec![];
+        let mut page=0;
+        loop {
+            let p=lire(&format!("../audit-cache/q{page}.json"));
+            for q in p["data"].as_array().unwrap(){
+                let fiche=assembler_quete(q,&ctx);
+                sortie.push(fiche);
+            }
+            if sortie.len()>=p["total"].as_u64().unwrap() as usize {break;}
+            page+=1;
+        }
+        std::fs::write("../audit-cache/fiches.json",serde_json::to_vec(&sortie).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn les_departs_ne_sont_pas_des_cibles() {
+        let mut ctx = Contexte::default();
+        let mut q = serde_json::json!({"id":2171, "startPosition":[]});
+        assert_eq!(assembler_quete(&q,&ctx).departs, vec![[21,-21]]);
+        q["startPosition"] = serde_json::json!([{"mapId":42}]);
+        assert!(assembler_quete(&q,&ctx).departs.is_empty());
+        ctx.cartes.insert(42,(0,3));
+        assert_eq!(assembler_quete(&q,&ctx).departs, vec![[0,3]]);
+        for id in 5423..=5427 {
+            let o = construire_objectif(&serde_json::json!({"id":id}),&ctx);
+            assert!(o.variable && o.x.is_none());
+            let futur = construire_objectif(&serde_json::json!({"id":id,"coords":{"x":0,"y":3}}),&ctx);
+            assert!(!futur.variable);
+        }
+    }
+
+    #[test]
+    fn futur_desaccord(){
+        let mut o=serde_json::json!({"id":3535,"coords":{"x":7,"y":-26},"mapId":10,"map":{"id":10,"posX":7,"posY":-24,"worldMap":1}});
+        let ctx=Contexte::default();
+        assert_eq!(construire_objectif(&o,&ctx).y,Some(-24));
+        o["coords"]["y"]=serde_json::json!(-28);
+        assert_eq!(construire_objectif(&o,&ctx).conflit,Some([7,-24]));
+        o["coords"]=Value::Null;
+        o["map"]["id"]=serde_json::json!(11);
+        assert!(construire_objectif(&o,&ctx).x.is_none());
+    }
+
+    #[test]
     fn controle_des_positions() {
         let mut b = Bilan::default();
-        let monstres = controler_quetes(&[quete_exemple()], &mut b);
+        let monstres = controler_quetes(&[quete_exemple()], &mut b,&Contexte::default());
         assert_eq!(b.quetes, 1);
         assert_eq!(b.objectifs, 6);
-        // 2266 (carte), 8445 (positions vérifiées), 9999 (coords), 9997 (carte) ont une position.
-        assert_eq!(b.avec_position, 4);
+        // 2266 (carte), 8445 (positions vérifiées), 9999 (coords), ont une position. 9997 reste à résoudre.
+        assert_eq!(b.avec_position, 3); // carte non résolue exclue
         // 2267 : monstre sans carte → zone à vérifier.
-        assert_eq!(monstres, vec![(0, 2267, 68)]);
-        assert!(b.incompletes[0].sans_position.is_empty());
+        assert_eq!(monstres, vec![(0,9997,3996),(0, 2267, 68)]);
+        assert_eq!(b.incompletes[0].sans_position,vec![9997]);
     }
 }

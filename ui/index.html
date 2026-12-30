@@ -7,25 +7,34 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="carte.css">
   <link rel="stylesheet" href="theme-dragon.css">
+  <link rel="stylesheet" href="infernal.css">
 </head>
 <body class="principale">
 <main>
   <header>
-    <h1>Kompagnon</h1>
-    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <span id="version">v0.60.0</span> · <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">💬 Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
+    <h1 id="page-title">Kompagnon</h1><select id="jump"></select>
+    <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <nav class="onglets" id="onglets" role="tablist" aria-label="Rubriques">
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<small id="version">v0.61.0</small></b></div>
+  <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map, recherche, fenêtres par-dessus le jeu (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
     <button class="onglet" role="tab" data-onglet="donjons" title="Combat et donjons (Ctrl+3)"><span class="onglet-ico">⚔</span><span>Donjons</span></button>
     <button class="onglet" role="tab" data-onglet="equipe" title="Ta team, tes fenêtres Dofus, gardien et temps de jeu (Ctrl+4)"><span class="onglet-ico">⚜</span><span>Équipe</span></button>
     <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, carnet de farm, calculateurs, second écran (Ctrl+5)"><span class="onglet-ico">🧰</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
     <button class="onglet" role="tab" data-onglet="reglages" title="Son, raccourcis, affichage, barre, mises à jour, dépannage (Ctrl+6)"><span class="onglet-ico">⚙</span><span>Réglages</span></button>
-  </nav>
+  </nav></aside>
+  <div id="home" role="tabpanel" hidden>
+    <div id="hero"><small id="date-home"></small><strong>Kompagnon</strong><button data-go="team">Gérer mon équipe</button></div>
+    <h3>Accès rapide</h3>
+    <div id="quick"><button data-go="carte">Mini-map</button><button data-go="almanax">Almanax</button><button data-go="forgemagie">Forgemagie</button><button data-go="metiers">Métiers</button></div>
+    <div id="dashboard"><article><button data-go="team">Mon équipe</button><div id="roster"></div></article>
+    <article><button data-go="checklist">Checklist du jour</button><div id="daily"></div><progress id="done" max="1" value="0"></progress><button data-go="minuteurs">Minuteurs</button><div id="timers"></div></article></div>
+  </div>
 
   <!-- ===================== Onglet CARTE ===================== -->
   <div class="panneau" role="tabpanel" data-panneau="carte">
@@ -112,12 +121,15 @@
   <div class="panneau" role="tabpanel" data-panneau="donjons">
     <section id="section-combat">
       <h2>Pendant le combat</h2>
-      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Il ne lit jamais le jeu.</p>
+      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Le retour au chef utilise en option la reconnaissance de texte de Windows.</p>
       <div class="reglages">
         <label class="case"><input type="checkbox" id="focus-auto"> Passer tout seul sur le perso dont c'est le tour</label>
         <span></span>
         <label class="case" title="Même voix que la narration du guide (Ariane naturelle par défaut). Rien n'est dit pour le perso déjà devant toi."><input type="checkbox" id="annonce-tour"> Dire « Tour de [perso] » à voix haute</label>
         <span><button id="essai-annonce" class="lien" title="Écouter l'annonce avec le premier perso de la team">▶ Écouter</button></span>
+        <div class="retour-chef"><label for="chef-fin">Retour au chef après combat</label>
+          <select id="chef-fin"><option value="">Désactivé</option></select>
+        <p class="note">Expérimental • lecture locale de l’écran du jeu au premier plan par Windows. Deux lectures concordantes du bilan après un tour visible ou un combat éclair détecté. Enregistre la team avant de choisir le chef.</p><details><summary>Diagnostic local</summary><div id="etat-switch">En attente d’un clignotement de la team</div><span id="etat-chef">En attente du détecteur</span><div id="temps-chef" class="note"></div></details></div>
         <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
         <span></span>
       </div>
@@ -575,6 +587,7 @@
 <script src="carte.js"></script>
 <script src="carte-principale.js"></script>
 <script src="i18n-en.js"></script>
+<script src="infernal.js"></script>
 <script src="i18n.js"></script>
 </body>
 </html>

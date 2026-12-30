@@ -12,6 +12,7 @@
     try { localStorage.setItem(CLE, JSON.stringify(ouvertes)); } catch (_) {}
   }
   const sections = document.querySelectorAll('.panneau[data-panneau="outils"] > section, .panneau[data-panneau="reglages"] > section');
+  const actions=new WeakMap();
   for (const sec of sections) {
     const tete = sec.firstElementChild;
     const titre = tete && (tete.tagName === "H2" ? tete : tete.querySelector("h2"));
@@ -37,6 +38,7 @@
       retenir();
       appliquer();
     };
+    actions.set(sec,basculer);
     titre.addEventListener("click", basculer);
     titre.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); basculer(); } });
     appliquer();
@@ -45,6 +47,6 @@
   window.ouvrirRubrique = (id) => {
     const sec = document.getElementById(id);
     if (!sec || !sec.classList.contains("replie")) return;
-    sec.querySelector('h2[role="button"]').click();
+    actions.get(sec)?.();
   };
 })();

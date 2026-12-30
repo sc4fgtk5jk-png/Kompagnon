@@ -60,11 +60,37 @@ fn fenetres_de_test() -> Option<Vec<FenetreDofus>> {
 
 static DEVANT_TEST: AtomicIsize = AtomicIsize::new(0);
 
+static RECENTES: std::sync::Mutex<Option<(std::time::Instant, Vec<FenetreDofus>)>> =
+    std::sync::Mutex::new(None);
+
+/// La barre actualise la liste toutes les trois secondes. Aucun appel Windows sous verrou.
+pub fn pour_raccourci() -> Vec<FenetreDofus> {
+    let recente = RECENTES.lock().ok().and_then(|cache| cache.as_ref()
+        .filter(|(t, liste)| !liste.is_empty() && t.elapsed() < std::time::Duration::from_millis(3300))
+        .map(|(_, liste)| liste.clone()));
+    if let Some(liste) = recente {
+        if liste.iter().all(|f| {
+            #[cfg(windows)]
+            if unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsWindowVisible(f.hwnd as _) } == 0 {
+                return false;
+            }
+            decrire(f.hwnd).as_ref() == Some(f)
+        }) {
+            return liste;
+        }
+    }
+    lister()
+}
+
 pub fn lister() -> Vec<FenetreDofus> {
     if let Some(test) = fenetres_de_test() {
         return test;
     }
-    imp::lister()
+    let liste = imp::lister();
+    if let Ok(mut cache) = RECENTES.lock() {
+        *cache = Some((std::time::Instant::now(), liste.clone()));
+    }
+    liste
 }
 
 /// Décrit une fenêtre précise si c'est une fenêtre de jeu.
@@ -90,6 +116,76 @@ pub fn activer(hwnd: isize) -> Result<(), String> {
         return Ok(());
     }
     imp::activer(hwnd)
+}
+
+/// Aucun rétablissement, entrée simulée ou deuxième essai.
+/// FnOnce garantit qu'un refus ne peut pas déclencher une nouvelle tentative.
+#[cfg(any(windows, test))]
+fn retour_si_disponible(
+    source: isize,
+    cible: isize,
+    visible: bool,
+    reduite: bool,
+    premier_plan: impl FnOnce() -> isize,
+    demander: impl FnOnce() -> bool,
+) -> Result<(), &'static str> {
+    if source == 0 || cible == 0 || cible == source || !visible || reduite || premier_plan() != source {
+        return Err("Fenêtre indisponible ou premier plan modifié");
+    }
+    if demander() { Ok(()) } else { Err("Demande refusée par Windows") }
+}
+
+pub fn activation_auto(source: isize, cible: isize) -> Result<(), &'static str> {
+    #[cfg(windows)]
+    if fenetres_de_test().is_none() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow,SetForegroundWindow,IsIconic,IsWindowVisible};
+        use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowThreadProcessId,
+            BringWindowToTop, PeekMessageW, MSG, PM_NOREMOVE};
+        if crate::priorite_manuelle() { return Err("Priorité au raccourci manuel"); }
+        unsafe {
+            let h = cible as windows_sys::Win32::Foundation::HWND;
+            return retour_si_disponible(source, cible, IsWindowVisible(h)!=0, IsIconic(h)!=0,
+                || GetForegroundWindow() as isize, || {
+                    // Le fil OCR peut ne pas avoir de file de messages Windows.
+                    let mut msg: MSG = std::mem::zeroed();
+                    PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+                    let fil = GetCurrentThreadId();
+                    let actif = GetWindowThreadProcessId(source as _, std::ptr::null_mut());
+                    let lie = actif != 0 && actif != fil && AttachThreadInput(fil, actif, 1) != 0;
+                    // Séquence 0.60 bornée à une activation, sans relance différée.
+                    if GetForegroundWindow() as isize == source {
+                        if lie { BringWindowToTop(h); }
+                        if GetForegroundWindow() as isize == source {
+                            SetForegroundWindow(h);
+                        }
+                    }
+                    if lie { AttachThreadInput(fil, actif, 0); }
+                    GetForegroundWindow() == h
+                });
+        }
+    }
+    Err("Fenêtre indisponible ou premier plan modifié")
+}
+
+#[test]
+fn retour_ignore_fenetre_reduite_absente_ou_changement_de_focus() {
+    for (source, cible, visible, reduite, devant) in [
+        (1, 0, true, false, 1), (0, 7, true, false, 0), (1, 1, true, false, 1),
+        (1, 7, true, true, 1), (1, 7, false, false, 1), (1, 7, true, false, 5),
+    ] {
+        assert!(retour_si_disponible(source, cible, visible, reduite, || devant, || panic!("activation inattendue")).is_err());
+    }
+}
+
+#[test]
+fn retour_refus_sans_nouvelle_demande() {
+    for accord in [true, false] {
+        let mut appels = 0;
+        let etat = retour_si_disponible(1, 7, true, false, || 1, || { appels += 1; accord });
+        assert_eq!(appels, 1);
+        assert_eq!(etat.is_ok(), accord);
+    }
 }
 
 /// Ce que l'écoute de Windows signale à l'appli.
@@ -119,6 +215,28 @@ pub fn copie_par_kompagnon(texte: &str) -> bool {
     *DERNIERE_COPIE.lock().unwrap() == texte.trim()
 }
 
+/// Ne jamais classer le compagnon lui-même comme client, même renommé.
+#[cfg(any(windows, test))]
+pub fn processus_jeu(pid: u32, exe: &str) -> Option<&'static str> {
+    if pid == 0 || pid == std::process::id() { return None; }
+    let exe = exe.to_ascii_lowercase();
+    if exe.starts_with("dofus") {
+        Some(if exe.contains("retro") { "Dofus Retro" } else { "Dofus" })
+    } else if exe.starts_with("wakfu") {
+        Some("Wakfu")
+    } else { None }
+}
+
+#[test]
+fn deux_clients_sans_le_compagnon() {
+    let autre = std::process::id() + 1;
+    let noms = ["Dofus.exe", "DOFUS.exe", "organiseur-dofus.exe", "Kompagnon.exe"];
+    assert_eq!(noms.iter().filter_map(|n| processus_jeu(autre, n)).collect::<Vec<_>>(), ["Dofus","Dofus"]);
+    assert_eq!(processus_jeu(std::process::id(), "Dofus.exe"), None);
+    assert_eq!(processus_jeu(autre, "Dofus Retro.exe"), Some("Dofus Retro"));
+    assert_eq!(processus_jeu(autre, "Wakfu.exe"), Some("Wakfu"));
+}
+
 #[cfg(windows)]
 mod imp {
     use super::FenetreDofus;
@@ -130,12 +248,12 @@ mod imp {
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
     use windows_sys::Win32::System::Threading::{
-        AttachThreadInput, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
         PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        BringWindowToTop, CreateWindowExW, DefWindowProcW, DispatchMessageW, EnumWindows, FindWindowW,
+        CreateWindowExW, DefWindowProcW, DispatchMessageW, EnumWindows, FindWindowW,
         GetForegroundWindow, GetMessageW, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsIconic,
         IsWindow, IsWindowVisible, PostMessageW, RegisterClassW, RegisterShellHookWindow, RegisterWindowMessageW,
         SetForegroundWindow, ShowWindow, TranslateMessage, MSG, SW_RESTORE, SW_SHOWNORMAL, WM_APP, WNDCLASSW,
@@ -177,16 +295,7 @@ mod imp {
             }
             let chemin = String::from_utf16_lossy(&tampon[..longueur as usize]);
             let exe = chemin.rsplit(['\\', '/']).next()?.to_lowercase();
-            let jeu = if exe.contains("dofus") && exe.contains("retro") {
-                "Dofus Retro"
-            } else if exe.contains("dofus") {
-                "Dofus"
-            } else if exe.contains("wakfu") {
-                "Wakfu"
-            } else {
-                return None;
-            };
-            Some(jeu.to_string())
+            super::processus_jeu(pid, &exe).map(str::to_owned)
         }
     }
 
@@ -216,7 +325,9 @@ mod imp {
 
     unsafe extern "system" fn pour_chaque_fenetre(hwnd: HWND, lparam: LPARAM) -> BOOL {
         let liste = &mut *(lparam as *mut Vec<FenetreDofus>);
-        if IsWindowVisible(hwnd) == 0 {
+        let mut pid = 0;
+        GetWindowThreadProcessId(hwnd, &mut pid);
+        if pid == std::process::id() || IsWindowVisible(hwnd) == 0 {
             return TRUE;
         }
         if let Some(t) = titre(hwnd) {
@@ -256,20 +367,7 @@ mod imp {
             if SetForegroundWindow(hwnd) != 0 {
                 return Ok(());
             }
-            // Plan B : Windows refuse parfois le changement de premier plan.
-            // On rattache brièvement notre fil à celui de la fenêtre active.
-            let devant = GetForegroundWindow();
-            let fil_devant = GetWindowThreadProcessId(devant, ptr::null_mut());
-            let notre_fil = GetCurrentThreadId();
-            AttachThreadInput(notre_fil, fil_devant, TRUE);
-            BringWindowToTop(hwnd);
-            let ok = SetForegroundWindow(hwnd);
-            AttachThreadInput(notre_fil, fil_devant, 0);
-            if ok != 0 {
-                Ok(())
-            } else {
-                Err("Windows a refusé de passer cette fenêtre devant".into())
-            }
+            Err("Windows a refusé le changement de fenêtre".into())
         }
     }
 
@@ -405,8 +503,10 @@ mod imp {
             FENETRE_ECOUTE.store(hwnd as isize, Ordering::Relaxed);
             let nom_message = large("SHELLHOOK");
             MESSAGE_SHELLHOOK.store(RegisterWindowMessageW(nom_message.as_ptr()), Ordering::Relaxed);
-            if RegisterShellHookWindow(hwnd) == 0 {
-                crate::config::journal("Windows refuse l'écoute des clignotements : l'ordre de combat ne sera pas appris.");
+            if MESSAGE_SHELLHOOK.load(Ordering::Relaxed) == 0 || RegisterShellHookWindow(hwnd) == 0 {
+                crate::config::journal("Écoute Windows indisponible • passage automatique et ordre inactifs.");
+            } else {
+                crate::config::journal("Écoute des clignotements Windows active.");
             }
             let mut msg: MSG = std::mem::zeroed();
             while GetMessageW(&mut msg, ptr::null_mut(), 0, 0) > 0 {

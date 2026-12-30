@@ -39,18 +39,19 @@ jobs:
         run: python3 outils/audit-donnees.py
       - name: Tests Rust
         working-directory: src-tauri
-        run: cargo test
+        run: cargo test --locked
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Tests de l'interface
         run: |
-          npm install -g playwright
+          npm ci
           npx playwright install --with-deps chromium
-          export NODE_PATH="$(npm root -g)"
           export CHROME="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          node outils/tests-ui/run.js | tee resultat-ui.txt
-          ! grep -q "✗" resultat-ui.txt
+          # L'ancien parcours injectait des clics et des frappes. Contrôler sa syntaxe uniquement.
+          node --check outils/tests-ui/run.js
+          node outils/tests-ui/mesurer.cjs
+          node outils/tests-ui/reprise.cjs --hors-ligne
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,14 +79,37 @@ jobs:
         run: cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
       - name: Zip + SHA-256
         run: outils/emballer.sh sortie
+      - name: Vérifier le manifeste Windows, les notes et le ZIP
+        run: python3 outils/verifier-livraison.py sortie/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: kompagnon-windows
           path: sortie/
 
+  manifeste:
+    needs: windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kompagnon-windows
+          path: sortie
+      - name: Contrôler le manifeste du ZIP sur Windows sans lancer Kompagnon
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $archives = @(Get-ChildItem -LiteralPath sortie -Filter '*.zip' -File)
+          if ($archives.Count -ne 1) { throw 'Une archive Windows attendue' }
+          python outils/verifier-livraison.py $archives[0].FullName
+
   release:
     if: github.event_name == 'workflow_dispatch'
-    needs: [tests, windows]
+    needs: [tests, windows, manifeste]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -95,6 +119,8 @@ jobs:
         with:
           name: kompagnon-windows
           path: sortie
+      - name: Revérifier la livraison récupérée
+        run: python3 outils/verifier-livraison.py sortie/*.zip
       - name: Création de la release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,7 +135,11 @@ jobs:
             tag="v$version"; titre="Kompagnon $version"; option="--latest"
           fi
           notes="sortie/notes.md"
+          journal="notes/RELEASE-$version.md"
+          test -s "$journal"
           {
+            cat "$journal"
+            echo
             echo "Version $CANAL compilée et testée automatiquement (tests Rust, données, interface)."
             echo
             echo "SHA-256 du zip :"

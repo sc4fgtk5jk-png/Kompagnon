@@ -297,17 +297,22 @@ pub async fn donjon_fiche(etat: State<'_, Etat>, id: i64) -> Result<Fiche, Strin
     Ok(Fiche { id, nom: nom_fr(&d), niveau, niveau_min, salles, entree, cle, boss, monstres, succes, defis, strategie, guide: guide_redige(id) })
 }
 
+fn strategies() -> &'static Value {
+    static GUIDES: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    GUIDES.get_or_init(|| serde_json::from_str(crate::donnees::texte(
+        "strategies_donjons.json", include_str!("strategies_donjons.json")
+    )).unwrap_or(Value::Null))
+}
+
 /// Stratégie rédigée pour un donjon (fichier de données, mis à jour sans nouvelle version).
 pub fn guide_redige(id: i64) -> Option<Value> {
-    let v: Value = serde_json::from_str(&crate::donnees::texte("strategies_donjons.json", include_str!("strategies_donjons.json"))).ok()?;
-    guide_dans(&v, id)
+    guide_dans(strategies(), id)
 }
 
 /// Ids des donjons qui ont une stratégie rédigée (alias compris) : la liste les marque ✍.
 #[tauri::command]
 pub fn donjons_rediges() -> Vec<i64> {
-    let Ok(v) = serde_json::from_str::<Value>(&crate::donnees::texte("strategies_donjons.json", include_str!("strategies_donjons.json"))) else { return Vec::new() };
-    ids_rediges(&v)
+    ids_rediges(strategies())
 }
 
 fn ids_rediges(v: &Value) -> Vec<i64> {
@@ -343,7 +348,7 @@ fn guide_dans(v: &Value, id: i64) -> Option<Value> {
 /// entrées marchent même sans réseau, et chaque donjon sait dans quel monde est son entrée.
 #[tauri::command]
 pub fn donjons_la_source() -> Value {
-    serde_json::from_str(&crate::donnees::texte("la_source.json", include_str!("la_source.json"))).unwrap_or(Value::Null)
+    serde_json::from_str(crate::donnees::texte("la_source.json", include_str!("la_source.json"))).unwrap_or(Value::Null)
 }
 
 // ---------- Détection de donjon (0.57) ----------
@@ -517,7 +522,7 @@ mod tests_guides {
         for id in [212, 216, 214, 210, 218, 220, 208] {
             let g = guide_dans(&v, id).expect("fiche rédigée");
             for c in ["resume", "salles", "roles", "pieges", "compo", "erreurs"] {
-                assert!(g[c].as_str().map_or(false, |t| t.len() > 20), "{id} {c}");
+                assert!(g[c].as_str().is_some_and(|t| t.len() > 20), "{id} {c}");
             }
         }
         let a = guide_dans(&v, 211).unwrap();
@@ -533,7 +538,7 @@ mod tests_guides {
         // toutes les fiches ont les 6 champs remplis
         for (id, g) in v["donjons"].as_object().unwrap() {
             for c in ["resume", "salles", "roles", "pieges", "compo", "erreurs"] {
-                assert!(g[c].as_str().map_or(false, |t| t.len() > 10), "{id} {c}");
+                assert!(g[c].as_str().is_some_and(|t| t.len() > 10), "{id} {c}");
             }
         }
     }

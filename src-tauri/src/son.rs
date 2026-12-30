@@ -562,7 +562,7 @@ mod imp {
                 parents.insert(e.th32ProcessID, e.th32ParentProcessID);
                 let fin = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
                 let exe = String::from_utf16_lossy(&e.szExeFile[..fin]).to_lowercase();
-                if exe.contains("dofus") || exe.contains("wakfu") {
+                if crate::fenetres::processus_jeu(e.th32ProcessID, &exe).is_some() {
                     du_jeu.insert(e.th32ProcessID);
                 }
                 ok = Process32NextW(cliche, &mut e).is_ok();

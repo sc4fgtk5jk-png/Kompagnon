@@ -102,7 +102,7 @@ fn cle_cache(chemin: &str, params: &[(String, String)]) -> String {
 
 /// Cache disque des réponses DofusDB (dossier des réglages\donnees-cache).
 pub mod cache {
-    use serde_json::{json, Value};
+    use serde_json::Value;
     use std::path::PathBuf;
     use std::sync::{Mutex, OnceLock};
 
@@ -121,6 +121,7 @@ pub mod cache {
         std::thread::spawn(menage);
     }
 
+    #[cfg(test)]
     pub fn dossier_de_test(d: PathBuf) {
         let _ = std::fs::create_dir_all(&d);
         let _ = DOSSIER.set(d);
@@ -129,9 +130,17 @@ pub mod cache {
     pub fn ecrire(cle: &str, v: &Value) {
         let Some(d) = DOSSIER.get() else { return };
         let date = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
-        let texte = json!({ "date": date, "valeur": v }).to_string();
+        #[derive(serde::Serialize)]
+        struct Entree<'a> { date: String, valeur: &'a Value }
+        let Ok(texte) = serde_json::to_vec(&Entree { date, valeur: v }) else { return };
         if texte.len() <= MAX_OCTETS {
-            let _ = std::fs::write(d.join(format!("{cle}.json")), texte);
+            // Sérialisation hors verrou, publication par renommage après écriture complète.
+            static ECRITURE: Mutex<()> = Mutex::new(());
+            let _garde = ECRITURE.lock().unwrap_or_else(|e| e.into_inner());
+            let temporaire = d.join(format!("{cle}.tmp"));
+            if std::fs::write(&temporaire, texte).is_ok() {
+                let _ = std::fs::rename(temporaire, d.join(format!("{cle}.json")));
+            }
         }
         // Une réponse fraîche : on n'est plus en mode secours.
         *SECOURS.lock().unwrap() = None;
@@ -165,6 +174,11 @@ pub mod cache {
         let Ok(lecture) = std::fs::read_dir(d) else { return };
         let mut fichiers: Vec<(std::time::SystemTime, PathBuf)> = lecture
             .filter_map(|e| e.ok())
+            .filter(|e| {
+                let n = e.file_name();
+                n.to_str().and_then(|s| s.strip_suffix(".json"))
+                    .is_some_and(|s| s.len() == 16 && s.bytes().all(|c| c.is_ascii_hexdigit()))
+            })
             .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
             .collect();
         if fichiers.len() <= MAX_FICHIERS {
@@ -248,7 +262,7 @@ pub async fn par_champ(
     uniques.sort_unstable();
     uniques.dedup();
     let mut tout = Vec::new();
-    for lot in uniques.chunks(PAGE) {
+    for lot in uniques.chunks(20) {
         let mut params: Params = vec![p("$limit", PAGE)];
         for (i, id) in lot.iter().enumerate() {
             params.push((format!("{champ}[$in][{i}]"), id.to_string()));

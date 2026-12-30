@@ -60,7 +60,7 @@
     id: 101, nom: "L'éveil du Tofu", niveau: 12, sous_zones: [821],
     etapes: [
       { id: 1, nom: "Un drôle d'oiseau", description: "Un Tofu a besoin d'aide.", objectifs: [
-        { id: 11, texte: "Aller voir Bob le PNJ", x: 3, y: -5, origine: "jeu", positions: [], donjon: null, indice: null, quete_liee: null },
+        { id: 11, texte: "Aller voir Bob le PNJ", x: 3, y: -5, monde: 1, origine: "jeu", positions: [], donjon: null, indice: null, quete_liee: null },
         { id: 12, texte: "Vaincre x3 Tofu", x: null, y: null, origine: null, positions: [], donjon: null, indice: "Se trouve : Champs d'Astrub, Forêt d'Astrub", quete_liee: null },
         { id: 13, texte: "Récupérer 2 paquetages", x: -1, y: 4, origine: "guide", positions: [[-1, 4], [0, 6]], donjon: null, indice: null, quete_liee: null },
       ] },
