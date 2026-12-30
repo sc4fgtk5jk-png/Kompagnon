@@ -1,0 +1,157 @@
+/* Station de travail — fenêtre principale uniquement. */
+#groups{position:sticky;top:0;z-index:7;box-shadow:0 6px 12px #100e1870}
+body.principale:not(.ancienne-interface) .panneau>section{scroll-margin-top:60px}
+#back-top{order:3;margin-left:auto;min-width:36px;font-size:17px}
+#back-top[hidden],#guide-empty[hidden],#dofus-liste [hidden],#farm-nouvelle[hidden]{display:none}
+.principale .panneau section{padding:18px;border-radius:15px}
+.principale .panneau section h2{font-size:17px;line-height:1.35;text-transform:none;letter-spacing:-.3px;margin-bottom:12px}
+.principale .panneau .entete-section{align-items:center;gap:8px 12px;margin-bottom:12px}
+.principale .panneau .entete-section h2{margin-bottom:0;flex:1 0 auto;max-width:100%}
+.principale section.repliable.replie{padding:13px 17px;background:#1a1626}
+.principale section.repliable.replie :is(h2,.entete-section){margin-bottom:0}
+.principale section.replie .resume-repli{margin:4px 0 0 19px}
+.principale section.repliable h2[role=button]:hover{color:var(--or-clair)}
+.principale .panneau .aide,.principale section>.note{color:#c3bbd1;font-size:12.5px;line-height:1.55}
+.principale .panneau section>.aide:last-child{margin:12px 0 0}
+.principale .panneau :is(button,input,select,summary,textarea):focus-visible{outline:2px solid #bc96ff;outline-offset:2px}
+.principale .panneau :is(input:not([type]),input[type=search],input[type=text],input[type=number],select,textarea):not(.raccourci,.ini){
+ background:#100e19;border:1px solid #493d5c;color:var(--texte);border-radius:8px;
+ padding:8px 10px;font:500 13px var(--corps-police);min-height:36px;max-width:100%;box-sizing:border-box
+}
+.principale .panneau :is(input,textarea)::placeholder{color:#a397b6;opacity:1}
+.principale .panneau :is(input[type=checkbox],input[type=radio]){accent-color:#b58afa}
+.principale .panneau .boutons{gap:9px}
+.principale .panneau .boutons>button{padding:9px 12px;line-height:1.35;white-space:normal}
+.principale .panneau .boutons>button.actif{border-color:#ad8ae8;background:#412e60;color:#f3eaff}
+.principale .panneau .form-field{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch}
+.principale .panneau .field-title,.principale .panneau .calc-ligne label:not(.case),.principale .metier-choix>label{
+ font:600 12px var(--corps-police);color:#d8cde9;text-align:left;justify-content:start
+}
+.principale .panneau .form-field :is(input,select){width:100%;min-width:0;flex:none!important;margin:0}
+.principale .panneau :where(.minu-form,#farm-nouvelle,.donjons-barre,.metier-choix,.calc-ligne:has(#calc-objet)){
+ display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.principale .panneau :is(.minu-form,#farm-nouvelle,.donjons-barre)>button{min-height:36px;justify-content:center;white-space:normal}
+.principale .panneau :is(.minu-form,#farm-nouvelle){background:#100c183d;padding:14px;border:1px solid #3d324f;border-radius:12px;margin:12px 0}
+.principale .panneau .donjons-barre:not(.bestiaire-barre){grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr)}
+.principale .panneau .donjons-grille{grid-template-columns:minmax(164px,34%) minmax(0,1fr);margin-top:14px}
+.principale .panneau .donjons-grille:has(article[hidden]){grid-template-columns:1fr}
+.principale .donjons-grille:has(article[hidden]) .donjons-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));align-content:start;gap:5px}
+.principale .donjons-liste{padding:5px;border-radius:10px;background:#130f1e}
+.principale .donjons-liste li{padding:9px;line-height:1.4;border-radius:7px;gap:9px;align-items:center}
+.principale .donjons-liste li:not(.actif):not(:hover):not(.vide){background:#221c31}
+.principale .donjons-liste .niv{color:#ffcb90;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.principale .donjon-fiche{padding:13px;border-radius:10px;background:#161220;line-height:1.5}
+.principale .donjon-fiche textarea{width:100%;min-height:85px}
+.principale #section-carte .km-barre{flex-wrap:wrap;align-items:stretch}
+.principale #section-carte .km-texte{flex:1 1 270px;min-width:0}
+.principale #section-carte .km-pos{flex:1 1 auto;justify-content:center;white-space:normal}
+.principale #section-carte .km-monde{min-width:0;max-width:min(40%,180px)}
+.principale #section-carte .km-resultats{top:38px;right:0}
+.principale #section-carte .km-reglages p{overflow-wrap:anywhere;white-space:normal}
+.principale #section-carte .km-vue{border-radius:10px;border:1px solid var(--bord)}
+.principale #section-quetes .boutons>button{flex:1 1 125px;min-height:48px}
+#guide-filter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#guide-query{flex:1 1 180px;min-width:0}
+#guide-count{font:600 12px var(--corps-police);color:#c6a9fb;font-variant-numeric:tabular-nums}
+.principale .dofus-liste{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));align-items:start}
+.principale .dofus-carte{padding:14px}
+.principale .dofus-quetes summary,.principale .metier-parcours summary,.principale .fm-regles summary{padding:6px 0;color:#d4beff}
+.principale .source-tableau{width:100%;border-collapse:collapse;font-size:13px}
+.principale .source-tableau :is(td,th){padding:9px;text-align:left;border-bottom:1px solid #393046}
+.principale .source-tableau tr:hover{background:#a676ff0c}
+.principale .checklist{padding-bottom:6px;scrollbar-color:#76569b #100e18}
+.principale .ck-table .ck-tache{position:sticky;left:0;z-index:2;background:#211b30;border-radius:7px;white-space:normal;min-width:120px;max-width:180px;line-height:1.4}
+.principale .ck-entete,.principale .ck-case{min-width:82px;min-height:36px}
+.principale .ck-table .ck-case.fait{background:#193637;color:var(--ok);border-color:#427867}
+#section-checklist .entete-section h2{flex-basis:100%}
+#section-checklist .ck-resets{flex:1 1 180px}
+.principale .alma-onglets,.principale .temps-vues,.principale .fm-mode{gap:5px;flex-wrap:wrap}
+.principale :is(.alma-onglet,.temps-vue,.fm-mode button){padding:7px 12px;border-radius:8px}
+.principale :is(.alma-onglet,.temps-vue,.fm-mode button).actif{border-color:#835db1;color:#f6eeff;background:#473065}
+.principale #team .ligne{padding:10px;gap:8px;align-items:center}
+#team .ligne .nom-perso{font-size:14px}
+#team .ligne .rang{color:#c6a6ff;font-size:13px}
+#team .ligne button.bascule{border-radius:18px}
+#team .ligne .bascule.oui{background:#173737;border-color:#37625b;color:#93ecc7}
+#team .ligne .bascule.non{background:#382a25;border-color:#73523a;color:#ffca91}
+#team .ligne .icone{min-width:27px;min-height:29px}
+.principale .equipe-carte{gap:10px;padding:14px;background:#151120;border-color:#423553;border-radius:12px}
+.principale .equipe-carte h3{color:#ffce96}
+.principale .equipe-carte button.principal{margin-top:auto;min-height:36px}
+.principale .temps-ligne,.principale .garde-ligne,.principale .mixeur-ligne{padding:10px;border-radius:9px;background:#14101f;border:1px solid #372c47}
+.principale .temps-barre{height:9px}
+.principale .temps-chiffres{font-variant-numeric:tabular-nums}
+.principale .minu-options,.principale .minu-arch-filtres,.principale .minu-arch .actions{flex-wrap:wrap;gap:10px}
+.principale .minu-modeles .minu-modele{padding:8px 10px;border-radius:18px}
+.principale .minu-arch,.principale .minu{border-radius:10px;padding:10px}
+.principale .panneau .metier-choix,.principale .panneau .calc-ligne:has(#calc-objet){grid-template-columns:minmax(0,1fr) 108px}
+.principale .metier-choix>label,.principale .calc-ligne:has(#calc-degats)>label:not(.case){display:grid;gap:6px;min-width:0}
+.principale .metier-choix>label input,.principale .calc-ligne:has(#calc-degats)>label input[type=number]{width:100%}
+.principale .calc-ligne:has(#calc-degats){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.principale .calc-ligne:has(#calc-degats) .case{grid-column:1/-1}
+.principale .calc-resultat,.principale .metier-maintenant,.principale .fm-conseil{padding:13px;background:#292039;border:1px solid #594172;border-radius:11px;color:#edddff;line-height:1.55}
+.principale #section-calculateurs h3{font-size:14px;color:#ffcb8b;margin:16px 0 10px}
+.principale .fm-jauge,.principale .metier-recette{border-radius:10px;background-color:#181422}
+.principale .fm-tete,.principale .fm-runes{flex-wrap:wrap}
+.principale .liste-boutons{max-width:none;gap:6px}
+.principale .liste-boutons li{padding:6px 10px;background:#181420;border-radius:9px}
+.principale .liste-boutons .fleches button{min-width:30px;min-height:26px}
+.principale #section-second-ecran .calc-ligne{gap:12px}
+.principale #ecran-envoyer{white-space:normal;line-height:1.4}
+.principale #section-credits li{margin:8px 0;line-height:1.5}
+.principale #avis-texte{width:100%;min-height:120px;resize:vertical}
+@media(max-width:980px){
+ #team .ligne .titre{flex-basis:calc(100% - 115px)}
+ #team .ligne .raccourci{flex:1;max-width:168px;min-width:95px}
+ .principale .fm-ligne{grid-template-columns:minmax(100px,1fr) 70px minmax(80px,1fr)}
+ .principale .fm-runes{grid-column:1/-1;justify-content:flex-start}
+ .principale #section-carte .km-texte{flex-basis:100%}
+ .principale #section-carte .km-barre{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(80px,25%);gap:6px}
+ .principale #section-carte .km-texte{grid-column:1/-1}
+ .principale .panneau #section-carte select.km-monde{width:100%;max-width:100%;min-width:0}
+ .principale .panneau #section-mixeur .mixeur-ligne{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
+ .principale .mixeur-ligne select{min-width:0;width:100%}
+}
+@media(max-width:680px){
+ .principale .panneau section{padding:13px}
+ .principale .panneau .donjons-barre:not(.bestiaire-barre){grid-template-columns:auto minmax(0,1fr)}
+ .principale .donjons-barre [data-field=donjons-cherche]{grid-column:1/-1}
+ .principale .panneau .donjons-grille{grid-template-columns:1fr}
+ .principale .donjons-liste{max-height:210px}
+ .principale .donjon-fiche{max-height:none}
+ .principale .temps-ligne{grid-template-columns:minmax(0,1fr) auto}
+ .principale .temps-barre{grid-column:1/-1;grid-row:2}
+ .principale .panneau .minu-form,.principale .panneau #farm-nouvelle{padding:10px;gap:9px}
+ .principale .panneau .calc-ligne:has(#calc-degats){grid-template-columns:1fr 1fr}
+ .principale .panneau .calc-ligne:has(#calc-degats) .case{grid-column:auto}
+ .principale .panneau .entete-section h2{flex-basis:100%}
+}
+@media(max-width:540px){
+ .principale .panneau .minu-form,.principale .panneau #farm-nouvelle,.principale .panneau .bestiaire-barre{grid-template-columns:1fr}
+ .principale .ck-entete,.principale .ck-case{min-width:68px}
+ .principale #section-carte .km-pos{font-size:11px;padding-inline:4px}
+ .principale .panneau .calc-ligne:has(#calc-degats) .case{grid-column:1/-1}
+ .principale .equipe-carte{padding:11px}
+ .principale .panneau .form-field input{font-size:12px}
+}
+@media(max-height:540px){#groups{position:static}}
+
+
+/* Une rangée par personnage si les commandes et un vrai nom tiennent ensemble. */
+#team{container-type:inline-size}
+@container(min-width:595px){
+ .principale #team .ligne{gap:6px;flex-wrap:nowrap}
+ .principale #team .ligne .titre{flex:1 1 124px;min-width:80px}
+ .principale #team .ligne .ini{width:63px}
+ .principale #team .ligne .raccourci{flex:0 1 112px;min-width:80px}
+}
+@container(max-width:594px){
+ #team .ligne .bascule{margin-left:auto}
+}
+.principale .panneau #section-team .boutons button{flex:1 1 178px}
+.principale .panneau #section-quetes .boutons button{display:flex;align-items:center;justify-content:center}
+.principale #section-temps .temps-ligne>input{min-width:0}
+.principale #section-dofus .dofus-titre strong{overflow-wrap:anywhere}
+.principale .panneau .donjons-liste li{overflow-wrap:break-word}
+.principale #guide-empty:not([hidden]){padding:18px;border:1px dashed #645277;border-radius:10px;text-align:center}

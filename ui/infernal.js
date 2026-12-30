@@ -84,12 +84,16 @@
   const openOriginal=window.ouvrirRubrique;
   function showGroups(target){
     const tab=document.body.dataset.onglet, list=groups[tab] || [];
-    const current=list.find(g=>keys(g).includes(target)) || memories.get(tab) || list[0];
+    let saved;
+    try{saved=localStorage.getItem('rubrique-'+tab)}catch{}
+    const current=list.find(g=>keys(g).includes(target)) || memories.get(tab)
+      || list.find(g=>keys(g)[0]===saved) || list[0];
     const visible=current ? keys(current) : [];
     nav.replaceChildren();
     nav.hidden=!current;
     if(!current)return;
     memories.set(tab,current);
+    if(target)try{localStorage.setItem('rubrique-'+tab,visible[0])}catch{}
     const panel=document.querySelector('.panneau[data-panneau="'+tab+'"]');
     for(const s of panel.querySelectorAll(':scope > section')){
       s.classList.toggle('outside-group',!visible.includes(s.id.slice(8)));
@@ -113,6 +117,53 @@
     if(sec && parent(sec)===document.body.dataset.onglet)showGroups(key.slice(8));
     openOriginal(key);
   };
+  // Les champs conservent leurs identifiants et leurs écouteurs d’origine.
+  for(const title of document.querySelectorAll('.field-title')){
+    const field=title.nextElementSibling;
+    if(!field || field.id!==title.htmlFor)continue;
+    const wrap=document.createElement('div');
+    wrap.className='form-field';
+    wrap.dataset.field=field.id;
+    title.before(wrap);
+    wrap.append(title,field);
+  }
+  const topButton=id('back-top');
+  function updateTop(){
+    const hide=window.scrollY<300;
+    if(topButton.hidden!==hide)topButton.hidden=hide;
+  }
+  window.addEventListener('scroll',updateTop,{passive:true});
+  topButton.onclick=()=>window.scrollTo(0,0);
+  const guideList=id('dofus-liste');
+  function filterGuide(){
+    const words=clean(id('guide-query').value).split(/\s+/);
+    const unfinished=id('guide-unfinished').checked;
+    const cards=guideList.querySelectorAll('.dofus-carte');
+    let count=0;
+    for(const card of cards){
+      const text=clean([...card.querySelectorAll('.dofus-titre strong,.dofus-quetes .lien')]
+        .map(el=>el.textContent).join(' '));
+      card.hidden=(unfinished&&card.classList.contains('finie'))||!words.every(w=>text.includes(w));
+      if(!card.hidden)count++;
+    }
+    id('guide-count').textContent=cards.length?count+' / '+cards.length:'';
+    id('guide-empty').hidden=cards.length===0||count>0;
+  }
+  id('guide-query').oninput=filterGuide;
+  id('guide-unfinished').onchange=filterGuide;
+  new MutationObserver(filterGuide).observe(guideList,{childList:true});
+  window.addEventListener('load',filterGuide);
+  Object.assign(window.KOMPAGNON_EN||{},{
+    'Filtrer les Dofus':'Filter Dofus','Nom du Dofus ou de la quête':'Dofus or quest name',
+    'À terminer':'Unfinished','Aucun résultat. Essaie un autre nom ou désactive le filtre.':'No results. Try a different name or clear the filter.',
+    'Retour en haut':'Back to top','Rechercher':'Search','Nom du minuteur':'Timer name',
+    'Durée':'Duration','Ressource ou monstre':'Resource or monster','Personnage':'Character',
+    'Prix unitaire':'Unit price','Objet à fabriquer':'Item to craft','Quantité':'Quantity',
+    'Mode de jeu':'Game mode','Famille':'Family','Métier':'Profession','Équipement':'Equipment',
+    'Ex. Frêne, Bouftou…':'E.g. Ash, Gobball…','Ex. Enclos Cra':'E.g. Cra paddock',
+    'Kamas (facultatif)':'Kamas (optional)','Donjon, boss ou niveau…':'Dungeon, boss or level…',
+    'Nom du monstre…':'Monster name…','3 lettres minimum':'At least 3 letters'
+  });
   const label=s=>s.querySelector('h2').textContent.trim().replace(/^[^\p{L}\d]+/u,'');
   const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   const aliases={

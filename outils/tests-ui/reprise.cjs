@@ -335,10 +335,26 @@ for(const scale of [1,1.25,1.5]){
        if(compact.offsetHeight>60 || !compact.offsetWidth || sec.scrollWidth>sec.clientWidth+2)
          throw Error('Overlay compact illisible à '+innerWidth);
      }
+     for(const el of sec.querySelectorAll('.form-field,.mixeur-persos,.donjons-barre,.minu-form,.km-barre,.calc-ligne,.temps-ligne,.liste-boutons')){
+       if(el.clientWidth && el.scrollWidth>el.clientWidth+3)throw Error('Débordement '+sec.id+' '+el.className+' à '+innerWidth);
+     }
      visited.add(sec.id);
    }
  }
  if(visited.size!==document.querySelectorAll('.panneau > section').length)return false;
+ window.choisirOnglet('quetes',false);
+ window.ouvrirRubrique('section-dofus');
+ const query=document.getElementById('guide-query');
+ const first=document.querySelector('.dofus-titre strong');
+ if(first){
+   query.value=first.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+   query.dispatchEvent(new Event('input'));
+   if(first.closest('article').hidden)throw Error('Recherche sans accents');
+ }
+ query.value='zz-aucune-correspondance-zz';query.dispatchEvent(new Event('input'));
+ if(document.querySelector('#dofus-liste .dofus-carte:not([hidden])'))throw Error('Filtre des Dofus');
+ query.value='';query.dispatchEvent(new Event('input'));
+ if(document.querySelector('#dofus-liste .dofus-carte[hidden]'))throw Error('Réinitialisation du filtre');
  window.choisirOnglet('combat',false);
  if(document.body.dataset.onglet!=='equipe'||!document.querySelector('#section-combat').getClientRects().length)return false;
  const chef=document.querySelector(".retour-chef");

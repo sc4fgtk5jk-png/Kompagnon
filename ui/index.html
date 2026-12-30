@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="carte.css">
   <link rel="stylesheet" href="theme-dragon.css">
   <link rel="stylesheet" href="infernal.css">
+  <link rel="stylesheet" href="parcours.css">
 </head>
 <body class="principale">
 <main>
@@ -19,7 +20,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.61.4</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.61.5</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -68,6 +69,12 @@
     <section id="section-dofus">
       <div class="entete-section"><h2>🥚 Guide des Dofus</h2><select id="dofus-perso" title="Perso dont on montre l'avancement"></select></div>
       <p class="aide" id="dofus-resume"></p>
+      <div id="guide-filter">
+        <input id="guide-query" type="search" placeholder="Nom du Dofus ou de la quête" aria-label="Filtrer les Dofus" autocomplete="off">
+        <label class="case"><input type="checkbox" id="guide-unfinished"> À terminer</label>
+        <output id="guide-count" aria-live="polite"></output>
+      </div>
+      <p class="aide" id="guide-empty" hidden>Aucun résultat. Essaie un autre nom ou désactive le filtre.</p>
       <div id="dofus-liste" class="dofus-liste"></div>
       <p class="aide">Toutes les séries de quêtes qui mènent aux Dofus, dans l'ordre. Clic sur une quête : ouverte dans le guide. L'avancement vient des quêtes que tu coches dans le guide. Quêtes et prérequis : DofusDB (LPNC-IA 1.0), recoupés avec JeuxOnline.</p>
     </section>
@@ -107,9 +114,9 @@
       <h2>Fiches de donjon</h2>
       <div id="donjons-secours" class="secours" hidden></div>
       <div class="donjons-barre">
-        <input id="donjons-cherche" type="search" placeholder="Nom du donjon ou du boss, ou un niveau (ex. 120)…" autocomplete="off">
+        <label class="field-title" for="donjons-cherche">Rechercher</label><input id="donjons-cherche" type="search" placeholder="Donjon, boss ou niveau…" autocomplete="off">
         <button id="donjons-source" class="bouton-texte" title="Seulement les donjons de La Source (disponibles même sans Internet)">🌊 La Source</button>
-        <select id="donjons-mode" title="Mode de jeu du donjon">
+        <label class="field-title" for="donjons-mode">Mode de jeu</label><select id="donjons-mode" title="Mode de jeu du donjon">
           <option value="">Tous les modes</option>
           <option value="normal">Mode normal</option>
           <option value="aventure">Mode Aventure (au niveau de l'équipe)</option>
@@ -132,8 +139,8 @@
     <section id="section-bestiaire">
       <h2>Bestiaire</h2>
       <div class="donjons-barre bestiaire-barre">
-        <select id="bestiaire-famille" title="Familles de monstres, par grande famille (Créatures de la Source…)"><option value="">Choisis une famille…</option></select>
-        <input id="bestiaire-cherche" type="search" placeholder="…ou tape le nom d'un monstre" autocomplete="off">
+        <label class="field-title" for="bestiaire-famille">Famille</label><select id="bestiaire-famille" title="Familles de monstres, par grande famille (Créatures de la Source…)"><option value="">Choisis une famille…</option></select>
+        <label class="field-title" for="bestiaire-cherche">Rechercher</label><input id="bestiaire-cherche" type="search" placeholder="Nom du monstre…" autocomplete="off">
       </div>
       <div class="donjons-grille">
         <ul id="bestiaire-liste" class="donjons-liste"><li class="vide">Choisis une famille ou cherche un monstre.</li></ul>
@@ -259,9 +266,9 @@
       <div id="minu-liste" class="minu-liste"></div>
       <div class="minu-modeles" id="minu-modeles"></div>
       <div class="minu-form">
-        <input type="text" id="minu-nom" placeholder="Nom (ex. Enclos Cra)" maxlength="60">
-        <input type="text" id="minu-duree" class="minu-duree" placeholder="12h, 1h30, 45min" title="Exemples : 12h, 1h30, 45min, 90s, 1:30, 2j. Un nombre seul = des minutes.">
-        <select id="minu-perso" title="Perso concerné (facultatif)"><option value="">Aucun perso</option></select>
+        <label class="field-title" for="minu-nom">Nom du minuteur</label><input type="text" id="minu-nom" placeholder="Ex. Enclos Cra" maxlength="60">
+        <label class="field-title" for="minu-duree">Durée</label><input type="text" id="minu-duree" class="minu-duree" placeholder="12h, 1h30, 45min" title="Exemples : 12h, 1h30, 45min, 90s, 1:30, 2j. Un nombre seul = des minutes.">
+        <label class="field-title" for="minu-perso">Personnage</label><select id="minu-perso" title="Perso concerné (facultatif)"><option value="">Aucun perso</option></select>
         <button class="principal" id="minu-lancer">Lancer</button>
       </div>
       <div class="minu-options">
@@ -274,9 +281,9 @@
     <section id="section-farm" data-resume="Ce que tu farmes, combien, et ton rythme à l'heure.">
       <h2>🌾 Carnet de farm</h2>
       <div id="farm-nouvelle" class="farm-ligne">
-        <input id="farm-nom" placeholder="Ce que tu farmes (ex. Frêne, Bouftou…)">
-        <input id="farm-perso" placeholder="Perso (facultatif)">
-        <input id="farm-prix" type="number" min="0" placeholder="Prix à l'unité (kamas, facultatif)">
+        <label class="field-title" for="farm-nom">Ressource ou monstre</label><input id="farm-nom" placeholder="Ex. Frêne, Bouftou…">
+        <label class="field-title" for="farm-perso">Personnage</label><input id="farm-perso" placeholder="Perso (facultatif)">
+        <label class="field-title" for="farm-prix">Prix unitaire</label><input id="farm-prix" type="number" min="0" placeholder="Kamas (facultatif)">
         <button id="farm-demarrer" class="principal">▶ Démarrer</button>
       </div>
       <div id="farm-session" hidden>
@@ -294,14 +301,14 @@
     <section id="section-forgemagie" data-resume="Choisis un vrai équipement : l'assistant te dit quelle rune passer, le simulateur te laisse essayer sans risque.">
       <h2>🔮 Forgemagie</h2>
       <p class="note">L'assistant te dit quelle rune passer et dans quel ordre, avec les chances estimées. En mode Simulateur, tu t'entraînes sans risque. Tu passes toujours les runes toi-même en jeu.</p>
-      <input id="fm-recherche" class="fm-recherche" placeholder="Équipement (ex. Coiffe du Bouftou)" autocomplete="off" spellcheck="false">
+      <label class="field-title" for="fm-recherche">Équipement</label><input id="fm-recherche" class="fm-recherche" placeholder="Équipement (ex. Coiffe du Bouftou)" autocomplete="off" spellcheck="false">
       <ul id="fm-resultats" class="fm-resultats"></ul>
       <div id="fm-objet" class="fm-objet"></div>
     </section>
     <section id="section-metiers" data-resume="Quoi fabriquer ou récolter à ton niveau, et le parcours complet de 1 à 200.">
       <h2>📈 Métiers 1 → 200</h2>
       <div class="metier-choix">
-        <select id="metier-choix" aria-label="Métier"><option value="">— Métier —</option></select>
+        <label class="field-title" for="metier-choix">Métier</label><select id="metier-choix" aria-label="Métier"><option value="">— Métier —</option></select>
         <label>Niveau <input id="metier-niveau" type="number" min="1" max="200" value="1"></label>
       </div>
       <div id="metier-guide" class="metier-guide"></div>
@@ -310,8 +317,8 @@
       <h2>🧮 Calculateurs</h2>
       <h3>Coût d'un craft</h3>
       <div class="calc-ligne">
-        <input id="calc-objet" placeholder="Objet à fabriquer (3 lettres min.)" autocomplete="off" spellcheck="false">
-        <input id="calc-nombre" type="number" min="1" value="1" title="Combien d'exemplaires">
+        <label class="field-title" for="calc-objet">Objet à fabriquer</label><input id="calc-objet" placeholder="3 lettres minimum" autocomplete="off" spellcheck="false">
+        <label class="field-title" for="calc-nombre">Quantité</label><input id="calc-nombre" type="number" min="1" value="1" title="Combien d'exemplaires">
       </div>
       <ul id="calc-resultats" class="calc-resultats"></ul>
       <div id="calc-recette" hidden></div>
@@ -539,7 +546,7 @@
     </section>
   </div>
 
-  <div class="pied">
+  <div class="pied"><button id="back-top" hidden aria-label="Retour en haut" title="Retour en haut">↑</button>
     <button class="principal" id="enregistrer">Enregistrer et activer</button>
     <span id="message"></span>
   </div>
