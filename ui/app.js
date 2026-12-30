@@ -680,6 +680,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.8", [
+    "Six étapes guidées à Srambad, sur Frigost et chez Otomaï, avec les variantes de classe de La seinoise."
+  ]],
   ["0.61.7", [
     "Vulkania · Ça manque de sel ! Accès à l’îlot Sans Nom et emplacement des trois dépôts de sel."
   ]],
