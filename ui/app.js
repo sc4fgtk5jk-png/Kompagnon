@@ -680,6 +680,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.11", [
+    "37 objectifs guidés et cinq parcours à cocher, de Pandala au Royaume Corrompu."
+  ]],
   ["0.61.10", [
     "26 objectifs guidés et deux parcours à cocher dans les Royaumes d’encre et de papier."
   ]],
