@@ -260,6 +260,7 @@
   <link rel="stylesheet" href="theme-dofus.css">
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
+  <script src="guides-quetes.js"></script>
   <link rel="stylesheet" href="theme-dragon.css">
   <link rel="stylesheet" href="infernal.css">
   <link rel="stylesheet" href="overlays.css">
@@ -928,13 +929,31 @@
   }
 
   // ---------- Quêtes par zone / thème ----------
+  function proposerReprise(zone, texte, action) {
+    const bloc = el("div", "aide", texte + " ");
+    const bouton = el("button", "bouton-texte", "Réessayer");
+    bouton.addEventListener("click", () => { bouton.disabled = true; action(); });
+    bloc.append(bouton);
+    zone.append(bloc);
+  }
+
   let categories = null;
   async function afficherZones(zone) {
     const liste = el("div");
     zone.append(liste);
     if (!categories) {
       liste.append(el("div", "chargement", "Chargement des zones…"));
-      try { categories = await invoke("categories_quetes"); } catch (e) { liste.innerHTML = ""; message(e, "erreur"); return; }
+      try {
+        const resultat = await invoke("categories_quetes");
+        if (!resultat?.length) throw new Error("Liste des zones vide");
+        categories = resultat;
+      } catch (e) {
+        if (!liste.isConnected) return;
+        liste.replaceChildren();
+        proposerReprise(liste, "Liste des zones momentanément indisponible.", () => afficherRecherche());
+        message(e, "erreur");
+        return;
+      }
       if (modeRecherche !== "zones" || !liste.isConnected) return;
       liste.innerHTML = "";
     }
@@ -959,9 +978,27 @@
     const chargement = el("div", "chargement", "Chargement des " + c.quetes.length + " quêtes…");
     zone.append(chargement);
     let quetes;
-    try { quetes = await invoke("resumes_quetes", { ids: c.quetes }); } catch (e) { chargement.remove(); message(e, "erreur"); return; }
-    if (!zone.isConnected) return;
+    try {
+      quetes = await invoke("resumes_quetes", { ids: c.quetes });
+    } catch (e) {
+      if (!chargement.isConnected) return;
+      chargement.remove();
+      proposerReprise(zone, "Quêtes de cette zone momentanément indisponibles.", () => afficherZone(c));
+      message(e, "erreur");
+      return;
+    }
+    // Le conteneur #contenu est réutilisé quand on change de rubrique.
+    if (!chargement.isConnected) return;
     chargement.remove();
+    const presents = new Set(quetes.map(q => q.id));
+    const absentes = [...new Set(c.quetes)].filter(id => !presents.has(id));
+    if (absentes.length) {
+      proposerReprise(zone, "Fiches indisponibles sur DofusDB (" + absentes.length + " sur " + new Set(c.quetes).size + ").", () => {
+        categories = null;
+        afficherZone(c);
+      });
+      if (!quetes.length) return;
+    }
     quetes.sort((a, b) => (a.niveau || 0) - (b.niveau || 0) || a.nom.localeCompare(b.nom));
     const faites = quetes.filter((q) => estTerminee(q.id)).length;
     zone.append(el("p", "aide", faites + " / " + quetes.length + " faites par ce perso · triées par niveau"));
@@ -998,7 +1035,9 @@
         zone.append(b);
       }
     } catch (e) {
-      if (numero === rechercheEnCours) zone.innerHTML = "";
+      if (numero !== rechercheEnCours || !zone.isConnected) return;
+      zone.replaceChildren();
+      proposerReprise(zone, "Recherche momentanément indisponible.", () => chercher(texte, zone));
       message(e, "erreur");
     }
   }
@@ -1230,6 +1269,36 @@
     return { ...e, objectifs, attenteLired: choix < 0, lired: true };
   }
 
+  // Les lieux du groupe sont confirmés, mais pas leur association aux identifiants.
+  // Les coches sont personnelles et ne valident jamais un objectif du jeu.
+  function parcoursGroupe(q, etape, nom) {
+    const groupe = window.parcoursGroupes?.[q.id];
+    if (!groupe || !etape.objectifs.some(o => groupe.ids.includes(o.id))) return null;
+    const bloc = el("details", "carte-obj");
+    const resume = el("summary", "quete-nom");
+    bloc.append(resume, el("p", "aide", "Parcours commun à plusieurs objectifs. Coche les lieux visités puis valide les objectifs séparément."));
+    const suiviGroupe = {id:"parcours-" + q.id};
+    const visites = lireLocal(cleLieux(suiviGroupe,nom), []);
+    const compteur = () => {
+      resume.textContent = groupe.titre + " · " + bloc.querySelectorAll("input:checked").length + "/" + groupe.lieux.length;
+    };
+    for (const [x,y,texte] of groupe.lieux) {
+      const ligne = el("div", "autres-pos");
+      const caseLieu = el("input");
+      caseLieu.type = "checkbox";
+      caseLieu.checked = Array.isArray(visites) && visites.includes([x,y].join(","));
+      caseLieu.setAttribute("aria-label",texte+" ["+x+","+y+"]");
+      caseLieu.addEventListener("change",()=>{
+        noterLieu(suiviGroupe,nom,[x,y],caseLieu.checked);
+        compteur();
+      });
+      ligne.append(caseLieu,boutonPosition(x,y,"guide"),el("span","aide",texte));
+      bloc.append(ligne);
+    }
+    compteur();
+    return bloc;
+  }
+
   async function afficher() {
     $("perso").textContent = perso || "aucun perso";
     dessinerPersos();
@@ -1242,8 +1311,9 @@
     try {
       q = await chargerQuete(s.quete.id);
     } catch (e) {
-      zone.innerHTML = "";
-      zone.append(el("div", "chargement", "La quête n'a pas pu être chargée."));
+      if (suivi() !== s) return;
+      zone.replaceChildren();
+      proposerReprise(zone, "La quête n'a pas pu être chargée.", () => afficher());
       message(e, "erreur");
       afficherPied(null, s);
       return;
@@ -1308,6 +1378,8 @@
     if (aLire) { const avecQuete = aLire === "quete"; aLire = null; parler(texteEtape(q, s, etape, avecQuete)); }
 
     const faits = new Set(s.faits || []);
+    const groupe = parcoursGroupe(q, etape, cle());
+    if (groupe) zone.append(groupe);
     for (const o of etape.objectifs) {
       // Une carte par objectif : la ligne à cocher en haut, tout ce qui l'aide (répliques, objets,
       // lieu, dialogue) rangé dessous dans la même carte, pour que l'étape reste lisible (0.60).
@@ -1375,7 +1447,7 @@
       } else if (o.variable) {
           corps.append(el("div","indice",o.via_temple ? "Accès par ton temple de classe" : o.indice ? "Suivre les indications de l’étape • pas de trajet unique" : "Objectif sans position fixe"));
       } else if (!o.quete_liee) {
-        corps.append(el("div","indice",o.hors_atlas ? "Hors des cartes publiques • ["+o.x+","+o.y+"] à vérifier" : o.conflit ? "À vérifier • objectif [" + o.x + "," + o.y + "] et carte [" + o.conflit.join(",") + "]" : "Position inconnue"));
+        corps.append(el("div","indice",o.hors_atlas ? "Hors des cartes publiques • ["+o.x+","+o.y+"] à vérifier" : o.conflit ? "À vérifier • objectif [" + o.x + "," + o.y + "] et carte [" + o.conflit.join(",") + "]" : window.parcoursGroupes?.[q.id]?.ids.includes(o.id) ? "Voir le parcours commun de l’étape" : "Position inconnue"));
         const ajouter = el("button", "pos vide", "+ position");
         ajouter.title = "Le jeu ne donne pas de position pour cet objectif : ajoute la tienne (elle restera enregistrée)";
         ajouter.addEventListener("click", () => saisirPosition(ligne, o, null));
@@ -1448,7 +1520,7 @@
     }
 
     // Il manque une position sur cette étape : on propose d'ouvrir la solution du site.
-    if (etape.objectifs.some((o) => !aPos(o) && !o.variable && !o.milice && !o.camp && !positionsPerso[o.id])) zone.append(boutonsSolution(q.nom));
+    if (etape.objectifs.some((o) => !aPos(o) && !o.variable && !o.milice && !o.camp && !positionsPerso[o.id])) zone.append(boutonsSolution(q.nom, q.id));
 
     // Actions sur la quête.
     const actions = el("div", "actions");
@@ -1594,14 +1666,18 @@
     return conteneur;
   }
 
-  function boutonsSolution(nom) {
+  function boutonsSolution(nom, id) {
     const bloc = el("div", "solutions");
-    bloc.append(el("span", "aide", "Position manquante ? Voir la solution sur :"));
-    for (const [site, titre] of [["dpln", "Dofus pour les Noobs"], ["portals", "Dofus-Portals"], ["guidedofus", "GuideDofus"]]) {
+    const sites = {"www.dofuspourlesnoobs.com":"Dofus pour les Noobs","www.dofuserie.com":"Dofuserie","lemondedesdouze.fr":"Le Monde des Douze","teckium.fr":"Teckium"};
+    const directs = window.guidesQuetes?.[id];
+    const liens = directs ? directs.map(url => [url, sites[new URL(url).hostname]]) :
+      [["dpln","Dofus pour les Noobs"],["portals","Dofus-Portals"],["guidedofus","GuideDofus"]].map(([site,titre]) => [lienSolution(site,nom),titre]);
+    bloc.append(el("span","aide",directs ? "Guides de cette quête" : "Chercher une solution"));
+    for (const [url, titre] of liens) {
       const b = el("button", "bouton-texte", titre);
       b.title = "Ouvre la solution de cette quête dans ton navigateur";
       b.addEventListener("click", async () => {
-        try { await invoke("ouvrir_lien", { url: lienSolution(site, nom) }); }
+        try { await invoke("ouvrir_lien", { url }); }
         catch (e) { message(e, "erreur"); }
       });
       bloc.append(b);
@@ -1646,7 +1722,7 @@
   // Seules les collectes où chaque emplacement compte utilisent cette liste.
   function cleLieux(o,nom) { return JSON.stringify(["lieux-v1",nom,o.id]); }
   function lieuxRestants(o,nom) {
-    if (o.origine!=="guide" || ![7119,8445,8509,8593,8594,8682,8715,12099,13151,14770,15000,15322,16077,17037,17045,18124,18135,18149,18154,18156,18198,18490,18635,18861].includes(o.id) || !o.positions?.length) return null;
+    if (o.origine!=="guide" || ![7119,8445,8509,8593,8594,8682,8715,12099,13151,14770,15000,15322,16077,17037,17045,18124,18135,18149,18154,18156,18198,18490,18635,18861,11232,11377,15920,18715,18718,19073,19077].includes(o.id) || !o.positions?.length) return null;
     const visites=lireLocal(cleLieux(o,nom),[]);
     return o.positions.filter(p=>!Array.isArray(visites)||!visites.includes(p.join(",")));
   }
