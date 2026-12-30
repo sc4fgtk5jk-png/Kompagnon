@@ -22177,5 +22177,268 @@
       "https://www.dofuspourlesnoobs.com/les-sentiers-de-la-guerre.html",
       "https://www.dofuserie.com/quetes/les-sentiers-de-la-guerre/"
     ]
+  },
+  "15204": {
+    "quete": 2097,
+    "variable": true,
+    "note": "Ouvre les Songes infinis et montre les quatre pierres de cauchemar à Draconiros.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemars-premonitoires.html",
+      "https://www.dofuserie.com/quetes/cauchemars-premonitoires/"
+    ]
+  },
+  "15205": {
+    "quete": 2097,
+    "variable": true,
+    "note": "Au centre du rêve, parle au Creuset onirique. Dépose les quatre pierres une par une, dans l’ordre de ton choix.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemars-premonitoires.html",
+      "https://www.dofuserie.com/quetes/cauchemars-premonitoires/"
+    ]
+  },
+  "15206": {
+    "quete": 2097,
+    "variable": true,
+    "note": "Reste près du creuset et questionne le Horlemar apparu après la dernière pierre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemars-premonitoires.html",
+      "https://www.dofuserie.com/quetes/cauchemars-premonitoires/"
+    ]
+  },
+  "15207": {
+    "quete": 2097,
+    "variable": true,
+    "note": "Adresse-toi à Draconiros sous sa forme de dragon. Relance le dialogue après le tourbillon de sable.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemars-premonitoires.html",
+      "https://www.dofuserie.com/quetes/cauchemars-premonitoires/"
+    ]
+  },
+  "15695": {
+    "quete": 2098,
+    "variable": true,
+    "note": "Après avoir fui les Horlemars, rejoins Draconiros depuis l’onglet des Songes infinis.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/partie-de-chasse.html",
+      "https://www.dofuserie.com/quetes/partie-de-chasse/"
+    ]
+  },
+  "15707": {
+    "quete": 2099,
+    "variable": true,
+    "note": "Une fois les quatre Horlemars capturés, ouvre les Songes infinis. Demande à Draconiros de rejoindre le rêve du creuset et reparle-lui sur place.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quatre-contre-un.html",
+      "https://www.dofuserie.com/quetes/quatre-contre-un/"
+    ]
+  },
+  "15708": {
+    "quete": 2099,
+    "variable": true,
+    "note": "Après la cinématique, reste dans le rêve et interroge Draconiros sur les quatre silhouettes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quatre-contre-un.html",
+      "https://www.dofuserie.com/quetes/quatre-contre-un/"
+    ]
+  },
+  "15717": {
+    "quete": 2111,
+    "monde": 24,
+    "cartes": [
+      [
+        2,
+        -2
+      ]
+    ],
+    "note": "Approche-toi de Filco Norse, coincé sous une poutre, pour le dégager.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-jour-le-plus-long.html",
+      "https://www.dofuserie.com/quetes/le-jour-le-plus-long/"
+    ]
+  },
+  "15806": {
+    "quete": 2116,
+    "monde": 24,
+    "cartes": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "note": "Parle à l’espion de Guerre sur chacune des deux cartes pour engager les combats. Reviens ensuite à la cachette en [1,0].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/voyage-au-bout-de-l-externam.html",
+      "https://www.dofuserie.com/quetes/voyage-au-bout-de-l-externam/"
+    ]
+  },
+  "16088": {
+    "quete": 2122,
+    "variable": true,
+    "note": "Dans le donjon, demande à Virgil où trouver Hiboukin. Parle à Hiboukin dans la salle indiquée pour affronter les huit aventuriers en groupe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-quatre-volontes.html",
+      "https://www.dofuserie.com/quetes/les-quatre-volontes/"
+    ]
+  },
+  "16090": {
+    "quete": 2122,
+    "variable": true,
+    "note": "Reste dans la salle d’Hiboukin et demande à Folyo de réciter le début de l’Opuscule du Crépuscule.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-quatre-volontes.html",
+      "https://www.dofuserie.com/quetes/les-quatre-volontes/"
+    ]
+  },
+  "16096": {
+    "quete": 2132,
+    "monde": 25,
+    "cartes": [
+      [
+        0,
+        3
+      ]
+    ],
+    "note": "Dans le Royaume Corrompu, avance jusqu’à la clairière épargnée et écoute la voix de Kernuros.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mort-et-renouveau.html",
+      "https://www.dofuserie.com/quetes/mort-et-renouveau/"
+    ]
+  },
+  "16102": {
+    "quete": 2132,
+    "monde": 25,
+    "cartes": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "note": "Prévois 80 unités d’Eau Potable. Arrose une fleur par carte avec 10 unités, puis retourne voir Kernuros en [0,3].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mort-et-renouveau.html",
+      "https://www.dofuserie.com/quetes/mort-et-renouveau/"
+    ]
+  },
+  "16124": {
+    "quete": 2135,
+    "monde": 1,
+    "cartes": [
+      [
+        30,
+        9
+      ]
+    ],
+    "note": "Sur l’île de Moon, retrouve Joullier entouré de Kannibouls. Prépare-toi à un combat en solo par vagues.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-source-de-tous-les-maux.html",
+      "https://www.dofuserie.com/quetes/la-source-de-tous-les-maux/"
+    ]
+  },
+  "16149": {
+    "quete": 2135,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        1
+      ]
+    ],
+    "note": "Fais ton rapport à l’Envoyée de Xélor sur les événements de l’Éliocalypse.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-source-de-tous-les-maux.html",
+      "https://www.dofuserie.com/quetes/la-source-de-tous-les-maux/"
+    ]
+  },
+  "16183": {
+    "quete": 2137,
+    "monde": 1,
+    "cartes": [
+      [
+        -10,
+        -57
+      ]
+    ],
+    "note": "Examine la dépouille du Kanig en décomposition et récupère le collier pour Maisial.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-guerre-de-cania-n-aura-pas-lieu.html",
+      "https://www.dofuserie.com/quetes/la-guerre-de-cania-n-aura-pas-lieu/"
+    ]
+  },
+  "16203": {
+    "quete": 2136,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        -3
+      ]
+    ],
+    "note": "Dans les marécages, demande à Mériana comment attirer un chacha noir.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-avis-de-la-mort.html",
+      "https://www.dofuserie.com/quetes/l-avis-de-la-mort/"
+    ]
+  },
+  "16204": {
+    "quete": 2136,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        -34
+      ]
+    ],
+    "note": "Termine la Cour du Bouftou Royal. Après la victoire, examine le sac de laine entouré de chachas noirs pour accéder au sanctuaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-avis-de-la-mort.html",
+      "https://www.dofuserie.com/quetes/l-avis-de-la-mort/"
+    ]
+  },
+  "16210": {
+    "quete": 2136,
+    "monde": 18,
+    "cartes": [
+      [
+        8,
+        -78
+      ]
+    ],
+    "note": "Dans la Pyramide Maudite, parle à Droupik et dépose les 13 herbes à chacha divines. Reviens dans la salle de gauche après la téléportation.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-avis-de-la-mort.html",
+      "https://www.dofuserie.com/quetes/l-avis-de-la-mort/"
+    ]
   }
 }
