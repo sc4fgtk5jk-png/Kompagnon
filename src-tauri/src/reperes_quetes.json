@@ -26807,5 +26807,1015 @@
       "https://lemondedesdouze.fr/quetes/guide.php?slug=la-bellaphone-endormie",
       "https://teckium.fr/quetes-dofus/quete/2552-la-bellaphone-endormie/"
     ]
+  },
+  "3969": {
+    "quete": 646,
+    "monde": 1,
+    "cartes": [
+      [
+        -60,
+        -59
+      ]
+    ],
+    "note": "Propose les skis rustiques à Jarvi Jukkas au Lac gelé. Prévois plus de 200 en Intelligence ou en Sagesse.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/star-ski-et-dutch/",
+      "https://www.youtube.com/watch?v=HP7RBBOnmIU"
+    ]
+  },
+  "3970": {
+    "quete": 646,
+    "monde": 1,
+    "cartes": [
+      [
+        -81,
+        -41
+      ]
+    ],
+    "note": "Pour les skis glissants, parle à Lisa Kaya de leur aspect décoratif ou de leur solidité selon ta Chance ou ta Force.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/star-ski-et-dutch/",
+      "https://www.youtube.com/watch?v=HP7RBBOnmIU"
+    ]
+  },
+  "3971": {
+    "quete": 646,
+    "monde": 1,
+    "cartes": [
+      [
+        -77,
+        -42
+      ]
+    ],
+    "note": "Vends les skis sombres à la maire Cantile en évoquant l’élection ou les finances de la ville.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/star-ski-et-dutch/",
+      "https://www.youtube.com/watch?v=HP7RBBOnmIU"
+    ]
+  },
+  "3972": {
+    "quete": 646,
+    "monde": 1,
+    "cartes": [
+      [
+        -80,
+        -46
+      ]
+    ],
+    "note": "Propose les skis souples à Ken Tucky. Fais une démonstration d’Agilité ou négocie si tu as terminé La marche de l’impératrice.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/star-ski-et-dutch/",
+      "https://www.youtube.com/watch?v=HP7RBBOnmIU"
+    ]
+  },
+  "7875": {
+    "quete": 841,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -12
+      ]
+    ],
+    "note": "Après avoir fouillé une tombe sous [21,-12], poursuis dans le souterrain de l’îlot des Tombeaux jusqu’à la salle des Wabbits Squelettes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/expeacutedition-culinaire.html",
+      "https://www.dofuserie.com/quetes/expedition-culinaire/"
+    ]
+  },
+  "8000": {
+    "quete": 1444,
+    "monde": 33,
+    "cartes": [
+      [
+        21,
+        18
+      ]
+    ],
+    "note": "Après la victoire dans l’Aquadôme, reste dans le donjon et interroge Merkator avant de sortir.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/pollution-je-dis-non/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=pollution-je-dis-non"
+    ]
+  },
+  "8095": {
+    "quete": 1461,
+    "monde": 35,
+    "cartes": [
+      [
+        5,
+        9
+      ]
+    ],
+    "note": "Dans la Dimension Obscure, suis le chemin de la Pyramide d’Ombre jusqu’à Vhé et demande-lui des nouvelles d’Ereziah.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/larmeacutee-des-ombres.html",
+      "https://teckium.fr/quetes-dofus/quete/1461-l-armee-des-ombres/"
+    ]
+  },
+  "8267": {
+    "quete": 1477,
+    "variable": true,
+    "note": "Combats un Serpentin dans les Champs de Cania ou sur les Routes Rocailleuses pour obtenir sa boîte.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/niera-bien-qui-niera-le-dernier.html",
+      "https://www.dofuserie.com/quetes/niera-bien-qui-niera-le-dernier/"
+    ]
+  },
+  "8500": {
+    "quete": 1507,
+    "monde": 13,
+    "cartes": [
+      [
+        3,
+        -3
+      ]
+    ],
+    "note": "Demande de l’aide à Drayefontaine dans la Carrière Aurifère. Réponds selon ta progression réelle face au Phossile.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/les-grandes-galeries/",
+      "https://dofus.jeuxonline.info/article/14144/quetes-enutrosor"
+    ]
+  },
+  "8501": {
+    "quete": 1507,
+    "monde": 13,
+    "cartes": [
+      [
+        2,
+        -3
+      ]
+    ],
+    "note": "Parle à Foolk. Avant de répondre, vérifie si tu possèdes plus de dix Orichors et si tu as terminé Trésorphelinat.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/les-grandes-galeries/",
+      "https://dofus.jeuxonline.info/article/14144/quetes-enutrosor"
+    ]
+  },
+  "9100": {
+    "quete": 1580,
+    "monde": 15,
+    "cartes": [
+      [
+        3,
+        -3
+      ]
+    ],
+    "note": "Dans les Lendemains incertains du Xélorium, parle à l’Égaré Enragé pour engager le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/maboul-de-cristal.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=maboul-de-cristal"
+    ]
+  },
+  "10197": {
+    "quete": 1669,
+    "monde": 1,
+    "cartes": [
+      [
+        33,
+        3
+      ]
+    ],
+    "note": "Interroge Patréfin dans la caverne du chemin du Crâne en remontant depuis le donjon du Chouque.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/squelettes-et-amulettes.html",
+      "https://dofus.jeuxonline.info/article/14021/quetes-ile-moon-dokoko-230"
+    ]
+  },
+  "10689": {
+    "quete": 1713,
+    "monde": 16,
+    "cartes": [
+      [
+        -1,
+        -6
+      ]
+    ],
+    "note": "Demande à Groschinder à l’avant-poste d’Ecaflipus comment te débarrasser des parasites.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/se-piquer-au-jeu.html",
+      "https://www.dofuserie.com/quetes/se-piquer-au-jeu/"
+    ]
+  },
+  "11117": {
+    "quete": 1745,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        24
+      ]
+    ],
+    "note": "Consulte Pinke Tada au palais de Sufokia au sujet de l’Attrape-peur et récupère le Filtre à frousse.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/celle-qui-glougloutait-dans-les-tenebres/",
+      "https://www.dofuspourlesnoobs.com/celle-qui-glougloutait-dans-les-teacutenegravebres.html"
+    ]
+  },
+  "11207": {
+    "quete": 1747,
+    "monde": 17,
+    "cartes": [
+      [
+        23,
+        26
+      ]
+    ],
+    "note": "Examine la statuette auprès de l’adepte des profondeurs. Après la téléportation, parle au Prêtre en jaune dans la salle où se trouve Pollie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/trop-pollie-pour-ecirctre-honnecircte.html",
+      "https://www.dofuserie.com/quetes/trop-pollie-pour-etre-honnete/"
+    ]
+  },
+  "11372": {
+    "quete": 1772,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        -42
+      ]
+    ],
+    "note": "Inspecte les objets sous les tonnelles à droite de la carte. Tu pourras ensuite parler de la cache au capitaine Malfe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-champ-de-la-mer.html",
+      "https://www.dofuserie.com/quetes/le-champ-de-la-mer/"
+    ]
+  },
+  "12238": {
+    "quete": 1848,
+    "monde": 1,
+    "cartes": [
+      [
+        -66,
+        29
+      ]
+    ],
+    "note": "Cherche au nord-ouest de Nimotopia entre [-66,29] et [-68,29]. Combats les monstres de la zone puis lis le Contrat de Travail obtenu pour repérer le laboratoire.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/nos-amies-les-betes/",
+      "https://www.dofuspourlesnoobs.com/nos-amies-les-betes.html"
+    ]
+  },
+  "12243": {
+    "quete": 1850,
+    "monde": 1,
+    "cartes": [
+      [
+        -63,
+        28
+      ]
+    ],
+    "note": "Interroge Mama Wawa sur la victime du chantier avant de montrer la tête à Armelle.",
+    "sources": [
+      "https://guidedofus.com/v2/shyriiwook",
+      "https://www.dofuspourlesnoobs.com/shyriiwook.html"
+    ]
+  },
+  "12284": {
+    "quete": 1853,
+    "monde": 1,
+    "cartes": [
+      [
+        -68,
+        31
+      ],
+      [
+        -20,
+        39
+      ]
+    ],
+    "note": "Dans la tente de Bébert, prends la tenue de Gérard dans le coffre en bas à droite. Interroge le Marin bougon sous ce déguisement puis propose 10 001 kamas à Portim Portex au port de Brâkmar et lis le registre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-la-rescousse-des-magypus.html",
+      "https://www.dofuserie.com/quetes/a-la-rescousse-des-magypus/"
+    ]
+  },
+  "12302": {
+    "quete": 1850,
+    "monde": 1,
+    "cartes": [
+      [
+        -67,
+        28
+      ]
+    ],
+    "note": "Cherche le passage derrière la statue au nord-ouest de l’île et parle à la Domoizelle Craintive dans la vallée.",
+    "sources": [
+      "https://guidedofus.com/v2/shyriiwook",
+      "https://www.dofuspourlesnoobs.com/shyriiwook.html"
+    ]
+  },
+  "12305": {
+    "quete": 1850,
+    "monde": 1,
+    "cartes": [
+      [
+        -66,
+        29
+      ]
+    ],
+    "note": "Gratte la terre sur les cailloux de la rivière pour récupérer dix cailloux dorés. Prévois un combat en solo.",
+    "sources": [
+      "https://guidedofus.com/v2/shyriiwook",
+      "https://www.dofuspourlesnoobs.com/shyriiwook.html"
+    ]
+  },
+  "12344": {
+    "quete": 1846,
+    "variable": true,
+    "note": "Combats des Crâmbos sur Nimotopia jusqu’à obtenir leur déguisement, puis double-clique dessus dans tes objets de quête.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/frais-de-porc-inclus/",
+      "https://teckium.fr/quetes-dofus/quete/1846-frais-de-porc-inclus/"
+    ]
+  },
+  "12403": {
+    "quete": 1863,
+    "monde": 32,
+    "cartes": [
+      [
+        -10,
+        29
+      ]
+    ],
+    "note": "Dans la caverne des Fungus, demande à Marion Crème qui peut interpréter tes visions, puis va à droite.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/champallucination.html",
+      "https://www.dofuserie.com/quetes/champallucination/"
+    ]
+  },
+  "12486": {
+    "quete": 1869,
+    "monde": 1,
+    "cartes": [
+      [
+        -23,
+        21
+      ]
+    ],
+    "note": "Dans la mine abandonnée, reviens au carrefour des quatre chemins. Descends à droite et touche la tombe centrale. Bats le Trooll seul pour obtenir le talisman qui protège de la chaleur.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=le-fleau-de-burin",
+      "https://teckium.fr/quetes-dofus/quete/1869-le-fleau-de-burin/"
+    ]
+  },
+  "12489": {
+    "quete": 1869,
+    "monde": 1,
+    "cartes": [
+      [
+        -27,
+        17
+      ]
+    ],
+    "note": "Entre dans l’auberge et questionne Féruor Mithridate sur la visiteuse de Brumen.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=le-fleau-de-burin",
+      "https://teckium.fr/quetes-dofus/quete/1869-le-fleau-de-burin/"
+    ]
+  },
+  "12804": {
+    "quete": 1888,
+    "monde": 1,
+    "cartes": [
+      [
+        9,
+        -4
+      ]
+    ],
+    "note": "Au port de Madrestam, montre les graines à Squale Lerouge après avoir interrogé Verumacha. Parle ensuite à Oumou Skaille.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-monde-en-pets.html",
+      "https://www.dofuserie.com/quetes/un-monde-en-pets/"
+    ]
+  },
+  "12827": {
+    "quete": 1889,
+    "monde": 1,
+    "cartes": [
+      [
+        -82,
+        -59
+      ]
+    ],
+    "note": "Sur le Roc des Salbatroces, utilise la piste donnée par l’oscillateur de Ninae et parle à un Krobe altéré pour engager le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/je-panse-donc-jessuie.html",
+      "https://www.dofuserie.com/quetes/je-panse-donc-j-essuie/"
+    ]
+  },
+  "12841": {
+    "quete": 1890,
+    "monde": 1,
+    "cartes": [
+      [
+        -82,
+        -59
+      ]
+    ],
+    "note": "Avec l’oscillateur de Ninae, retrouve les Krobes altérés du Roc des Salbatroces et attaque le groupe pour prélever les cellules.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/mieux-vaut-guerir-que-mourir/",
+      "https://www.dofuspourlesnoobs.com/mieux-vaut-guerir-que-mourir.html"
+    ]
+  },
+  "12962": {
+    "quete": 1898,
+    "monde": 12,
+    "cartes": [
+      [
+        -71,
+        -88
+      ]
+    ],
+    "note": "Dans le bastion des froides légions, demande à Noo devant le donjon de Missiz Frizz si Erazal est passé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sueurs-froides.html",
+      "https://www.dofuserie.com/quetes/sueurs-froides/"
+    ]
+  },
+  "12980": {
+    "quete": 1900,
+    "monde": 14,
+    "cartes": [
+      [
+        7,
+        3
+      ]
+    ],
+    "note": "Au marché de Srambad, commence par Didier Cashs puis interroge Fenmorte en [8,4]. Prévois des kamas pour son information.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sur-la-route-d-erazal.html",
+      "https://www.dofuserie.com/quetes/sur-la-route-d-erazal/"
+    ]
+  },
+  "13024": {
+    "quete": 1905,
+    "monde": 16,
+    "cartes": [
+      [
+        -9,
+        -22
+      ]
+    ],
+    "note": "Après le combat, reste dans le donjon. Traverse la bouche du grand chat et touche la ronce qui retient le Dofus Ivoire pour faire apparaître Dardondakal.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-dragon-blanc/",
+      "https://www.dofuspourlesnoobs.com/le-dragon-blanc.html"
+    ]
+  },
+  "13451": {
+    "quete": 1936,
+    "variable": true,
+    "note": "Avec le Molosk de garde, fouille autour de ton temple de classe. L’emplacement de l’Assassin Trépamort dépend de ta classe.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-jour-des-assassins/",
+      "https://www.dofuspourlesnoobs.com/le-jour-des-assassins.html"
+    ]
+  },
+  "13635": {
+    "quete": 1950,
+    "monde": 1,
+    "cartes": [
+      [
+        -27,
+        25
+      ]
+    ],
+    "note": "Cherche les traces de la tribu de Rodak à cet endroit avant de remonter vers le nord.",
+    "sources": [
+      "https://www.dofusmate.com/quetes/du-feu-de-dieu-1950/",
+      "https://www.dofuspourlesnoobs.com/du-feu-de-dieu.html"
+    ]
+  },
+  "13636": {
+    "quete": 1950,
+    "monde": 1,
+    "cartes": [
+      [
+        -27,
+        23
+      ]
+    ],
+    "note": "Repère Guy Mauve dissimulé derrière un rocher et interroge-le sur les Pagneuls.",
+    "sources": [
+      "https://www.dofusmate.com/quetes/du-feu-de-dieu-1950/",
+      "https://www.dofuspourlesnoobs.com/du-feu-de-dieu.html"
+    ]
+  },
+  "14074": {
+    "quete": 1991,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        -14
+      ]
+    ],
+    "note": "Retrouve Nistracolamus près de la statue du phénix au cimetière d’Astrub.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=legende-d-automne",
+      "https://teckium.fr/quetes-dofus/quete/1991-legende-d-automne/"
+    ]
+  },
+  "14077": {
+    "quete": 1991,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        -12
+      ]
+    ],
+    "note": "Parle au spectre de l’Aurore Pourpre dans le cimetière et remporte le combat pour récupérer la relique.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=legende-d-automne",
+      "https://teckium.fr/quetes-dofus/quete/1991-legende-d-automne/"
+    ]
+  },
+  "14078": {
+    "quete": 1991,
+    "variable": true,
+    "note": "Combats les Gargrouilles du cimetière d’Astrub jusqu’à obtenir trois ceintures. Réunis-les dans l’urne avec la terre de la crypte et la relique.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=legende-d-automne",
+      "https://teckium.fr/quetes-dofus/quete/1991-legende-d-automne/"
+    ]
+  },
+  "14232": {
+    "quete": 1964,
+    "monde": 3,
+    "cartes": [
+      [
+        1,
+        -16
+      ]
+    ],
+    "note": "Depuis la mine en [1,-17], suis le chienchien vers Timy et parle à un Jeune Milirat pour défendre l’enfant.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/serie-animaliere.html",
+      "https://www.dofuserie.com/quetes/serie-animaliere/"
+    ]
+  },
+  "14371": {
+    "quete": 2015,
+    "monde": 1,
+    "cartes": [
+      [
+        -69,
+        -71
+      ]
+    ],
+    "note": "Patrouille devant la porte de Ferfroid, à l’entrée du royaume. Le passage sur la carte suffit.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/laches-de-glace.html",
+      "https://www.dofuserie.com/quetes/laches-de-glace/"
+    ]
+  },
+  "14372": {
+    "quete": 2015,
+    "monde": 1,
+    "cartes": [
+      [
+        -70,
+        -70
+      ]
+    ],
+    "note": "Près du Bateau ivre, examine les planches et remporte le combat. Le point de ronde est au nord de la taverne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/laches-de-glace.html",
+      "https://www.dofuserie.com/quetes/laches-de-glace/"
+    ]
+  },
+  "14477": {
+    "quete": 2039,
+    "monde": 1,
+    "cartes": [
+      [
+        -18,
+        27
+      ]
+    ],
+    "note": "Dans les Terres Désacrées, passe derrière l’arbre de droite pour accéder à la clairière. Adresse-toi à l’Arbre noueux puis rejoins Yliaste dans la maison.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-creuset-de-meriana.html",
+      "https://www.dofuserie.com/quetes/le-creuset-de-meriana/"
+    ]
+  },
+  "14512": {
+    "quete": 2041,
+    "monde": 1,
+    "cartes": [
+      [
+        -86,
+        13
+      ]
+    ],
+    "note": "Après le portail en [-6,3], va à droite. Parle à la sentinelle puis reprends ton apparence normale et renouvelle ta demande pour entrer dans le fort.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-noir.html",
+      "https://www.dofuserie.com/quetes/le-dragon-noir/"
+    ]
+  },
+  "14629": {
+    "quete": 2048,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        -33
+      ]
+    ],
+    "note": "Accès par la cascade. Utilise le réceptacle avec les six Dofus primordiaux équipés puis avance tout droit dans le Destin du Monde et monte les marches vers les trois Nordes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/dans-la-gueule-du-dragon.html",
+      "https://www.dofuserie.com/quetes/dans-la-gueule-du-dragon/"
+    ]
+  },
+  "15043": {
+    "quete": 2082,
+    "monde": 19,
+    "cartes": [
+      [
+        -57,
+        -1
+      ]
+    ],
+    "note": "Dans le rêve accessible par le Gardien Polter, rejoins Terrakourial puis adresse-toi à sa Colère.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-raisons-de-la-colere.html",
+      "https://www.dofuserie.com/quetes/les-raisons-de-la-colere/"
+    ]
+  },
+  "15162": {
+    "quete": 2091,
+    "variable": true,
+    "note": "Termine Les œufs oubliés. La quête commence dans la boutique du monde d’Ankama en examinant le carton de Dofus.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-monde-a-l-envers-partie3.html",
+      "https://www.dofuserie.com/quetes/le-monde-a-l-envers/"
+    ]
+  },
+  "15210": {
+    "quete": 2100,
+    "monde": 2,
+    "cartes": [
+      [
+        -1,
+        -3
+      ]
+    ],
+    "note": "À Incarnam, parle à Tiwaapi et termine sa simulation pour corriger l’anomalie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/simulations-perilleuses.html",
+      "https://guidedofus.com/v2/simulations-perilleuses"
+    ]
+  },
+  "15238": {
+    "quete": 2100,
+    "monde": 1,
+    "cartes": [
+      [
+        6,
+        -19
+      ]
+    ],
+    "note": "À Astrub, interroge Tiwotokar et termine le donjon demandé par sa simulation.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/simulations-perilleuses.html",
+      "https://guidedofus.com/v2/simulations-perilleuses"
+    ]
+  },
+  "15266": {
+    "quete": 2100,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        0
+      ]
+    ],
+    "note": "À Amakna, parle à Tiwagrum au centre du monde puis termine sa simulation.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/simulations-perilleuses.html",
+      "https://guidedofus.com/v2/simulations-perilleuses"
+    ]
+  },
+  "15702": {
+    "quete": 2099,
+    "variable": true,
+    "note": "Équipe l’Attrape-Cauchemar comme arme puis parle à un Boufton onirique sur un des lieux marqués. Essaie le château [4,-6], le temple Sadida [-1,9], la maison d’Otomaï [-55,15] ou la mairie de Frigost [-77,-42].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quatre-contre-un.html",
+      "https://www.dofuserie.com/quetes/quatre-contre-un/"
+    ]
+  },
+  "15738": {
+    "quete": 2111,
+    "monde": 24,
+    "cartes": [
+      [
+        4,
+        -2
+      ]
+    ],
+    "note": "Retourne à l’échafaud de Denn Kratz en passant par la grotte et les escaliers qui conduisent au Trône de Sang. Évite la carte du village aux mêmes coordonnées.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-jour-le-plus-long.html",
+      "https://www.dofuserie.com/quetes/le-jour-le-plus-long/"
+    ]
+  },
+  "15815": {
+    "quete": 2116,
+    "monde": 24,
+    "cartes": [
+      [
+        1,
+        1
+      ]
+    ],
+    "note": "Après avoir utilisé la Potion Brisâme devant la Valkyr, reste sur place et laisse la scène se dérouler avant de lui reparler.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/voyage-au-bout-de-l-externam.html",
+      "https://www.dofuserie.com/quetes/voyage-au-bout-de-l-externam/"
+    ]
+  },
+  "15895": {
+    "quete": 2118,
+    "monde": 26,
+    "cartes": [
+      [
+        3,
+        0
+      ]
+    ],
+    "note": "Depuis le gardien de l’Oasis en [3,1], remonte d’une carte pour rejoindre le convoi de Skentus et libérer Mazaithe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tournent-les-vents.html",
+      "https://www.dofuserie.com/quetes/tournent-les-vents/"
+    ]
+  },
+  "16011": {
+    "quete": 2130,
+    "monde": 25,
+    "cartes": [
+      [
+        0,
+        0
+      ]
+    ],
+    "note": "Dans le Royaume corrompu, cherche la porte du village Sadida et questionne le garde Akronit.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-racines-du-mal.html",
+      "https://www.dofuserie.com/quetes/les-racines-du-mal/"
+    ]
+  },
+  "16110": {
+    "quete": 2132,
+    "monde": 25,
+    "cartes": [
+      [
+        2,
+        3
+      ]
+    ],
+    "note": "Touche la racine centrale puis parle à l’Avatar de l’arbre de mort après la téléportation. Le combat se fait seul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mort-et-renouveau.html",
+      "https://www.dofuserie.com/quetes/mort-et-renouveau/"
+    ]
+  },
+  "16178": {
+    "quete": 2138,
+    "variable": true,
+    "note": "Ouvre les Songes Infinis depuis le menu du jeu et montre la Pierre Tourmentée à Draconiros pour qu’il l’étudie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/prise-de-conscience.html",
+      "https://www.dofuserie.com/quetes/prise-de-conscience/"
+    ]
+  },
+  "16967": {
+    "quete": 2158,
+    "monde": 28,
+    "cartes": [
+      [
+        2,
+        -1
+      ]
+    ],
+    "note": "Dans le Royaume de papier, retrouve Zangzang près de la fleur de lotus. Après le combat contre les gardiens, parle aux portes pour passer.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-epopee-du-moine-pelerin.html",
+      "https://www.dofuserie.com/quetes/l-epopee-du-moine-pelerin/"
+    ]
+  },
+  "16976": {
+    "quete": 2200,
+    "monde": 1,
+    "cartes": [
+      [
+        22,
+        -31
+      ]
+    ],
+    "note": "Depuis l’entrée de la Taverne interdite, avance deux fois tout droit pour rejoindre le Grandapan dans la salle des prières.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/main-dans-la-main.html",
+      "https://guidedofus.com/v2/main-dans-la-main"
+    ]
+  },
+  "16995": {
+    "quete": 2200,
+    "variable": true,
+    "note": "Termine la quête Deux souffles, une inspiration puis retourne parler à la déesse Pandawa.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/main-dans-la-main.html",
+      "https://guidedofus.com/v2/main-dans-la-main"
+    ]
+  },
+  "18093": {
+    "quete": 2160,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -23
+      ]
+    ],
+    "note": "À Akwadala, présente le Dofus Tacheté à la Kwamabie près des sources.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-bien-etrange-prophetie.html",
+      "https://www.dofuserie.com/quetes/une-bien-etrange-prophetie/"
+    ]
+  },
+  "19005": {
+    "quete": 2491,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        -15
+      ],
+      [
+        1,
+        -18
+      ],
+      [
+        5,
+        -16
+      ]
+    ],
+    "note": "À Astrub, après avoir inspecté les cages, interroge la Dresseuse sportive, l’Astrubien âgé et le Collectionneur d’Altérés. Retourne ensuite voir Abrazelon en [2,-15].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/astrub-sous-toutes-ses-couleurs.html",
+      "https://www.dofuserie.com/quetes/astrub-sous-toutes-ses-couleurs/"
+    ]
+  },
+  "19121": {
+    "quete": 2498,
+    "variable": true,
+    "note": "Parle au responsable de la boutique pour le module d’impression. Dans la cafétéria, fouille le carton poussiéreux pour le module optique puis donne un rubis à Draconiros.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/simulations-infinies.html",
+      "https://www.dofuserie.com/quetes/simulations-infinies/"
+    ]
+  },
+  "19129": {
+    "quete": 2091,
+    "monde": 1,
+    "cartes": [
+      [
+        -51,
+        40
+      ]
+    ],
+    "note": "Dans le cratère Minus de Vulkania, combats la version de Grozilla et Grasmera adaptée à ta tranche de niveau pour obtenir la statuette.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-monde-a-l-envers-partie3.html",
+      "https://www.dofuserie.com/quetes/le-monde-a-l-envers/"
+    ]
+  },
+  "19132": {
+    "quete": 2091,
+    "variable": true,
+    "note": "Dans les bureaux du monde d’Ankama, parle à l’Ankamienne stressée. Attends que la cible change de couleur pour utiliser Doom.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-monde-a-l-envers-partie3.html",
+      "https://www.dofuserie.com/quetes/le-monde-a-l-envers/"
+    ]
+  },
+  "19461": {
+    "quete": 2535,
+    "monde": 34,
+    "cartes": [
+      [
+        13,
+        1
+      ]
+    ],
+    "note": "Cherche le Jeune Léodas téméraire près du village Rhoarim et interroge-le sur son départ.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-roi-balafre/",
+      "https://www.dofuspourlesnoobs.com/le-roi-balafre.html"
+    ]
+  },
+  "19557": {
+    "quete": 2562,
+    "monde": 1,
+    "cartes": [
+      [
+        -36,
+        -60
+      ]
+    ],
+    "note": "Accès par le palais de Bonta. Cherche le Garde du Palais qui fredonne et interroge-le sur l’histoire de Zabelle.",
+    "sources": [
+      "https://api.dofusdb.fr/npcs/6541",
+      "https://api.dofusdb.fr/npc-messages/71802",
+      "https://teckium.fr/pnj-dofus-3/pnj/2995-garde-du-palais/"
+    ]
+  },
+  "19599": {
+    "quete": 2562,
+    "monde": 1,
+    "cartes": [
+      [
+        -36,
+        -58
+      ]
+    ],
+    "note": "Parle au Chef Pinchaut à Bonta des bonnes tables de la ville et de la soupe à l’oignon.",
+    "sources": [
+      "https://api.dofusdb.fr/npcs/295",
+      "https://api.dofusdb.fr/npc-messages/71806",
+      "https://teckium.fr/pnj-dofus-3/pnj/295-chef-pinchaut/"
+    ]
+  },
+  "19600": {
+    "quete": 2562,
+    "monde": 1,
+    "cartes": [
+      [
+        -77,
+        -44
+      ]
+    ],
+    "note": "Demande à Walter Aygo à la taverne d’Argent de Frigost ce qu’il sait du cœur ardent. Le capitaine Ardier peut te renseigner sur le tavernier.",
+    "sources": [
+      "https://api.dofusdb.fr/npcs/1244",
+      "https://api.dofusdb.fr/npc-messages/71811",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ]
+  },
+  "19688": {
+    "quete": 2566,
+    "monde": 3,
+    "cartes": [
+      [
+        4,
+        -13
+      ]
+    ],
+    "note": "Rassure Philippe Hette dans les égouts d’Astrub puis emprunte l’échelle et reparle-lui dehors.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/patt-patrouille.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=patt-patrouille"
+    ]
+  },
+  "19700": {
+    "quete": 2569,
+    "monde": 1,
+    "cartes": [
+      [
+        18,
+        56
+      ],
+      [
+        20,
+        56
+      ],
+      [
+        21,
+        55
+      ],
+      [
+        21,
+        54
+      ],
+      [
+        20,
+        53
+      ],
+      [
+        19,
+        54
+      ]
+    ],
+    "note": "Clique sur chaque pilier du mont Émeraude pour réunir les six pensées d’Elil. Termine par le petit pilier avant de descendre par la corde.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-vent-de-liberte.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=un-vent-de-liberte"
+    ]
   }
 }

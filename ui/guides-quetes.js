@@ -1132,28 +1132,32 @@ window.parcoursGroupes = {
       [
         -82,
         -42,
-        "Clarisse Tosha"
+        "Clarisse Tosha • promets-lui un service en échange de son aide."
       ],
       [
         -84,
         -40,
-        "Zobie la mousse"
+        "Zobie la mousse • propose-lui de travailler au village."
       ],
       [
         -60,
         -57,
-        "Escorter Zobie"
+        "Accompagne Zobie jusqu’à Mac Givré au Lac gelé."
       ],
       [
         -76,
         -33,
-        "Chef Rhonté"
+        "Chef Rhonté • son refus compte dans l’enquête."
       ],
       [
         -75,
         -38,
-        "Valy Domidat"
+        "Valy Domidat • propose de réaliser ses prototypes."
       ]
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-fonte-des-glaces.html",
+      "https://www.dofuserie.com/quetes/la-fonte-des-glaces/"
     ]
   },
   "1551": {
@@ -1168,27 +1172,54 @@ window.parcoursGroupes = {
       [
         6,
         0,
-        "Garde de la Cour Sombre"
+        "Interroge le Garde de la Cour Sombre sur les agents disparus."
       ],
       [
         8,
         -4,
-        "Chambelle"
+        "Décris Kosplé et Jean Bombeur à Chambelle devant le donjon."
       ],
       [
         7,
         -3,
-        "Flèche Mauve"
+        "Préviens Flèche Mauve puis prépare le combat contre les bombes."
       ]
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/bouchees-a-la-reine.html",
+      "https://www.dofuserie.com/quetes/bouchees-a-la-reine/"
+    ]
+  },
+  "1804": {
+    "ids": [
+      11761,
+      11762,
+      11763
+    ],
+    "titre": "Enquête à la Corporation Parafiole",
+    "monde": 1,
+    "lieux": [
+      [
+        14,
+        -56,
+        "Interroge Barbara Kis puis Charlot Darvin sur la même carte."
+      ],
+      [
+        15,
+        -57,
+        "Parle à Spice Dikoune dans la banque puis rejoins le Sabloon."
+      ]
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/l-epice-rit/",
+      "https://www.dofuspourlesnoobs.com/l-epice-rit.html"
     ]
   },
   "2015": {
     "ids": [
       14367,
       14369,
-      14370,
-      14371,
-      14372
+      14370
     ],
     "titre": "Ronde des Martegel",
     "monde": 1,
@@ -1196,38 +1227,42 @@ window.parcoursGroupes = {
       [
         -64,
         -68,
-        "Tonneau dans la mine"
+        "Mines des Nimbos • entre et touche le tonneau."
       ],
       [
         -63,
         -70,
-        "Passer la grille"
+        "Piste d’envol • franchis la grille."
       ],
       [
         -63,
         -69,
-        "Patrouille"
+        "Traverse la carte pour la ronde."
       ],
       [
         -66,
         -71,
-        "Trois tonneaux"
+        "Examine les trois tonneaux et combats les gobelins."
       ],
       [
         -68,
         -72,
-        "Planche en hauteur"
+        "Monte au sommet et touche la planche pour lancer le combat."
       ],
       [
         -69,
         -71,
-        "Patrouille"
+        "Passe devant la porte de Ferfroid."
       ],
       [
         -70,
         -70,
-        "Planches"
+        "Près du Bateau ivre, examine les planches et combats les gobelins."
       ]
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/laches-de-glace.html",
+      "https://www.dofuserie.com/quetes/laches-de-glace/"
     ]
   }
 };
