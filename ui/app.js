@@ -680,6 +680,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.5", [
+    "Navigation • chaque onglet retrouve sa dernière rubrique. Les sous-menus restent accessibles en défilant.",
+    "Guide des Dofus • filtre les séries par nom, par quête ou par progression.",
+    "Carte, donjons, équipe et outils • champs plus lisibles, adaptés aux petites fenêtres."
+  ]],
   ["0.61.4", [
     "Affichage • libellés lisibles et commandes adaptées à la largeur de la fenêtre."
   ]],
