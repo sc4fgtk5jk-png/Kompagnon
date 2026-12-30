@@ -680,6 +680,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.2", [
+    "Équipe → Combat regroupe les tours, les annonces et le retour au chef.",
+    "Recherche une rubrique, un outil ou un réglage depuis le haut de la fenêtre.",
+    "Réglages → Affichage regroupe les fenêtres en jeu, la barre et le second écran."
+  ]],
   ["0.61.0", [
     "Quêtes • positions vérifiées, choix du monde, suivi des collectes par personnage et signalement local.",
     "Dialogues • indices prudents et notes par étape. Les réponses incertaines restent à confirmer.",

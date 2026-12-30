@@ -307,6 +307,19 @@ for(const scale of [1,1.25,1.5]){
      throw Error('navigation infernale '+nom+' '+innerWidth+' / '+document.documentElement.scrollWidth);
    if(nom==='accueil' && document.querySelectorAll('#quick button').length!==4)return false;
  }
+ const visited=new Set();
+ for(const tab of ['equipe','quetes','donjons','outils','reglages','carte']){
+   window.choisirOnglet(tab,false);
+   const panel=document.querySelector('.panneau:not([hidden])');
+   for(const sec of panel.querySelectorAll(':scope > section')){
+     window.ouvrirRubrique(sec.id);
+     if(!sec.getClientRects().length || sec.classList.contains('replie'))throw Error(sec.id);
+     visited.add(sec.id);
+   }
+ }
+ if(visited.size!==document.querySelectorAll('.panneau > section').length)return false;
+ window.choisirOnglet('combat',false);
+ if(document.body.dataset.onglet!=='equipe'||!document.querySelector('#section-combat').getClientRects().length)return false;
  const chef=document.querySelector(".retour-chef");
  for(let e=chef;e && e!==document.body;e=e.parentElement){e.hidden=false;e.classList.remove("replie");if(getComputedStyle(e).display==="none")e.style.display="block";}
  const r=chef.getBoundingClientRect(),select=chef.querySelector("select").getBoundingClientRect(),note=chef.querySelector(".note").getBoundingClientRect();
