@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.22", [
+    "39 objectifs documentés et dix parcours à cocher par personnage."
+  ]],
   ["0.61.21", [
     "Carnet PL et atelier des métiers repensés, améliorations du farm, des minuteurs, des calculs et de la forgemagie."
   ]],
