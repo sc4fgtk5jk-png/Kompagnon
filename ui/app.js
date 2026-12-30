@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.14", [
+    "Journal allégé pour les lectures de position répétées. Les erreurs restent consignées immédiatement."
+  ]],
   ["0.61.13", [
     "Carte plus légère au repos, repères fixes et suggestions sans clignotement.",
     "Moins de rafraîchissements inutiles de la barre et de la liste des personnages."

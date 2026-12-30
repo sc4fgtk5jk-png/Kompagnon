@@ -585,9 +585,139 @@ pub fn ecrire_json_dans(d: &Path, nom: &str, valeur: &Value) -> Result<(), Strin
 
 // ---------- Journal ----------
 
+// Seuls les succès répétitifs de la lecture secondaire sont regroupés.
+// Toute autre ligne, y compris une erreur, contourne le verrou et le filtre.
+const SUCCES_POSITION: &str = "Position : coordonnées lues à la préparation n°";
+type Suivi = [Option<(std::time::Instant, u64)>; 4];
+static SUIVI_POSITION: std::sync::Mutex<Suivi> = std::sync::Mutex::new([None; 4]);
+
+fn consigner(
+    suivi: &std::sync::Mutex<Suivi>,
+    texte: &str,
+    maintenant: impl FnOnce() -> std::time::Instant,
+    ecrire: impl FnOnce(&str),
+) {
+    let index = match texte.strip_prefix(SUCCES_POSITION) {
+        Some("2") => 0,
+        Some("3") => 1,
+        Some("4") => 2,
+        Some("5") => 3,
+        _ => return ecrire(texte),
+    };
+    let repetitions = {
+        let mut etats = suivi.lock().unwrap_or_else(|e| e.into_inner());
+        let instant = maintenant();
+        let etat = &mut etats[index];
+        if let Some((debut, nombre)) = etat {
+            if instant.duration_since(*debut).as_secs() < 60 {
+                *nombre = nombre.saturating_add(1);
+                return;
+            }
+        }
+        etat.replace((instant, 0)).map_or(0, |(_, n)| n)
+    };
+    // Aucune E/S sous verrou. Le bilan accompagne le prochain succès de même type.
+    if repetitions == 0 {
+        ecrire(texte);
+    } else {
+        ecrire(&format!(
+            "{texte} ({repetitions} répétition(s) depuis la dernière ligne de ce type)"
+        ));
+    }
+}
+
+#[cfg(test)]
+mod tests_journal {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn fenetre_par_preparation_et_bilan_exact() {
+        let suivi = std::sync::Mutex::new([None; 4]);
+        let debut = Instant::now();
+        let mut lignes = Vec::new();
+        let mut noter = |numero, ms| {
+            consigner(
+                &suivi,
+                &format!("{SUCCES_POSITION}{numero}"),
+                || debut + Duration::from_millis(ms),
+                |s| lignes.push(s.to_owned()),
+            );
+        };
+        for i in 2..=5 {
+            noter(i, 0);
+            noter(i, 1);
+            noter(i, 59999);
+            noter(i, 60000);
+            noter(i, 120000);
+        }
+        assert_eq!(lignes.len(), 12);
+        for (i, groupe) in lignes.chunks_exact(3).enumerate() {
+            assert_eq!(groupe[0], format!("{SUCCES_POSITION}{}", i + 2));
+            assert!(groupe[1].contains("(2 répétition"));
+            assert_eq!(groupe[2], groupe[0]);
+        }
+    }
+
+    #[test]
+    fn erreurs_et_autres_messages_sans_filtrage() {
+        let suivi = std::sync::Mutex::new([None; 4]);
+        for texte in [
+            "Position : la reconnaissance de texte a échoué",
+            "Tour • test",
+            "Position : coordonnées lues à la préparation n°2 erreur",
+            "Position : coordonnées lues à la préparation n°6",
+        ] {
+            let mut n = 0;
+            for _ in 0..10 {
+                consigner(
+                    &suivi,
+                    texte,
+                    || unreachable!(),
+                    |s| {
+                        assert_eq!(s, texte);
+                        n += 1;
+                    },
+                );
+            }
+            assert_eq!(n, 10);
+        }
+    }
+
+    #[test]
+    fn rafale_simultanee_une_seule_ecriture() {
+        let suivi = std::sync::Mutex::new([None; 4]);
+        let n = std::sync::atomic::AtomicUsize::new(0);
+        let debut = Instant::now();
+        let texte = format!("{SUCCES_POSITION}2");
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    for _ in 0..1000 {
+                        consigner(
+                            &suivi,
+                            &texte,
+                            || debut,
+                            |_| {
+                                n.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            },
+                        );
+                    }
+                });
+            }
+        });
+        assert_eq!(n.into_inner(), 1);
+        assert_eq!(suivi.into_inner().unwrap()[0].unwrap().1, 7999);
+    }
+}
+
 /// Ajoute une ligne datée au journal (journal.txt), utile pour comprendre un souci à distance.
 pub fn journal(texte: &str) {
     let Some(d) = DOSSIER.get() else { return };
+    consigner(&SUIVI_POSITION, texte, std::time::Instant::now, |ligne| ecrire_ligne(d, ligne));
+}
+
+fn ecrire_ligne(d: &Path, texte: &str) {
     let chemin = d.join("journal.txt");
     // On garde un journal de taille raisonnable.
     if fs::metadata(&chemin).map(|m| m.len() > 512 * 1024).unwrap_or(false) {
