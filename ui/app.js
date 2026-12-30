@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.62.1", [
+    "Guide → Parcours. Choisis le tri par zone ou par proximité pour chaque personnage.",
+    "Retrouve les indications d’entrée et les choix à préciser pour les temples, camps et milices."
+  ]],
   ["0.62.0", [
     "Guide de quêtes → Parcours. Regroupe les prochaines cibles de plusieurs quêtes par personnage et retrouve les arrêts numérotés sur la carte.",
     "La tournée de l’équipe sépare désormais les mondes."
