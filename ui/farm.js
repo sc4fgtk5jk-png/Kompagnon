@@ -27,6 +27,12 @@
   function actualiserRythme(s) {
     const ms = duree(s, Date.now());
     const h = parHeure(s.qte, ms);
+    const cible=$("farm-cible").valueAsNumber;
+    const reste=Math.max(0,cible-s.qte);
+    $("farm-avance").textContent=[
+      s.prix>0?kamas(s.qte*s.prix)+" de valeur estimée":"",
+      Number.isSafeInteger(cible)&&cible>0?(reste?reste+" à récolter"+(h>0 && s.pause_ms==null?" · ≈ "+hms(reste*3600000/h):""):"Objectif atteint"):""
+    ].filter(Boolean).join(" · ");
     $("farm-rythme").textContent = hms(ms) + " · " + h + " / h" + (s.prix ? " · " + kamas(h * s.prix) + " / h" : "");
   }
 
@@ -62,10 +68,12 @@
     afficher();
   }
 
+  $("farm-cible").oninput=()=>{const s=lire().session;if(s)actualiserRythme(s)};
   $("farm-demarrer").addEventListener("click", () => {
     const nom = $("farm-nom").value.trim();
     if (!nom) { dire("Dis ce que tu farmes (ressource ou monstre).", "erreur"); return; }
     const c = lire();
+    $("farm-cible").value="";
     c.session = { nom, perso: $("farm-perso").value.trim(), prix: Number($("farm-prix").value) || 0, qte: 0, debut: Date.now(), pause_ms: null };
     if (!ecrire(c)) return;
     afficher();

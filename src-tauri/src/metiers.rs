@@ -85,7 +85,7 @@ pub async fn metiers_liste(etat: State<'_, Etat>) -> Result<Vec<Metier>, String>
     let mut r: Vec<Metier> = data
         .iter()
         .filter_map(|v| Some(Metier { id: entier(&v["id"])?, nom: nom_fr(v) }))
-        .filter(|m| m.id > 1 && !m.nom.is_empty())
+        .filter(|m| m.id > 1 && !m.nom.is_empty() && !matches!(m.id, 75 | 78)) // Temporis
         .collect();
     r.sort_by(|a, b| dofusdb::normaliser(&a.nom).cmp(&dofusdb::normaliser(&b.nom)));
     Ok(r)
@@ -97,22 +97,21 @@ pub async fn metier_detail(etat: State<'_, Etat>, id: i64) -> Result<DetailMetie
         return Ok(d.clone());
     }
     let client = &etat.http;
-    let mut params: Params = vec![p("jobId", id), p("$sort[resultLevel]", 1)];
+    let mut params: Params = vec![p("jobId", id), p("$sort[resultLevel]", 1), p("$sort[resultId]", 1)];
     choisir_champs(&mut params, &["resultId", "resultName", "resultLevel", "ingredientIds", "quantities"]);
     let brutes = dofusdb::toutes_les_pages(client, "/recipes", &params, 3000).await?;
     let recettes: Vec<_> = brutes.iter().filter_map(lire_recette).collect();
 
     let mut params: Params = vec![p("parentJobId", id), p("$limit", 50)];
     choisir_champs(&mut params, &["levelMin", "gatheredRessourceItem"]);
-    let skills = liste(client, "/skills", &params).await.map(|x| x.0).unwrap_or_default();
+    let (skills, _) = liste(client, "/skills", &params).await?;
     let recoltes = lire_recoltes(&skills);
 
     let mut ids: Vec<i64> = recettes.iter().flat_map(|r| r.3.iter().map(|x| x.0)).collect();
     ids.extend(recoltes.iter().map(|x| x.1));
     let ids = dofusdb::sans_doublons(ids);
     let noms: HashMap<i64, String> = dofusdb::par_ids(client, "/items", &ids, &["id", "name"])
-        .await
-        .unwrap_or_default()
+        .await?
         .iter()
         .filter_map(|v| Some((entier(&v["id"])?, nom_fr(v))))
         .collect();
@@ -131,7 +130,9 @@ pub async fn metier_detail(etat: State<'_, Etat>, id: i64) -> Result<DetailMetie
             .collect(),
         recoltes: recoltes.into_iter().map(|(niveau, i)| Recolte { niveau, id: i, nom: nom(i) }).collect(),
     };
-    cache().lock().unwrap().insert(id, d.clone());
+    if !d.recettes.is_empty() || !d.recoltes.is_empty() {
+        cache().lock().unwrap().insert(id, d.clone());
+    }
     Ok(d)
 }
 

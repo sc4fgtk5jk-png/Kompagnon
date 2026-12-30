@@ -260,7 +260,21 @@
   <link rel="stylesheet" href="theme-dragon.css">
   <link rel="stylesheet" href="infernal.css">
   <link rel="stylesheet" href="overlays.css">
-</head>
+<style>
+#cadre #barre-bas button.geant:enabled{background:linear-gradient(#ffdb9a,#ffac58);color:#271426;border-color:#ffc07a;text-shadow:none}
+#cadre #barre-bas button.geant:disabled{color:#e1d7ec;text-shadow:none}
+#cadre #barre-bas button.geant:enabled:hover{background:#ffcf80}
+#contenu .liste-sel[hidden]{display:none}
+#contenu .pl-pilotage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+#contenu .pl-pilotage button{min-width:0;white-space:normal;height:auto;padding:5px 2px;background:#23172f;color:#dfcfee;border:1px solid #553864;border-radius:7px;font-size:11px}
+#contenu .pl-pilotage button[aria-pressed=true]{border-color:#ffb161;background:#432737;color:#ffd69a}
+#contenu .pl-pilotage b{display:block;font-size:15px;line-height:1.15}
+#contenu .pl-bilan{font-size:11px;color:#edceff;overflow-wrap:anywhere;margin:4px 0}
+#contenu .pl-bilan strong{color:#ffbf73}
+#contenu .ligne-bloc[hidden]{display:none}
+#contenu .pl-recherche{box-sizing:border-box;width:100%;margin-bottom:5px}
+#contenu .l-nom:focus-visible{outline:2px solid #ffbc77}
+</style></head>
 <body>
 <div id="cadre">
   <header data-tauri-drag-region>
@@ -614,7 +628,11 @@
     prix.focus(); prix.select();
   }
 
+  let filtrePL="Tous", recherchePL="", sessionAffichee;
   function vueSession(zone) {
+    if(sessionAffichee!==carnet.session){
+      sessionAffichee=carnet.session; filtrePL="Tous"; recherchePL="";
+    }
     const s = carnet.session;
     const t = totaux();
 
@@ -625,7 +643,7 @@
       bouton("✎", "mini", () => modifierSession(tete), "Changer le nom ou le prix du PL"));
     tete.append(l1);
     const l2 = el("div", "bandeau-l2");
-    l2.append(el("span", "", pluriel(t.faits, "combat") + " · " + t.restants + " restant" + (t.restants > 1 ? "s" : "")),
+    l2.append(el("span", "", pluriel(t.faits, "combat") + " joués"),
       el("span", "ok-t", courtKamas(t.encaisse) + " encaissés"));
     if (t.du > 0) l2.append(el("span", "du-t", courtKamas(t.du) + " dus"));
     if (s.debut) {
@@ -639,16 +657,50 @@
     // Liste des clients : en cours d'abord, puis finis.
     const clients = [...(s.clients || [])].sort((a, b) => (reste(a) === 0) - (reste(b) === 0));
     const enCours = clients.filter((c) => reste(c) > 0);
+    const alertes=enCours.filter(c=>c.present && reste(c)===1);
+    const bilan=el("div","pl-bilan");
+    bilan.append(el("strong","",t.presents+" en groupe")," · "+t.restants+" à faire au total");
+    if(alertes.length)bilan.append(el("div","","Dernier combat pour "+alertes.map(c=>c.nom).join(", ")));
+    const filtres=el("div","pl-pilotage");
+    const recherche=el("input","pl-recherche");
+    recherche.type="search"; recherche.placeholder="Chercher un client"; recherche.value=recherchePL;
+    recherche.setAttribute("aria-label",recherche.placeholder);
+    const vues=[["Tous",()=>true],["À encaisser",c=>du(c)>0],["1 restant",c=>reste(c)===1]];
+    const boutons=[];
+    const lignes=clients.map(c=>[c,ligneClient(c)]);
+    const messageFiltre=el("div","pl-bilan");
+    messageFiltre.setAttribute("role","status");
+    function filtrer(){
+      const test=vues.find(([nom])=>nom===filtrePL)[1];
+      let nb=0,masques=0;
+      for(const [client,ligne] of lignes){
+        ligne.hidden=!test(client)||!client.nom.toLowerCase().includes(recherchePL.trim().toLowerCase());
+        if(!ligne.hidden)nb++;
+        else if(client.present && reste(client))masques++;
+      }
+      boutons.forEach((b,i)=>b.setAttribute("aria-pressed",String(vues[i][0]===filtrePL)));
+      messageFiltre.textContent=(nb?"":"Aucun résultat. ")+(masques?masques+" en groupe hors filtre. Le décompte les inclut.":"");
+      if(selTous)selTous.hidden=nb!==clients.length;
+    }
+    for(const [nom,test] of vues){
+      const b=bouton("","mini",()=>{filtrePL=nom;filtrer()});
+      b.append(el("b","",String(clients.filter(test).length)),nom);
+      boutons.push(b);filtres.append(b);
+    }
+    recherche.oninput=()=>{recherchePL=recherche.value;filtrer()};
+    if(clients.length)zone.append(bilan,filtres,recherche,messageFiltre);
+    let selTous;
     const titreListe = el("div", "liste-titre");
     titreListe.append(el("span", "", "Clients" + (clients.length ? " (" + clients.length + ")" : "")));
     if (enCours.length > 1) {
       const sel = el("span", "liste-sel");
       sel.append("cocher : ", bouton("tous", "lien", () => cocherTous(true)), " · ", bouton("aucun", "lien", () => cocherTous(false)));
-      titreListe.append(sel);
+      selTous=sel; titreListe.append(sel);
     }
     zone.append(titreListe);
     const liste = el("div", "liste");
-    for (const c of clients) liste.append(ligneClient(c));
+    for (const [,ligne] of lignes) liste.append(ligne);
+    filtrer();
     liste.append(ligneAjoutClient());
     zone.append(liste);
 
@@ -701,6 +753,9 @@
     groupe.addEventListener("change", async () => { retenir(); c.present = groupe.checked; await sauver(); afficher(); });
 
     const nom = el("span", "l-nom", c.nom);
+    nom.tabIndex=0;nom.setAttribute("role","button");nom.setAttribute("aria-expanded",String(ouvert));
+    nom.onkeydown=e=>{if(!e.ctrlKey && (e.key==="Enter"||e.key===" ")){e.preventDefault();basculerFiche(c.id)}};
+    groupe.setAttribute("aria-label",c.nom+" dans le groupe");
     const prog = el("span", "l-prog", fini ? "✔ " + (c.faits || 0) + "/" + (c.achetes || 0) : (c.faits || 0) + "/" + (c.achetes || 0));
     const d = du(c);
     const argent = el("span", "l-argent " + (d > 0 ? "du-t" : "ok-t"), d > 0 ? "doit " + courtKamas(d) : "payé");
@@ -925,7 +980,10 @@
       zone.append(el("p", "aide", "Quelqu'un te fait passer des combats ? Note ce qu'il t'a promis, puis appuie sur le gros bouton après chaque combat (ou Ctrl+Entrée). Tu vois tout de suite s'il en manque."));
     }
 
-    if (cible) zone.append(barreChrono(cible.pleur, cible.faits || 0));
+    if (cible) {
+      const solde=actifs.reduce((n,s)=>n+(s.payeFait===false?s.paye||0:0),0);
+      zone.append(el("div","pl-bilan","Suivi de "+cible.pleur+" · "+pluriel(Math.max(0,cible.promis-cible.faits),"combat")+" à recevoir"+(solde?" · "+k(solde)+" à payer au total":"")),barreChrono(cible.pleur, cible.faits || 0));
+    }
     if (actifs.length) {
       zone.append(el("div", "liste-titre", "En cours (" + actifs.length + ")"));
       const liste = el("div", "liste");
@@ -1297,6 +1355,13 @@
     titre.style.marginTop = s ? "14px" : "0";
     zone.append(titre);
     if (!arch.length) zone.append(el("p", "aide", "Aucun PL archivé pour l'instant."));
+    if(arch.length){
+      const bilan=el("div","pl-bilan");
+      const duArchive=arch.reduce((n,a)=>n+(a.du||0),0);
+      bilan.append(el("strong","",pluriel(arch.length,"session")+" · "+pluriel(arch.reduce((n,a)=>n+(a.combats||0),0),"combat")));
+      if(duArchive)bilan.append(el("div","","Resté dû à la clôture • "+k(duArchive)));
+      titre.after(bilan);
+    }
     let total = 0;
     for (const a of arch) {
       total += a.encaisse || 0;

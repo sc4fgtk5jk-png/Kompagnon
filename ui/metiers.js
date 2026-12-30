@@ -7,10 +7,31 @@
   const $ = (id) => document.getElementById(id);
   if (!$("section-metiers")) return;
   const CLE = "metiers";
+  // Activités permanentes. Les deux éditions Temporis gardent leurs niveaux en mémoire.
+  const specialites={
+    44:"épées, dagues, haches et marteaux",48:"arcs, bâtons et baguettes",
+    62:"bottes et ceintures",63:"anneaux et amulettes",64:"coiffes, capes et sacs",74:"boucliers"
+  };
+  function specialite(id,lvl){
+    const fiche=el("div","metier-maintenant atelier-fm");
+    fiche.append(el("strong","",choix.selectedOptions[0].textContent+" · niveau "+lvl),
+      el("p","metier-phrase","Équipements • "+specialites[id]),
+      el("p","note","Cette spécialité progresse en modifiant les effets des équipements avec des runes. Elle n’a pas de liste de recettes à fabriquer."),
+      el("p","","Choisis un équipement de ta spécialité, reporte ses jets et fixe les caractéristiques visées. Le simulateur permet de tester les runes sans consommer d’objet en jeu."));
+    const ouvrir=el("button","principal","Choisir un équipement en forgemagie");
+    ouvrir.onclick=()=>{window.ouvrirRubrique("section-forgemagie");$("fm-recherche").focus()};
+    fiche.append(ouvrir);zone.replaceChildren(fiche);
+  }
+  function reessayer(message){
+    const bouton=el("button","bouton-texte","Réessayer");
+    bouton.onclick=afficher;
+    zone.replaceChildren(el("p","note",message),bouton);
+  }
   const choix = $("metier-choix");
   const niveau = $("metier-niveau");
   const zone = $("metier-guide");
   const details = {};
+  const estimations=new Map();
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
   function etat() { try { return { metier: 0, niveaux: {}, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch (_) { return { metier: 0, niveaux: {} }; } }
@@ -44,13 +65,13 @@
       if(!manque)continue;
       const connu=Number.isSafeInteger(prix[i.id]) && prix[i.id]>=0;
       if(connu)montant+=manque*prix[i.id];else incomplet=true;
-      const texte=manque+" × "+i.nom+(connu?"":" • prix manquant");
+      const texte=manque+" × "+i.nom;
       lignes.push(texte);liste.append(el("li","",texte));
     }
     const total=cout(r);
     const fmt=n=>Number.isSafeInteger(n)?n.toLocaleString("fr-FR")+" kamas":"inconnu";
-    details.append(el("summary","","Pour "+lot+" • à dépenser "+(incomplet?"à compléter":fmt(montant))),
-      el("p","note","Valeur totale avant stock • "+fmt(total===null?null:total*lot)));
+    details.append(el("summary","","Courses pour "+lot+(incomplet?"": " • à dépenser "+fmt(montant))),
+      total===null?"":el("p","note","Valeur totale avant stock • "+fmt(total*lot)));
     if(lignes.length){
       const copie=el("button","bouton-texte","Copier les courses");
       copie.addEventListener("click",async()=>{
@@ -85,43 +106,121 @@
     nom.title = "Copier le nom (pour la recherche de l'atelier ou de l'HDV)";
     nom.addEventListener("click", async () => { try { await invoke("copier", { texte: r.nom }); } catch (_) {} });
     t.append(nom, el("span", "note", "niv. " + r.niveau));
-    c.append(t, el("strong", "", montant(r)));
+    c.append(t);if(cout(r)!==null)c.append(el("strong", "", montant(r)+" / fabrication"));
     const ul = el("ul", "metier-ingredients");
     for (const i of r.ingredients) {
       const li = el("li");
-      li.append(el("b", "", i.quantite + " ×"), " " + i.nom);
+      li.append(el("b", "", i.quantite*lot + " ×"), " " + i.nom);
       ul.append(li);
     }
     c.append(ul,achats(r));
+    const marge=el("details","atelier-marge");
+    const vente=el("input");
+    Object.assign(vente,{type:"number",min:"0",step:"1",placeholder:"Vente / unité en K"});
+    vente.setAttribute("aria-label","Prix de vente unitaire de "+r.nom);
+    const resultat=el("output","note");
+    const cle=serveur+"/"+r.id;
+    vente.value=estimations.get(cle)||"";
+    vente.oninput=()=>{
+      estimations.set(cle,vente.value);
+      const base=cout(r), net=(vente.valueAsNumber-base)*lot;
+      resultat.textContent=base===null?"Renseigne tous les prix des ingrédients.":!vente.value?"Seuil hors taxes • "+montant(r):!vente.validity.valid||!Number.isSafeInteger(net)?"Prix à vérifier":(net>=0?"Marge brute":"Perte")+" sur "+lot+" • "+Math.abs(net).toLocaleString("fr-FR")+" kamas hors taxes";
+    };
+    vente.oninput();
+    marge.append(el("summary","","Simuler une vente"),vente,resultat);
+    if(cout(r)!==null)c.append(marge);
     return c;
   }
 
+  let palierChoisi, requete="", tri="stock", dernierGuide="";
+  const normaliser=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  function disponible(r){
+    if(!r.ingredients.length)return null;
+    return Math.min(...r.ingredients.map(i=>Math.floor((stock[i.id]||0)/i.quantite)));
+  }
+  function budget(r){
+    if(!r.ingredients.length)return Infinity;
+    let n=0;
+    for(const i of r.ingredients){
+      const manque=Math.max(0,i.quantite*lot-(stock[i.id]||0));
+      if(manque && !Number.isSafeInteger(prix[i.id]))return Infinity;
+      if(manque)n+=manque*prix[i.id];
+    }
+    return Number.isSafeInteger(n)?n:Infinity;
+  }
   function dessiner(d, lvl) {
+    const cle=choix.value+"/"+lvl;
+    if(dernierGuide!==cle){dernierGuide=cle;palierChoisi=null;requete="";}
     zone.replaceChildren();
     const recettes = d.recettes;
     const paliers = [...new Set(recettes.map((r) => r.niveau))].sort((a, b) => a - b);
     const recolte = d.recoltes.filter((r) => r.niveau <= lvl).pop();
     const prochaineRecolte = d.recoltes.find((r) => r.niveau > lvl);
-    if (!paliers.length && !d.recoltes.length) { zone.append(el("p", "note", "Ce métier n'a ni recette ni ressource dans les données du jeu.")); return; }
+    if (!paliers.length && !d.recoltes.length) { delete details[d.id];reessayer("DofusDB n’a fourni aucune donnée pour ce métier."); return; }
 
     const maintenant = el("div", "metier-maintenant");
-    maintenant.append(el("div", "metier-titre", "🧭 À faire maintenant (niveau " + lvl + ")"));
-    const palier = paliers.filter((n) => n <= lvl).pop();
+
+    const actuel = paliers.filter((n) => n <= lvl).pop();
+    const palier = palierChoisi || actuel;
     const suivant = paliers.find((n) => n > lvl);
+    const tableau=el("div","atelier-bilan");
+    for(const [titre,valeur] of [["Progression",lvl+" / 200"],["Recettes accessibles",recettes.filter(r=>r.niveau<=lvl).length],["Prochain palier",suivant?"Niv. "+suivant:"Aucun"]]){
+      const caseBilan=el("div");
+      caseBilan.append(el("small","",titre),el("strong","",String(valeur)));
+      tableau.append(caseBilan);
+    }
+    const jauge=el("progress");jauge.max=200;jauge.value=lvl;jauge.setAttribute("aria-label","Niveau du métier");
+    maintenant.append(tableau,jauge);
     if (palier) {
       const opts = meilleures(recettes, palier);
-      maintenant.append(el("p", "metier-phrase", "Fabrique en série la recette de niveau " + palier + (suivant ? ", jusqu'au niveau " + suivant + " (une recette plus haute se débloque)." : ", jusqu'au niveau 200.")));
+      if(palier!==actuel || lvl===200) maintenant.append(el("p","metier-phrase",palier>lvl?"Aperçu • niveau "+palier+" requis":lvl===200?"Niveau maximal atteint":"Consultation du palier "+palier));
+      else maintenant.append(el("p", "metier-phrase", "Fabrique en série la recette de niveau " + palier + (suivant ? ", jusqu'au niveau " + suivant + " (une recette plus haute se débloque)." : ", jusqu'au niveau 200.")));
       const grille = el("div", "metier-grille");
-      opts.forEach((r, i) => grille.append(carteRecette(r, i === 0 && cout(r) !== null)));
+      const barre=el("div","atelier-filtre");
+      const recherche=el("input");recherche.type="search";recherche.placeholder="Recette ou ingrédient…";recherche.value=requete;
+      recherche.setAttribute("aria-label","Rechercher dans tous les paliers");
+      const select=el("select");select.setAttribute("aria-label","Palier à comparer");
+      const ordre=el("select");ordre.setAttribute("aria-label","Classement des recettes");
+      ordre.append(new Option("Coût unitaire","cout"),new Option("Achats du lot","budget"),new Option("Stock disponible","stock"));
+      const avecPrix=opts.some(r=>cout(r)!==null);
+      if(!avecPrix){ordre.hidden=true;tri="stock"}
+      ordre.value=tri;
+      const info=el("div","note");info.setAttribute("role","status");
+      const correspond=r=>normaliser([r.nom,...r.ingredients.map(i=>i.nom)].join(" ")).includes(normaliser(requete.trim()));
+      function filtrer(){
+        const niveaux=new Set(recettes.filter(correspond).map(r=>r.niveau));
+        select.replaceChildren();
+        for(const n of paliers)if(niveaux.has(n))select.append(new Option("Niv. "+n+(n===actuel?" • actuel":n>lvl?" • verrouillé":""),String(n)));
+        select.value=String(palier);
+        select.disabled=!niveaux.size;
+        const visibles=opts.filter(correspond);
+        if(tri==="budget")visibles.sort((a,b)=>budget(a)-budget(b));
+        if(tri==="stock")visibles.sort((a,b)=>(disponible(b)??-1)-(disponible(a)??-1));
+        grille.replaceChildren();
+        for(const [i,r] of visibles.entries()){
+          const carte=carteRecette(r,i===0 && cout(r)!==null);
+          const nb=disponible(r);
+          if(nb!==null && r.ingredients.some(i=>stock[i.id]>0))carte.prepend(el("span","atelier-stock",nb>=lot?"Lot couvert":"Stock pour "+nb+" / "+lot));
+          grille.append(carte);
+        }
+        info.textContent=!niveaux.size?"Aucune recette ni ressource correspondante.":visibles.length+(visibles.length===1?" recette":" recettes")+" au niveau "+palier+" · "+niveaux.size+(niveaux.size===1?" palier":" paliers")+(!visibles.length?" • Choisis un palier dans la liste.":"");
+        if(!visibles.length && niveaux.size)select.prepend(new Option("Choisir un niveau…","",true,true));
+      }
+      recherche.oninput=()=>{requete=recherche.value;filtrer()};
+      select.onchange=()=>{if(select.value){palierChoisi=+select.value;dessiner(d,lvl)}};
+      ordre.onchange=()=>{tri=ordre.value;filtrer()};
+      const retour=el("button","bouton-texte","Mon niveau");
+      retour.onclick=()=>{requete="";palierChoisi=null;dessiner(d,lvl)};
+      barre.append(recherche,select,ordre,retour);maintenant.append(barre,info);filtrer();
       const tarifs = el("details");
       const options=el("form","budget-metier");
       const profil=el("input");
-      profil.value=serveur;profil.maxLength=50;profil.setAttribute("aria-label","Serveur");
+      profil.value=serveur;profil.maxLength=50;profil.setAttribute("aria-label","Nom du profil local");
       const serveurs=el("datalist");serveurs.id="serveurs-metiers";
       const noms=new Set(["Par défaut",serveur,...Object.keys(localStorage).filter(k=>k.startsWith("metier-prix-v1/")).map(k=>k.slice("metier-prix-v1/".length))]);
       for(const nom of noms)serveurs.append(new Option(nom,nom));
       profil.setAttribute("list",serveurs.id);
-      const changer=el("button","bouton-texte","Charger ce serveur");
+      const changer=el("button","bouton-texte","Ouvrir le profil");
       changer.type="submit";
       options.addEventListener("submit",event=>{
         event.preventDefault();
@@ -133,9 +232,11 @@
       for(const n of [1,10,100])taille.append(new Option("Lot de "+n,String(n)));
       taille.value=String(lot);
       taille.addEventListener("change",()=>{lot=Number(taille.value);localStorage.setItem("metier-lot",String(lot));dessiner(d,lvl);});
-      options.append(profil,serveurs,changer,taille);
-      maintenant.append(options);
-      tarifs.append(el("summary", "", serveur+" • prix unitaires et stock"),el("p","note","Prix en kamas. Laisse vide si inconnu. Enregistre avant de changer de serveur ou de lot."));
+      options.append(taille);
+      const ligneLot=el("div","atelier-lot");
+      ligneLot.append(el("strong","","Quantités à prévoir"),options);
+      maintenant.append(ligneLot);
+      tarifs.append(el("summary", "", "Stock et prix manuels • "+serveur),el("p","note","Facultatif. Indique ton stock pour déduire ce que tu possèdes déjà. Les prix sont saisis à la main, sans connexion à l’HDV. Laisse les prix inconnus vides."));
       const form = el("form");
       const champs = new Map();
       for (const i of opts.flatMap(r => r.ingredients)) {
@@ -163,15 +264,28 @@
         localStorage.setItem("metier-dates/"+serveur,JSON.stringify(dates));
         dessiner(d,lvl);
       });
-      tarifs.append(form); maintenant.append(tarifs);
+      let modifie=false;
+      form.oninput=()=>{modifie=true};
+      function quitter(){return !modifie || confirm("Quitter ce palier sans enregistrer les prix et le stock ?")}
+      select.addEventListener("change",e=>{if(!quitter()){e.stopImmediatePropagation();select.value=String(palier)}},true);
+      retour.addEventListener("click",e=>{if(!quitter())e.stopImmediatePropagation()},true);
+      taille.addEventListener("change",e=>{if(!quitter()){e.stopImmediatePropagation();taille.value=String(lot)}},true);
+      options.addEventListener("submit",e=>{if(!quitter()){e.preventDefault();e.stopImmediatePropagation()}},true);
+      const profils=el("details");
+      profils.append(el("summary","","Changer de profil local"),el("p","note","Chaque profil sépare tes stocks et tes prix sur ce PC. Saisis un nouveau nom pour commencer une autre liste."));
+      const profilForm=el("form","budget-metier");
+      profilForm.append(profil,serveurs,changer);
+      profilForm.onsubmit=e=>{e.preventDefault();options.requestSubmit()};
+      profils.append(profilForm);
+      tarifs.append(form,profils); maintenant.append(tarifs);
       maintenant.append(grille);
-      if (opts.length > 1) maintenant.append(el("p", "note", "Coût par fabrication, du moins cher au plus cher parmi les prix complets. Les recettes sans prix complet suivent par ordre alphabétique."));
+      if(avecPrix)maintenant.append(el("p","note","Le coût unitaire inclut les ingrédients en stock. Les achats du lot déduisent ton stock. Chaque recette est évaluée séparément."));
     }
     if (recolte) {
-      const p = el("p", "metier-phrase");
+      const p = el("p", "metier-recolte");
       p.append("🌾 Récolte : ", el("strong", "", recolte.nom), " (débloquée au niveau " + recolte.niveau + ")");
       if (prochaineRecolte) p.append(el("span", "note", " · prochaine : " + prochaineRecolte.nom + " au niveau " + prochaineRecolte.niveau));
-      maintenant.append(p);
+      maintenant.prepend(p);
     }
     zone.append(maintenant);
 
@@ -184,7 +298,7 @@
         const r = meilleures(recettes, n)[0];
         const fin = paliers[i + 1] ? paliers[i + 1] - 1 : 200;
         const li = el("li", n === palier ? "courant" : n < (palier || 0) ? "passe" : "");
-        li.append(el("span", "metier-plage", n + (fin > n ? "–" + fin : "")), el("span", "metier-quoi", r.nom + " · " + montant(r)), el("span", "note", r.ingredients.map((x) => x.quantite + " " + x.nom).join(", ")));
+        li.append(el("span", "metier-plage", n + (fin > n ? "–" + fin : "")), el("span", "metier-quoi", r.nom + (cout(r)===null?"":" · "+montant(r))), el("span", "note", r.ingredients.map((x) => x.quantite + " " + x.nom).join(", ")));
         liste.append(li);
       });
       parcours.append(liste);
@@ -204,36 +318,61 @@
     }
     const conseils = el("ul", "metier-conseils");
     for (const t of [
-      "Fais toujours la recette du plus haut niveau que ton métier permet : les recettes plus basses rapportent beaucoup moins d'XP.",
-      "Garde tes séries pour les jours de l'Almanax qui donnent +50 % d'XP de métier.",
-      "Les ressources : récolte-les toi-même ou achète-les à l'HDV ; copie le nom d'une recette (clic) pour la retrouver vite.",
+      "Compare les ingrédients de ton palier avec ce que tu as déjà en banque.",
+      "Choisis un lot pour calculer les quantités. Ouvre les courses pour copier ce qui manque.",
+      "Clique sur une recette pour copier son nom.",
     ]) conseils.append(el("li", "", t));
-    zone.append(conseils, el("p", "note source", "Recettes et ressources : DofusDB (LPNC-IA 1.0). Conseils recoupés sur JeuxOnline et Gamosaurus."));
+    zone.append(conseils, el("p", "note source", "Recettes et ressources : DofusDB (LPNC-IA 1.0)."));
   }
 
+  let revision=0;
   async function afficher() {
+    const version=++revision;
     const e = etat();
     const id = Number(choix.value) || 0;
-    if (!id) { zone.replaceChildren(el("p", "note", "Choisis un métier.")); return; }
-    const lvl = Math.min(200, Math.max(1, Number(niveau.value) || 1));
+    if (!id) {
+      zone.replaceChildren();
+      for(const groupe of choix.querySelectorAll("optgroup")){
+        const grille=el("div","atelier-choix");
+        for(const o of groupe.children){
+          const b=el("button","",o.textContent);
+          b.append(el("small","",e.niveaux[o.value]?"Niv. "+e.niveaux[o.value]:"Découvrir"));
+          b.onclick=()=>{choix.value=o.value;choix.dispatchEvent(new Event("change"))};
+          grille.append(b);
+        }
+        zone.append(el("h3","",groupe.label),grille);
+      }
+      return;
+    }
+    const lvl = Math.min(200, Math.max(1, Math.floor(Number(niveau.value)) || 1));
     e.metier = id; e.niveaux[id] = lvl; sauver(e);
+    if (specialites[id]) {specialite(id,lvl);return;}
     if (!details[id]) {
       zone.replaceChildren(el("p", "note", "Chargement des recettes du métier…"));
       try { details[id] = await invoke("metier_detail", { id }); }
-      catch (err) { zone.replaceChildren(el("p", "note", "Recettes indisponibles : " + err)); return; }
-      if (Number(choix.value) !== id) return;
+      catch (err) { if(version!==revision)return; reessayer("Chargement impossible • "+err); return; }
+      if (version!==revision || Number(choix.value) !== id) return;
     }
     dessiner(details[id], lvl);
   }
 
   async function demarrer() {
     let liste = [];
-    try { liste = await invoke("metiers_liste"); } catch (err) { zone.replaceChildren(el("p", "note", "Métiers indisponibles : " + err)); return; }
+    try { liste = await invoke("metiers_liste"); } catch (err) { const b=el("button","bouton-texte","Réessayer");b.onclick=demarrer;zone.replaceChildren(el("p","note","Métiers indisponibles • "+err),b);return; }
     const e = etat();
     choix.replaceChildren(el("option", "", "— Métier —"));
     choix.firstChild.value = "";
-    for (const m of liste) { const o = el("option", "", m.nom); o.value = m.id; choix.append(o); }
-    if (e.metier) { choix.value = String(e.metier); niveau.value = e.niveaux[e.metier] || 1; }
+    const groupes=[["Récolte et transformation",[2,24,26,28,36,41]],["Fabrication et élevage",null],["Forgemagie",Object.keys(specialites).map(Number)]];
+    for(const [titre,ids] of groupes){
+      const groupe=el("optgroup");groupe.label=titre;
+      for(const m of liste){
+        if([75,78].includes(m.id))continue;
+        if(ids?!ids.includes(m.id):groupes.some(([,g])=>g?.includes(m.id)))continue;
+        groupe.append(new Option(m.nom,String(m.id)));
+      }
+      if(groupe.children.length)choix.append(groupe);
+    }
+    if (e.metier && ![75,78].includes(e.metier)) { choix.value = String(e.metier); niveau.value = e.niveaux[e.metier] || 1; }
     afficher();
   }
   choix.addEventListener("change", () => { const e = etat(); niveau.value = e.niveaux[Number(choix.value)] || 1; afficher(); });

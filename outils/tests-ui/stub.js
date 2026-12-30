@@ -147,7 +147,7 @@
         { effet: 125, nom: "Vitalité", min: 21, max: 30, poids: 0.2, carac: 11 },
         { effet: 115, nom: "% Critique", min: 1, max: 3, poids: 10, carac: 18 },
         { effet: 157, nom: "Force", min: 1, max: 5, poids: -0.5, carac: 10 } ] };
-      case "metiers_liste": return [{ id: 28, nom: "Paysan" }, { id: 11, nom: "Forgeron" }];
+      case "metiers_liste": return [{id:75,nom:"Parchomage"},{id:78,nom:"Bestiologue"},{id:44,nom:"Forgemage"},{ id: 28, nom: "Paysan" }, { id: 11, nom: "Forgeron" }];
       case "metier_detail": return { id: a.id, recettes: [
         { id: 468, nom: "Pain d'Incarnam", niveau: 1, ingredients: [{ id: 289, nom: "Blé", quantite: 4 }] },
         { id: 399, nom: "Huile de Sésame", niveau: 1, ingredients: [{ id: 287, nom: "Sésame", quantite: 3 }] },
