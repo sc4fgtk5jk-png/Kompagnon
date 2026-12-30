@@ -4,7 +4,10 @@ const lire = nom => fs.readFileSync("ui/" + nom, "utf8");
 const avant = process.argv.includes("--reference");
 async function carte() {
   let creees = 0, fermees = 0, temps = 0, requetes = 0;
+  let reprise;
   const contexte = {
+    clearTimeout() { reprise = undefined; },
+    setTimeout(f, ms) { reprise = {f, ms}; return 1; },
     window: {}, Blob, requestAnimationFrame: f => f(), Date: {now: () => temps},
     createImageBitmap: async () => {
       creees++;
@@ -12,7 +15,7 @@ async function carte() {
     },
   };
   const expose = 'window.sonde = { tuile, tuiles, enCours:()=>tuilesEnCours, vue:()=>{' +
-    (avant ? '' : 'vueTuiles++;') + '} };';
+    (avant ? '' : 'vueTuiles++;') + '}' + (avant ? '' : ', abonnes') + ' };';
   vm.runInNewContext(lire("carte.js").replace("window.KompagnonCarte = { monter };", expose), contexte);
   const c = contexte.window.sonde;
   const invoke = async () => { requetes++; return new Uint8Array(4); };
@@ -37,8 +40,12 @@ async function carte() {
   const demandes = requetes;
   c.tuile(invoke,0.4,1);
   assert.equal(requetes,demandes);
-  temps += 31000;
-  c.tuile(invoke,0.4,1);
+  assert(reprise.ms >= 30000 && reprise.ms <= 31000);
+  temps += reprise.ms;
+  const redessiner = () => c.tuile(invoke,0.4,1);
+  c.abonnes.add(redessiner);
+  reprise.f();
+  c.abonnes.delete(redessiner);
   await attente();
   assert.equal(requetes,demandes+1);
   assert.equal(c.tuiles.size,192);

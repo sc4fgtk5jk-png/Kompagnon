@@ -205,9 +205,11 @@ function deplacer(rangVisible, pas) {
   enregistrer(); // nouvel ordre enregistré tout de suite
 }
 
+let listeAffichee;
 function tout_afficher() {
   afficherFenetres();
   afficherTeam();
+  listeAffichee = JSON.stringify(fenetres);
 }
 
 // Les nouveaux persos sont ajoutés par l'appli : on récupère sa team à jour
@@ -530,8 +532,7 @@ async function demarrer() {
     try {
       fenetres = await invoke("lister_fenetres");
       if (!document.activeElement || document.activeElement.tagName !== "INPUT") {
-        await reprendreTeam();
-        tout_afficher();
+        if (await reprendreTeam() || listeAffichee !== JSON.stringify(fenetres)) tout_afficher();
       }
     } catch (_) {}
   }, 3000);
@@ -705,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.13", [
+    "Carte plus légère au repos, repères fixes et suggestions sans clignotement.",
+    "Moins de rafraîchissements inutiles de la barre et de la liste des personnages."
+  ]],
   ["0.61.12", [
     "Sauvegardes locales protégées contre les écritures simultanées.",
     "Une copie de secours et une alerte en cas de récupération ou d’échec."
