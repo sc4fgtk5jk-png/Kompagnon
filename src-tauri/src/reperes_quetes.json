@@ -22440,5 +22440,488 @@
       "https://www.dofuspourlesnoobs.com/l-avis-de-la-mort.html",
       "https://www.dofuserie.com/quetes/l-avis-de-la-mort/"
     ]
+  },
+  "16252": {
+    "quete": 2164,
+    "monde": 1,
+    "cartes": [
+      [
+        27,
+        -31
+      ]
+    ],
+    "note": "Dans la forêt de Plantala, examine les fleurs bleues et parle à la Fleur assoiffée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/dites-le-avec-des-fleurs.html",
+      "https://www.dofuserie.com/quetes/dites-le-avec-des-fleurs/"
+    ]
+  },
+  "16255": {
+    "quete": 2164,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -31
+      ]
+    ],
+    "note": "Entre dans la maison de Sobomori pour apprendre à parler aux fleurs. Elle te demandera deux sortes de bave.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/dites-le-avec-des-fleurs.html",
+      "https://www.dofuserie.com/quetes/dites-le-avec-des-fleurs/"
+    ]
+  },
+  "16287": {
+    "quete": 2193,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -7
+      ]
+    ],
+    "note": "Dans les souterrains wabbits, rejoins Ronald le sage lenald et défends-le contre les mangeuws de cawottes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-sage-parmi-les-sages.html",
+      "https://www.dofuserie.com/quetes/un-sage-parmi-les-sages/"
+    ]
+  },
+  "16315": {
+    "quete": 2149,
+    "monde": 1,
+    "cartes": [
+      [
+        3,
+        -21
+      ]
+    ],
+    "note": "À Astrub, entre dans le dispensaire pour demander conseil à Nepra Lido avant de passer à l’atelier des alchimistes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-reveil-de-pandala.html",
+      "https://www.dofuserie.com/quetes/le-reveil-de-pandala/"
+    ]
+  },
+  "16395": {
+    "quete": 2151,
+    "variable": true,
+    "note": "Dans la salle 4 de la Bambusaie de Damadrya, cherche la page près du squelette. Lis-la dans ton inventaire avant de poursuivre le donjon.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sous-le-bois-de-sa-colere.html",
+      "https://www.dofuserie.com/quetes/sous-le-bois-de-sa-colere/"
+    ]
+  },
+  "16410": {
+    "quete": 2153,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -26
+      ]
+    ],
+    "note": "Dans les rizières, interroge la Paysanne lenalde sur la disparition de son fils.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-jetee-des-enfants-perdus.html",
+      "https://www.dofuserie.com/quetes/la-jetee-des-enfants-perdus/"
+    ]
+  },
+  "16411": {
+    "quete": 2153,
+    "monde": 1,
+    "cartes": [
+      [
+        18,
+        -25
+      ]
+    ],
+    "note": "Rejoins Yuminh sur la côte et prépare-toi à le défendre contre les Kwapa.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-jetee-des-enfants-perdus.html",
+      "https://www.dofuserie.com/quetes/la-jetee-des-enfants-perdus/"
+    ]
+  },
+  "16415": {
+    "quete": 2153,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -24
+      ]
+    ],
+    "note": "Près du Kwapa isolé, adresse-toi au Chasseur enutrof pour intervenir.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-jetee-des-enfants-perdus.html",
+      "https://www.dofuserie.com/quetes/la-jetee-des-enfants-perdus/"
+    ]
+  },
+  "16433": {
+    "quete": 2152,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -24
+      ],
+      [
+        26,
+        -25
+      ]
+    ],
+    "note": "Interroge Tanuha Ping sur les vols de minerai, puis questionne Tanutoki au sujet des Kaskouïs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-nom-de-l-art.html",
+      "https://www.dofuserie.com/quetes/au-nom-de-l-art/"
+    ]
+  },
+  "16437": {
+    "quete": 2152,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -26
+      ]
+    ],
+    "note": "Après le donjon, demande au Tanukaï Aïhaye de t’expliquer le code géoglyphique.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-nom-de-l-art.html",
+      "https://www.dofuserie.com/quetes/au-nom-de-l-art/"
+    ]
+  },
+  "16546": {
+    "quete": 2154,
+    "monde": 1,
+    "cartes": [
+      [
+        18,
+        -33
+      ],
+      [
+        17,
+        -35
+      ],
+      [
+        16,
+        -36
+      ],
+      [
+        16,
+        -34
+      ],
+      [
+        15,
+        -34
+      ],
+      [
+        14,
+        -34
+      ],
+      [
+        15,
+        -33
+      ],
+      [
+        16,
+        -32
+      ]
+    ],
+    "note": "Accroche un talisman à chaque arbre-lanterne de Feudala. Tu peux choisir l’ordre des huit visites.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-festival-de-la-lanterne.html",
+      "https://www.dofuserie.com/quetes/le-festival-de-la-lanterne/"
+    ]
+  },
+  "16558": {
+    "quete": 2154,
+    "variable": true,
+    "note": "Pour choisir les Firefoux, reparle à Founoroshi avant de sortir du donjon. Pour choisir les Pandawas, sors et montre le mortier à Ozulan en [15,-35].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-festival-de-la-lanterne.html",
+      "https://www.dofuserie.com/quetes/le-festival-de-la-lanterne/"
+    ]
+  },
+  "16567": {
+    "quete": 2197,
+    "monde": 1,
+    "cartes": [
+      [
+        19,
+        -34
+      ]
+    ],
+    "note": "Examine le tronc de bambou près de la statue de Pandawa. Prépare-toi à une embuscade avec Ikunochi.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sang-d-encre.html",
+      "https://www.dofuserie.com/quetes/sang-d-encre/"
+    ]
+  },
+  "16578": {
+    "quete": 2168,
+    "monde": 1,
+    "cartes": [
+      [
+        27,
+        -26
+      ]
+    ],
+    "note": "Propose au Tanuki de défendre l’égalité. Pour le libérer, va ensuite voir le Boo récalcitrant une carte au nord.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-egalite-des-sexes.html",
+      "https://www.dofuserie.com/quetes/l-egalite-des-sexes/"
+    ]
+  },
+  "16581": {
+    "quete": 2168,
+    "monde": 1,
+    "cartes": [
+      [
+        26,
+        -25
+      ]
+    ],
+    "note": "Demande à Tanuli Huan de venir défendre l’égalité entre Tanuki.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-egalite-des-sexes.html",
+      "https://www.dofuserie.com/quetes/l-egalite-des-sexes/"
+    ]
+  },
+  "16676": {
+    "quete": 2159,
+    "monde": 1,
+    "cartes": [
+      [
+        35,
+        -41
+      ]
+    ],
+    "note": "Parle à l’un des deux espions de Daïgoro pour lancer le combat en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-voix-de-la-soif.html",
+      "https://www.dofuserie.com/quetes/la-voix-de-la-soif/"
+    ]
+  },
+  "16691": {
+    "quete": 2159,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -34
+      ]
+    ],
+    "note": "À Aerdala, parle à l’espion de Daïgoro pour qu’il te conduise au repaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-voix-de-la-soif.html",
+      "https://www.dofuserie.com/quetes/la-voix-de-la-soif/"
+    ]
+  },
+  "16737": {
+    "quete": 2170,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -20
+      ]
+    ],
+    "note": "Entre dans la taverne du port et parle au Marin éméché pour retrouver les ravisseurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-habitudes-ont-l-eau-de-vie-dure.html",
+      "https://www.dofuserie.com/quetes/les-habitudes-ont-l-eau-de-vie-dure/"
+    ]
+  },
+  "16777": {
+    "quete": 2198,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        -27
+      ]
+    ],
+    "note": "Interroge le bibliothécaire de Pandala puis monte à l’étage. Lis le livre rouge au sommet de la pile.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/jusqu-a-leur-dernier-soupir.html",
+      "https://www.dofuserie.com/quetes/jusqu-a-leur-dernier-soupir/"
+    ]
+  },
+  "16782": {
+    "quete": 2198,
+    "monde": 1,
+    "cartes": [
+      [
+        22,
+        -35
+      ]
+    ],
+    "note": "Porte secours à la Montagnarde d’Aerdala attaquée par des Kozaru.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/jusqu-a-leur-dernier-soupir.html",
+      "https://www.dofuserie.com/quetes/jusqu-a-leur-dernier-soupir/"
+    ]
+  },
+  "16794": {
+    "quete": 2198,
+    "monde": 19,
+    "cartes": [
+      [
+        37,
+        -47
+      ]
+    ],
+    "note": "Dans les ruines des songes perdus, reparle à Karon le Trépasseur après le visiteur et demande à poursuivre la traversée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/jusqu-a-leur-dernier-soupir.html",
+      "https://www.dofuserie.com/quetes/jusqu-a-leur-dernier-soupir/"
+    ]
+  },
+  "16813": {
+    "quete": 2179,
+    "monde": 1,
+    "cartes": [
+      [
+        36,
+        -40
+      ]
+    ],
+    "note": "Entre dans la tente de Danaba Retzu et montre-lui les indices recueillis dans la crypte.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/maudite-disparition.html",
+      "https://www.dofuserie.com/quetes/maudite-disparition/"
+    ]
+  },
+  "16887": {
+    "quete": 2172,
+    "monde": 1,
+    "cartes": [
+      [
+        39,
+        -43
+      ]
+    ],
+    "note": "Parle au Kitsou agonisant pour retrouver la piste de la Rokubi.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sombre-mystere.html",
+      "https://www.dofuserie.com/quetes/sombre-mystere/"
+    ]
+  },
+  "16947": {
+    "quete": 2158,
+    "monde": 1,
+    "cartes": [
+      [
+        18,
+        -29
+      ],
+      [
+        23,
+        -29
+      ]
+    ],
+    "note": "Demande une monture à l’éleveur puis accompagne la dragodinde jusqu’à Zangzang. Si tu la perds, retourne chez l’éleveur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-epopee-du-moine-pelerin.html",
+      "https://www.dofuserie.com/quetes/l-epopee-du-moine-pelerin/"
+    ]
+  },
+  "17078": {
+    "quete": 2200,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -32
+      ]
+    ],
+    "note": "Demande au Prêtre de Pandawa la recette réservée au Grandapan.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/main-dans-la-main.html",
+      "https://www.dofuserie.com/quetes/main-dans-la-main/"
+    ]
+  },
+  "17111": {
+    "quete": 2189,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -28
+      ]
+    ],
+    "note": "Sur la place marchande, échange deux Ongles du Bworker contre l’affiche auprès de Kawin la Marchande.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sandanwa-pluralite-martiale.html",
+      "https://www.dofuserie.com/quetes/sandanwa-pluralite-martiale/"
+    ]
+  },
+  "17113": {
+    "quete": 2189,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -22
+      ],
+      [
+        23,
+        -32
+      ],
+      [
+        21,
+        -38
+      ]
+    ],
+    "note": "Livre le lailait à la forge de Terrdala, au bar à chachas de la Taverne interdite et à Yufu dans les hauteurs d’Aerdala.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sandanwa-pluralite-martiale.html",
+      "https://www.dofuserie.com/quetes/sandanwa-pluralite-martiale/"
+    ]
+  },
+  "18095": {
+    "quete": 2160,
+    "monde": 28,
+    "cartes": [
+      [
+        0,
+        0
+      ]
+    ],
+    "note": "Prends une Bière forte légère à la Taverne interdite en [23,-32]. Dans le Royaume de papier, monte l’escalier pour demander conseil à Urazaki.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-bien-etrange-prophetie.html",
+      "https://www.dofuserie.com/quetes/une-bien-etrange-prophetie/"
+    ]
+  },
+  "18118": {
+    "quete": 2160,
+    "monde": 1,
+    "cartes": [
+      [
+        35,
+        -44
+      ],
+      [
+        36,
+        -45
+      ],
+      [
+        37,
+        -46
+      ],
+      [
+        38,
+        -46
+      ],
+      [
+        39,
+        -46
+      ]
+    ],
+    "note": "Avec le porte-bonheur de la sorcière, parle à Barnabé à chaque étape. Aborde la dernière carte par le sud.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-bien-etrange-prophetie.html",
+      "https://www.dofuserie.com/quetes/une-bien-etrange-prophetie/"
+    ]
   }
 }
