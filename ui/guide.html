@@ -262,6 +262,7 @@
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
   <link rel="stylesheet" href="theme-dragon.css">
+  <link rel="stylesheet" href="infernal.css">
 </head>
 <body>
 <div id="cadre">
@@ -476,7 +477,7 @@
       if (!t) continue;
       t = t.replace(/[.\s]+$/, "").replace(/\bx\s?(\d+)\b/g, "$1"); // « Vaincre x3 Tofu » → « Vaincre 3 Tofu »
       const perso_ = positionsPerso[o.id];
-      if (o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined) t += ", en " + nombreParle(o.x) + ", " + nombreParle(o.y);
+      if (aPos(o)) t += ", en " + nombreParle(o.x) + ", " + nombreParle(o.y);
       else if (perso_) t += ", en " + nombreParle(perso_.x) + ", " + nombreParle(perso_.y);
       morceaux.push(t + ".");
     }
@@ -863,19 +864,20 @@
       .map((q) => ({ ...q, restants: q.sans_position.filter((id) => !positionsPerso[id]) }))
       .filter((q) => q.restants.length > 0);
     const sansPos = incompletes.reduce((a, q) => a + q.restants.length, 0);
-    const pct = b.objectifs ? Math.round((100 * (b.objectifs - sansPos)) / b.objectifs) : 0;
+    const pct = b.objectifs ? Math.round(100 * (b.avec_position ?? (b.objectifs - sansPos)) / b.objectifs) : 0;
     const chiffres = el("div", "verif-chiffres");
     const case_ = (v, l) => { const d = el("div"); d.append(el("b", "", v), el("span", "", l)); return d; };
     chiffres.append(
       case_(b.quetes.toLocaleString("fr-FR"), "quêtes contrôlées"),
-      case_(pct + " %", "des objectifs ont une aide pour s'y rendre"),
+      case_(pct + " %", "des objectifs ont des coordonnées sans conflit"),
       case_(b.monstres_avec_zone.toLocaleString("fr-FR"), "monstres sans carte : zone indiquée"),
-      case_(sansPos.toLocaleString("fr-FR"), "objectifs encore sans position")
+      case_(sansPos.toLocaleString("fr-FR"), "objectifs à vérifier ou compléter")
     );
     zone.append(chiffres);
+    if (b.aucune != null) zone.append(el("p","aide",b.aucune + " quêtes sans destination fixe connue • " + b.variables + " objectifs sans trajet unique • " + b.conflits + " désaccords. Départs et notes personnelles exclus du taux."));
     zone.append(el("p", "aide", incompletes.length + " quêtes concernées, par niveau. Ouvre-en une pour ajouter les positions manquantes avec « + position »."));
     const liste = el("div");
-    for (const q of incompletes) {
+    for (const q of incompletes.sort((a,b)=>Number(b.fixes===0)-Number(a.fixes===0))) {
       const l = lienQuete(q);
       l.append(el("span", "note", q.restants.length + "/" + q.objectifs));
       liste.append(l);
@@ -1211,6 +1213,23 @@
     if (modeSuivi === "suggestion" && persoPropose !== nom) { persoPropose = nom; dessinerPersos(); }
   }
 
+  // Les notes de Lired ne désignent qu'un seul artisan par personnage.
+  const directionsLired = ["Est", "Sud", "Ouest", "Nord"];
+  function etapePourSuivi(q, s, index) {
+    const e = q.etapes[index];
+    if (q.id !== 2108 || !e || !e.objectifs.some(o => o.id === 15644)) return e;
+    const choix = directionsLired.indexOf(s.directionLired);
+    const objectifs = [];
+    for (const o of e.objectifs) {
+      if (o.id >= 15644 && o.id <= 15663) {
+        if (choix < 0) break;
+        if (Math.floor((o.id - 15644) / 5) !== choix) continue;
+      }
+      objectifs.push(o);
+    }
+    return { ...e, objectifs, attenteLired: choix < 0, lired: true };
+  }
+
   async function afficher() {
     $("perso").textContent = perso || "aucun perso";
     dessinerPersos();
@@ -1233,7 +1252,7 @@
 
     const n = q.etapes.length;
     s.etape = Math.min(Math.max(0, s.etape || 0), Math.max(0, n - 1));
-    const etape = q.etapes[s.etape];
+    const etape = etapePourSuivi(q, s, s.etape);
 
     zone.innerHTML = "";
     const nomQuete = el("p", "quete-nom", q.nom);
@@ -1242,6 +1261,33 @@
     nomQuete.style.paddingLeft = "7px";
     nomQuete.title = "Couleur de cette quête sur la mini-map (clic sur la pastille de la carte pour la changer)";
     zone.append(nomQuete, el("p", "aide", "Niveau " + q.niveau + " · " + n + " étape" + (n > 1 ? "s" : "")));
+    if (etape?.lired) {
+      const label = el("label", "indice", "Direction indiquée par Lired ");
+      const choix = el("select");
+      choix.id = "direction-lired";
+      choix.append(new Option("Consulte tes notes…", ""), ...directionsLired.map(n => new Option(n,n)));
+      choix.value = etape.attenteLired ? "" : s.directionLired;
+      choix.addEventListener("change", async () => {
+        if (suivi() !== s || s.quete?.id !== q.id) return;
+        s.directionLired = choix.value;
+        await sauver();
+        await afficher();
+      });
+      label.append(choix);
+      zone.append(label);
+      if (etape.attenteLired) zone.append(el("p","aide","Sélectionne la direction de ton personnage pour afficher la suite. Les trois autres parcours sont facultatifs."));
+      if (s.directionLired === "Nord") zone.append(el("p","aide","Emprunte l’échelle pour atteindre le promontoire en [-7,-60]. Cette salle est hors de la carte publique."));
+    }
+    if (q.aide) zone.append(el("p","indice",q.aide));
+    if (s.etape === 0 && q.acces) {
+      const acces=el("div","autres-pos","Accès extérieur ");
+      acces.append(boutonPosition(...q.acces,"guide"));
+      zone.append(acces);
+    } else if (s.etape === 0 && q.departs?.length) {
+      const debut = el("div","autres-pos","Départ de la quête uniquement ");
+      for (const [x,y] of q.departs) debut.append(boutonPosition(x,y,""));
+      zone.append(debut);
+    }
 
     if (!etape) {
       zone.append(el("div", "chargement", "Cette quête n'a pas d'étape détaillée."));
@@ -1275,7 +1321,7 @@
       coche.addEventListener("change", async () => {
         if (coche.checked) faits.add(o.id); else faits.delete(o.id);
         s.faits = [...faits];
-        if (coche.checked && etape.objectifs.every((x) => faits.has(x.id))) {
+        if (coche.checked && !etape.attenteLired && etape.objectifs.every((x) => faits.has(x.id))) {
           // Étape finie : le guide (et le 🎯 de la carte) passe tout seul à la suivante.
           if (s.etape + 1 < n) avancerApresCoche = true;
           else parler("Quête terminée. Bravo !");
@@ -1292,19 +1338,44 @@
       } else {
         ligne.append(coche, el("span", "texte", propre(o.texte) || "Objectif"));
       }
-      const aPosition = o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined;
+      const parcours = lieuxRestants(o,cle());
+      const aPosition = aPos(o);
       const perso_ = positionsPerso[o.id];
       if (aPosition) {
-        const p = boutonPosition(o.x, o.y, o.origine === "guide" ? "guide" : "");
+        const [x,y] = parcours?.[0] || [o.x,o.y];
+        const p = boutonPosition(x, y, o.origine === "guide" ? "guide" : "");
+        if (o.origine==="acces") ligne.append(el("span","aide","Entrée"));
+        if (o.origine==="recoupee") p.title+="\nCarte recoupée sur deux sources";
+        if (!o.monde && o.mondes_possibles?.length) {
+          const menu=el("select");
+          menu.append(new Option("Monde à confirmer",""));
+          for(const [id,nom] of o.mondes_possibles) menu.append(new Option(nom,String(id)));
+          menu.value=String(mondeChoisi(o)||"");
+          menu.addEventListener("change",()=>{ecrireLocal(cleMonde(o),Number(menu.value)||null);afficher();});
+          corps.append(menu);
+        }
+        if (!o.monde) p.title += "\nMonde non confirmé";
         if (o.origine === "guide") p.title += "\nPosition vérifiée ajoutée par Kompagnon (le jeu ne la donne pas)";
-        ligne.append(p);
+        if (parcours?.length === 0) ligne.append(el("span","aide","Lieux visités"));
+        else ligne.append(p);
       } else if (perso_) {
         // Position ajoutée par le joueur (le jeu n'en donne pas).
         const p = boutonPosition(perso_.x, perso_.y, "perso");
         p.title += "\nPosition ajoutée par toi — clic droit pour la modifier";
         p.addEventListener("contextmenu", (e) => { e.preventDefault(); saisirPosition(ligne, o, perso_); });
         ligne.append(p);
+      } else if (o.milice || o.camp) {
+        const choix = el("select");
+        const prefixe=o.camp?"camp-vulkania-":"milice-";
+        if(o.camp) choix.append(new Option("Choisir ton équipe",""),...o.positions.map((c,i)=>new Option(["Kohrog","Lantamaï"][i]+" ["+c.join(",")+"]",String(i))));
+        else choix.append(new Option("Choisir la milice",""),new Option("Bonta [-32,-57]","0"),new Option("Brâkmar [-25,33]","1"));
+        choix.value=lireLocal(prefixe+cle(),"");
+        choix.addEventListener("change",()=>{ecrireLocal(prefixe+cle(),choix.value);afficher();});
+        corps.append(choix);
+      } else if (o.variable) {
+          corps.append(el("div","indice",o.via_temple ? "Accès par ton temple de classe" : o.indice ? "Suivre les indications de l’étape • pas de trajet unique" : "Objectif sans position fixe"));
       } else if (!o.quete_liee) {
+        corps.append(el("div","indice",o.hors_atlas ? "Hors des cartes publiques • ["+o.x+","+o.y+"] à vérifier" : o.conflit ? "À vérifier • objectif [" + o.x + "," + o.y + "] et carte [" + o.conflit.join(",") + "]" : "Position inconnue"));
         const ajouter = el("button", "pos vide", "+ position");
         ajouter.title = "Le jeu ne donne pas de position pour cet objectif : ajoute la tienne (elle restera enregistrée)";
         ajouter.addEventListener("click", () => saisirPosition(ligne, o, null));
@@ -1317,10 +1388,30 @@
       // Plusieurs cartes vérifiées pour un même objectif (ex. « Récupérer 4 paquetages »).
       if (o.positions && o.positions.length > 1) {
         const autres = el("div", "autres-pos");
-        autres.append(el("span", "aide", "Les " + o.positions.length + " cartes :"));
-        for (const p of o.positions) autres.append(boutonPosition(p[0], p[1], "guide"));
+        const nomPerso = cle();
+        const titre = parcours ? (o.positions.length-parcours.length)+"/"+o.positions.length+" lieux visités" :
+          o.camp ? "Selon ton équipe" : o.milice ? "Selon ton alignement" : o.id===8565 ? "Emplacements possibles" : "Étapes du trajet";
+        autres.append(el("span","aide",titre));
+        for (const p of o.positions) {
+          const bouton=boutonPosition(p[0],p[1],"guide");
+          if (!parcours) { autres.append(bouton); continue; }
+          const groupe=el("span","autres-pos");
+          const visite=el("input");
+          visite.type="checkbox";
+          visite.checked=!parcours.includes(p);
+          visite.setAttribute("aria-label","Lieu visité ["+p.join(",")+"]");
+          visite.addEventListener("change",()=>{
+            noterLieu(o,nomPerso,p,visite.checked);
+            afficher();
+          });
+          groupe.append(visite,bouton);
+          autres.append(groupe);
+        }
+        if (parcours?.length===0 && !faits.has(o.id))
+          autres.append(el("span","aide","Vérifie la collecte en jeu puis coche l’objectif."));
         corps.append(autres);
       }
+      corps.append(signalementPosition(q,etape,o));
       const rep = blocReponse(q, etape, o);
       if (rep) corps.append(rep);
       if (o.donjon) corps.append(el("div", "indice donjon", "🏰 " + (/^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon)));
@@ -1332,7 +1423,7 @@
     }
 
     publierObjectif(q, s);
-    const tousFaits = etape.objectifs.length > 0 && etape.objectifs.every((o) => faits.has(o.id));
+    const tousFaits = !etape.attenteLired && etape.objectifs.length > 0 && etape.objectifs.every((o) => faits.has(o.id));
     const avanceAuto = tousFaits && avancerApresCoche && s.etape + 1 < n;
     avancerApresCoche = false;
     if (tousFaits) zone.append(el("div", "bandeau" + (avanceAuto ? " avance" : ""), s.etape + 1 >= n ? "Quête terminée ✔"
@@ -1357,7 +1448,7 @@
     }
 
     // Il manque une position sur cette étape : on propose d'ouvrir la solution du site.
-    if (etape.objectifs.some((o) => o.x === null || o.y === null)) zone.append(boutonsSolution(q.nom));
+    if (etape.objectifs.some((o) => !aPos(o) && !o.variable && !o.milice && !o.camp && !positionsPerso[o.id])) zone.append(boutonsSolution(q.nom));
 
     // Actions sur la quête.
     const actions = el("div", "actions");
@@ -1403,8 +1494,7 @@
   // ---------- Réponses des dialogues (0.56.5) ----------
   // Quêtes où il faut choisir la bonne réplique : la bonne réponse, notée une fois, s'affiche
   // en vert pour tous les persos. Les données du jeu ne disent pas quelle réplique est la bonne :
-  // depuis la 0.60 (accord de Kevin), la réplique est reprise de Dofus pour les Noobs (le fait
-  // seulement, source citée) ; à défaut le joueur peut la noter.
+  // Les indices déduits restent séparés des notes personnelles.
   const CLE_REPONSES = "quete-reponses";
   const MOTS_DIALOGUE = /r[ée]pon[ds]|r[ée]ponse|question|[ée]nigme|devinette|convaincre|interroger|quiz|mot de passe|bonne r[ée]plique|choisi[rs]? (la|une|le bon)/i;
   function estDialogue(etape, o) {
@@ -1423,7 +1513,8 @@
   function blocReponse(q, etape, o) {
     if (o.quete_liee) return null;
     const reponses = lireLocal(CLE_REPONSES, {});
-    const connue = reponses[o.id];
+    const cleNote = [q.id,etape.id ?? q.etapes.indexOf(etape),o.id,pnjDeLObjectif(o)].join("|");
+    const connue = reponses[cleNote] ?? (q.etapes.flatMap(e=>e.objectifs).filter(a=>a.id===o.id).length===1 ? reponses[o.id] : null);
     const dialogue = estDialogue(etape, o);
     const pnj = pnjDeLObjectif(o);
     if (!connue && !dialogue && !pnj) return null;
@@ -1439,7 +1530,7 @@
       const valider = () => {
         const r = lireLocal(CLE_REPONSES, {});
         const t = champ.value.trim();
-        if (t) r[o.id] = t; else delete r[o.id];
+        if (t) r[cleNote] = t; else { delete r[cleNote]; delete r[o.id]; }
         localStorage.setItem(CLE_REPONSES, JSON.stringify(r));
         afficher();
       };
@@ -1464,28 +1555,30 @@
       conteneur.append(bloc);
       return conteneur;
     }
-    // La bonne réplique, d'après Dofus pour les Noobs (accord de Kevin, 2026-12-18) : on ne garde
-    // que les répliques « … » écrites près du nom du PNJ.
+    // Indices reformulés uniquement pour un interlocuteur non ambigu.
     const carte = el("div", "repliques cherche");
-    carte.append(el("div", "repliques-titre", "💬 Recherche de la bonne réplique…"));
+    carte.append(el("div", "repliques-titre", "💬 Recherche d’un indice de dialogue…"));
     if (pnj) conteneur.append(carte);
     const repli = () => {
       carte.remove();
-      if (!dialogue) return;
+      if (!dialogue && !pnj) return;
       const noter = el("button", "lien-texte", "💬 Noter la bonne réponse");
       noter.title = "Note la réplique qui fait avancer la quête : elle s'affichera pour tous tes persos";
       noter.addEventListener("click", editer);
       bloc.append(noter, voirSolution());
       conteneur.append(bloc);
     };
-    if (!pnj) { repli(); return conteneur; }
+    const identite = t => sansAccents(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    if (!pnj || q.etapes.flatMap(e=>e.objectifs).filter(a=>identite(pnjDeLObjectif(a))===identite(pnj)).length!==1) {
+      repli(); return conteneur;
+    }
     const urls = [lienSolution("dpln", q.nom), "https://www.dofuspourlesnoobs.com/" + sansAccents(q.nom).toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html"];
-    const cle = urls[0] + "|" + pnj;
+    const cle = urls[0] + "|" + cleNote;
     const montrer = (liste) => {
       if (!liste || !liste.length) { repli(); return; }
       carte.className = "repliques";
       carte.replaceChildren();
-      carte.append(el("div", "repliques-titre", liste.length > 1 ? "💬 Répliques à choisir face à " + pnj : "💬 Réplique à choisir face à " + pnj));
+      carte.append(el("div", "repliques-titre", liste.length > 1 ? "💬 Pistes de dialogue avec " + pnj : "💬 Piste de dialogue avec " + pnj));
       const ol = el("ol");
       for (const r of liste) ol.append(el("li", "", r));
       carte.append(ol);
@@ -1525,7 +1618,13 @@
   let avancerApresCoche = false;
   let minuteurAvance = 0;
   let equipe = null;            // noms des persos de la team (pour les 🎯 des autres persos)
-  function aPos(o) { return o.x !== null && o.y !== null && o.x !== undefined && o.y !== undefined; }
+  function cleMonde(o){return ["monde-objectif",o.id,o.x,o.y].join("/");}
+  function mondeChoisi(o){
+    if(o.monde)return o.monde;
+    const choix=lireLocal(cleMonde(o),null);
+    return o.mondes_possibles?.find(([id])=>id===choix)?.[0];
+  }
+  function aPos(o) { return !o.conflit && !o.hors_atlas && Number.isSafeInteger(o.x) && Number.isSafeInteger(o.y); }
   function hacher(t) { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
   function lireLocal(cle, defaut) { try { return JSON.parse(localStorage.getItem(cle)) || defaut; } catch (_) { return defaut; } }
   // id de quête → couleur, différentes entre les quêtes suivies en même temps.
@@ -1544,17 +1643,40 @@
     return res;
   }
   // Prochain objectif à montrer sur la carte pour une progression (étape en cours, ou suivante si finie).
-  function cibleDe(q, s) {
+  // Seules les collectes où chaque emplacement compte utilisent cette liste.
+  function cleLieux(o,nom) { return JSON.stringify(["lieux-v1",nom,o.id]); }
+  function lieuxRestants(o,nom) {
+    if (o.origine!=="guide" || ![7119,8445,8509,8593,8594,8682,13151,14770,15000,15322,18154,18156,18198,18635,18861].includes(o.id) || !o.positions?.length) return null;
+    const visites=lireLocal(cleLieux(o,nom),[]);
+    return o.positions.filter(p=>!Array.isArray(visites)||!visites.includes(p.join(",")));
+  }
+  function noterLieu(o,nom,p,fait) {
+    const v=lireLocal(cleLieux(o,nom),[]);
+    const ensemble=new Set(Array.isArray(v)?v:[]);
+    if(fait) ensemble.add(p.join(",")); else ensemble.delete(p.join(","));
+    ecrireLocal(cleLieux(o,nom),ensemble.size?[...ensemble]:null);
+  }
+  function cibleDe(q, s, personnage=cle()) {
     if (!q || !s) return null;
     const faits = new Set(s.faits || []);
     const n = q.etapes.length;
     for (let e = Math.max(0, s.etape || 0); e < n; e++) {
-      const restants = (q.etapes[e].objectifs || []).filter((o) => !faits.has(o.id));
+      const courante = etapePourSuivi(q,s,e);
+      const restants = (courante.objectifs || []).filter((o) => !faits.has(o.id));
+      if (!restants.length && courante.attenteLired) return null;
       if (!restants.length) continue;
+      // Le docker et les pages figurent dans la même étape.
+      const pagesEnCours = q.id === 866 && restants.some(o => o.id >= 5423 && o.id <= 5427);
       for (const o of restants) {
-        const p = aPos(o) ? { x: o.x, y: o.y } : positionsPerso[o.id];
-        if (p && Number.isFinite(+p.x) && Number.isFinite(+p.y))
-          return { x: +p.x, y: +p.y, monde: aPos(o) && o.monde ? o.monde : undefined, texte: propre(o.texte) || "Objectif", id: o.id, etape: e + 1, etapes: n, restants: restants.length };
+        if (pagesEnCours && o.id === 5428) continue;
+        const milice = (o.milice || o.camp) && o.positions[lireLocal((o.camp?"camp-vulkania-":"milice-")+personnage,"")];
+        if (milice && !positionsPerso[o.id]) return {x:milice[0],y:milice[1],monde:1,texte:propre(o.texte),id:o.id,etape:e+1,etapes:n,restants:restants.length};
+        const parcours=lieuxRestants(o,personnage);
+        if (parcours?.length===0) continue;
+        const [x,y]=parcours?.[0] || [o.x,o.y];
+        const p = aPos(o) ? {x,y} : positionsPerso[o.id];
+        if (p && Number.isSafeInteger(p.x) && Number.isSafeInteger(p.y))
+          return { x: +p.x, y: +p.y, collecte: parcours?.length, monde: aPos(o) ? mondeChoisi(o) : undefined, texte: (o.origine==="acces"?"Entrée • ":"")+(propre(o.texte) || "Objectif"), id: o.id, etape: e + 1, etapes: n, restants: restants.length };
       }
       return null; // objectifs restants sans position : pas de 🎯 tant qu'ils ne sont pas faits
     }
@@ -1581,7 +1703,7 @@
   function partagerEquipe(q, s, c) {
     if (!q || !s) return;
     const e = { quete: q.nom, quete_id: q.id, etape: (s.etape || 0) + 1, etapes: q.etapes.length, perso: perso || "" };
-    if (c) Object.assign(e, { texte: c.texte, x: c.x, y: c.y, monde: c.monde || 1 });
+    if (c) Object.assign(e, { texte: c.texte, x: c.x, y: c.y, monde: c.monde });
     const k = JSON.stringify(e);
     if (k === dernierPartage) return;
     dernierPartage = k;
@@ -1600,7 +1722,7 @@
       if (!s || !s.quete) continue;
       let q;
       try { q = await chargerQuete(s.quete.id); } catch (_) { continue; }
-      const c = cibleDe(q, s);
+      const c = cibleDe(q, s, nom);
       if (c) liste.push({ ...c, quete: q.nom, quete_id: q.id, perso: nom, couleur: couleurs[String(q.id)] });
     }
     if (n === numeroTeam) ecrireLocal("carte-objectifs-team", liste.length ? liste : null);
@@ -1610,15 +1732,31 @@
     const nom = d.perso || cle();
     const s = progression[nom];
     if (!s || !s.quete || String(s.quete.id) !== String(d.quete_id)) return;
-    const faits = new Set(s.faits || []);
-    if (faits.has(d.id)) return;
-    faits.add(d.id);
-    s.faits = [...faits];
     let q;
     try { q = await chargerQuete(s.quete.id); } catch (_) { return; }
+    if(progression[nom]!==s || s.quete?.id!==q.id) return;
+    const faits = new Set(s.faits || []);
+    if (faits.has(d.id)) return;
     const n = q.etapes.length;
-    const etape = q.etapes[s.etape || 0];
-    const etapeFinie = etape && etape.objectifs.every((o) => faits.has(o.id));
+    const etape = etapePourSuivi(q, s, s.etape || 0);
+    const objectif=etape?.objectifs.find(o=>o.id===d.id);
+    if(!objectif)return;
+    const lieux=lieuxRestants(objectif,nom);
+    if(lieux){
+      if(!lieux.length){
+        message("Tous les lieux sont visités. Confirme la collecte dans le guide.");
+        return "visite";
+      }
+      const [x,y]=lieux[0];
+      if(d.x!==x || d.y!==y)return "visite";
+      noterLieu(objectif,nom,lieux[0],true);
+      if(nom===cle())await afficher();else await publierTeam(couleursQuetes());
+      message(lieux.length===1?"Dernier lieu visité. Confirme la collecte dans le guide.":"Lieu visité • "+(lieux.length-1)+" restant(s)");
+      return "visite";
+    }
+    faits.add(d.id);
+    s.faits = [...faits];
+    const etapeFinie = etape && !etape.attenteLired && etape.objectifs.every((o) => faits.has(o.id));
     if (nom === cle()) {
       if (etapeFinie && (s.etape || 0) + 1 < n) avancerApresCoche = true;
       else if (etapeFinie) parler("Quête terminée. Bravo !");
@@ -1626,7 +1764,11 @@
       afficher();
     } else {
       // Autre perso : on avance son étape directement.
-      while ((s.etape || 0) + 1 < n && q.etapes[s.etape || 0].objectifs.every((o) => faits.has(o.id))) s.etape = (s.etape || 0) + 1;
+      while ((s.etape || 0) + 1 < n) {
+        const courante = etapePourSuivi(q,s,s.etape || 0);
+        if (courante.attenteLired || !courante.objectifs.every(o => faits.has(o.id))) break;
+        s.etape = (s.etape || 0) + 1;
+      }
       await sauver();
       publierTeam(couleursQuetes());
     }
@@ -1640,16 +1782,18 @@
     let c = cibleDe(q, s);
     if (!c) {
       const faits = new Set(s.faits || []);
-      const e = q.etapes[s.etape || 0];
+      const e = etapePourSuivi(q,s,s.etape || 0);
       const o = e && e.objectifs.find((x) => !faits.has(x.id));
+      if (!o && e?.attenteLired) { message("Choisis la direction indiquée par Lired."); return; }
       if (o) c = { id: o.id };
     }
     if (!c) { parler(s.etape + 1 < q.etapes.length ? "Étape déjà finie." : "Quête terminée."); return; }
+    if (await objectifFaitSurCarte({ perso: cle(), quete_id: q.id, id: c.id, x:c.x, y:c.y })==="visite")return;
     message("✔ Objectif fait (touche) : " + (c.texte || "objectif"));
-    await objectifFaitSurCarte({ perso: cle(), quete_id: q.id, id: c.id });
     // Voix allumée : on annonce la suite (sauf si l'étape change, la narration de l'étape s'en charge).
     const faitsApres = new Set(s.faits || []);
-    const etapeFinie = (q.etapes[s.etape || 0] || { objectifs: [] }).objectifs.every((o) => faitsApres.has(o.id));
+    const courante = etapePourSuivi(q,s,s.etape || 0);
+    const etapeFinie = courante && !courante.attenteLired && courante.objectifs.every((o) => faitsApres.has(o.id));
     if (!etapeFinie && voixActive) {
       const suite = cibleDe(q, s);
       parler(suite ? "Fait. Ensuite : " + suite.texte + "." : "Fait.");
@@ -1669,15 +1813,60 @@
     }
   });
 
+  function signalementPosition(q,etape,o) {
+    const bloc=el("details","signalement-position");
+    bloc.dataset.objectif=String(o.id);
+    const cleNote=["signalement",q.id,etape.id,o.id].join("/");
+    const titre=el("summary","lien-texte");
+    const actualiser=()=>{titre.textContent=lireLocal(cleNote,"") ? "Position • brouillon local" : "Signaler une position";};
+    actualiser();
+    bloc.append(titre);
+    bloc.addEventListener("toggle",()=>{
+      if(!bloc.open || bloc.querySelector("textarea")) return;
+      const lieu=lieuxRestants(o,cle())?.[0] ?? (aPos(o)?[o.x,o.y]:null);
+      const fiche=[
+        "Quête "+q.id+" • "+q.nom,
+        "Étape "+etape.id+" • "+(etape.nom||""),
+        "Objectif "+o.id+" • "+propre(o.texte),
+        "Monde "+(mondeChoisi(o)??"non confirmé"),
+        "Coordonnées "+(lieu?"["+lieu.join(",")+"]":"sans cible confirmée"),
+        "Source "+(o.origine||"inconnue"),
+        "Correction ou précision : "
+      ];
+      if(o.hors_atlas||o.conflit) fiche.splice(5,0,"À vérifier ["+o.x+","+o.y+"]");
+      const champ=el("textarea");
+      champ.rows=8;
+      champ.style.cssText="width:100%;box-sizing:border-box;resize:vertical";
+      champ.setAttribute("aria-label","Signalement local de position");
+      champ.value=lireLocal(cleNote,fiche.join("\n"));
+      champ.addEventListener("input",()=>{ecrireLocal(cleNote,champ.value);actualiser();});
+      const copier=el("button","lien-texte","Copier le relevé");
+      copier.addEventListener("click",async()=>{
+        try {await invoke("copier",{texte:champ.value});message("Relevé copié. Aucun envoi effectué.");}
+        catch(e){message(e,"erreur");}
+      });
+      const effacer=el("button","lien-texte","Effacer le brouillon");
+      effacer.addEventListener("click",()=>{
+        ecrireLocal(cleNote,null);champ.value=fiche.join("\n");actualiser();
+      });
+      bloc.append(el("p","aide","Brouillon sur cet appareil. Rien n’est envoyé automatiquement."),champ,copier,effacer);
+    });
+    return bloc;
+  }
+
+  async function copierTrajetObjectif(x, y) {
+    if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) return;
+    const texte = "/travel " + x + "," + y;
+    try {
+      await invoke("copier", { texte });
+      message("Copié : " + texte + " — colle-le dans le chat du jeu.");
+    } catch (e) { message(e, "erreur"); }
+  }
+
   function boutonPosition(x, y, classe) {
     const pos = el("button", "pos " + classe, "[" + x + "," + y + "]");
     pos.title = "Copier « /travel " + x + "," + y + " » : colle-le dans le chat du jeu (Ctrl+V puis Entrée)";
-    pos.addEventListener("click", async () => {
-      try {
-        await invoke("copier", { texte: "/travel " + x + "," + y });
-        message("Copié : /travel " + x + "," + y + " — colle-le dans le chat du jeu.");
-      } catch (e) { message(e, "erreur"); }
-    });
+    pos.addEventListener("click", () => copierTrajetObjectif(x, y));
     return pos;
   }
 
@@ -1691,8 +1880,9 @@
     const note = el("input", "note"); note.placeholder = "Note (facultatif)"; note.value = actuelle ? actuelle.note || "" : "";
     const ok = el("button", "bouton-texte", "OK");
     const enregistrer = async () => {
-      const vx = parseInt(x.value, 10), vy = parseInt(y.value, 10);
-      if (!Number.isFinite(vx) || !Number.isFinite(vy)) { message("Indique x et y, par exemple 4 et -18.", "erreur"); return; }
+        const coord = v => /^-?\d+$/.test(v.trim()) ? Number(v) : NaN;
+      const vx = coord(x.value), vy = coord(y.value);
+      if (!Number.isSafeInteger(vx) || !Number.isSafeInteger(vy)) { message("Indique x et y, par exemple 4 et -18.", "erreur"); return; }
       positionsPerso[o.id] = { x: vx, y: vy, note: note.value.trim() };
       try { await invoke("ecrire_donnees", { nom: "positions", valeur: positionsPerso }); } catch (e) { message(e, "erreur"); }
       afficher();

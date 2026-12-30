@@ -331,7 +331,7 @@ fn table() -> &'static Mutex<Table> {
 }
 
 fn base_integree() -> Value {
-    serde_json::from_str(&crate::donnees::texte("mondes_dofusdb.json", include_str!("mondes_dofusdb.json"))).unwrap_or(Value::Null)
+    serde_json::from_str(crate::donnees::texte("mondes_dofusdb.json", include_str!("mondes_dofusdb.json"))).unwrap_or(Value::Null)
 }
 
 /// Corrections du joueur (bouton « Corriger ») : zone → monde, prioritaires sur la table.
@@ -546,4 +546,15 @@ mod tests {
         assert_eq!(cle("Xélorium"), "xelorium");
         assert_eq!(ecart("enutrosor", "enutros0r"), 1);
     }
+}
+
+// DofusDB /subareas. Un monde explicite de la carte reste prioritaire.
+pub fn monde_sous_zone(id:i64)->Option<i64>{
+    static Z:OnceLock<Value>=OnceLock::new();
+    let zones=Z.get_or_init(||serde_json::from_str(include_str!("zones_cartes.json")).unwrap());
+    let z=zones.get(id.to_string())?;
+    let t=table().lock().ok()?;
+    let m=z[1].as_u64().filter(|v|*v>0).map(|v|v as u32)
+        .or_else(|| t.monde_de_zone.get(&z[0].as_i64()?).copied())?;
+    t.monde(m).map(|_|i64::from(m))
 }

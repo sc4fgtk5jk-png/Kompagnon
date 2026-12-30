@@ -56,7 +56,7 @@ fn maintenant() -> u64 {
 /// Une carte compte pour la mini-map si elle est dehors et dans le monde des Douze.
 /// DofusDB ne donne pas toujours ces deux champs : absent = on garde.
 pub fn carte_du_monde(c: &Value) -> bool {
-    c["outdoor"].as_bool() != Some(false) && entier(&c["worldMap"]).map_or(true, |w| w == 1)
+    c["outdoor"].as_bool() != Some(false) && entier(&c["worldMap"]).is_none_or(|w| w == 1)
 }
 
 /// Fond de carte à partir des listes brutes de DofusDB. Une seule case par coordonnée :
@@ -278,7 +278,7 @@ pub async fn carte_tuile(
     if !r.status().is_success() {
         return Err(format!("DofusDB a répondu {} pour cette tuile.", r.status().as_u16()));
     }
-    let o = r.bytes().await.map_err(|_| dofusdb::ERR_RESEAU.to_string())?.to_vec();
+    let o = crate::donnees::lire_borne(r, 4 * 1024 * 1024).await?;
     if !est_un_jpeg(&o) {
         return Err("Tuile illisible.".into());
     }

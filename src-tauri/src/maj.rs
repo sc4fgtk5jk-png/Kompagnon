@@ -184,7 +184,8 @@ async fn interroger(etat: &Etat) -> Result<Option<MiseAJour>, String> {
     if !reponse.status().is_success() {
         return Err(format!("Vérification impossible : le serveur a répondu {}", reponse.status().as_u16()));
     }
-    let corps = reponse.text().await.map_err(|e| format!("Vérification impossible : {e}"))?;
+    let octets = crate::donnees::lire_borne(reponse, 4 * 1024 * 1024).await?;
+    let corps = std::str::from_utf8(&octets).map_err(|_| "Réponse de mise à jour illisible")?;
     let v: Value = serde_json::from_str(corps.trim()).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))?;
     lire_reponse(&v, crate::VERSION).map_err(|e| format!("Réponse de mise à jour illisible : {e}"))
 }
@@ -265,11 +266,9 @@ async fn ecouter_sonnette(app: AppHandle) {
         match client.get(SONNETTE).timeout(Duration::from_secs(24 * 3600)).send().await {
             Ok(mut reponse) if reponse.status().is_success() => {
                 attente = 30;
-                let mut reste = String::new();
+                let mut flux = crate::donnees::Lignes::default();
                 while let Ok(Some(morceau)) = reponse.chunk().await {
-                    reste.push_str(&String::from_utf8_lossy(&morceau));
-                    while let Some(i) = reste.find('\n') {
-                        let ligne: String = reste.drain(..=i).collect();
+                    for ligne in flux.recevoir(&morceau) {
                         if !est_un_message(&ligne) {
                             continue;
                         }

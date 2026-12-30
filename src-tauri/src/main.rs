@@ -6,7 +6,7 @@
 //!   passe devant (comme Alt+Tab), et les commandes /travel sont copiées dans le
 //!   presse-papier (c'est le joueur qui fait Entrée).
 
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 mod almanax;
 mod cadres;
@@ -418,7 +418,8 @@ fn ajouter_nouveaux(app: &AppHandle, fenetres: &[FenetreDofus]) {
 /// Passe au perso suivant (sens = 1) ou précédent (sens = -1) parmi les persos connectés
 /// et actifs, dans l'ordre de la team.
 fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
-    let fenetres = fenetres::lister();
+    let debut = Instant::now();
+    let fenetres = fenetres::pour_raccourci();
     ajouter_nouveaux(app, &fenetres);
     let etat = app.state::<Etat>();
     let (connectes, actuel) = {
@@ -442,17 +443,28 @@ fn changer(app: &AppHandle, sens: i32) -> Result<(), String> {
         None => (n - 1) as usize,
     };
     let (nom, hwnd) = &connectes[i];
+    *MANUEL.lock().unwrap() = Some(Instant::now());
     fenetres::activer(*hwnd)?;
+    let duree = debut.elapsed();
+    if duree >= Duration::from_millis(50) {
+        config::journal(&format!("Passage manuel lent • {} ms", duree.as_millis()));
+    }
     son::fenetre_devant(*hwnd);
     marquer_actif(app, nom);
     Ok(())
 }
 
 fn aller_vers(app: &AppHandle, nom: &str) -> Result<(), String> {
-    let fenetres = fenetres::lister();
+    let debut = Instant::now();
+    let fenetres = fenetres::pour_raccourci();
     let f = fenetre_du_perso(&fenetres, nom)
         .ok_or_else(|| format!("Fenêtre de « {} » introuvable : le perso est-il connecté ?", nom.trim()))?;
+    *MANUEL.lock().unwrap() = Some(Instant::now());
     fenetres::activer(f.hwnd)?;
+    let duree = debut.elapsed();
+    if duree >= Duration::from_millis(50) {
+        config::journal(&format!("Passage manuel lent • {} ms", duree.as_millis()));
+    }
     son::fenetre_devant(f.hwnd);
     marquer_actif(app, nom);
     Ok(())
@@ -527,8 +539,57 @@ fn ranger_si_auto(app: &AppHandle, ordre: &[String]) {
 
 // ---------- Signaux de Windows ----------
 
+// La commande manuelle reste indépendante des deux automatismes.
+static MANUEL: Mutex<Option<Instant>> = Mutex::new(None);
+
+fn manuel_recent(dernier: Option<Instant>, maintenant: Instant) -> bool {
+    dernier.is_some_and(|t| maintenant.saturating_duration_since(t) < Duration::from_millis(1500))
+}
+
+fn priorite_manuelle() -> bool {
+    manuel_recent(*MANUEL.lock().unwrap(), Instant::now())
+}
+
+#[test]
+fn priorite_des_raccourcis() {
+    let t = Instant::now();
+    assert!(!manuel_recent(None, t));
+    assert!(manuel_recent(Some(t), t + Duration::from_millis(1499)));
+    assert!(!manuel_recent(Some(t), t + Duration::from_millis(1500)));
+}
+
+// Les événements HSHELL_FLASH d'une même rafale ne sont pas des tours distincts.
+#[derive(Default)]
+struct Rafale(Option<(isize, Instant)>);
+impl Rafale {
+    fn nouveau(&mut self, cible: isize, t: Instant) -> bool {
+        let suite = self.0.is_some_and(|(h, avant)| h == cible
+            && t.saturating_duration_since(avant) < Duration::from_millis(1300));
+        self.0 = Some((cible, t));
+        !suite
+    }
+}
+
+#[test]
+fn une_demande_par_rafale() {
+    let t = Instant::now();
+    let mut r = Rafale::default();
+    assert!(r.nouveau(1, t));
+    for n in 1..18 { assert!(!r.nouveau(1, t + Duration::from_millis(n*500))); }
+    assert!(r.nouveau(2, t + Duration::from_secs(9)));
+    assert!(r.nouveau(1, t + Duration::from_secs(10)));
+    assert!(r.nouveau(1, t + Duration::from_secs(12)));
+}
+
 /// Une fenêtre clignote : en combat, c'est le début du tour de ce perso.
 fn sur_clignotement(app: &AppHandle, hwnd: isize) {
+    let debut = Instant::now();
+    let source = fenetres::fenetre_devant().unwrap_or_default();
+    let diagnostic = |motif: &str| {
+        let motif = format!("{motif} • {} ms", debut.elapsed().as_millis());
+        let _ = app.emit_to("main", "etat-switch", motif.clone());
+        config::journal(&format!("Tour • {motif}"));
+    };
     let Some(f) = fenetres::decrire(hwnd) else { return };
     let etat = app.state::<Etat>();
     let (nom, actif, focus_auto, annonce_tour) = {
@@ -538,13 +599,39 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
         (nom, actif, c.focus_auto, c.annonce_tour)
     };
     if !actif {
+        diagnostic("Personnage inactif");
         return; // perso « de côté » : Kompagnon l'ignore
     }
+    static FLASH: Mutex<Rafale> = Mutex::new(Rafale(None));
+    if !FLASH.lock().unwrap().nouveau(hwnd, debut) { return; }
+    // Émettre les notifications et sauvegarder l’ordre après la demande Windows.
+    let passage = || {
+        if !focus_auto { return diagnostic("Passage automatique désactivé"); }
+        if priorite_manuelle() { return diagnostic("Priorité au raccourci manuel"); }
+        if source == hwnd { return diagnostic("Personnage déjà devant"); }
+        if position::membre_actif(app, source).is_none() {
+            return diagnostic("Premier plan hors équipe");
+        }
+        if position::membre_actif(app, hwnd).as_ref() != Some(&nom)
+            || !etat.config.lock().unwrap().focus_auto {
+            return diagnostic("Cible ou réglages modifiés");
+        }
+        if !etat.config.lock().unwrap().chef_fin.is_empty() { position::signaler_tour(hwnd); }
+        match fenetres::activation_auto(source, hwnd) {
+            Ok(()) => {
+                son::fenetre_devant(hwnd);
+                marquer_actif(app, &nom);
+                diagnostic("Passage automatique effectué");
+            }
+            Err(motif) => diagnostic(motif),
+        }
+    };
+    passage();
     // Les vignettes font pulser ce perso ; la notif téléphone peut prévenir si on est loin du PC.
     let _ = app.emit("perso-clignote", &nom);
     notif::tour_peut_etre_loin(app, &nom);
-    // Annonce parlée, décidée AVANT le passage automatique (après, le perso serait devant).
-    let devant = fenetres::fenetre_devant() == Some(hwnd);
+    // L’annonce se base sur le premier plan relevé à la réception du signal.
+    let devant = source == hwnd;
     let annoncer = etat.annonce.lock().unwrap().noter(&nom, devant, Instant::now());
     if annonce_tour && annoncer {
         // La fenêtre principale (toujours chargée, même cachée) joue la voix.
@@ -555,15 +642,6 @@ fn sur_clignotement(app: &AppHandle, hwnd: isize) {
         config::journal(&format!("Ordre de combat appris : {}", ordre.join(" → ")));
         memoriser_ordre(app, &ordre);
         ranger_si_auto(app, &ordre);
-    }
-    if focus_auto {
-        match fenetres::activer(hwnd) {
-            Ok(()) => {
-                son::fenetre_devant(hwnd);
-                marquer_actif(app, &nom)
-            }
-            Err(e) => config::journal(&format!("Passage automatique sur {nom} impossible : {e}")),
-        }
     }
 }
 
@@ -1648,6 +1726,7 @@ fn demarrer(app: &AppHandle) {
     }
     if sur::autorisee("position") {
         position::demarrer(app.clone());
+            position::surveiller_fin(app.clone());
     }
     // Table zone → monde : fichier gardé, puis sous-zones de DofusDB une fois par semaine.
     let (a_mondes, client) = (app.clone(), app.state::<Etat>().http.clone());

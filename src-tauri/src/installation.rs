@@ -54,10 +54,14 @@ struct Progression {
 
 /// Vrai si l'adresse est un fichier joint à une release GitHub (le seul cas installable).
 pub fn adresse_installable(url: &str) -> bool {
-    url.starts_with("https://github.com/")
-        && url.contains("/releases/download/")
-        && url.to_lowercase().ends_with(".zip")
-        && !url.chars().any(|c| c.is_whitespace() || c == '"')
+    let Some(chemin) = url.strip_prefix("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/") else {
+        return false;
+    };
+    let Some((tag, fichier)) = chemin.split_once('/') else { return false };
+    let valide = |s: &str| !s.is_empty() && s != "." && s != ".."
+        && s.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c));
+    valide(tag) && valide(fichier) && fichier.starts_with("Kompagnon-")
+        && fichier.ends_with("-Windows.zip")
 }
 
 /// Chemin relatif sûr (pas de « .. », pas de lecteur, pas de racine).
@@ -98,8 +102,16 @@ pub fn plan_installation(noms: &[String]) -> Result<Vec<(String, PathBuf)>, Stri
         if rel.to_lowercase().ends_with(".json") || rel.to_lowercase().ends_with(SUFFIXE_ANCIEN) {
             continue;
         }
-        if let Some(p) = chemin_sur(rel) {
-            plan.push((nom.clone(), p));
+        if chemin_sur(rel).is_some() {
+            // Même périmètre que le contrôle des livraisons dans la CI.
+            let autorises = ["Kompagnon.exe", "WebView2Loader.dll", "A LIRE.txt", "icon-512.png", "logo.svg"];
+            let Some(canonique) = autorises.iter().find(|f| rel.eq_ignore_ascii_case(f)) else {
+                return Err("Fichier inattendu dans la livraison Windows".into());
+            };
+            if plan.iter().any(|(_, cible)| cible == &PathBuf::from(canonique)) {
+                return Err("Fichier en double dans la livraison Windows".into());
+            }
+            plan.push((nom.clone(), PathBuf::from(canonique)));
         }
     }
     Ok(plan)
@@ -262,24 +274,26 @@ fn fichiers_precedente(d: &Path) -> Vec<PathBuf> {
 pub fn sauvegarder_reglages(config_dir: &Path, version: &str, horodatage: &str) -> Result<PathBuf, String> {
     let racine = config_dir.join(DOSSIER_SAUVEGARDES);
     let nom: String = format!("avant-{version}-{horodatage}").chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '-' }).collect();
-    let dest = racine.join(nom);
-    fs::create_dir_all(&dest).map_err(|e| format!("{} : {e}", dest.display()))?;
-    let mut n = 0;
-    for e in fs::read_dir(config_dir).map_err(|e| e.to_string())?.flatten() {
-        let p = e.path();
-        if p.is_file() && p.metadata().map(|m| m.len() < 20 * 1024 * 1024).unwrap_or(false) {
-            if fs::copy(&p, dest.join(e.file_name())).is_ok() {
-                n += 1;
-            }
-        }
+    let dest = racine.join(&nom);
+    fs::create_dir_all(&racine).map_err(|e| e.to_string())?;
+    // Les copies partielles ne doivent jamais compter parmi les cinq sauvegardes terminées.
+    let chantier = racine.join(format!(".copie-{nom}-{}", std::process::id()));
+    fs::create_dir(&chantier).map_err(|e| format!("{} : {e}", chantier.display()))?;
+    for entree in fs::read_dir(config_dir).map_err(|e| e.to_string())? {
+        let entree = entree.map_err(|e| e.to_string())?;
+        if !entree.file_type().map_err(|e| e.to_string())?.is_file() { continue; }
+        let p = entree.path();
+        let taille = entree.metadata().map_err(|e| e.to_string())?.len();
+        let json = p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json"));
+        if !json && taille >= 20 * 1024 * 1024 { continue; }
+        let copie = fs::copy(&p, chantier.join(entree.file_name()))
+            .map_err(|e| format!("Sauvegarde incomplète pour {} ({e})", p.display()))?;
+        if copie != taille { return Err("Un fichier a changé pendant la sauvegarde. Réessaie.".into()); }
     }
-    if n == 0 {
-        let _ = fs::remove_dir_all(&dest);
-        return Err("aucun fichier à sauvegarder".into());
-    }
-    // Les plus anciennes partent (noms horodatés : l'ordre alphabétique de l'horodatage suffit).
+    fs::rename(&chantier, &dest).map_err(|e| format!("Sauvegarde non finalisée ({e})"))?;
+    // La rotation existante ne concerne que les sauvegardes terminées.
     let mut toutes: Vec<(std::time::SystemTime, PathBuf)> = fs::read_dir(&racine)
-        .map(|r| r.flatten().filter(|e| e.path().is_dir()).map(|e| (e.metadata().and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH), e.path())).collect())
+        .map(|r| r.flatten().filter(|e| e.file_name().to_string_lossy().starts_with("avant-") && e.file_type().is_ok_and(|t| t.is_dir())).map(|e| (e.metadata().and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH), e.path())).collect())
         .unwrap_or_default();
     toutes.sort();
     while toutes.len() > SAUVEGARDES_GARDEES {
@@ -290,8 +304,7 @@ pub fn sauvegarder_reglages(config_dir: &Path, version: &str, horodatage: &str) 
 }
 
 fn horodatage() -> String {
-    let s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    // Pas de crate de dates : secondes depuis 1970, assez pour trier et rester unique.
+    let s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     s.to_string()
 }
 
@@ -299,17 +312,25 @@ fn horodatage() -> String {
 fn decompresser(zip: &Path, dest: &Path) -> Result<Vec<PathBuf>, String> {
     let f = fs::File::open(zip).map_err(|e| format!("zip illisible : {e}"))?;
     let mut archive = zip::ZipArchive::new(f).map_err(|e| format!("zip abîmé : {e}"))?;
-    let noms: Vec<String> = archive.file_names().map(String::from).collect();
+    if archive.len() > 128 { return Err("Trop de fichiers dans la livraison".into()); }
+    let noms = archive.file_names().map(|n| n.map(|s| s.into_owned()))
+        .collect::<Result<Vec<_>, _>>().map_err(|e| format!("Nom de fichier illisible ({e})"))?;
     let plan = plan_installation(&noms)?;
     let mut fichiers = Vec::new();
+    let mut restant = TAILLE_MAX;
     for (nom, rel) in plan {
         let mut entree = archive.by_name(&nom).map_err(|e| format!("zip abîmé : {e}"))?;
+        let taille = entree.size();
+        if taille > restant { return Err("Livraison décompressée trop volumineuse".into()); }
         let sortie = dest.join(&rel);
         if let Some(parent) = sortie.parent() {
             fs::create_dir_all(parent).map_err(|e| format!("décompression impossible : {e}"))?;
         }
         let mut out = fs::File::create(&sortie).map_err(|e| format!("décompression impossible : {e}"))?;
-        std::io::copy(&mut entree.by_ref().take(TAILLE_MAX), &mut out).map_err(|e| format!("zip abîmé : {e}"))?;
+        let lus = std::io::copy(&mut entree.by_ref().take(taille + 1), &mut out)
+            .map_err(|e| format!("zip abîmé : {e}"))?;
+        if lus != taille { return Err("Taille décompressée inattendue".into()); }
+        restant -= lus;
         fichiers.push(rel);
     }
     // Le nouvel exe doit être un vrai programme Windows (commence par « MZ »).
@@ -327,7 +348,23 @@ fn decompresser(zip: &Path, dest: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(fichiers)
 }
 
+fn verifier_empreinte(texte: &str, nom: &str, calcule: &str) -> Result<(), String> {
+    let mut champs = texte.split_whitespace();
+    let attendu = champs.next().unwrap_or("");
+    let fichier = champs.next().unwrap_or("").trim_start_matches('*');
+    if fichier != nom || champs.next().is_some() || attendu.len() != 64 || !attendu.eq_ignore_ascii_case(calcule) {
+        return Err("Empreinte SHA-256 ou nom du ZIP incorrect. Mise à jour interrompue.".into());
+    }
+    Ok(())
+}
+
 async fn telecharger(app: &AppHandle, etat: &Etat, url: &str, vers: &Path) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    let mut empreinte = Sha256::new();
+    let somme = etat.http.get(format!("{url}.sha256")).send().await
+        .map_err(|e| format!("Empreinte de la mise à jour indisponible ({e})"))?;
+    let somme = crate::donnees::lire_borne(somme, 4096).await?;
+    let somme = std::str::from_utf8(&somme).map_err(|_| "Empreinte illisible")?;
     let mut reponse = etat
         .http
         .get(url)
@@ -351,6 +388,7 @@ async fn telecharger(app: &AppHandle, etat: &Etat, url: &str, vers: &Path) -> Re
         if recu > TAILLE_MAX {
             return Err("fichier de mise à jour trop gros".into());
         }
+        empreinte.update(&morceau);
         f.write_all(&morceau).map_err(|e| format!("écriture impossible : {e}"))?;
         if recu - dernier_envoi >= 64 * 1024 {
             dernier_envoi = recu;
@@ -363,6 +401,7 @@ async fn telecharger(app: &AppHandle, etat: &Etat, url: &str, vers: &Path) -> Re
             return Err("téléchargement incomplet, réessaie".into());
         }
     }
+    verifier_empreinte(somme, url.rsplit('/').next().unwrap_or(""), &format!("{:x}", empreinte.finalize()))?;
     let _ = app.emit("maj-progression", Progression { etape: "telechargement", recu, total: Some(recu) });
     Ok(())
 }
@@ -384,10 +423,9 @@ async fn installer(app: &AppHandle, etat: &Etat) -> Result<(), String> {
     let nouveaux = travail.join("fichiers");
     let fichiers = decompresser(&zip, &nouveaux)?;
     // Filet de sécurité : copie des réglages, et numéro de la version actuelle pour pouvoir y revenir.
-    match config::dossier(app).and_then(|d| sauvegarder_reglages(&d, crate::VERSION, &horodatage())) {
-        Ok(d) => config::journal(&format!("Réglages sauvegardés dans {}", d.display())),
-        Err(e) => config::journal(&format!("Sauvegarde des réglages impossible : {e}")),
-    }
+    let sauvegarde = sauvegarder_reglages(&config::dossier(app)?, crate::VERSION, &horodatage())
+        .map_err(|e| format!("Mise à jour interrompue avant remplacement. Sauvegarde impossible ({e})"))?;
+    config::journal(&format!("Réglages sauvegardés dans {}", sauvegarde.display()));
     let _ = fs::write(dossier.join(FICHIER_ANCIENNE_VERSION), crate::VERSION);
     remplacer(&dossier, &exe, &nouveaux, &fichiers)?;
     config::journal(&format!("Mise à jour vers {} installée ({} fichiers), redémarrage", maj.version, fichiers.len()));
@@ -483,9 +521,8 @@ pub async fn revenir_version_precedente(app: AppHandle) -> Result<String, String
             }
             avec_essais(|| fs::copy(source.join(f), &c)).map_err(|e| format!("{} : {e}", f.display()))?;
         }
-        if let Ok(d) = config::dossier(&app) {
-            let _ = sauvegarder_reglages(&d, crate::VERSION, &horodatage());
-        }
+        sauvegarder_reglages(&config::dossier(&app)?, crate::VERSION, &horodatage())
+            .map_err(|e| format!("Retour interrompu avant remplacement. Sauvegarde impossible ({e})"))?;
         let _ = fs::write(dossier.join(FICHIER_ANCIENNE_VERSION), crate::VERSION);
         remplacer(&dossier, &exe, &travail, &fichiers)?;
         Ok((version, exe, dossier))
@@ -542,6 +579,42 @@ mod tests {
         assert!(!adresse_installable("http://github.com/a/b/releases/download/v1/x.zip"));
         assert!(!adresse_installable("https://evil.com/github.com/releases/download/x.zip"));
         assert!(!adresse_installable("https://drive.google.com/x.zip"));
+    }
+
+    #[test]
+    fn empreinte_de_livraison() {
+        let somme = crate::donnees::sha256(b"archive");
+        let texte = format!("{somme}  Kompagnon-1-Windows.zip\n");
+        assert!(verifier_empreinte(&texte, "Kompagnon-1-Windows.zip", &somme).is_ok());
+        assert!(verifier_empreinte(&texte, "autre.zip", &somme).is_err());
+        assert!(verifier_empreinte(&texte, "Kompagnon-1-Windows.zip", &"0".repeat(64)).is_err());
+    }
+
+    #[test]
+    fn empreinte_zip_local_si_fourni() {
+        let Some(fichier) = std::env::var_os("KOMPAGNON_AUDIT_ZIP") else { return };
+        let zip = PathBuf::from(fichier);
+        let somme = fs::read_to_string(format!("{}.sha256", zip.display())).unwrap();
+        let calcule = crate::donnees::sha256(&fs::read(&zip).unwrap());
+        verifier_empreinte(&somme, zip.file_name().unwrap().to_str().unwrap(), &calcule).unwrap();
+    }
+
+    #[test]
+    fn perimetre_de_livraison() {
+        assert!(!adresse_installable("https://github.com/tiers/autre/releases/download/v1/Kompagnon-1-Windows.zip"));
+        assert!(!adresse_installable("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v1/sources.zip"));
+        assert!(plan_installation(&s(&["Kompagnon.exe","KOMPAGNON.EXE"])).is_err());
+        assert!(plan_installation(&s(&["Kompagnon.exe","ajout.dll"])).is_err());
+    }
+
+    #[test]
+    fn sauvegarde_partielle_refusee() {
+        let d = dossier_test("echec-sauvegarde");
+        fs::write(d.join("progression.json"), "{}").unwrap();
+        fs::create_dir_all(d.join(DOSSIER_SAUVEGARDES).join("avant-1-test/progression.json")).unwrap();
+        assert!(sauvegarder_reglages(&d,"1","test").is_err());
+        assert_eq!(fs::read_to_string(d.join("progression.json")).unwrap(), "{}");
+        fs::remove_dir_all(d).unwrap();
     }
 
     #[test]
@@ -631,6 +704,87 @@ mod tests {
         nettoyer(&d, &d.join("Kompagnon.exe"));
         assert!(!d.join("Kompagnon.exe.ancien-kompagnon").exists());
         assert_eq!(version_precedente_dans(&d), None);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // Aucun lancement. Les deux chemins facultatifs permettent de tester le ZIP local.
+    #[test]
+    fn passage_060_061_et_retour() {
+        let d = dossier_test("passage-060-061");
+        let profil = d.join("profil");
+        let appli = d.join("appli");
+        let extrait = d.join("extrait");
+        fs::create_dir_all(&profil).unwrap();
+        fs::create_dir_all(&appli).unwrap();
+        let initial = serde_json::json!({
+            "persos":[{"nom":"Orme","initiative":4200,"raccourci":"F4"},
+                      {"nom":"Safran","initiative":700,"raccourci":"F5"}],
+            "raccourci_suivant":"F6","raccourci_precedent":"F7",
+            "raccourci_objectif":"F8","focus_auto":false,"overlay_opacite":79
+        });
+        let progression = serde_json::json!({
+            "Orme":{"quete":{"id":2101,"nom":"La vie en mauve"},"etape":1,
+                    "faits":[15299,15301],"terminees":[74],"historique":[{"quete":{"id":74},"etape":0}]},
+            "Safran":{"quete":{"id":74},"etape":0,"faits":[],"terminees":[2101]}
+        });
+        config::ecrire_json_dans(&profil, "config.json", &initial).unwrap();
+        config::ecrire_json_dans(&profil, "progression.json", &progression).unwrap();
+        let lire = |p: PathBuf| serde_json::from_slice::<serde_json::Value>(&fs::read(p).unwrap()).unwrap();
+        let exe = appli.join("Kompagnon.exe");
+        let dll = appli.join("WebView2Loader.dll");
+        let zip = match (std::env::var_os("KOMPAGNON_TEST_060"), std::env::var_os("KOMPAGNON_TEST_ZIP")) {
+            (Some(source), Some(archive)) => {
+                for f in ["Kompagnon.exe", "WebView2Loader.dll"] {
+                    fs::copy(Path::new(&source).join(f), appli.join(f)).unwrap();
+                }
+                PathBuf::from(archive)
+            }
+            (None, None) => {
+                fs::write(&exe, b"ancienne version").unwrap();
+                fs::write(&dll, b"ancienne dll").unwrap();
+                let fichier = d.join("appli.zip");
+                let mut z = zip::ZipWriter::new(fs::File::create(&fichier).unwrap());
+                for f in ["Kompagnon.exe", "WebView2Loader.dll"] {
+                    z.start_file(format!("Kompagnon/{f}"), zip::write::SimpleFileOptions::default()).unwrap();
+                    z.write_all(b"MZ simulation").unwrap();
+                }
+                z.finish().unwrap();
+                fichier
+            }
+            _ => panic!("Fournir ensemble le dossier de référence et le ZIP"),
+        };
+        let ancien = fs::read(&exe).unwrap();
+        let ancien_chargeur = fs::read(&dll).unwrap();
+        let fichiers = decompresser(&zip, &extrait).unwrap();
+        let nouveau = fs::read(extrait.join("Kompagnon.exe")).unwrap();
+        assert_ne!(ancien, nouveau);
+        let sauvegarde = sauvegarder_reglages(&profil, "0.60.0", "test").unwrap();
+        fs::write(appli.join(FICHIER_ANCIENNE_VERSION), "0.60.0").unwrap();
+        remplacer(&appli, &exe, &extrait, &fichiers).unwrap();
+        nettoyer(&appli, &exe);
+        assert_eq!(fs::read(&exe).unwrap(), nouveau);
+        let mut c: config::Config = serde_json::from_value(lire(profil.join("config.json"))).unwrap();
+        c.reparer();
+        assert!(c.chef_fin.is_empty());
+        c.chef_fin = "Safran".into();
+        config::ecrire_json_dans(&profil, "config.json", &serde_json::to_value(&c).unwrap()).unwrap();
+        let relu = lire(profil.join("config.json"));
+        assert_eq!(relu["chef_fin"], "Safran");
+        for (cle, valeur) in initial.as_object().unwrap() {
+            if cle == "persos" {
+                for (i, p) in valeur.as_array().unwrap().iter().enumerate() {
+                    for (k,v) in p.as_object().unwrap() { assert_eq!(&relu[cle][i][k],v); }
+                }
+            } else { assert_eq!(&relu[cle], valeur); }
+        }
+        let prec = appli.join(DOSSIER_PRECEDENTE);
+        remplacer(&appli, &exe, &prec, &fichiers_precedente(&prec)).unwrap();
+        assert_eq!(fs::read(&exe).unwrap(), ancien);
+        assert_eq!(fs::read(&dll).unwrap(), ancien_chargeur);
+        assert_eq!(lire(sauvegarde.join("config.json")), initial);
+        assert_eq!(lire(sauvegarde.join("progression.json")), progression);
+        assert_eq!(lire(profil.join("progression.json")), progression);
+        assert_eq!(lire(profil.join("config.json")), relu);
         let _ = fs::remove_dir_all(&d);
     }
 

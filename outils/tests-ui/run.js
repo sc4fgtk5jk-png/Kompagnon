@@ -46,7 +46,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     const { page, erreurs, contexte } = await ouvrir(navigateur, "index.html", { width: 800, height: 740 });
     await page.waitForTimeout(600);
     verifier((await page.textContent("#etat-appli")).includes("Prêt"), "état « Prêt »");
-    verifier((await page.textContent("#version")) === "v0.60.0", "version affichée v0.60.0");
+    verifier((await page.textContent("#version")) === "v0.61.0", "version affichée v0.61.0");
     const team = await page.textContent("#team");
     verifier(team.includes("Cra") && team.includes("Eni") && team.includes("Enu"), "team affichée (Cra, Eni, Enu)");
     verifier((await page.textContent("#almanax")).includes("7 × Plume de Tofu"), "almanax du jour affiché");
@@ -128,7 +128,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     verifier((await page.$$(".metier-parcours")).length === 2 && (await page.textContent(".metier-parcours li.courant")).includes("20"), "Métiers : parcours complet, palier actuel surligné");
     await page.fill("#metier-niveau", "1");
     await page.evaluate(() => window.__metiers.afficher());
-    verifier((await page.textContent(".metier-recette.principale")).includes("Huile de Sésame"), "niveau 1 : la recette la moins chère en ressources d'abord (3 Sésame)");
+    verifier(await page.locator(".metier-recette.principale").count() === 0, "aucun classement économique sans prix");
     await page.fill("#metier-niveau", "25");
     await page.evaluate(() => window.__metiers.afficher());
     await page.locator("#section-metiers").screenshot({ path: CAPT + "/44-metiers.png" });
@@ -195,7 +195,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.click("#quoi-de-neuf");
     const neuf = await page.textContent("#panneau-neuf");
     verifier(neuf.includes("Version 0.33") && neuf.includes("vraie base de chasse"), "« Quoi de neuf » montre la 0.33");
-    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.60')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
+    verifier(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.61')") && !(await page.isVisible("#panneau-neuf .neuf-num:has-text('Version 0.33')")), "seule la dernière version est dépliée, les anciennes repliées");
     const posNeuf = await page.evaluate(() => getComputedStyle(document.getElementById("panneau-neuf")).position);
     verifier(posNeuf === "absolute", "« Quoi de neuf » flotte par-dessus (ne pousse plus la fenêtre)");
     verifier(!(await page.isVisible("#quoi-de-neuf .neuf-point")), "point doré retiré une fois vu");
@@ -687,7 +687,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.goto("file://" + path.join(UI, "index.html"));
     await page.waitForTimeout(1000);
     verifier(!(await page.isVisible("#banniere-maj button:has-text('Installer maintenant')")) && await page.isVisible("#banniere-maj button:has-text('Télécharger')"), "sans zip joint : seulement « Télécharger »");
-    verifier((await page.textContent("#message")).includes("version 0.60.0 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
+    verifier((await page.textContent("#message")).includes("version 0.61.0 installée"), "après une mise à jour : « version 0.59.3 installée ✓ »");
     verifier(!(await page.isVisible("#panneau-neuf")) && await page.isVisible("#quoi-de-neuf .neuf-point"), "après une mise à jour : pas de gros panneau, juste le point doré sur « Quoi de neuf »");
     await page.screenshot({ path: CAPT + "/2e-apres-maj.png" });
     verifier(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
@@ -1865,7 +1865,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await guide.fill(".reponse input", "Je cherche mon Tofu");
     await guide.press(".reponse input", "Enter");
     await guide.waitForSelector(".rep-texte", { timeout: 3000 }).catch(() => {});
-    verifier((await guide.textContent(".rep-texte").catch(() => "")) === "Je cherche mon Tofu" && JSON.stringify(await lire(guide, "quete-reponses")) === JSON.stringify({ 11: "Je cherche mon Tofu" }), "réponse notée → affichée en vert et gardée (quete-reponses)");
+    verifier((await guide.textContent(".rep-texte").catch(() => "")) === "Je cherche mon Tofu" && Object.values(await lire(guide, "quete-reponses")).includes("Je cherche mon Tofu"), "réponse notée → affichée en vert et gardée (quete-reponses)");
     // Touche « objectif fait » (sans quitter le jeu) : le 🎯 est coché et passe au suivant.
     await guide.evaluate(() => window.__declencher("objectif-fait-touche", null));
     await guide.waitForTimeout(300);

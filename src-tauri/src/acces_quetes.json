@@ -1,0 +1,601 @@
+{
+  "0": {
+    "salle": [
+      -47,
+      33
+    ],
+    "entree": [
+      -49,
+      36
+    ],
+    "monde": 1,
+    "note": "Sur Vulkania, emprunte le transport vers l’îlot Sans Nom pour rencontrer Kebuz.",
+    "objectifs": [
+      5663,
+      5664
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/des-koeurs-du-tonnerre.html",
+      "https://gremiowhitewolves.com/fr/quete-des-kurs-du-tonnerre"
+    ]
+  },
+  "25952256": {
+    "salle": [
+      -15,
+      -32
+    ],
+    "entree": [
+      -14,
+      -31
+    ],
+    "monde": 1,
+    "note": "Utilise la plante devant les grottes pour rejoindre Nosilla Budois à gauche.",
+    "objectifs": [
+      10278,
+      3089
+    ],
+    "sources": [
+      "https://teckium.fr/quetes-dofus/quete/335-esprit-es-tu-la/",
+      "https://www.dofuserie.com/quetes/esprit-es-tu-la/",
+      "https://www.dofuserie.com/quetes/la-memoire-en-lambeaux/",
+      "https://teckium.fr/quetes-dofus/quete/451-la-memoire-en-lambeaux/"
+    ]
+  },
+  "26084352": {
+    "salle": [
+      -14,
+      -32
+    ],
+    "entree": [
+      -14,
+      -31
+    ],
+    "monde": 1,
+    "note": "Depuis le massif de Cania, entre dans la grotte de Tuck Letonrose.",
+    "objectifs": [
+      10324,
+      10325
+    ],
+    "sources": [
+      "https://teckium.fr/quetes-dofus/quete/335-esprit-es-tu-la/",
+      "https://www.dofuserie.com/quetes/esprit-es-tu-la/"
+    ]
+  },
+  "26740736": {
+    "salle": [
+      -61,
+      -9
+    ],
+    "entree": [
+      -60,
+      -8
+    ],
+    "monde": 1,
+    "note": "Entre dans l’Antre du Kralamoure Géant pour rejoindre le boss.",
+    "objectifs": [
+      7989
+    ],
+    "sources": [
+      "https://dofus-portals.fr/donjons/antre-du-kralamoure-geant/",
+      "https://www.dofutheque.com/antre-du-kralamoure-geant"
+    ]
+  },
+  "61868034": {
+    "salle": [
+      -61,
+      -70
+    ],
+    "entree": [
+      -61,
+      -69
+    ],
+    "monde": 1,
+    "note": "Entre dans les Cavernes du Kolosso. Francis se trouve dans la quatrième salle.",
+    "objectifs": [
+      4432
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-ami-qui-ne-vous-veut-pas-que-du-bien.html",
+      "https://www.dofuserie.com/quetes/un-ami-qui-ne-vous-veut-pas-que-du-bien/"
+    ]
+  },
+  "61868036": {
+    "salle": [
+      -61,
+      -70
+    ],
+    "entree": [
+      -61,
+      -69
+    ],
+    "monde": 1,
+    "note": "Entre dans les Cavernes du Kolosso. Francis se trouve dans la quatrième salle.",
+    "objectifs": [
+      4433
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-ami-qui-ne-vous-veut-pas-que-du-bien.html",
+      "https://www.dofuserie.com/quetes/un-ami-qui-ne-vous-veut-pas-que-du-bien/"
+    ]
+  },
+  "62653440": {
+    "salle": [
+      -70,
+      -72
+    ],
+    "entree": [
+      -67,
+      -69
+    ],
+    "monde": 1,
+    "note": "Passe par les Crocs de verre pour entrer dans les tunnels de glace.",
+    "objectifs": [
+      4233
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/frigost-une-icircle-pas-comme-les-autres.html",
+      "https://www.dofuserie.com/quetes/frigost-une-ile-pas-comme-les-autres/"
+    ]
+  },
+  "126617600": {
+    "salle": [
+      -7,
+      -60
+    ],
+    "entree": [
+      -6,
+      -60
+    ],
+    "monde": 1,
+    "note": "Monte à l’échelle sur la carte des Kanigs ligotés pour rejoindre le promontoire.",
+    "objectifs": [
+      8271,
+      15661,
+      15662,
+      15663
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/niera-bien-qui-niera-le-dernier/",
+      "https://teckium.fr/pnj-dofus-3/",
+      "https://www.dofuspourlesnoobs.com/en-manque-d-inspiration.html"
+    ]
+  },
+  "148636161": {
+    "salle": [
+      15,
+      32
+    ],
+    "entree": [
+      14,
+      26
+    ],
+    "monde": 1,
+    "note": "Prends le portail près du zaap de Sufokia pour rejoindre le temple Eliotrope.",
+    "objectifs": [
+      9511,
+      9510
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-quatre-volontes.html",
+      "https://dofus-portals.fr/quetes/les-quatre-volontes/"
+    ]
+  },
+  "148637185": {
+    "salle": [
+      16,
+      32
+    ],
+    "entree": [
+      14,
+      26
+    ],
+    "monde": 1,
+    "note": "Prends le portail près du zaap de Sufokia pour rejoindre le temple Eliotrope.",
+    "objectifs": [
+      9507,
+      11095,
+      11096,
+      15898,
+      15899,
+      15905
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-quatre-volontes.html",
+      "https://dofus-portals.fr/quetes/les-quatre-volontes/"
+    ]
+  },
+  "148638209": {
+    "salle": [
+      17,
+      32
+    ],
+    "entree": [
+      14,
+      26
+    ],
+    "monde": 1,
+    "note": "Prends le portail près du zaap de Sufokia pour rejoindre le temple Eliotrope.",
+    "objectifs": [
+      9508,
+      15900,
+      15901,
+      15902,
+      15903,
+      15904,
+      15927,
+      15936,
+      15938,
+      15979,
+      16084,
+      16207,
+      16209,
+      18173
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-quatre-volontes.html",
+      "https://dofus-portals.fr/quetes/les-quatre-volontes/"
+    ]
+  },
+  "168034304": {
+    "salle": [
+      -24,
+      -26
+    ],
+    "entree": [
+      -22,
+      -27
+    ],
+    "monde": 1,
+    "note": "Traverse la grotte pour atteindre la brise. Lance la boule depuis le passage en hauteur.",
+    "objectifs": [
+      12913,
+      12936
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/enigma.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=enigma",
+      "https://www.dofuserie.com/quetes/cryptomane/",
+      "https://www.dofuspourlesnoobs.com/cryptomane.html"
+    ]
+  },
+  "168165888": {
+    "salle": [
+      -25,
+      -27
+    ],
+    "entree": [
+      -22,
+      -27
+    ],
+    "monde": 1,
+    "note": "Entre dans la grotte avec un allié pour atteindre le courant d’air.",
+    "objectifs": [
+      4160,
+      4161
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/et-l-emmental/",
+      "https://guidedofus.com/v2/et-lemmental"
+    ]
+  },
+  "168166912": {
+    "salle": [
+      -26,
+      -27
+    ],
+    "entree": [
+      -22,
+      -27
+    ],
+    "monde": 1,
+    "note": "Si tu es déjà dans la grotte, poursuis jusqu’au point de récupération de la boule.",
+    "objectifs": [
+      12914,
+      12937
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/enigma.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=enigma",
+      "https://www.dofuserie.com/quetes/cryptomane/",
+      "https://www.dofuspourlesnoobs.com/cryptomane.html"
+    ]
+  },
+  "175112194": {
+    "salle": [
+      6,
+      -70
+    ],
+    "entree": [
+      8,
+      -68
+    ],
+    "monde": 1,
+    "note": "Utilise le trou de ver auprès de Fred Ricksen pour accéder au village perché.",
+    "objectifs": [
+      12136,
+      12140
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/saharach-territoire-verdoyant.html",
+      "https://dofus.kilyan.fr/quetes/1836-perche-la-haut/",
+      "https://www.dofutheque.com/perche-la-haut"
+    ]
+  },
+  "175112198": {
+    "salle": [
+      5,
+      -69
+    ],
+    "entree": [
+      8,
+      -68
+    ],
+    "monde": 1,
+    "note": "Utilise le trou de ver auprès de Fred Ricksen pour accéder au village perché.",
+    "objectifs": [
+      12133,
+      12135,
+      12139,
+      12143
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/saharach-territoire-verdoyant.html",
+      "https://dofus.kilyan.fr/quetes/1836-perche-la-haut/",
+      "https://www.dofutheque.com/perche-la-haut"
+    ]
+  },
+  "175113220": {
+    "salle": [
+      7,
+      -69
+    ],
+    "entree": [
+      8,
+      -68
+    ],
+    "monde": 1,
+    "note": "Utilise le trou de ver auprès de Fred Ricksen pour accéder au village perché.",
+    "objectifs": [
+      12152,
+      12166,
+      12155
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/saharach-territoire-verdoyant.html",
+      "https://dofus.kilyan.fr/quetes/1836-perche-la-haut/",
+      "https://www.dofutheque.com/perche-la-haut"
+    ]
+  },
+  "183241225": {
+    "salle": [
+      -87,
+      -86
+    ],
+    "entree": [
+      -74,
+      -53
+    ],
+    "monde": 1,
+    "note": "Prends le radeau de Galaethiel, gagne le large puis navigue vers l’ouest.",
+    "objectifs": [
+      13093,
+      14650,
+      14652,
+      14653,
+      14655
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nordalie.html",
+      "https://www.dofuserie.com/quetes/s-armer-contre-le-destin/"
+    ]
+  },
+  "185860611": {
+    "salle": [
+      -5,
+      -6
+    ],
+    "entree": [
+      -4,
+      -6
+    ],
+    "monde": 1,
+    "note": "Descends la falaise avec deux alliés. Chacun doit avoir une corde d’escalade.",
+    "objectifs": [
+      2634,
+      2635
+    ],
+    "sources": [
+      "https://dofus-portals.fr/quetes/operation-commando/",
+      "https://www.dofuspourlesnoobs.com/opeacuteration-commando.html"
+    ]
+  },
+  "195301378": {
+    "salle": [
+      -87,
+      -86
+    ],
+    "entree": [
+      -74,
+      -53
+    ],
+    "monde": 1,
+    "note": "Le radeau de Galaethiel est le départ du trajet. Si tu es déjà sur place, reste dans la prison pour combattre les mutins.",
+    "objectifs": [
+      14654
+    ],
+    "sources": [
+      "https://dofusdb.com/quetes/s-armer-contre-le-destin",
+      "https://www.dofuserie.com/quetes/s-armer-contre-le-destin/"
+    ]
+  },
+  "206045184": {
+    "salle": [
+      17,
+      -37
+    ],
+    "entree": [
+      17,
+      -36
+    ],
+    "monde": 1,
+    "note": "Monte les escaliers de Feudala et entre dans le sanctuaire du Feu.",
+    "objectifs": [
+      16560,
+      16561,
+      18073
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-festival-de-la-lanterne/",
+      "https://teckium.fr/quetes-dofus/quete/2154-le-festival-de-la-lanterne/?dofus=7112"
+    ]
+  },
+  "215221250": {
+    "salle": [
+      38,
+      -52
+    ],
+    "entree": [
+      34,
+      -40
+    ],
+    "monde": 1,
+    "note": "Le Nocher de Grobe permet de rejoindre l’épave. Si tu es déjà sur l’îlot, reste sur place.",
+    "objectifs": [
+      18201,
+      18207,
+      18203
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-eau-dans-la-chair/",
+      "https://www.dofutheque.com/de-l-eau-dans-la-chair"
+    ]
+  },
+  "227280130": {
+    "salle": [
+      36,
+      -71
+    ],
+    "entree": [
+      36,
+      -70
+    ],
+    "monde": 1,
+    "note": "À Ereboria, franchis l’entrée de la caverne pour affronter Cire Momore.",
+    "objectifs": [
+      18805,
+      18806
+    ],
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/caverne-de-cire-momore.html",
+      "https://dofus-portals.fr/donjons/caverne-de-cire-momore/"
+    ]
+  },
+  "57157377": {
+    "salle": [
+      -72,
+      -83
+    ],
+    "entree": [
+      -71,
+      -83
+    ],
+    "objectifs": [
+      4512,
+      4535
+    ],
+    "note": "Entre dans l’Hypogée de l’Obsidiantre. Si le combat est terminé, reste dans la salle de sortie.",
+    "monde": 1,
+    "sources": [
+      "https://www.dofutheque.com/porte-obsidiantre-tresor",
+      "https://dofus2.org/donjons/Hypogee-de-l-Obsidiantre-754.html/",
+      "https://dofus.kilyan.fr/quetes/698-pour-qui-sonne-le-glagla/",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-pour-qui-sonne-le-glagla-dofus"
+    ]
+  },
+  "122685953": {
+    "salle": [
+      2,
+      3
+    ],
+    "entree": [
+      4,
+      -4
+    ],
+    "objectifs": [
+      8196,
+      8197,
+      8198,
+      8199,
+      8200
+    ],
+    "note": "À Incarnam, pars en ballon depuis l’aire de l’Envol. Si tu es déjà sur la Queue du Dragon, poursuis jusqu’à la pointe.",
+    "monde": 2,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ultime-reacuteminiscence.html",
+      "https://teckium.fr/quetes-dofus/quete/1471-ultime-reminiscence/"
+    ]
+  },
+  "224922624": {
+    "salle": [
+      0,
+      0
+    ],
+    "entree": [
+      33,
+      -84
+    ],
+    "objectifs": [
+      18851,
+      18852
+    ],
+    "note": "Depuis la salle du Serment, franchis la brèche spirituelle. Poursuis sur place si tu es dans la conscience d’Heimër.",
+    "monde": 1,
+    "sources": [
+      "https://www.dofutheque.com/une-derniere-volonte",
+      "https://dofuspourlespros.com/une-derniere-volonte.html",
+      "https://www.dofutheque.com/une-derniere-volonte",
+      "https://dafous.app/quetes/2480"
+    ]
+  },
+  "224922632": {
+    "salle": [
+      0,
+      0
+    ],
+    "entree": [
+      27,
+      -88
+    ],
+    "objectifs": [
+      18872,
+      18873
+    ],
+    "note": "À la bibliothèque, ouvre « Promenons-nous dans les bois ». Si tu es déjà dans le livre, reste auprès des enfants.",
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-sorciere-exilee.html",
+      "https://dofusdb.com/quetes/la-sorciere-exilee"
+    ]
+  },
+  "224923650": {
+    "salle": [
+      0,
+      0
+    ],
+    "entree": [
+      33,
+      -84
+    ],
+    "objectifs": [
+      18850
+    ],
+    "note": "Franchis la brèche dans la salle du Serment et protège la volonté d’Heimër.",
+    "monde": 1,
+    "sources": [
+      "https://www.dofutheque.com/une-derniere-volonte",
+      "https://dofuspourlespros.com/une-derniere-volonte.html",
+      "https://www.dofutheque.com/une-derniere-volonte",
+      "https://dafous.app/quetes/2480"
+    ]
+  }
+}

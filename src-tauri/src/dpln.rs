@@ -1,9 +1,5 @@
-//! Bonne réplique des dialogues de quête (0.60). Les données du jeu (DofusDB) ne disent pas
-//! quelle réplique fait avancer la quête. Avec l'accord de Kevin (2026-12-18), on reprend ce
-//! seul fait depuis Dofus pour les Noobs : la page de la quête est lue, et on ne garde que les
-//! répliques entre guillemets « … » écrites près du nom du PNJ de l'objectif. Rien d'autre de
-//! la page n'est gardé ni affiché ; la source est citée dans l'interface et les crédits.
-
+//! Indices de dialogue. Correspondance exacte et unique, aucun texte de guide renvoyé.
+//! On traduit uniquement une intention identifiable en conseil original.
 use crate::Etat;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -12,8 +8,8 @@ use tauri::State;
 const HOTE: &str = "https://www.dofuspourlesnoobs.com/";
 const MAX_REPLIQUES: usize = 6;
 
-fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
-    static C: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
+fn cache() -> &'static Mutex<HashMap<String, Vec<String>>> {
+    static C: OnceLock<Mutex<HashMap<String, Vec<String>>>> = OnceLock::new();
     C.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
@@ -145,65 +141,60 @@ pub fn citations(bloc: &str) -> Vec<String> {
 }
 
 /// Mots du nom du PNJ qui servent à le reconnaître (« Ganymède », « Maître Fanlagoul »…).
-fn mots_pnj(pnj: &str) -> Vec<String> {
-    let vides = ["le", "la", "les", "de", "du", "des", "l", "d", "maitre", "maitresse", "capitaine", "sergent", "chef", "grand"];
-    normaliser(pnj).split(' ').filter(|m| m.len() >= 3 && !vides.contains(m)).map(String::from).collect()
-}
-
-/// Les répliques à choisir face au PNJ : celles des blocs qui citent le PNJ, et du bloc suivant
-/// (souvent « Lui dire « … » » juste après « Aller voir X »).
 pub fn repliques(html: &str, pnj: &str) -> Vec<String> {
-    let mots = mots_pnj(pnj);
-    if mots.is_empty() {
-        return vec![];
-    }
-    let blocs = blocs(html);
-    let mut v: Vec<String> = Vec::new();
-    for (i, b) in blocs.iter().enumerate() {
-        let n = normaliser(b);
-        let cite = mots.iter().any(|m| n.split(' ').any(|x| x == m));
-        if !cite {
-            continue;
-        }
-        let mut cand = citations(b);
-        if let Some(suiv) = blocs.get(i + 1) {
-            let ns = normaliser(suiv);
-            // Le bloc suivant ne parle pas d'un autre PNJ (« Aller voir … ») : il continue celui-ci.
-            if !ns.starts_with("aller voir") && !ns.starts_with("retourner voir") {
-                cand.extend(citations(suiv));
+    let nom=normaliser(pnj);
+    if nom.len()<3 || matches!(nom.as_str(),"chef"|"garde"|"maitre"|"capitaine"|"personnage") {return vec![];}
+    let blocs=blocs(html);
+    let mut rencontres=blocs.iter().enumerate().filter(|(_,b)| {
+        let n=normaliser(b.split('«').next().unwrap_or(""));
+        ["aller voir ","retourner voir ","parler a ","discuter avec ","retrouver "].iter().any(|prefixe|
+            n.strip_prefix(prefixe).is_some_and(|suite| suite==nom ||
+                suite.strip_prefix(&nom).is_some_and(|r|r.starts_with(" en ")||r.starts_with(" et "))))
+    });
+    let Some((i,b))=rencontres.next() else{return vec![]};
+    if rencontres.next().is_some(){return vec![];}
+    let mut candidats=citations(b);
+    if candidats.is_empty() {
+        if let Some(s)=blocs.get(i+1) {
+            let n=normaliser(s.split('«').next().unwrap_or(""));
+            if matches!(n.as_str(),"lui dire"|"lui repondre"|"repondre"|"choisir"){
+                candidats=citations(s);
             }
         }
-        for c in cand {
-            if !v.iter().any(|x| normaliser(x) == normaliser(&c)) {
-                v.push(c);
-            }
-        }
-        if v.len() >= MAX_REPLIQUES {
-            break;
-        }
     }
-    v.truncate(MAX_REPLIQUES);
-    v
+    let mut indices=vec![];
+    for c in candidats.into_iter().take(MAX_REPLIQUES) {
+        let t=normaliser(&c);
+        let indice=match t.as_str() {
+            "oui"|"accepter"|"c est d accord"|"d accord" => "Choisis la réponse qui marque ton accord.",
+            "non"|"refuser"|"non merci" => "Décline la proposition.",
+            "je reviendrai" => "Indique que tu reviendras.",
+            _ if t.starts_with("je cherche ") || t.starts_with("demander ou ") => "Demande des renseignements sur ce que tu recherches.",
+            _ if t.starts_with("proposer son aide") => "Offre ton aide.",
+            _ => return vec![],
+        };
+        indices.push(indice.to_string());
+    }
+    indices
 }
 
-/// Lit la page de la quête (première adresse qui répond) et rend les répliques à choisir.
 #[tauri::command]
 pub async fn reponses_dialogue(etat: State<'_, Etat>, urls: Vec<String>, pnj: String) -> Result<Vec<String>, String> {
     for url in urls.iter().filter(|u| u.starts_with(HOTE)).take(3) {
-        let deja = cache().lock().unwrap().get(url).cloned();
-        let page = match deja {
-            Some(p) => p,
-            None => {
-                let p = match etat.http.get(url).send().await {
-                    Ok(r) if r.status().is_success() => r.text().await.ok(),
-                    _ => None,
-                };
-                cache().lock().unwrap().insert(url.clone(), p.clone());
-                p
+        // Ne conserver que nos indices, jamais le contenu de la page.
+        let cle=format!("{}|{}",url,normaliser(&pnj));
+        if let Some(indices)=cache().lock().unwrap().get(&cle).cloned(){return Ok(indices);}
+        let Ok(reponse)=etat.http.get(url).send().await else {continue};
+        if !reponse.status().is_success() || !reponse.url().as_str().starts_with(HOTE) {continue;}
+        if let Ok(octets) = crate::donnees::lire_borne(reponse, 8 * 1024 * 1024).await {
+            let page = String::from_utf8_lossy(&octets);
+            let indices = repliques(&page, &pnj);
+            let mut memo = cache().lock().unwrap();
+            if memo.len() >= 512 {
+                if let Some(ancienne) = memo.keys().next().cloned() { memo.remove(&ancienne); }
             }
-        };
-        if let Some(p) = page {
-            return Ok(repliques(&p, &pnj));
+            memo.insert(cle, indices.clone());
+            return Ok(indices);
         }
     }
     Ok(vec![])
@@ -224,8 +215,9 @@ mod tests_dpln {
     #[test]
     fn repliques_du_pnj_seulement() {
         let r = repliques(PAGE, "Ganymède");
-        assert_eq!(r, vec!["Je cherche les six Dofus", "C'est d'accord", "Je reviendrai"]);
-        assert_eq!(repliques(PAGE, "Maître Corbac"), vec!["Non merci"]);
+        assert!(r.is_empty()); // deux rencontres ambiguës
+        assert_eq!(repliques(PAGE, "Maître Corbac"), vec!["Décline la proposition."]);
+        assert!(repliques(PAGE, "Corbac").is_empty());
         assert!(repliques(PAGE, "Inconnu").is_empty());
         assert!(repliques(PAGE, "").is_empty());
     }

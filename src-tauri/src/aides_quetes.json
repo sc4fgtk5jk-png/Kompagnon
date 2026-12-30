@@ -1,0 +1,116 @@
+{
+  "222": {
+    "aide": "À Bonta, retrouve le valet Lelisdanla dans la taverne Alakarte en [-36,-58] et le valet Deauj à la Bagrutte en [-29,-59]. Les deux objectifs du journal ont le même libellé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/suite-woyale.html",
+      "https://www.dofuserie.com/quetes/suite-woyale/"
+    ]
+  },
+  "612": {
+    "aide": "Au port, embarque avec le capitaine Ardier. Pendant la traversée, reparle-lui à chaque arrêt du bateau. Les quatre étapes se passent à bord, sans trajet terrestre.",
+    "sources": [
+      "https://duffus.fr/quete/la-terre-banquise",
+      "https://www.dofuspourlesnoobs.com/la-terre-banquise.html",
+      "https://www.dofuserie.com/quetes/la-terre-banquise/"
+    ]
+  },
+  "649": {
+    "aide": "Quatre quêtes à terminer sur Frigost. Vérifie La terre banquise, La maire de glace, Full Contact et Les monologues du vaccin dans ton journal avant de revenir à la mairie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/bienvenue-agrave-frigost.html",
+      "https://www.dofuserie.com/quetes/bienvenue-a-frigost/"
+    ]
+  },
+  "866": {
+    "aide": "Dans la Terre de Nowel, combats les Kanigrous hivernaux. Lis chaque page obtenue depuis les objets de quête de ton inventaire. Une fois les cinq pages lues, passe au docker.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/souvenirs-entomologiques.html",
+      "https://teckium.fr/quetes-dofus/quete/866-souvenirs-entomologiques/"
+    ]
+  },
+  "1268": {
+    "aide": "Cette quête démarre automatiquement avec une mission de récolte de la Bourgade de Frigost. Termine la mission choisie pour la valider.",
+    "sources": [
+      "https://dofus2.org/quetes/Le-calendrier-des-recoltes-1082.html",
+      "https://www.dofuserie.com/quetes/le-calendrier-des-recoltes/"
+    ]
+  },
+  "1269": {
+    "aide": "Commence une mission d’artisanat de la Bourgade de Frigost. Le suivi se déclenche automatiquement et se valide à la fin de la mission.",
+    "sources": [
+      "https://guidedofus.com/v2/jaurais-voulu-ecirctre-un-artisan",
+      "https://www.dofuserie.com/quetes/j-aurais-voulu-etre-un-artisan/"
+    ]
+  },
+  "1330": {
+    "aide": "Aide les habitants en terminant Dépôt de ravitaillement, Un ami qui ne vous veut pas que du bien et Maya la belle. Reviens ensuite auprès de Grobidet.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-rescapeacutes-du-village-enseveli.html",
+      "https://www.dofuserie.com/quetes/les-rescapes-du-village-enseveli/"
+    ]
+  },
+  "1331": {
+    "aide": "Parle au Baron d’Ouillard à l’entrée du château de Harebourg. Prends les avis de recherche à la milice avant de partir en chasse. Chaque capture compte séparément.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-marcheurs-blancs.html",
+      "https://www.dofuserie.com/quetes/les-marcheurs-blancs/"
+    ]
+  },
+  "1617": {
+    "aide": "Pour accéder au temple Eliotrope, utilise le portail à droite du zaap de Sufokia. Une fois à l’intérieur, cherche Elnido Peule pour le combat. Le point indiqué est le portail extérieur.",
+    "acces": [
+      14,
+      26
+    ],
+    "sources": [
+      "https://www.dofuserie.com/quetes/les-quatre-volontes/",
+      "https://www.dofuspourlesnoobs.com/guide-de-progression-dofus3-p2.html",
+      "https://www.dofuserie.com/quetes/chasse-au-dopeul-eliotrope/"
+    ]
+  },
+  "1907": {
+    "aide": "Dans Externam, rejoins le pont puis la porte gardée. Dans la Citadelle, interroge le Mâne impatient et le Mâne nerveux. Après le combat, retrouve l’huissier avant de prendre l’escalier.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-pays-gris.html",
+      "https://www.dofutheque.com/le-pays-gris"
+    ]
+  },
+  "2108": {
+    "aide": "Les notes de Lired désignent un artisan différent selon le personnage. Le trajet du nord utilise une échelle en [-7,-60].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-manque-d-inspiration.html",
+      "https://www.dofuserie.com/quetes/en-manque-d-inspiration/"
+    ]
+  },
+  "2171": {
+    "depart": [
+      21,
+      -21
+    ],
+    "aide": "Lis l’affiche au centre de la carte de départ et accepte le contrat. Cherche ensuite les quatre groupes de Kwapa dans Akwadala. L’affiche ne marque pas leur emplacement.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cent-kamas-pour-un-kwapa.html",
+      "https://guidedofus.com/v2/cent-kamas-pour-un-kwapa"
+    ]
+  },
+  "2462": {
+    "aide": "Tutoriel de Temporis VII, dès la création du personnage. Parle à Profèche Orsaine puis à Ganymède. Les coordonnées de la sortie du temple ne correspondent pas à ces dialogues.",
+    "sources": [
+      "https://www.millenium.org/guide/392071.html",
+      "https://teckium.fr/quetes-dofus/quete/2462-altere-go/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=altere-go"
+    ]
+  },
+  "2502": {
+    "aide": "Tutoriel guidé. Suis les indications à l’écran pour les combats, l’équipement et les ateliers. Les actions dans les menus ne demandent aucun trajet.",
+    "sources": [
+      "https://sectiondofus.com/dofus/quetes/incarnam/bien-debuter"
+    ]
+  },
+  "2545": {
+    "aide": "Tutoriel guidé. Rejoins la case en surbrillance, puis suis les indications du jeu vers la plate-forme du poutch céleste et Ganymède.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/premiers-pas.html"
+    ]
+  }
+}

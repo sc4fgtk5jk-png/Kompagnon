@@ -258,6 +258,7 @@
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
   <link rel="stylesheet" href="theme-dragon.css">
+  <link rel="stylesheet" href="infernal.css">
 </head>
 <body>
 <div id="cadre">
@@ -369,6 +370,7 @@
   function bouton(texte, classe, action, titre) {
     const b = el("button", "b " + (classe || ""), texte);
     if (titre) b.title = titre;
+    b.actionDirecte = () => { if (!b.disabled) return action(); };
     b.addEventListener("click", action);
     return b;
   }
@@ -408,7 +410,7 @@
     actions.append(ok, non);
     bloc.append(actions);
     bloc.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); ok.click(); }
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); ok.actionDirecte(); }
       if (e.key === "Escape") { e.preventDefault(); if (quandAnnule) quandAnnule(); afficher(); }
     });
     setTimeout(() => { const p = bloc.querySelector("input"); if (p) { p.focus(); p.select && p.select(); } }, 0);
@@ -607,7 +609,7 @@
     });
     go.style.marginTop = "12px"; go.style.width = "100%";
     zone.append(go);
-    [nom, prix].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") go.click(); }));
+    [nom, prix].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") go.actionDirecte(); }));
     prix.focus(); prix.select();
   }
 
@@ -672,7 +674,7 @@
     lp.title = "Coché : il a déjà payé ses combats (" + courtKamas(s.prix) + " l'unité)";
     const ok = bouton("Ajouter", "principal mini", () => ajouterClient(nom.value, nb.value, paye.checked));
     ligne.append(nom, nb, lp, ok);
-    [nom, nb].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); }));
+    [nom, nb].forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.actionDirecte(); }));
     return ligne;
   }
   let memoPaye = true;
@@ -752,7 +754,7 @@
         retenir(); c.paye = (c.paye || 0) + m; noter(c.nom + " paie " + k(m)); await sauver(); afficher();
         message(c.nom + " : " + k(m) + " encaissés.");
       });
-      champ.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.click(); });
+      champ.addEventListener("keydown", (e) => { if (e.key === "Enter") ok.actionDirecte(); });
       argent.append(champ, ok);
     } else {
       argent.append(el("span", "ok-t", "Tout est payé ✔ (" + k(c.paye || 0) + ")"));

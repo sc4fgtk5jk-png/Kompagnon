@@ -1,0 +1,2090 @@
+{
+  "date": "2026-12-28",
+  "objectifs": {
+    "3535": {
+      "quete": 496,
+      "ancienne": [
+        7,
+        -26
+      ],
+      "carte": [
+        7,
+        -24
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/grange-du-tournesol-affame.html",
+        "https://www.millenium.org/guide/392282.html"
+      ]
+    },
+    "3563": {
+      "quete": 510,
+      "ancienne": [
+        -3,
+        24
+      ],
+      "carte": [
+        -2,
+        25
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/antre-de-crocabulia.html",
+        "https://dofus-maps.com/en/dungeons/crocabulia-s-lair/"
+      ]
+    },
+    "3567": {
+      "quete": 512,
+      "ancienne": [
+        -20,
+        -62
+      ],
+      "carte": [
+        -15,
+        -62
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/bibliotheque-du-maitre-corbac.html",
+        "https://dofus-portals.fr/donjons/bibliotheque-du-maitre-corbac/"
+      ]
+    },
+    "3730": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3731": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3732": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3733": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3734": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3735": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3737": {
+      "quete": 554,
+      "ancienne": [
+        -3,
+        -45
+      ],
+      "carte": [
+        -1,
+        -39
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gegravene-et-tique.html",
+        "https://www.dofuserie.com/quetes/gene-et-tique/"
+      ]
+    },
+    "3887": {
+      "quete": 642,
+      "ancienne": [
+        -79,
+        -79
+      ],
+      "carte": [
+        -81,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/bonmonstres-de-neige.html",
+        "https://dofus-portals.fr/quetes/bonmonstres-de-neige/"
+      ]
+    },
+    "3889": {
+      "quete": 642,
+      "ancienne": [
+        -75,
+        -81
+      ],
+      "carte": [
+        -79,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/bonmonstres-de-neige.html",
+        "https://dofus-portals.fr/quetes/bonmonstres-de-neige/"
+      ]
+    },
+    "3945": {
+      "quete": 634,
+      "ancienne": [
+        1,
+        -22
+      ],
+      "carte": [
+        7,
+        -15
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gromeacuteo-et-ginette.html",
+        "https://guidedofus.com/v2/gromeo-et-ginette"
+      ]
+    },
+    "3951": {
+      "quete": 634,
+      "ancienne": [
+        12,
+        -7
+      ],
+      "carte": [
+        13,
+        -7
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gromeacuteo-et-ginette.html",
+        "https://www.dofuserie.com/quetes/gromeo-et-ginette/"
+      ]
+    },
+    "3952": {
+      "quete": 634,
+      "ancienne": [
+        12,
+        -7
+      ],
+      "carte": [
+        13,
+        -7
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gromeacuteo-et-ginette.html",
+        "https://www.dofuserie.com/quetes/gromeo-et-ginette/"
+      ]
+    },
+    "3953": {
+      "quete": 634,
+      "ancienne": [
+        12,
+        -7
+      ],
+      "carte": [
+        13,
+        -7
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/gromeacuteo-et-ginette.html",
+        "https://www.dofuserie.com/quetes/gromeo-et-ginette/"
+      ]
+    },
+    "4095": {
+      "quete": 632,
+      "ancienne": [
+        -1,
+        -17
+      ],
+      "carte": [
+        2,
+        -15
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/convoi-humanitaire.html",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-convoi-humanitaire-dofus"
+      ]
+    },
+    "4096": {
+      "quete": 632,
+      "ancienne": [
+        2,
+        -21
+      ],
+      "carte": [
+        2,
+        -16
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/convoi-humanitaire.html",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-convoi-humanitaire-dofus"
+      ]
+    },
+    "4097": {
+      "quete": 632,
+      "ancienne": [
+        2,
+        -21
+      ],
+      "carte": [
+        2,
+        -16
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/convoi-humanitaire.html",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-convoi-humanitaire-dofus"
+      ]
+    },
+    "4098": {
+      "quete": 632,
+      "ancienne": [
+        2,
+        -21
+      ],
+      "carte": [
+        2,
+        -16
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/convoi-humanitaire.html",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-convoi-humanitaire-dofus"
+      ]
+    },
+    "4181": {
+      "quete": 678,
+      "ancienne": [
+        -19,
+        25
+      ],
+      "carte": [
+        -20,
+        22
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/chaud-du-slip.html",
+        "https://dofuspourlespros.com/chaud-du-slip.html"
+      ]
+    },
+    "4433": {
+      "quete": 597,
+      "ancienne": [
+        -80,
+        -71
+      ],
+      "carte": [
+        -61,
+        -70
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/un-ami-qui-ne-vous-veut-pas-que-du-bien.html",
+        "https://guidedofus.com/v2/un-ami-qui-ne-vous-veut-pas-que-du-bien"
+      ]
+    },
+    "4512": {
+      "quete": 689,
+      "ancienne": [
+        -71,
+        -83
+      ],
+      "carte": [
+        -72,
+        -83
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-porte-obsidiantre-tresor",
+        "https://www.xn--hodon-dsa.com/quete?id=689&mini=1&retour=%2Fguide%3Fkind%3Dachievement%26id%3D932"
+      ]
+    },
+    "4526": {
+      "quete": 695,
+      "ancienne": [
+        -84,
+        -49
+      ],
+      "carte": [
+        -82,
+        -48
+      ],
+      "sources": [
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=monarchie-absolue",
+        "https://gremiowhitewolves.com/fr/quete-monarchie-absolue"
+      ]
+    },
+    "4535": {
+      "quete": 698,
+      "ancienne": [
+        -71,
+        -83
+      ],
+      "carte": [
+        -72,
+        -83
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-pour-qui-sonne-le-glagla",
+        "https://eva-apps.com/fr/quest/698-pour-qui-sonne-le-glagla"
+      ]
+    },
+    "4538": {
+      "quete": 699,
+      "ancienne": [
+        -80,
+        -75
+      ],
+      "carte": [
+        -75,
+        -75
+      ],
+      "sources": [
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=guerriers-foux",
+        "https://gremiowhitewolves.com/fr/quete-guerriers-foux"
+      ]
+    },
+    "5249": {
+      "quete": 826,
+      "ancienne": [
+        5,
+        5
+      ],
+      "carte": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/la-fin-du-regravegne.html",
+        "https://www.millenium.org/guide/420107.html"
+      ]
+    },
+    "5282": {
+      "quete": 835,
+      "ancienne": [
+        29,
+        -12
+      ],
+      "carte": [
+        28,
+        -12
+      ],
+      "sources": [
+        "https://www.dofuserie.com/quetes/l-oeuf-ou-la-cawotte/",
+        "https://dafous.app/guides/quete-835-l-uf-ou-la-cawotte.html"
+      ]
+    },
+    "5283": {
+      "quete": 835,
+      "ancienne": [
+        29,
+        -12
+      ],
+      "carte": [
+        28,
+        -12
+      ],
+      "sources": [
+        "https://www.dofuserie.com/quetes/l-oeuf-ou-la-cawotte/",
+        "https://dafous.app/guides/quete-835-l-uf-ou-la-cawotte.html"
+      ]
+    },
+    "5284": {
+      "quete": 835,
+      "ancienne": [
+        29,
+        -12
+      ],
+      "carte": [
+        28,
+        -12
+      ],
+      "sources": [
+        "https://www.dofuserie.com/quetes/l-oeuf-ou-la-cawotte/",
+        "https://dafous.app/guides/quete-835-l-uf-ou-la-cawotte.html"
+      ]
+    },
+    "5285": {
+      "quete": 835,
+      "ancienne": [
+        38,
+        -20
+      ],
+      "carte": [
+        28,
+        -12
+      ],
+      "sources": [
+        "https://www.dofuserie.com/quetes/l-oeuf-ou-la-cawotte/",
+        "https://dafous.app/guides/quete-835-l-uf-ou-la-cawotte.html"
+      ]
+    },
+    "5299": {
+      "quete": 837,
+      "ancienne": [
+        23,
+        -10
+      ],
+      "carte": [
+        26,
+        -11
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/faites-lamour-pas-la-guerre.html",
+        "https://dofus-portals.fr/quetes/faites-l-amour-pas-la-guerre/"
+      ]
+    },
+    "5304": {
+      "quete": 838,
+      "ancienne": [
+        24,
+        -7
+      ],
+      "carte": [
+        24,
+        -9
+      ],
+      "sources": [
+        "https://duffus.fr/quete/ca-sent-la-cawotte",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-ca-sent-la-cawotte-dofus"
+      ]
+    },
+    "5750": {
+      "quete": 950,
+      "ancienne": [
+        22,
+        19
+      ],
+      "carte": [
+        21,
+        14
+      ],
+      "sources": [
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=promenade-sur-les-quais",
+        "https://gremiowhitewolves.com/fr/quete-promenade-sur-les-quais"
+      ]
+    },
+    "6757": {
+      "quete": 1199,
+      "ancienne": [
+        6,
+        -16
+      ],
+      "carte": [
+        3,
+        -17
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/scegravene-de-meacutenage.html",
+        "https://www.gamosaurus.com/guide/solution-de-la-quete-scene-de-menage-dofus"
+      ]
+    },
+    "7085": {
+      "quete": 1276,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/l-ultime-rempart.html",
+        "https://www.dofuserie.com/quetes/l-ultime-rempart/"
+      ]
+    },
+    "7097": {
+      "quete": 1278,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/scie-sans-soixante-si.html",
+        "https://www.dofuserie.com/quetes/scie-sans-soixante-si/"
+      ]
+    },
+    "7098": {
+      "quete": 1278,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/scie-sans-soixante-si.html",
+        "https://www.dofuserie.com/quetes/scie-sans-soixante-si/"
+      ]
+    },
+    "7099": {
+      "quete": 1278,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/scie-sans-soixante-si.html",
+        "https://www.dofuserie.com/quetes/scie-sans-soixante-si/"
+      ]
+    },
+    "7103": {
+      "quete": 1279,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/monsieur-nest-pas-une-tapette.html",
+        "https://www.dofuserie.com/quetes/monsieur-n-est-pas-une-tapette/"
+      ]
+    },
+    "7104": {
+      "quete": 1279,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/monsieur-nest-pas-une-tapette.html",
+        "https://www.dofuserie.com/quetes/monsieur-n-est-pas-une-tapette/"
+      ]
+    },
+    "7105": {
+      "quete": 1279,
+      "ancienne": [
+        -74,
+        -34
+      ],
+      "carte": [
+        -74,
+        -33
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/monsieur-nest-pas-une-tapette.html",
+        "https://www.dofuserie.com/quetes/monsieur-n-est-pas-une-tapette/"
+      ]
+    },
+    "7154": {
+      "quete": 1294,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/le-cinquiegraveme-eacuteleacutement.html",
+        "https://www.dofuserie.com/quetes/le-cinquieme-element/"
+      ]
+    },
+    "7155": {
+      "quete": 1295,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/pousse-mousse.html",
+        "https://www.dofuserie.com/quetes/pousse-mousse/"
+      ]
+    },
+    "7156": {
+      "quete": 1296,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/blouson-noir.html",
+        "https://www.dofuserie.com/quetes/blouson-noir/"
+      ]
+    },
+    "7157": {
+      "quete": 1297,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/boicircte-de-conserve.html",
+        "https://www.dofuserie.com/quetes/boite-de-conserve/"
+      ]
+    },
+    "7158": {
+      "quete": 1298,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/trop-sinistre.html",
+        "https://www.dofuserie.com/quetes/trop-sinistre/"
+      ]
+    },
+    "7172": {
+      "quete": 1311,
+      "ancienne": [
+        -61,
+        -74
+      ],
+      "carte": [
+        -59,
+        -74
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/porte-nileza-treacutesor.html",
+        "https://www.dofuserie.com/quetes/porte-nileza-tresor/"
+      ]
+    },
+    "7173": {
+      "quete": 1312,
+      "ancienne": [
+        -53,
+        -84
+      ],
+      "carte": [
+        -52,
+        -87
+      ],
+      "sources": [
+        "https://www.dofuserie.com/quetes/porte-sylargh-tresor/",
+        "https://www.dofuspourlesnoobs.com/porte-sylargh-treacutesor.html"
+      ]
+    },
+    "7174": {
+      "quete": 1313,
+      "ancienne": [
+        -63,
+        -86
+      ],
+      "carte": [
+        -63,
+        -93
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/porte-klime-treacutesor.html",
+        "https://www.dofuserie.com/quetes/porte-klime-tresor/"
+      ]
+    },
+    "7175": {
+      "quete": 1314,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -88
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/porte-missiz-frizz-treacutesor.html",
+        "https://www.dofuserie.com/quetes/porte-missiz-frizz-tresor/"
+      ]
+    },
+    "7255": {
+      "quete": 1319,
+      "ancienne": [
+        -62,
+        -73
+      ],
+      "carte": [
+        -60,
+        -73
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7256": {
+      "quete": 1319,
+      "ancienne": [
+        -62,
+        -73
+      ],
+      "carte": [
+        -60,
+        -73
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7258": {
+      "quete": 1319,
+      "ancienne": [
+        -60,
+        -75
+      ],
+      "carte": [
+        -58,
+        -72
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7259": {
+      "quete": 1319,
+      "ancienne": [
+        -60,
+        -75
+      ],
+      "carte": [
+        -58,
+        -72
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7260": {
+      "quete": 1319,
+      "ancienne": [
+        -60,
+        -75
+      ],
+      "carte": [
+        -58,
+        -72
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7261": {
+      "quete": 1319,
+      "ancienne": [
+        -60,
+        -75
+      ],
+      "carte": [
+        -58,
+        -72
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7271": {
+      "quete": 1319,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/rappel-agrave-la-vie.html",
+        "https://www.dofuserie.com/quetes/rappel-a-la-vie/"
+      ]
+    },
+    "7287": {
+      "quete": 1320,
+      "ancienne": [
+        -54,
+        -76
+      ],
+      "carte": [
+        -51,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7288": {
+      "quete": 1320,
+      "ancienne": [
+        -52,
+        -81
+      ],
+      "carte": [
+        -49,
+        -82
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7289": {
+      "quete": 1320,
+      "ancienne": [
+        -52,
+        -81
+      ],
+      "carte": [
+        -49,
+        -82
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7290": {
+      "quete": 1320,
+      "ancienne": [
+        -54,
+        -83
+      ],
+      "carte": [
+        -53,
+        -84
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7291": {
+      "quete": 1320,
+      "ancienne": [
+        -54,
+        -83
+      ],
+      "carte": [
+        -53,
+        -84
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7294": {
+      "quete": 1320,
+      "ancienne": [
+        -54,
+        -83
+      ],
+      "carte": [
+        -53,
+        -84
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7295": {
+      "quete": 1320,
+      "ancienne": [
+        -54,
+        -83
+      ],
+      "carte": [
+        -53,
+        -84
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7296": {
+      "quete": 1320,
+      "ancienne": [
+        -52,
+        -83
+      ],
+      "carte": [
+        -51,
+        -86
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7297": {
+      "quete": 1320,
+      "ancienne": [
+        -52,
+        -83
+      ],
+      "carte": [
+        -51,
+        -86
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7298": {
+      "quete": 1320,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+        "https://gremiowhitewolves.com/fr/quete-moteur-a-explosion"
+      ]
+    },
+    "7328": {
+      "quete": 1335,
+      "ancienne": [
+        -65,
+        -73
+      ],
+      "carte": [
+        -62,
+        -73
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7329": {
+      "quete": 1335,
+      "ancienne": [
+        -62,
+        -73
+      ],
+      "carte": [
+        -60,
+        -73
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7330": {
+      "quete": 1335,
+      "ancienne": [
+        -61,
+        -74
+      ],
+      "carte": [
+        -59,
+        -74
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7331": {
+      "quete": 1335,
+      "ancienne": [
+        -57,
+        -75
+      ],
+      "carte": [
+        -56,
+        -75
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7332": {
+      "quete": 1335,
+      "ancienne": [
+        -54,
+        -76
+      ],
+      "carte": [
+        -51,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7333": {
+      "quete": 1335,
+      "ancienne": [
+        -53,
+        -80
+      ],
+      "carte": [
+        -50,
+        -81
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7334": {
+      "quete": 1335,
+      "ancienne": [
+        -53,
+        -84
+      ],
+      "carte": [
+        -52,
+        -87
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7335": {
+      "quete": 1335,
+      "ancienne": [
+        -55,
+        -84
+      ],
+      "carte": [
+        -54,
+        -87
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7336": {
+      "quete": 1335,
+      "ancienne": [
+        -59,
+        -84
+      ],
+      "carte": [
+        -56,
+        -87
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7337": {
+      "quete": 1335,
+      "ancienne": [
+        -63,
+        -86
+      ],
+      "carte": [
+        -63,
+        -93
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7338": {
+      "quete": 1335,
+      "ancienne": [
+        -64,
+        -87
+      ],
+      "carte": [
+        -64,
+        -94
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7339": {
+      "quete": 1335,
+      "ancienne": [
+        -67,
+        -87
+      ],
+      "carte": [
+        -66,
+        -93
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7340": {
+      "quete": 1335,
+      "ancienne": [
+        -68,
+        -86
+      ],
+      "carte": [
+        -67,
+        -92
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7341": {
+      "quete": 1335,
+      "ancienne": [
+        -69,
+        -82
+      ],
+      "carte": [
+        -70,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7342": {
+      "quete": 1335,
+      "ancienne": [
+        -69,
+        -82
+      ],
+      "carte": [
+        -70,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7343": {
+      "quete": 1335,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7344": {
+      "quete": 1335,
+      "ancienne": [
+        -70,
+        -78
+      ],
+      "carte": [
+        -73,
+        -84
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7345": {
+      "quete": 1335,
+      "ancienne": [
+        -69,
+        -77
+      ],
+      "carte": [
+        -72,
+        -83
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7346": {
+      "quete": 1335,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7347": {
+      "quete": 1335,
+      "ancienne": [
+        -67,
+        -75
+      ],
+      "carte": [
+        -67,
+        -77
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7348": {
+      "quete": 1335,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-le-tour-de-guet",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=le-tour-de-guet"
+      ]
+    },
+    "7349": {
+      "quete": 1321,
+      "ancienne": [
+        -67,
+        -75
+      ],
+      "carte": [
+        -67,
+        -77
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/la-fifille-agrave-son-papa.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=la-fifille-a-son-papa"
+      ]
+    },
+    "7376": {
+      "quete": 1321,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/la-fifille-agrave-son-papa.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=la-fifille-a-son-papa"
+      ]
+    },
+    "7377": {
+      "quete": 1336,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/guerre-froide.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=guerre-froide"
+      ]
+    },
+    "7381": {
+      "quete": 1337,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/les-desseins-de-sylargh.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=les-desseins-de-sylargh"
+      ]
+    },
+    "7382": {
+      "quete": 1337,
+      "ancienne": [
+        -53,
+        -84
+      ],
+      "carte": [
+        -52,
+        -87
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/les-desseins-de-sylargh.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=les-desseins-de-sylargh"
+      ]
+    },
+    "7383": {
+      "quete": 1337,
+      "ancienne": [
+        -53,
+        -84
+      ],
+      "carte": [
+        -52,
+        -87
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/les-desseins-de-sylargh.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=les-desseins-de-sylargh"
+      ]
+    },
+    "7384": {
+      "quete": 1337,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/les-desseins-de-sylargh.html",
+        "https://lemondedesdouze.fr/quetes/guide.php?slug=les-desseins-de-sylargh"
+      ]
+    },
+    "7388": {
+      "quete": 1339,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -88
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/la-derniegravere-carte.html",
+        "https://www.dofuserie.com/quetes/la-derniere-carte/"
+      ]
+    },
+    "7389": {
+      "quete": 1339,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/la-derniegravere-carte.html",
+        "https://www.dofuserie.com/quetes/la-derniere-carte/"
+      ]
+    },
+    "7404": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7405": {
+      "quete": 1322,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7406": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -89
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7407": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7409": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7410": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7411": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7413": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7414": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7415": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7416": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -83
+      ],
+      "carte": [
+        -69,
+        -85
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7417": {
+      "quete": 1322,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://www.dofuspourlesnoobs.com/mutinerie-chez-les-armutins.html",
+        "https://gremiowhitewolves.com/fr/quete-mutinerie-chez-les-armutins"
+      ]
+    },
+    "7469": {
+      "quete": 1323,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7470": {
+      "quete": 1323,
+      "ancienne": [
+        -61,
+        -74
+      ],
+      "carte": [
+        -59,
+        -74
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7471": {
+      "quete": 1323,
+      "ancienne": [
+        -61,
+        -74
+      ],
+      "carte": [
+        -59,
+        -74
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7472": {
+      "quete": 1323,
+      "ancienne": [
+        -61,
+        -74
+      ],
+      "carte": [
+        -59,
+        -74
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7473": {
+      "quete": 1323,
+      "ancienne": [
+        -53,
+        -84
+      ],
+      "carte": [
+        -52,
+        -87
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7475": {
+      "quete": 1323,
+      "ancienne": [
+        -53,
+        -82
+      ],
+      "carte": [
+        -52,
+        -84
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7476": {
+      "quete": 1323,
+      "ancienne": [
+        -63,
+        -86
+      ],
+      "carte": [
+        -63,
+        -93
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7477": {
+      "quete": 1323,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7478": {
+      "quete": 1323,
+      "ancienne": [
+        -62,
+        -79
+      ],
+      "carte": [
+        -61,
+        -81
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7479": {
+      "quete": 1323,
+      "ancienne": [
+        -63,
+        -86
+      ],
+      "carte": [
+        -63,
+        -93
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7480": {
+      "quete": 1323,
+      "ancienne": [
+        -63,
+        -86
+      ],
+      "carte": [
+        -63,
+        -93
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7481": {
+      "quete": 1323,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -88
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7483": {
+      "quete": 1323,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -83
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7484": {
+      "quete": 1323,
+      "ancienne": [
+        -70,
+        -81
+      ],
+      "carte": [
+        -71,
+        -83
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7485": {
+      "quete": 1323,
+      "ancienne": [
+        -60,
+        -79
+      ],
+      "carte": [
+        -57,
+        -81
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7486": {
+      "quete": 1323,
+      "ancienne": [
+        -60,
+        -79
+      ],
+      "carte": [
+        -57,
+        -81
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7487": {
+      "quete": 1323,
+      "ancienne": [
+        -62,
+        -79
+      ],
+      "carte": [
+        -61,
+        -81
+      ],
+      "sources": [
+        "https://eva-apps.com/fr/quest/1323-au-dela-du-mur",
+        "https://www.dofuserie.com/quetes/au-dela-du-mur/"
+      ]
+    },
+    "7499": {
+      "quete": 1324,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7502": {
+      "quete": 1324,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7504": {
+      "quete": 1324,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7505": {
+      "quete": 1324,
+      "ancienne": [
+        -67,
+        -75
+      ],
+      "carte": [
+        -67,
+        -77
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7506": {
+      "quete": 1324,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7507": {
+      "quete": 1324,
+      "ancienne": [
+        -66,
+        -74
+      ],
+      "carte": [
+        -65,
+        -76
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7508": {
+      "quete": 1324,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7509": {
+      "quete": 1324,
+      "ancienne": [
+        -61,
+        -79
+      ],
+      "carte": [
+        -58,
+        -86
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7510": {
+      "quete": 1324,
+      "ancienne": [
+        -61,
+        -79
+      ],
+      "carte": [
+        -60,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7511": {
+      "quete": 1324,
+      "ancienne": [
+        -61,
+        -79
+      ],
+      "carte": [
+        -60,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7512": {
+      "quete": 1324,
+      "ancienne": [
+        -61,
+        -79
+      ],
+      "carte": [
+        -60,
+        -88
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    },
+    "7513": {
+      "quete": 1324,
+      "ancienne": [
+        -68,
+        -76
+      ],
+      "carte": [
+        -68,
+        -78
+      ],
+      "sources": [
+        "https://gremiowhitewolves.com/fr/quete-crise-dex-emma",
+        "https://eva-apps.com/fr/quest/1324-crise-dex-emma"
+      ]
+    }
+  }
+}

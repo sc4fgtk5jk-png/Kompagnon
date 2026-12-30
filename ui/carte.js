@@ -92,7 +92,19 @@
   // ---------- Tuiles (partagées par toutes les cartes de la page) ----------
   const tuiles = new Map();
   const fileTuiles = [];
-  let tuilesEnCours = 0, tuilesOk = 0, tuilesRatees = 0;
+  // 192 tuiles de 250 × 250 en RGBA ≈ 46 Mio, hors vue plus grande.
+  const MAX_TUILES = 192;
+  let vueTuiles = 0;
+  function limiterTuiles() {
+    if (tuiles.size <= MAX_TUILES) return;
+    for (const [cle, t] of tuiles) {
+      if (t.vue === vueTuiles || t.etat === "charge") continue;
+      if (t.img) { t.img.close(); tuilesOk--; }
+      tuiles.delete(cle);
+      if (tuiles.size <= MAX_TUILES) break;
+    }
+  }
+  let tuilesEnCours = 0, tuilesOk = 0;
   const abonnes = new Set();
   let prevenirPrevu = false;
   function prevenir() {
@@ -104,28 +116,32 @@
   function lignesTuiles(e) { return Math.ceil(MONDE.h * e / MONDE.tuile); }
   function lancerTuiles(invoke) {
     while (tuilesEnCours < 6 && fileTuiles.length) {
-      const cle = fileTuiles.pop();
-      const t = tuiles.get(cle);
-      if (!t || t.etat !== "attente") continue;
+      const t = fileTuiles.pop();
+      const cle = t.cle;
+      if (tuiles.get(cle) !== t) continue;
+      if (t.vue !== vueTuiles) { tuiles.delete(cle); continue; }
       t.etat = "charge";
       tuilesEnCours++;
       const [m, e, n] = cle.split("/");
       invoke("carte_tuile", { echelle: e, numero: +n, monde: +m })
         .then((octets) => createImageBitmap(new Blob([octets], { type: "image/jpeg" })))
         .then((img) => { t.img = img; t.etat = "ok"; tuilesOk++; })
-        .catch(() => { t.etat = "erreur"; tuilesRatees++; })
-        .finally(() => { tuilesEnCours--; lancerTuiles(invoke); prevenir(); });
+        .catch(() => { t.etat = "erreur"; t.reessai = Date.now() + 30000; })
+        .finally(() => { tuilesEnCours--; limiterTuiles(); lancerTuiles(invoke); prevenir(); });
     }
   }
   // Demande une tuile ; renvoie l'image si elle est déjà là.
   function tuile(invoke, e, n) {
     const cle = MONDE.id + "/" + (e === 1 ? "1" : String(e)) + "/" + n;
     let t = tuiles.get(cle);
-    if (!t) {
-      t = { etat: "attente", img: null };
+    if (!t || (t.etat === "erreur" && Date.now() >= t.reessai)) {
+      t = { cle, etat: "attente", img: null, vue: vueTuiles };
       tuiles.set(cle, t);
+      fileTuiles.push(t);
+      lancerTuiles(invoke);
+    } else {
+      t.vue = vueTuiles;
     }
-    if (t.etat === "attente" && !fileTuiles.includes(cle)) { fileTuiles.push(cle); lancerTuiles(invoke); }
     return t.img;
   }
 
@@ -297,9 +313,9 @@
     }
     function pointsSelection() {
       const pts = [];
-      if (objectif) pts.push([objectif.x, objectif.y]);
-      if (objectif && joueur) pts.push([joueur.x, joueur.y]);
-      if (!selection) return pts.concat(team.map((t) => [t.x, t.y]));
+      if (objectif?.monde === MONDE.id) pts.push([objectif.x, objectif.y]);
+      if (objectif?.monde === MONDE.id && joueur) pts.push([joueur.x, joueur.y]);
+      if (!selection) return pts.concat(team.filter(t=>t.monde===MONDE.id).map((t) => [t.x, t.y]));
       for (const z of selection.zones || []) pts.push(...z.cartes);
       for (const p of selection.points || []) pts.push([p.x, p.y]);
       return pts;
@@ -455,7 +471,7 @@
         }
       };
       for (const t of team) {
-        if ((t.monde || 1) !== MONDE.id) continue;
+        if (t.monde !== MONDE.id) continue;
         if (objectif && t.x === objectif.x && t.y === objectif.y && t.quete_id === objectif.quete_id) continue;
         drapeau(t.x, t.y, t.couleur || COULEURS_QUETES[1], Math.max(4, Math.min(8, s * 0.26)), t.perso);
       }
@@ -489,7 +505,7 @@
         }
       }
       // Objectif de la quête suivie dans le guide : drapeau dans SON monde (0.57), relié à ta position.
-      if (objectif && (objectif.monde || 1) === MONDE.id) {
+      if (objectif && objectif.monde === MONDE.id) {
         const coul = objectif.couleur || COULEUR_OBJECTIF;
         const [ox, oy] = versEcran(objectif.x, objectif.y);
         if (joueur && (joueur.x !== objectif.x || joueur.y !== objectif.y)) {
@@ -577,6 +593,7 @@
       const X0 = mondeX(0), X1 = mondeX(w), Y0 = mondeY(0), Y1 = mondeY(h);
       let dessine = false;
       if (MONDE.local) return false;
+      vueTuiles++;
       const petite = ECHELLES[0];
       for (const e of voulue === petite ? [petite] : [petite, voulue]) {
         const cols = colonnesTuiles(e), lignes = lignesTuiles(e), cote = MONDE.tuile / e;
@@ -591,6 +608,7 @@
           dessine = true;
         }
       }
+      limiterTuiles();
       return dessine || (MONDE.id === 1 && tuilesOk > 0);
     }
 
@@ -795,7 +813,7 @@
         return;
       }
       if (MONDE.id !== 1) { annoncer(`[${x},${y}] · ${MONDE.nom || nomMonde(MONDE.id)}`); return; }
-      const dansZone = zonesDeCase(cle).length > 0 || (objectif && objectif.x === x && objectif.y === y) || team.some((t) => t.x === x && t.y === y);
+      const dansZone = zonesDeCase(cle).length > 0 || (objectif?.monde === MONDE.id && objectif.x === x && objectif.y === y) || team.some((t) => t.monde === MONDE.id && t.x === x && t.y === y);
       if (fond && !fond.cases.has(cle) && !dansZone) { annoncer(`Pas de carte connue en [${x},${y}].`, "erreur"); return; }
       copierTravel(x, y, "", true);
     });
@@ -820,8 +838,8 @@
         if (z) lignes.push(z[0] + (fond.regions[z[1]] ? " · " + fond.regions[z[1]] : ""));
       }
       for (const z of zonesDeCase(cle)) lignes.push("● " + z.nom + (selection.titre ? " (" + selection.titre + ")" : ""));
-      if (objectif && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête") + (objectif.quete ? " (" + objectif.quete + ")" : ""));
-      for (const t of team) if (t.x === x && t.y === y) lignes.push("🚩 " + t.perso + " : " + t.texte + " (" + t.quete + ")");
+      if (objectif?.monde === MONDE.id && objectif.x === x && objectif.y === y) lignes.push("🎯 " + (objectif.texte || "Objectif de quête") + (objectif.quete ? " (" + objectif.quete + ")" : ""));
+      for (const t of team) if (t.monde === MONDE.id && t.x === x && t.y === y) lignes.push("🚩 " + t.perso + " : " + t.texte + " (" + t.quete + ")");
       lignes.push(...repereEn(x, y));
       if (joueur && joueur.x === x && joueur.y === y) lignes.push("◉ Toi" + (joueur.perso ? " (" + joueur.perso + ")" : ""));
       if (placer) lignes.push("📍 Clic : je suis ici");
@@ -881,7 +899,7 @@
           annoncer(objectif.etape && avant.etape && objectif.etape > avant.etape
             ? "✔ Étape " + objectif.etape + "/" + objectif.etapes + " : " + objectif.texte
             : "✔ Objectif suivant : " + objectif.texte);
-        } else if (avant && !objectif && attenteFait) annoncer("✔ Quête terminée, bravo !");
+        } else if (avant && !objectif && attenteFait) annoncer(avant.collecte ? "Lieux visités • confirme la collecte dans le guide" : "Objectif coché • consulte le guide pour la suite");
         attenteFait = null;
         afficherSuivi();
         // Nouvel objectif : on le montre (avec toi si on te connaît).
@@ -902,7 +920,7 @@
     function cocherObjectif(o) {
       if (o.id == null || o.quete_id == null) return;
       attenteFait = o.id;
-      ecrireJSON(CLE_FAIT, { perso: o.perso || "", quete_id: o.quete_id, id: o.id, t: Date.now() });
+      ecrireJSON(CLE_FAIT, { perso: o.perso || "", quete_id: o.quete_id, id: o.id, x:o.x, y:o.y, t: Date.now() });
       setTimeout(() => {
         if (attenteFait === o.id) { attenteFait = null; annoncer("Le guide ne répond pas : ouvre-le une fois (onglet Quêtes).", "erreur"); }
       }, 2500);
@@ -930,9 +948,9 @@
       b.append(texteObj);
       if (o.etape && o.etapes) b.append(el("small", "km-obj-etape", o.etape + "/" + o.etapes));
       b.append(el("span", "km-obj-pos", "[" + o.x + "," + o.y + "]"));
-      const autreMonde = (o.monde || 1) !== MONDE.id;
+      const autreMonde = !o.monde || o.monde !== MONDE.id;
       if (autreMonde) {
-        const nom = nomsMondes[o.monde || 1] || "un autre monde";
+        const nom = o.monde ? (nomsMondes[o.monde] || "un autre monde") : "Monde non confirmé";
         b.append(el("small", "km-obj-dist km-obj-monde", "🌐 " + nom));
         b.title += " (objectif dans " + nom + ")";
       } else if (joueur) {
@@ -947,7 +965,7 @@
       ligne.append(pastille, b);
       if (o.id != null && o.quete_id != null) {
         const fait = el("button", "km-obj-fait", "✓");
-        fait.title = "Objectif fait : le coche dans le guide, le 🎯 passe au suivant";
+        fait.title = o.collecte ? "Marquer uniquement ce lieu comme visité" : "Objectif fait : le coche dans le guide, le 🎯 passe au suivant";
         fait.addEventListener("click", () => cocherObjectif(o));
         ligne.append(fait);
       }
@@ -1040,7 +1058,7 @@
       afficherOu();
       afficherSuivi();
       if (suivre && change) { camera.cx = p.x; camera.cy = p.y; camera.s = Math.max(camera.s, 36); }
-      if (objectif && p.x === objectif.x && p.y === objectif.y && arriveSignale !== p.x + "," + p.y) {
+      if (objectif?.monde === MONDE.id && p.x === objectif.x && p.y === objectif.y && arriveSignale !== p.x + "," + p.y) {
         arriveSignale = p.x + "," + p.y;
         annoncer("🎯 Tu es sur la carte de l'objectif : " + (objectif.texte || "") );
       } else if (tournee && arriveSignale !== p.x + "," + p.y) {

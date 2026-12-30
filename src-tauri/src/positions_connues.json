@@ -1,4 +1,5 @@
 {
+  "_revision": 1,
   "_source": "Positions vérifiées à la main pour les objectifs auxquels le jeu ne donne aucune carte. Clé = identifiant de l'objectif. Valeur = [x, y], ou une liste de cartes quand l'objectif en demande plusieurs. Chaque position est recoupée sur au moins deux sites avant d'être ajoutée.",
   "_1501_pompe_a_fric": "Morceaux de Koffrefor (Enutrosor) : 10 morceaux sur 9 cartes, la carte [-5,-3] en contient deux. Recoupé sur dofuspourlesnoobs.com, guidedofus.com, dofus-portals.fr et millenium.org, et confirmé en jeu. Corrigé le 2026-12-15 : jeuxonline (article de 2020) doublait [-2,-3] à tort.",
   "_1502_dephorrestation": "Les 4 paquetages de la carrière aurifère. Recoupé sur dofuspourlesnoobs.com et dofus-portals.fr (mêmes cartes, même ordre).",
@@ -14,89 +15,610 @@
   "_1508_un_coeur_d_or": "Taupinambourg et les 3 excréments de la carrière aurifère. Recoupé sur jeuxonline (article des quêtes d'Enutrosor) et dofuspourlesnoobs.com (coordonnées identiques).",
   "_enutrosor_divers": "Orichomania (caporal Gobdon), On ne prête qu'à Richard, Le phormidiable au corps, Maudite générosité : recoupés sur jeuxonline (article des quêtes d'Enutrosor) et dofuspourlesnoobs.com. Prise d'otages (le démineur) et Remède miracle (le jus d'esclave) n'ont pas de carte fixe : ils reçoivent une indication écrite.",
   "_1516_laisse_en_plan": "Morceaux d'anciens Koffrefor et gemmes enchantées. Recoupé sur dofuspourlesnoobs.com et guidedofus.com (listes identiques).",
+  "_sources_2026_12_28": {
+    "1138": [
+      "https://www.dofuspourlesnoobs.com/course-poursuite.html",
+      "https://matrix-hub.app/dofus/quetes/course-poursuite"
+    ],
+    "1161": [
+      "https://www.dofuspourlesnoobs.com/les-documents-avant-tout.html",
+      "https://matrix-hub.app/dofus/quetes/les-documents-avant-tout"
+    ],
+    "3466": [
+      "https://www.dofuspourlesnoobs.com/le-secret-des-flaqueux.html",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-le-secret-des-flaqueux-dofus"
+    ],
+    "3797": [
+      "https://www.dofuspourlesnoobs.com/souvenir-souvenir.html",
+      "https://guidedofus.com/v2/souvenir-souvenir"
+    ],
+    "3810": [
+      "https://www.dofuspourlesnoobs.com/bijoux-de-famille.html",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ],
+    "3811": [
+      "https://www.dofuspourlesnoobs.com/obscurantisme.html",
+      "https://guidedofus.com/v2/obscurantisme"
+    ],
+    "4008": [
+      "https://www.dofuspourlesnoobs.com/art-nacre.html",
+      "https://guidedofus.com/v2/art-nacre"
+    ],
+    "5428": [
+      "https://www.dofuspourlesnoobs.com/souvenirs-entomologiques.html",
+      "https://www.dofusmate.com/en/quests/entomological-souvenirs-866/"
+    ],
+    "5451": [
+      "https://www.millenium.org/guide/420372.html",
+      "https://www.dofuspourlespros.com/oranges-presseacutees.html"
+    ],
+    "5452": [
+      "https://www.millenium.org/guide/420372.html",
+      "https://www.dofuspourlespros.com/oranges-presseacutees.html"
+    ],
+    "5453": [
+      "https://www.millenium.org/guide/420372.html",
+      "https://www.dofuspourlespros.com/oranges-presseacutees.html"
+    ],
+    "7159": [
+      "https://www.dofuspourlesnoobs.com/passer-du-cocalane.html",
+      "https://www.dofuserie.com/quetes/passer-du-cocalane/"
+    ],
+    "7160": [
+      "https://www.dofuspourlesnoobs.com/le-jour-de-la-serviette.html",
+      "https://dofus-portals.fr/quetes/le-jour-de-la-serviette/"
+    ],
+    "7161": [
+      "https://www.dofuspourlesnoobs.com/un-string-de-caractegravere.html",
+      "https://www.dofuserie.com/quetes/un-string-de-caractere/"
+    ],
+    "7162": [
+      "https://www.dofuspourlesnoobs.com/voila-ougrave-ccedila-nous-megravene.html",
+      "https://www.dofuserie.com/quetes/voila-ou-ca-nous-mene/"
+    ],
+    "7163": [
+      "https://www.dofuspourlesnoobs.com/ya-pas-eacutecrit-la-poste.html",
+      "https://dofus-portals.fr/quetes/y-a-pas-ecrit-la-poste/"
+    ],
+    "8936": [
+      "https://gremiowhitewolves.com/fr/quete-prise-de-sang",
+      "https://guidedofus.com/v2/prise-de-sang"
+    ],
+    "8937": [
+      "https://gremiowhitewolves.com/fr/quete-prise-de-sang",
+      "https://guidedofus.com/v2/prise-de-sang"
+    ],
+    "12162": [
+      "https://www.dofuspourlesnoobs.com/sur-la-piste-de-droupik.html",
+      "https://www.dofuserie.com/quetes/sur-la-piste-de-droupik/"
+    ],
+    "12163": [
+      "https://www.dofuspourlesnoobs.com/sur-la-piste-de-droupik.html",
+      "https://www.dofuserie.com/quetes/sur-la-piste-de-droupik/"
+    ],
+    "12164": [
+      "https://www.dofuspourlesnoobs.com/sur-la-piste-de-droupik.html",
+      "https://www.dofuserie.com/quetes/sur-la-piste-de-droupik/",
+      "https://dofus.jeuxonline.info/article/14282/quetes-saharach-deuxieme-partie",
+      "https://www.dofutheque.com/sur-la-piste-de-droupik"
+    ],
+    "12165": [
+      "https://www.dofuspourlesnoobs.com/sur-la-piste-de-droupik.html",
+      "https://www.dofuserie.com/quetes/sur-la-piste-de-droupik/"
+    ],
+    "13049": [
+      "https://www.dofuspourlesnoobs.com/le-pays-gris.html",
+      "https://www.dofutheque.com/le-pays-gris"
+    ]
+  },
   "objectifs": {
-    "8438": [-5, -2],
-    "8538": [-5, -3],
-    "8539": [-6, -2],
-    "8540": [-4, -2],
-    "8541": [-4, -1],
-    "8542": [-1, -2],
-    "8543": [-2, -3],
-    "8544": [-5, -3],
-    "8545": [-3, -3],
-    "8546": [-3, -4],
-
-    "8445": [[3, -4], [1, -3], [2, -4], [1, -5]],
-
-    "8288": [-5, -54],
-    "8289": [-4, -52],
-    "8290": [4, -53],
-    "8291": [-3, -52],
-    "8292": [-4, -52],
-    "8293": [3, -55],
-    "8294": [-2, -57],
-
-    "9053": [-84, -58],
-    "9054": [-83, -59],
-    "9055": [-83, -61],
-
-    "8593": [[-3, -1], [-4, -2], [-2, -4], [1, -5], [2, -3]],
-    "8594": [[-2, -1], [-5, -3], [0, -3], [1, -4], [2, -5]],
-
-    "9076": [-58, -72],
-    "9077": [-60, -69],
-
-    "12251": [-63, 28],
-    "12252": [-64, 28],
-    "12253": [-63, 29],
-    "12254": [-64, 29],
-
-    "7292": [-49, -82],
-    "7293": [-54, -86],
-
-    "7119": [[-69, -36], [-65, -55], [-59, -62]],
-
-    "13130": [0, -3],
-    "13131": [4, -6],
-    "13132": [15, -57],
-    "13133": [-6, -15],
-    "13134": [3, 17],
-    "13135": [6, -21],
-    "13136": [2, -1],
-
-    "13033": [21, -13],
-    "13034": [27, -27],
-    "13035": [11, -77],
-    "13036": [-10, 35],
-    "13037": [-20, -61],
-    "13038": [29, 7],
-    "13039": [-1, -4],
-    "13040": [-23, 21],
-    "13041": [-2, 33],
-    "13042": [-64, -55],
-    "13043": [-54, 14],
-    "13044": [25, 28],
-
-    "12519": [-21, -7],
-    "12520": [-25, -3],
-    "12521": [-24, -9],
-    "12522": [-28, -2],
-    "12523": [-23, -2],
-    "12524": [-23, 0],
-
-    "8505": [1, -4],
-    "8509": [[1, -3], [0, -5], [0, -4]],
-
-    "8359": [-5, -1],
-    "8392": [-9, -6],
-    "8431": [2, -4],
-    "8519": [1, -4],
-    "8520": [2, -4],
-
-    "8281": { "note": "Pas de carte fixe : parle à n'importe quel esclave de la carrière et remplis la fiole sur lui." },
+    "1138": [
+      -27,
+      -31
+    ],
+    "1161": [
+      -27,
+      -31
+    ],
+    "3466": [
+      -43,
+      -1
+    ],
+    "3797": [
+      -74,
+      -39
+    ],
+    "3810": [
+      -76,
+      -33
+    ],
+    "3811": [
+      -78,
+      -43
+    ],
+    "4008": [
+      -73,
+      -84
+    ],
+    "5428": [
+      -30,
+      -84
+    ],
+    "5451": {
+      "note": "Gluxur se déplace au sud. Vérifie les emplacements possibles [-34,-83], [-35,-83], [-38,-84] ou [-39,-85]."
+    },
+    "5452": {
+      "note": "Cherche Glupanar au nord en [-38,-92], [-36,-93] ou [-33,-93]."
+    },
+    "5453": {
+      "note": "Pour terminer, retrouve Glubrik en [-28,-89], [-29,-86] ou [-30,-85]."
+    },
+    "7119": [
+      [
+        -69,
+        -36
+      ],
+      [
+        -65,
+        -55
+      ],
+      [
+        -59,
+        -62
+      ]
+    ],
+    "7159": [
+      -65,
+      -76
+    ],
+    "7160": [
+      -60,
+      -80
+    ],
+    "7161": [
+      -61,
+      -81
+    ],
+    "7162": [
+      -75,
+      -75
+    ],
+    "7163": [
+      -67,
+      -75
+    ],
+    "7292": [
+      -49,
+      -82
+    ],
+    "7293": [
+      -54,
+      -86
+    ],
+    "8281": {
+      "note": "Pas de carte fixe : parle à n'importe quel esclave de la carrière et remplis la fiole sur lui."
+    },
+    "8288": [
+      -5,
+      -54
+    ],
+    "8289": [
+      -4,
+      -52
+    ],
+    "8290": [
+      4,
+      -53
+    ],
+    "8291": [
+      -3,
+      -52
+    ],
+    "8292": [
+      -4,
+      -52
+    ],
+    "8293": [
+      3,
+      -55
+    ],
+    "8294": [
+      -2,
+      -57
+    ],
+    "8359": [
+      -5,
+      -1
+    ],
+    "8392": [
+      -9,
+      -6
+    ],
+    "8431": [
+      2,
+      -4
+    ],
+    "8438": [
+      -5,
+      -2
+    ],
+    "8445": [
+      [
+        3,
+        -4
+      ],
+      [
+        1,
+        -3
+      ],
+      [
+        2,
+        -4
+      ],
+      [
+        1,
+        -5
+      ]
+    ],
+    "8505": [
+      1,
+      -4
+    ],
+    "8509": [
+      [
+        1,
+        -3
+      ],
+      [
+        0,
+        -5
+      ],
+      [
+        0,
+        -4
+      ]
+    ],
+    "8519": [
+      1,
+      -4
+    ],
+    "8520": [
+      2,
+      -4
+    ],
+    "8538": [
+      -5,
+      -3
+    ],
+    "8539": [
+      -6,
+      -2
+    ],
+    "8540": [
+      -4,
+      -2
+    ],
+    "8541": [
+      -4,
+      -1
+    ],
+    "8542": [
+      -1,
+      -2
+    ],
+    "8543": [
+      -2,
+      -3
+    ],
+    "8544": [
+      -5,
+      -3
+    ],
+    "8545": [
+      -3,
+      -3
+    ],
+    "8546": [
+      -3,
+      -4
+    ],
     "8565": {
-      "cartes": [[-7, -5], [-7, -4], [-8, -6], [-9, -4], [-9, -5], [-10, -6]],
+      "cartes": [
+        [
+          -7,
+          -5
+        ],
+        [
+          -7,
+          -4
+        ],
+        [
+          -8,
+          -6
+        ],
+        [
+          -9,
+          -4
+        ],
+        [
+          -9,
+          -5
+        ],
+        [
+          -10,
+          -6
+        ]
+      ],
       "note": "L'Orpailleur clandestin n'est pas toujours au même endroit : il apparaît sur l'une de ces six cartes (d'après JeuxOnline, à confirmer en jeu)."
-    }
+    },
+    "8593": [
+      [
+        -3,
+        -1
+      ],
+      [
+        -4,
+        -2
+      ],
+      [
+        -2,
+        -4
+      ],
+      [
+        1,
+        -5
+      ],
+      [
+        2,
+        -3
+      ]
+    ],
+    "8594": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -5,
+        -3
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        2,
+        -5
+      ]
+    ],
+    "8936": [
+      -48,
+      44
+    ],
+    "8937": [
+      -48,
+      44
+    ],
+    "9053": [
+      -84,
+      -58
+    ],
+    "9054": [
+      -83,
+      -59
+    ],
+    "9055": [
+      -83,
+      -61
+    ],
+    "9076": [
+      -58,
+      -72
+    ],
+    "9077": [
+      -60,
+      -69
+    ],
+    "12162": {
+      "cartes": [
+        [
+          14,
+          -58
+        ]
+      ],
+      "note": "Cherche Droupik dans les Dunes des ossements."
+    },
+    "12163": {
+      "cartes": [
+        [
+          12,
+          -65
+        ]
+      ],
+      "note": "Monte les marches pour rejoindre Droupik."
+    },
+    "12164": {
+      "cartes": [
+        [
+          8,
+          -68
+        ]
+      ],
+      "note": "Accès au plateau après Perché là-haut. Prends le trou de ver et parle à Fred Ricksen. Sur le plateau, cherche Droupik en [5,-69]."
+    },
+    "12165": {
+      "cartes": [
+        [
+          12,
+          -77
+        ]
+      ],
+      "note": "Entre dans la Chambre de Tal Kasha et avance jusqu’à la quatrième salle."
+    },
+    "12251": [
+      -63,
+      28
+    ],
+    "12252": [
+      -64,
+      28
+    ],
+    "12253": [
+      -63,
+      29
+    ],
+    "12254": [
+      -64,
+      29
+    ],
+    "12519": [
+      -21,
+      -7
+    ],
+    "12520": [
+      -25,
+      -3
+    ],
+    "12521": [
+      -24,
+      -9
+    ],
+    "12522": [
+      -28,
+      -2
+    ],
+    "12523": [
+      -23,
+      -2
+    ],
+    "12524": [
+      -23,
+      0
+    ],
+    "13033": [
+      21,
+      -13
+    ],
+    "13034": [
+      27,
+      -27
+    ],
+    "13035": [
+      11,
+      -77
+    ],
+    "13036": [
+      -10,
+      35
+    ],
+    "13037": [
+      -20,
+      -61
+    ],
+    "13038": [
+      29,
+      7
+    ],
+    "13039": [
+      -1,
+      -4
+    ],
+    "13040": [
+      -23,
+      21
+    ],
+    "13041": [
+      -2,
+      33
+    ],
+    "13042": [
+      -64,
+      -55
+    ],
+    "13043": [
+      -54,
+      14
+    ],
+    "13044": [
+      25,
+      28
+    ],
+    "13049": {
+      "cartes": [
+        [
+          -73,
+          -76
+        ]
+      ],
+      "note": "Équipe le Masque mortuaire avant de franchir le portail près d’Ilyzaelle."
+    },
+    "13130": [
+      0,
+      -3
+    ],
+    "13131": [
+      4,
+      -6
+    ],
+    "13132": [
+      15,
+      -57
+    ],
+    "13133": [
+      -6,
+      -15
+    ],
+    "13134": [
+      3,
+      17
+    ],
+    "13135": [
+      6,
+      -21
+    ],
+    "13136": [
+      2,
+      -1
+    ]
+  },
+  "_milices": {
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/on-recherche-degolas.html",
+      "https://www.dofuspourlespros.com/on-recherche-la-vashkiwi.html",
+      "https://dofus-portals.fr/quetes/on-recherche-sam-sagaz/"
+    ],
+    "objectifs": [
+      10336,
+      10338,
+      10340,
+      10342,
+      10344,
+      10346,
+      10348,
+      10350,
+      10352,
+      13391,
+      13393,
+      13389,
+      13397,
+      13401,
+      13403,
+      13405,
+      13407,
+      13409,
+      13411
+    ],
+    "Bonta": [
+      -32,
+      -57
+    ],
+    "Brakmar": [
+      -25,
+      33
+    ]
   }
 }

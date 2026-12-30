@@ -1029,7 +1029,8 @@ mod imp {
         }
     }
 
-    pub fn capturer_coin(hwnd: isize) -> Option<Image> {
+    pub fn capturer_coin(hwnd: isize) -> Option<Image> { capturer(hwnd,false) }
+    pub fn capturer(hwnd: isize, combat: bool) -> Option<Image> {
         let h = hwnd as HWND;
         unsafe {
             if IsIconic(h) != 0 {
@@ -1043,11 +1044,12 @@ mod imp {
             if lc < 200 || hc < 150 {
                 return None;
             }
-            let (zl, zh) = super::zone_lecture();
+            let (zl, zh) = if combat {(100,100)} else {super::zone_lecture()};
             let l = ((lc as f32) * zl as f32 / 100.0) as i32;
             let ha = ((hc as f32) * zh as f32 / 100.0) as i32;
             let mut origine = POINT { x: 0, y: 0 };
             ClientToScreen(h, &mut origine);
+            if combat && crate::fenetres::fenetre_devant()!=Some(hwnd) {return None;}
             let ecran = GetDC(std::ptr::null_mut());
             if ecran.is_null() {
                 return None;
@@ -1067,12 +1069,12 @@ mod imp {
                 ..std::mem::zeroed()
             };
             let mut pixels = vec![0u8; (l * ha * 4) as usize];
-            let lignes = GetDIBits(memoire, bitmap, 0, ha as u32, pixels.as_mut_ptr() as *mut _, &mut info, DIB_RGB_COLORS);
             SelectObject(memoire, ancien);
+            let lignes = GetDIBits(memoire, bitmap, 0, ha as u32, pixels.as_mut_ptr() as *mut _, &mut info, DIB_RGB_COLORS);
             DeleteObject(bitmap);
             DeleteDC(memoire);
             ReleaseDC(std::ptr::null_mut(), ecran);
-            if !ok || lignes == 0 {
+            if !ok || lignes != ha {
                 return None;
             }
             let mut img = Image { l: l as u32, h: ha as u32, bgra: pixels };
@@ -1087,6 +1089,12 @@ mod imp {
                     continue;
                 }
                 super::blanchir(&mut img, x0, y0, x1, y1);
+            }
+            // Masquer la zone habituelle du chat avant OCR. Aucune image conservée.
+            if combat {
+                // BI_RGB ne définit pas le canal alpha lu par SoftwareBitmap.
+                for pixel in img.bgra.chunks_exact_mut(4) { pixel[3] = 255; }
+                super::blanchir(&mut img,0,ha*2/3,l/3,ha);
             }
             Some(img)
         }
@@ -1197,6 +1205,7 @@ mod imp {
 mod imp {
     use super::Image;
     pub fn preparer_fil() {}
+    pub fn capturer(_: isize,_:bool) -> Option<Image> { None }
     pub fn capturer_coin(_hwnd: isize) -> Option<Image> {
         None
     }
@@ -1332,4 +1341,326 @@ mod tests {
         assert_eq!(&b.bgra[..4], &[250, 250, 250, 255]);
         assert_eq!(&b.bgra[4..8], &[255, 255, 255, 255]);
     }
+}
+
+
+pub fn membre_actif(app:&AppHandle,h:isize)->Option<String>{
+    let f=fenetres::decrire(h)?;
+    let etat=app.state::<crate::Etat>();
+    let c=etat.config.lock().ok()?;
+    let nom=crate::perso_de_la_fenetre(&c,&f)?;
+    c.persos.iter().any(|p|p.actif && p.nom==nom).then_some(nom)
+}
+
+#[derive(Default)]
+struct FinCombat {
+    // Identification du type de bilan pour la seconde lecture.
+    titre_neutre: bool,
+    // Preuve de transition sur une même fenêtre, sans conserver le texte.
+    avant_bilan: Option<(isize, std::time::Instant)>,
+    tour: Option<std::time::Instant>,
+    resultat: Option<(isize,bool,std::time::Instant)>,
+}
+impl FinCombat {
+    fn interrompre(&mut self, autre_membre: bool) {
+        self.resultat = None;
+        self.avant_bilan = None;
+        if !autre_membre { self.tour = None; }
+    }
+    fn lire(&mut self, h:isize, texte:&str, maintenant:std::time::Instant)->bool {
+        let t=crate::dpln::normaliser(texte);
+        let mot = |fr: &str, en: &str| t.split_whitespace().any(|m| m == fr || m == en);
+        let victoire = mot("victoire", "victory");
+        let defaite = mot("defaite", "defeat");
+        let gagnants = mot("gagnants", "winners");
+        let perdants = mot("perdants", "losers");
+        // Dofus 3 affiche le même titre pour les deux issues du combat.
+        let ligne = format!(" {t} ");
+        let termine = ligne.contains(" combat termine ") || ligne.contains(" fight ended ");
+        let colonnes = [mot("butin","loot"), mot("kamas","kama"), mot("experience","xp"),
+            mot("statistiques","statistics")].into_iter().filter(|v| *v).count();
+        let neutre = termine && !victoire && !defaite && colonnes >= 2;
+        let bilan = ((victoire != defaite) || neutre) && gagnants && perdants;
+        // Un résultat partiellement lu ne doit pas réarmer le retour.
+        if !(termine || victoire || defaite || gagnants || perdants) {
+            if t.split_whitespace().count() >= 5 {
+                self.avant_bilan = Some((h, maintenant));
+            }
+            if [" fin de tour ", " fin du tour ", " passer son tour ", " passer le tour ", " end turn "].iter().any(|s| ligne.contains(s)) {
+                self.tour = Some(maintenant);
+            }
+        }
+        if self.tour.is_some_and(|d|maintenant.duration_since(d)>=Duration::from_secs(180)){self.tour=None;}
+        // Combat éclair : un écran précédent sans bilan, puis un résultat
+        // structuré avec compteur de tours et récompenses sur cette fenêtre.
+        let rapide = self.avant_bilan.is_some_and(|(source, instant)| source == h
+            && maintenant.saturating_duration_since(instant) <= Duration::from_secs(5))
+            && (neutre || ((mot("tour","turn") || mot("tours","turns"))
+                && (mot("kamas","kama") || mot("xp","experience"))));
+        if !bilan || (self.tour.is_none() && !rapide){
+            self.resultat=None;return false;
+        }
+        if self.resultat.is_some_and(|(source,gagne,lu)| source==h && gagne==victoire && self.titre_neutre == neutre
+            && maintenant.duration_since(lu) <= Duration::from_secs(5)){
+            *self=Self::default(); return true;
+        }
+        self.titre_neutre = neutre;
+        self.resultat=Some((h,victoire,maintenant));false
+    }
+}
+
+fn destinataire(source:Option<isize>,candidats:&[isize])->Option<(isize,isize)> {
+    let h=source?;
+    match candidats { [cible] if *cible!=h && *cible!=0 && h!=0 => Some((h,*cible)), _=>None }
+}
+
+#[test]
+fn premier_joueur_termine_avant_le_tour_du_chef() {
+    let t = std::time::Instant::now();
+    let mut d = FinCombat::default();
+    let bilan = "Victoire 1 tour Gagnants XP Kamas Perdants";
+    let avant = "Carte du monde inventaire sorts";
+    assert!(!d.lire(10, bilan, t));
+    assert!(!d.lire(10, bilan, t));
+    assert!(!d.lire(10, avant, t));
+    assert!(!d.lire(10, bilan, t + Duration::from_secs(1)));
+    assert!(d.lire(10, bilan, t + Duration::from_millis(1300)));
+    assert_eq!(destinataire(Some(10), &[99]), Some((10, 99)));
+    for _ in 0..5 { assert!(!d.lire(10, bilan, t + Duration::from_secs(2))); }
+}
+
+#[test]
+fn rapide_refuse_ecran_incomplet_perime_ou_autre_fenetre() {
+    let t = std::time::Instant::now();
+    for (h, sec, texte) in [(1, 1, "Victoire gagnants perdants"),
+        (2,1,"Victoire gagnants perdants 1 tour XP"),
+        (1,6,"Victoire gagnants perdants 1 tour XP")] {
+        let mut d = FinCombat::default();
+        d.lire(1, "Carte du monde inventaire sorts", t);
+        for _ in 0..2 { assert!(!d.lire(h, texte, t + Duration::from_secs(sec))); }
+    }
+}
+
+#[test]
+fn bilan_dofus3_sans_mot_victoire_ni_tour() {
+    let t = std::time::Instant::now();
+    let mut d = FinCombat::default();
+    let fin = "GAGNANTS PERDANTS Combat terminé Expérience gagnée Kamas Butin";
+    for _ in 0..3 { assert!(!d.lire(24, fin, t)); }
+    d.lire(24, "Personnage en jeu carte ouverte", t);
+    assert!(!d.lire(24, "Combat terminé gagnants perdants", t));
+    assert!(!d.lire(24, fin, t));
+    assert!(d.lire(24, fin, t));
+    assert_eq!(destinataire(Some(24), &[12]), Some((24,12)));
+    for _ in 0..3 { assert!(!d.lire(24, fin, t)); }
+    d.lire(24, "Fin de tour", t);
+    assert!(!d.lire(24, fin, t));
+    assert!(!d.lire(24, "Défaite gagnants perdants", t));
+    assert!(!d.lire(24, fin, t));
+    assert!(d.lire(24, fin, t));
+}
+
+#[test]
+fn retour_gardes(){
+    assert_eq!(destinataire(None,&[7]),None);
+    assert_eq!(destinataire(Some(1),&[]),None);
+    assert_eq!(destinataire(Some(1),&[7,8]),None);
+    assert_eq!(destinataire(Some(1),&[1]),None);
+    assert_eq!(destinataire(Some(1),&[7]),Some((1,7)));
+}
+
+// Aucun pixel, texte ni nom de personnage dans cette mesure.
+#[derive(Default)]
+struct TempsLecture {
+    ms: std::collections::VecDeque<u128>,
+}
+
+impl TempsLecture {
+    fn ajouter(&mut self, duree: Duration) -> String {
+        if self.ms.len() == 10 { self.ms.pop_front(); }
+        self.ms.push_back(duree.as_millis());
+        let moyenne = self.ms.iter().sum::<u128>() / self.ms.len() as u128;
+        format!("Capture et lecture • {} ms en moyenne sur {} essai(s) • maximum {} ms",
+            moyenne, self.ms.len(), self.ms.iter().max().unwrap())
+    }
+}
+
+#[test]
+fn diagnostic_conserve_dix_durees() {
+    let mut t = TempsLecture::default();
+    t.ajouter(Duration::from_millis(9999));
+    for n in 1..10 { t.ajouter(Duration::from_millis(2*n)); }
+    let bilan = t.ajouter(Duration::from_millis(20));
+    assert!(bilan.contains("11 ms en moyenne sur 10"));
+    assert!(bilan.ends_with("20 ms"));
+}
+
+static DERNIER_TOUR: std::sync::Mutex<Option<(isize,std::time::Instant)>> = std::sync::Mutex::new(None);
+
+// Un clignotement ne suffit jamais à lui seul pour demander le retour.
+// Il évite de manquer un tour très court après le changement de fenêtre.
+pub fn signaler_tour(h: isize) {
+    *DERNIER_TOUR.lock().unwrap() = Some((h, std::time::Instant::now()));
+}
+
+pub fn surveiller_fin(app:AppHandle){
+    if crate::mode_test(){return;}
+    let _=std::thread::Builder::new().name("fin-combat".into()).spawn(move||{
+        imp::preparer_fil();
+        let mut moteur=None;
+        let mut detection=FinCombat::default();
+        let mut precedent=String::new();
+        let mut bilan_traite=false;
+        let mut dernier_etat=String::new();
+        let mut temps=TempsLecture::default();
+        let mut dernier_envoi=std::time::Instant::now();
+        let mut signaler=|texte:&str|{
+            if dernier_etat!=texte || dernier_envoi.elapsed() >= Duration::from_secs(5) {
+                if dernier_etat != texte {
+                    crate::config::journal(&format!("Détection chef • {texte}"));
+                }
+                dernier_envoi=std::time::Instant::now();
+                let _=app.emit_to("main","etat-chef",texte.to_owned());
+                dernier_etat=texte.to_owned();
+            }
+        };
+        loop {
+            let pause = if detection.resultat.is_some() { 100 } else if detection.tour.is_some() { 450 } else { 750 };
+            std::thread::sleep(Duration::from_millis(pause));
+            let chef=app.state::<crate::Etat>().config.lock().unwrap().chef_fin.clone();
+            if chef!=precedent {
+                DERNIER_TOUR.lock().unwrap().take();
+                temps=TempsLecture::default();
+                let _=app.emit_to("main","temps-chef","");
+                bilan_traite=false; detection=FinCombat::default(); precedent=chef.clone(); }
+            if chef.is_empty(){signaler("Désactivé");continue;}
+            let h=fenetres::fenetre_devant().unwrap_or_default();
+            let Some(personnage)=membre_actif(&app,h) else {DERNIER_TOUR.lock().unwrap().take();detection=FinCombat::default();signaler("En pause • aucune fenêtre de la team au premier plan");continue;};
+            if let Some((cible, instant)) = DERNIER_TOUR.lock().unwrap().take() {
+                if cible == h && instant.elapsed() < Duration::from_secs(3) && !bilan_traite {
+                    detection.tour = Some(instant);
+                }
+            }
+            let Some(ocr)=moteur.get_or_insert_with(imp::Moteur::nouveau).as_ref().ok() else{
+                signaler("Reconnaissance de texte Windows indisponible");continue;
+            };
+            let debut=std::time::Instant::now();
+            let lecture=imp::capturer(h,true).and_then(|img|ocr.lire(&dans_la_limite(img)).ok());
+            let duree = debut.elapsed();
+            let _=app.emit_to("main","temps-chef",temps.ajouter(duree));
+            let devant=fenetres::fenetre_devant();
+            if devant!=Some(h) || membre_actif(&app,h).as_ref()!=Some(&personnage) {
+                detection.interrompre(devant.is_some_and(|autre|autre!=h && membre_actif(&app,autre).is_some()));
+                signaler("Premier plan modifié pendant la lecture");
+                continue;
+            }
+            if lecture.is_none() {detection.interrompre(true);signaler("Lecture interrompue");continue;}
+            let texte = lecture.unwrap();
+            if !detection.lire(h,&texte,std::time::Instant::now()){
+                if detection.avant_bilan.is_some() { bilan_traite=false; }
+                if detection.resultat.is_some(){signaler("Résultat repéré • vérification en cours");}
+                else if !bilan_traite && crate::dpln::normaliser(&texte).contains("combat termine") {
+                    signaler("Combat terminé lu • en attente des colonnes et d’une transition depuis le jeu");
+                }
+                else if !bilan_traite && crate::dpln::normaliser(&texte).split_whitespace()
+                    .any(|m| matches!(m, "victoire" | "defaite" | "victory" | "defeat")) {
+                    signaler(if detection.tour.is_none() { "Bilan ignoré • tour ou transition rapide non reconnus" }
+                        else { "Bilan incomplet • groupes gagnants et perdants attendus" });
+                }
+                else if detection.tour.is_some(){bilan_traite=false;signaler("Tour repéré • surveillance du bilan");}
+                else if !bilan_traite && duree.as_millis()>850 {signaler("Lecture lente • plus de 850 ms");}
+                else if !bilan_traite { signaler("Recherche d’un tour visible"); }
+                continue;
+            }
+            bilan_traite=true;
+            let candidats:Vec<_>=fenetres::lister().into_iter()
+                .filter(|f|membre_actif(&app,f.hwnd).as_ref()==Some(&chef)).map(|f|f.hwnd).collect();
+            let source=membre_actif(&app,h).filter(|nom|nom==&personnage).map(|_|h);
+            if let Some((source,cible))=destinataire(source,&candidats){
+                let toujours_choisi=app.state::<crate::Etat>().config.lock().unwrap().chef_fin==chef;
+                if toujours_choisi && membre_actif(&app,cible).as_ref()==Some(&chef) {
+                    let motif = fenetres::activation_auto(source,cible)
+                        .map(|_| "Chef au premier plan").unwrap_or_else(|e| e);
+                    crate::config::journal(&format!("Retour au chef • {motif}"));
+                    signaler(motif);
+                }else{signaler("Configuration modifiée");}
+            }else if candidats.as_slice()==[h]{signaler("Chef déjà au premier plan");}
+            else{signaler("Chef absent, inactif ou ambigu");}
+        }
+    });
+}
+
+#[test]
+fn retour_defaite_et_lectures_ambigues() {
+    let mut d = FinCombat::default();
+    let t = std::time::Instant::now();
+    for ligne in ["Fin de tournoi", "Fin de tour gagnants", "Défaite gagnants perdants"] {
+        assert!(!d.lire(1, ligne, t));
+        assert!(d.tour.is_none());
+    }
+    assert!(!d.lire(1, "Passer son tour", t));
+    for _ in 0..2 {
+        assert!(!d.lire(1, "Victoire défaite gagnants perdants", t));
+    }
+    assert!(!d.lire(1, "Victoire gagnants perdants", t));
+    assert!(!d.lire(1, "Défaite gagnants perdants", t));
+    assert!(d.lire(1, "Défaite gagnants perdants", t));
+    assert!(!d.lire(1, "Défaite gagnants perdants", t));
+}
+
+#[test]
+fn deux_combats_et_bilans_persistants() {
+    let t = std::time::Instant::now();
+    let mut d = FinCombat::default();
+    for (tour, bilan) in [("Fin du tour", "Victoire gagnants perdants"),
+                          ("Passer le tour", "Défaite gagnants perdants")] {
+        assert!(!d.lire(1, tour, t));
+        assert!(!d.lire(2, bilan, t));
+        assert!(d.lire(2, bilan, t));
+        assert!(!d.lire(2, bilan, t));
+        assert!(!d.lire(2, bilan, t));
+    }
+}
+
+#[test]
+fn retour_une_fois(){
+    let mut d=FinCombat::default();
+    let t=std::time::Instant::now();
+    let fin="Victoire Gagnants Perdants";
+    assert!(!d.lire(1,fin,t)); assert!(!d.lire(1,fin,t));
+    assert!(!d.lire(1,"Fin de tour",t));
+    assert!(!d.lire(1,"Victoire",t));
+    assert!(!d.lire(1,fin,t)); assert!(!d.lire(2,fin,t));
+    assert!(d.lire(2,fin,t)); assert!(!d.lire(2,fin,t)); assert!(!d.lire(2,fin,t));
+    d.lire(1,"Fin de tour",t);
+    assert!(!d.lire(1,fin,t+Duration::from_secs(181)));
+    assert!(!d.lire(1,fin,t+Duration::from_secs(182)));
+}
+#[test]
+fn retour_changement_de_membre_et_sortie_equipe() {
+    let t = std::time::Instant::now();
+    for bilan in ["Défaite gagnants perdants", "Victory winners losers"] {
+        let mut d = FinCombat::default();
+        d.lire(1, "Fin de tour", t);
+        assert!(!d.lire(1, bilan, t));
+        d.interrompre(true);
+        assert!(!d.lire(2, bilan, t));
+        assert!(d.lire(2, bilan, t));
+        for _ in 0..15 { assert!(!d.lire(2, bilan, t)); }
+        d.lire(2, "End turn", t);
+        assert!(!d.lire(2, bilan, t));
+        d.interrompre(false);
+        for _ in 0..3 { assert!(!d.lire(2, bilan, t)); }
+    }
+}
+
+#[test]
+fn retour_rejette_confirmation_tardive() {
+    let t = std::time::Instant::now();
+    let mut d = FinCombat::default();
+    let fin = "Victoire gagnants perdants";
+    d.lire(1, "Fin de tour", t);
+    assert!(!d.lire(1, fin, t));
+    assert!(!d.lire(1, fin, t + Duration::from_secs(6)));
+    assert!(d.lire(1, fin, t + Duration::from_secs(7)));
 }

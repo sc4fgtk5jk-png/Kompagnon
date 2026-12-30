@@ -1,3 +1,5 @@
+<img src="ui/oeuf.png" width="92" alt="Œuf infernal">
+
 # Kompagnon
 
 **Compagnon overlay multi-comptes pour Dofus 3**, pour Windows.
@@ -20,7 +22,13 @@ conditions d'utilisation de Dofus :
 - les commandes `/travel` sont **copiées dans le presse-papier** : c'est le joueur qui les colle
   et valide lui-même ;
 - l'ordre du combat est appris en observant le clignotement des fenêtres dans la barre des
-  tâches de Windows, rien de plus.
+  tâches de Windows. Le retour facultatif au chef utilise aussi une reconnaissance locale de l’écran de fin de combat. Cette option expérimentale est désactivée par défaut.
+
+## Interface Œuf infernal
+
+Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Kompagnon. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
+
+[Lire les notes de la version 0.61.0](notes/RELEASE-0.61.0.md)
 
 ## Fonctionnalités
 

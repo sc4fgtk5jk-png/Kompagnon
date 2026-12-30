@@ -684,3 +684,13 @@ section.repliable.replie .resume-repli { display: block; }
 .metier-parcours li.courant { background: rgba(224,162,74,.14); outline: 1px solid rgba(224,162,74,.45); }
 .metier-plage { font-variant-numeric: tabular-nums; color: var(--accent, #e0a24a); }
 .metier-conseils { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+
+.retour-chef{grid-column:1/-1;display:grid;gap:6px;min-width:0;padding:10px 0}
+.retour-chef select{width:100%;max-width:100%}
+.retour-chef .note,.retour-chef details,.courses{font-size:12px;line-height:1.55;margin:0}
+.retour-chef summary,.courses summary,.fm-chances summary{cursor:pointer;color:var(--accent)}
+.budget-metier{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.budget-metier input{min-width:100px;flex:1}
+.tarif-metier{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(65px,22%));gap:6px;align-items:center;margin:6px 0;font-size:12px}
+.tarif-metier input{width:100%;min-width:0;box-sizing:border-box}
+.courses{padding:6px 0}

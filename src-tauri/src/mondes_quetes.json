@@ -1,0 +1,1910 @@
+[
+  {
+    "quete": 158,
+    "lieu": "Bol Pokuz",
+    "objectifs": [
+      642,
+      644,
+      645,
+      646,
+      647,
+      648,
+      649,
+      650,
+      651,
+      652,
+      653,
+      654,
+      655,
+      656,
+      657,
+      658,
+      659,
+      661
+    ],
+    "position": [
+      -2,
+      -1
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ca-est-frugal-une-fois.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=ca-est-frugal-une-fois"
+    ]
+  },
+  {
+    "quete": 678,
+    "lieu": "Bowisse",
+    "objectifs": [
+      4189,
+      4190,
+      4191,
+      4192,
+      4193,
+      4194,
+      4195,
+      4196
+    ],
+    "position": [
+      5,
+      1
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofuspourlespros.com/chaud-du-slip.html",
+      "https://www.dofuspourlesnoobs.com/chaud-du-slip.html"
+    ]
+  },
+  {
+    "quete": 678,
+    "lieu": "Hypogée de l’Obsidiantre",
+    "objectifs": [
+      4179,
+      4182,
+      4184,
+      4185,
+      4187,
+      4188,
+      4197,
+      4198
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofuspourlespros.com/chaud-du-slip.html",
+      "https://www.dofuserie.com/quetes/chaud-du-s-l-i-p/"
+    ]
+  },
+  {
+    "quete": 679,
+    "lieu": "Lesson au village enseveli",
+    "objectifs": [
+      4258,
+      4259,
+      4260,
+      4261,
+      4262
+    ],
+    "position": [
+      -76,
+      -74
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/guide-de-progression-dofus3-p5.html",
+      "https://dofusdb.com/quetes/les-indesirables"
+    ]
+  },
+  {
+    "quete": 592,
+    "lieu": "Germain Danlsak",
+    "objectifs": [
+      3932,
+      3830,
+      3831,
+      3832
+    ],
+    "position": [
+      -58,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-preacutefegravere-la-mort-en-mer.html",
+      "https://dofus.jeuxonline.info/article/14046/maire-denie"
+    ]
+  },
+  {
+    "quete": 827,
+    "lieu": "Assistant d’Otomaï",
+    "objectifs": [
+      5251,
+      5252,
+      5253,
+      7858
+    ],
+    "position": [
+      -2,
+      -4
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/intrusion-chez-les-wabbits.html",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-intrusion-chez-les-wabbits-dofus"
+    ]
+  },
+  {
+    "quete": 594,
+    "lieu": "Hypogée de l’Obsidiantre",
+    "objectifs": [
+      4000,
+      4001,
+      4003
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://guidedofus.com/v2/a-la-recherche-de-dan-lavy",
+      "https://www.dofuspourlesnoobs.com/a-la-recherche-de-dan-lavy.html"
+    ]
+  },
+  {
+    "quete": 936,
+    "lieu": "Ancienne mine près du temple Sacrieur",
+    "objectifs": [
+      5672,
+      5673,
+      5674
+    ],
+    "position": [
+      -3,
+      -4
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuserie.com/quetes/des-koeurs-du-tonnerre/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=des-kurs-du-tonnerre"
+    ]
+  },
+  {
+    "quete": 209,
+    "lieu": "Temple Roublard",
+    "objectifs": [
+      835,
+      837,
+      839
+    ],
+    "position": [
+      10,
+      16
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/crypte-honnie.html",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-crypte-honnie-dofus"
+    ]
+  },
+  {
+    "quete": 439,
+    "lieu": "Cabane d’Otomaï dans la Canopée",
+    "objectifs": [
+      2608,
+      2603
+    ],
+    "position": [
+      -55,
+      15
+    ],
+    "monde": 10,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/leacuteternelle-moisson.html",
+      "https://www.millenium.org/guide/386186.html"
+    ]
+  },
+  {
+    "quete": 219,
+    "lieu": "À roublard, roublard et demi",
+    "objectifs": [
+      879,
+      880
+    ],
+    "position": [
+      7,
+      -5
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-a-roublard-roublard-et-demi-dofus",
+      "https://www.dofuspourlesnoobs.com/A-roublard-roublard-et-demi.html"
+    ]
+  },
+  {
+    "quete": 596,
+    "lieu": "Dépôt de ravitaillement",
+    "objectifs": [
+      4171,
+      4173
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/depot-de-ravitaillement",
+      "https://dofus.jeuxonline.info/article/14182/hiver-arrive"
+    ]
+  },
+  {
+    "quete": 596,
+    "lieu": "Dépôt de ravitaillement",
+    "objectifs": [
+      4174
+    ],
+    "position": [
+      -77,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/depot-de-ravitaillement",
+      "https://dofus.jeuxonline.info/article/14182/hiver-arrive"
+    ]
+  },
+  {
+    "quete": 596,
+    "lieu": "Dépôt de ravitaillement",
+    "objectifs": [
+      4176
+    ],
+    "position": [
+      -78,
+      -75
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/depot-de-ravitaillement",
+      "https://dofus.jeuxonline.info/article/14182/hiver-arrive"
+    ]
+  },
+  {
+    "quete": 596,
+    "lieu": "Dépôt de ravitaillement",
+    "objectifs": [
+      4177,
+      4178
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/depot-de-ravitaillement",
+      "https://dofus.jeuxonline.info/article/14182/hiver-arrive"
+    ]
+  },
+  {
+    "quete": 622,
+    "lieu": "Lavomatique",
+    "objectifs": [
+      4060,
+      4061
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lavomatique.html",
+      "https://dofuspourlespros.com/lavomatique.html"
+    ]
+  },
+  {
+    "quete": 763,
+    "lieu": "Dévotion à Ecaflip",
+    "objectifs": [
+      4849,
+      4850
+    ],
+    "position": [
+      1,
+      -5
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 765,
+    "lieu": "Dévotion à Enutrof",
+    "objectifs": [
+      4857,
+      4858
+    ],
+    "position": [
+      -1,
+      -4
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 766,
+    "lieu": "Dévotion à Féca",
+    "objectifs": [
+      4861,
+      4862
+    ],
+    "position": [
+      12,
+      5
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 767,
+    "lieu": "Dévotion à Iop",
+    "objectifs": [
+      4865,
+      4866
+    ],
+    "position": [
+      1,
+      3
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 770,
+    "lieu": "Dévotion à Dralbour",
+    "objectifs": [
+      4877,
+      4878
+    ],
+    "position": [
+      10,
+      16
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 773,
+    "lieu": "Dévotion à Sram",
+    "objectifs": [
+      4889,
+      4890
+    ],
+    "position": [
+      -4,
+      0
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 774,
+    "lieu": "Dévotion à Xélor",
+    "objectifs": [
+      4893,
+      4894
+    ],
+    "position": [
+      3,
+      1
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 775,
+    "lieu": "Dévotion à Sadida",
+    "objectifs": [
+      4897,
+      4898
+    ],
+    "position": [
+      1,
+      -8
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.tofus.fr/fiches/doplon",
+      "https://www.dofuserie.com/quetes/un-bon-gros-par-dix-neuf/"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8438
+    ],
+    "position": [
+      -5,
+      -2
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8538,
+      8544
+    ],
+    "position": [
+      -5,
+      -3
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8539
+    ],
+    "position": [
+      -6,
+      -2
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8540
+    ],
+    "position": [
+      -4,
+      -2
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8541
+    ],
+    "position": [
+      -4,
+      -1
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8542
+    ],
+    "position": [
+      -1,
+      -2
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8543
+    ],
+    "position": [
+      -2,
+      -3
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8545
+    ],
+    "position": [
+      -3,
+      -3
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 1501,
+    "lieu": "Pompe à fric",
+    "objectifs": [
+      8546
+    ],
+    "position": [
+      -3,
+      -4
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pompe-agrave-fric.html",
+      "https://guidedofus.com/v2/pompe-a-fric"
+    ]
+  },
+  {
+    "quete": 621,
+    "lieu": "Fais dodo, t'auras du gâteau",
+    "objectifs": [
+      4057
+    ],
+    "position": [
+      -60,
+      -84
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost",
+      "https://dofus2.org/quetes/Porte-Ben-le-ripate-Tresor-678.html"
+    ]
+  },
+  {
+    "quete": 621,
+    "lieu": "Fais dodo, t'auras du gâteau",
+    "objectifs": [
+      4058
+    ],
+    "position": [
+      -60,
+      -84
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost",
+      "https://dofus2.org/quetes/Porte-Ben-le-ripate-Tresor-678.html"
+    ]
+  },
+  {
+    "quete": 653,
+    "lieu": "Donjons et trouffions",
+    "objectifs": [
+      4242
+    ],
+    "position": [
+      -60,
+      -84
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost",
+      "https://dofus2.org/quetes/Porte-Ben-le-ripate-Tresor-678.html"
+    ]
+  },
+  {
+    "quete": 697,
+    "lieu": "Piwates des sept mers et demies",
+    "objectifs": [
+      4531
+    ],
+    "position": [
+      -60,
+      -84
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost",
+      "https://dofus2.org/quetes/Porte-Ben-le-ripate-Tresor-678.html"
+    ]
+  },
+  {
+    "quete": 597,
+    "lieu": "Un ami qui ne vous veut pas que du bien",
+    "objectifs": [
+      4424
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/lieux/village-enseveli-moins-80-moins-73",
+      "https://www.tofus.fr/quete/quetes-frigost/les-rescapes-du-village-enseveli"
+    ]
+  },
+  {
+    "quete": 598,
+    "lieu": "Maya la belle",
+    "objectifs": [
+      4456
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/lieux/village-enseveli-moins-80-moins-73",
+      "https://www.tofus.fr/quete/quetes-frigost/les-rescapes-du-village-enseveli"
+    ]
+  },
+  {
+    "quete": 632,
+    "lieu": "Convoi humanitaire",
+    "objectifs": [
+      4102
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/lieux/village-enseveli-moins-80-moins-73",
+      "https://www.tofus.fr/quete/quetes-frigost/les-rescapes-du-village-enseveli"
+    ]
+  },
+  {
+    "quete": 683,
+    "lieu": "Mer il et foux !",
+    "objectifs": [
+      4467
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/lieux/village-enseveli-moins-80-moins-73",
+      "https://www.tofus.fr/quete/quetes-frigost/les-rescapes-du-village-enseveli"
+    ]
+  },
+  {
+    "quete": 683,
+    "lieu": "Mer il et foux !",
+    "objectifs": [
+      4468
+    ],
+    "position": [
+      -80,
+      -73
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/lieux/village-enseveli-moins-80-moins-73",
+      "https://www.tofus.fr/quete/quetes-frigost/les-rescapes-du-village-enseveli"
+    ]
+  },
+  {
+    "quete": 943,
+    "lieu": "Faucher, c'est votre métier",
+    "objectifs": [
+      5733
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 944,
+    "lieu": "Bûcher, c'est votre métier",
+    "objectifs": [
+      5734
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 945,
+    "lieu": "Piocher, c'est votre métier",
+    "objectifs": [
+      5735
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 946,
+    "lieu": "Cueillir, c'est votre métier",
+    "objectifs": [
+      5736
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 947,
+    "lieu": "Pêcher, c'est votre métier",
+    "objectifs": [
+      5737
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 948,
+    "lieu": "Chasser, c'est votre métier",
+    "objectifs": [
+      5738
+    ],
+    "position": [
+      22,
+      19
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/quetes/Cueillir-c-est-votre-metier-936.html",
+      "https://www.millenium.org/guide/286959.html?page=10"
+    ]
+  },
+  {
+    "quete": 681,
+    "lieu": "L'Ascension",
+    "objectifs": [
+      4328
+    ],
+    "position": [
+      -4,
+      -7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus-portals.fr/donjons/",
+      "https://www.dofuserie.com/quetes/simulation-de-tiwaapi/"
+    ]
+  },
+  {
+    "quete": 898,
+    "lieu": "Donjon douillet",
+    "objectifs": [
+      5530
+    ],
+    "position": [
+      -4,
+      -7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus-portals.fr/donjons/",
+      "https://www.dofuserie.com/quetes/simulation-de-tiwaapi/"
+    ]
+  },
+  {
+    "quete": 154,
+    "lieu": "Les sbires du maître",
+    "objectifs": [
+      592
+    ],
+    "position": [
+      -3,
+      -7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/13758/pitons-rocheux-craqueleurs",
+      "https://dofus2.org/donjons/Donjon-des-Craqueleurs-72.html"
+    ]
+  },
+  {
+    "quete": 503,
+    "lieu": "Joyeux Nowel",
+    "objectifs": [
+      3549
+    ],
+    "position": [
+      -3,
+      -7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/13758/pitons-rocheux-craqueleurs",
+      "https://dofus2.org/donjons/Donjon-des-Craqueleurs-72.html"
+    ]
+  },
+  {
+    "quete": 714,
+    "lieu": "Le pouvoir des fleurs",
+    "objectifs": [
+      4623
+    ],
+    "position": [
+      -3,
+      -7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/13758/pitons-rocheux-craqueleurs",
+      "https://dofus2.org/donjons/Donjon-des-Craqueleurs-72.html"
+    ]
+  },
+  {
+    "quete": 499,
+    "lieu": "Joyeux Nowel",
+    "objectifs": [
+      3541
+    ],
+    "position": [
+      -2,
+      -5
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus2.org/donjons/Donjon-des-Larves-74.html",
+      "https://guidofus.wordpress.com/2018/07/14/donjon-des-larves-shin-larve/"
+    ]
+  },
+  {
+    "quete": 506,
+    "lieu": "Joyeux Nowel",
+    "objectifs": [
+      3555
+    ],
+    "position": [
+      -1,
+      33
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/plongeon-et-dragon.html",
+      "https://dofus.jeuxonline.info/article/13762/antre-dragon-cochon"
+    ]
+  },
+  {
+    "quete": 518,
+    "lieu": "Joyeux Nowel",
+    "objectifs": [
+      3579
+    ],
+    "position": [
+      5,
+      7
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuserie.com/quetes/joyeux-nowel-518/",
+      "https://dofus.jeuxonline.info/article/13501/donjon-tofus"
+    ]
+  },
+  {
+    "quete": 239,
+    "lieu": "Scaéroplane à très grande vitesse",
+    "objectifs": [
+      973
+    ],
+    "position": [
+      -54,
+      19
+    ],
+    "monde": 10,
+    "sources": [
+      "https://www.dofutheque.com/scaeroplane-a-tres-grande-vitesse",
+      "https://guidactik.com/dofus-retro/quetes-otomai-dofus-retro-guide-complet/"
+    ]
+  },
+  {
+    "quete": 239,
+    "lieu": "Scaéroplane à très grande vitesse",
+    "objectifs": [
+      974
+    ],
+    "position": [
+      -54,
+      19
+    ],
+    "monde": 10,
+    "sources": [
+      "https://www.dofutheque.com/scaeroplane-a-tres-grande-vitesse",
+      "https://guidactik.com/dofus-retro/quetes-otomai-dofus-retro-guide-complet/"
+    ]
+  },
+  {
+    "quete": 238,
+    "lieu": "La femme perdue",
+    "objectifs": [
+      972
+    ],
+    "position": [
+      -52,
+      16
+    ],
+    "monde": 1,
+    "sources": [
+      "https://duffus.fr/quete/la-femme-perdue",
+      "https://www.dofutheque.com/la-femme-perdue"
+    ]
+  },
+  {
+    "quete": 608,
+    "lieu": "Inferno",
+    "objectifs": [
+      4208
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/hypogeacutee-de-lobsidiantre.html",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ]
+  },
+  {
+    "quete": 653,
+    "lieu": "Donjons et trouffions",
+    "objectifs": [
+      4243
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/hypogeacutee-de-lobsidiantre.html",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ]
+  },
+  {
+    "quete": 677,
+    "lieu": "Un remède à tous les maux",
+    "objectifs": [
+      4306
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/hypogeacutee-de-lobsidiantre.html",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ]
+  },
+  {
+    "quete": 698,
+    "lieu": "Pour qui sonne le glagla",
+    "objectifs": [
+      4534
+    ],
+    "position": [
+      -71,
+      -83
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/hypogeacutee-de-lobsidiantre.html",
+      "https://dofus.jeuxonline.info/article/8499/quetes-frigost"
+    ]
+  },
+  {
+    "quete": 1486,
+    "lieu": "Orichomania",
+    "position": [
+      -5,
+      -1
+    ],
+    "objectifs": [
+      8359
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/orichomania.html",
+      "https://dofus-portals.fr/quetes/orichomania/"
+    ]
+  },
+  {
+    "quete": 1492,
+    "lieu": "On ne prête qu'à Richard",
+    "position": [
+      -9,
+      -6
+    ],
+    "objectifs": [
+      8392
+    ],
+    "monde": 13,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/14144/quetes-enutrosor",
+      "https://www.dofuspourlesnoobs.com/on-ne-precircte-quagrave-richard.html"
+    ]
+  },
+  {
+    "quete": 1499,
+    "lieu": "Le phormidiable au corps",
+    "position": [
+      2,
+      -4
+    ],
+    "objectifs": [
+      8431
+    ],
+    "monde": 13,
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=le-phormidiable-au-corps",
+      "https://www.dofuspourlesnoobs.com/le-phormidiable-au-corps.html"
+    ]
+  },
+  {
+    "quete": 1508,
+    "lieu": "Un cœur d'or",
+    "position": [
+      1,
+      -4
+    ],
+    "objectifs": [
+      8505
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-coeligur-dor.html",
+      "https://www.dofuserie.com/quetes/un-coeur-d-or/"
+    ]
+  },
+  {
+    "quete": 1509,
+    "lieu": "Maudite générosité",
+    "position": [
+      2,
+      -4
+    ],
+    "objectifs": [
+      8520
+    ],
+    "monde": 13,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/14144/quetes-enutrosor",
+      "https://www.dofusmate.com/quetes/maudite-generosite-1509/"
+    ]
+  },
+  {
+    "quete": 554,
+    "lieu": "Gène et tique",
+    "position": [
+      -55,
+      15
+    ],
+    "objectifs": [
+      3736
+    ],
+    "monde": 10,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/gene-et-tique",
+      "https://guidedofus.com/v2/gene-et-tique"
+    ]
+  },
+  {
+    "quete": 671,
+    "lieu": "Quatorzième postage",
+    "position": [
+      -78,
+      -75
+    ],
+    "objectifs": [
+      4054
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quatorzieme-postage.html",
+      "https://teckium.fr/quetes-dofus/quete/671-quatorzieme-postage/"
+    ]
+  },
+  {
+    "quete": 683,
+    "lieu": "Mer il et foux !",
+    "position": [
+      -77,
+      -73
+    ],
+    "objectifs": [
+      4463
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/mer-il-et-foux",
+      "https://www.dofuspourlesnoobs.com/mer-il-et-foux.html"
+    ]
+  },
+  {
+    "quete": 683,
+    "lieu": "Mer il et foux !",
+    "position": [
+      -78,
+      -75
+    ],
+    "objectifs": [
+      4466
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/d2/quetes/mer-il-et-foux",
+      "https://www.dofuserie.com/quetes/mer-il-et-foux/"
+    ]
+  },
+  {
+    "quete": 209,
+    "lieu": "Crypte Honnie",
+    "position": [
+      7,
+      -5
+    ],
+    "objectifs": [
+      5461
+    ],
+    "monde": 1,
+    "sources": [
+      "https://duffus.fr/quete/crypte-honnie",
+      "https://dofus.jeuxonline.info/article/7763/quetes-amakna"
+    ]
+  },
+  {
+    "quete": 892,
+    "lieu": "À la barbe du roi",
+    "position": [
+      7,
+      -5
+    ],
+    "objectifs": [
+      5478
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-a-la-barbe-du-roi-dofus",
+      "https://www.dofuspourlesnoobs.com/a-la-barbe-du-roi.html"
+    ]
+  },
+  {
+    "quete": 135,
+    "lieu": "La potion de lèche-bottes",
+    "position": [
+      5,
+      -4
+    ],
+    "objectifs": [
+      506
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.doflex.fr/fr/encyclopedia/quests/69-la-potion-de-leche-bottes",
+      "https://www.dofuserie.com/quetes/la-potion-de-leche-bottes/"
+    ]
+  },
+  {
+    "quete": 163,
+    "lieu": "Les Gobelins de la Manufacture",
+    "position": [
+      -3,
+      8
+    ],
+    "objectifs": [
+      695
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-gobelins-de-la-manufacture.html",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-les-gobelins-de-la-manufacture-dofus"
+    ]
+  },
+  {
+    "quete": 863,
+    "lieu": "L'empire de la jetée",
+    "position": [
+      13,
+      1
+    ],
+    "objectifs": [
+      5411
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lempire-de-la-jeteacutee.html",
+      "https://www.dofuserie.com/quetes/l-empire-de-la-jetee/"
+    ]
+  },
+  {
+    "quete": 1200,
+    "lieu": "Bien velu, c'est Kerubim",
+    "position": [
+      3,
+      1
+    ],
+    "objectifs": [
+      6759
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/bien-velu-cest-kerubim.html",
+      "https://www.dofuserie.com/quetes/bien-velu-c-est-kerubim/"
+    ]
+  },
+  {
+    "quete": 1267,
+    "lieu": "Que le Gwan Kwic me cwoque !",
+    "position": [
+      11,
+      13
+    ],
+    "objectifs": [
+      7036
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-le-gwan-kwic-me-cwoque.html",
+      "https://www.dofuserie.com/quetes/que-le-gwan-kwic-me-cwoque/"
+    ]
+  },
+  {
+    "quete": 1267,
+    "lieu": "Que le Gwan Kwic me cwoque !",
+    "position": [
+      7,
+      12
+    ],
+    "objectifs": [
+      7037
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-le-gwan-kwic-me-cwoque.html",
+      "https://www.dofuserie.com/quetes/que-le-gwan-kwic-me-cwoque/"
+    ]
+  },
+  {
+    "quete": 1267,
+    "lieu": "Que le Gwan Kwic me cwoque !",
+    "position": [
+      3,
+      13
+    ],
+    "objectifs": [
+      7038
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/que-le-gwan-kwic-me-cwoque.html",
+      "https://www.dofuserie.com/quetes/que-le-gwan-kwic-me-cwoque/"
+    ]
+  },
+  {
+    "quete": 1906,
+    "lieu": "Examen de passage",
+    "position": [
+      -1,
+      -4
+    ],
+    "objectifs": [
+      13039
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/examen-de-passage.html",
+      "https://www.dofuserie.com/quetes/examen-de-passage/"
+    ]
+  },
+  {
+    "quete": 1906,
+    "lieu": "Examen de passage",
+    "position": [
+      25,
+      28
+    ],
+    "objectifs": [
+      13044
+    ],
+    "monde": 17,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/examen-de-passage.html",
+      "https://www.dofuserie.com/quetes/examen-de-passage/"
+    ]
+  },
+  {
+    "quete": 1912,
+    "lieu": "Une voix de crystal",
+    "position": [
+      4,
+      -6
+    ],
+    "objectifs": [
+      13131
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-voix-de-crystal.html",
+      "https://www.dofuserie.com/quetes/une-voix-de-crystal/"
+    ]
+  },
+  {
+    "quete": 1912,
+    "lieu": "Une voix de crystal",
+    "position": [
+      2,
+      -1
+    ],
+    "objectifs": [
+      13136
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-voix-de-crystal.html",
+      "https://www.dofuserie.com/quetes/une-voix-de-crystal/"
+    ]
+  },
+  {
+    "quete": 703,
+    "lieu": "Où est passée la 7e compagnie ?",
+    "position": [
+      1,
+      3
+    ],
+    "objectifs": [
+      4556
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-ou-est-passee-la-7e-compagnie-dofus",
+      "https://dofusdb.com/quetes/ou-est-passee-la-7e-compagnie"
+    ]
+  },
+  {
+    "quete": 2556,
+    "lieu": "La maison qui s'enfuit",
+    "position": [
+      3,
+      -17
+    ],
+    "objectifs": [
+      19582
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-maison-qui-s-enfuit.html",
+      "https://teckium.fr/quetes-dofus/quete/2557-l-amour-est-aveugle/"
+    ]
+  },
+  {
+    "quete": 640,
+    "lieu": "Un volcan s'éteint",
+    "position": [
+      -68,
+      -86
+    ],
+    "objectifs": [
+      3910
+    ],
+    "monde": 1,
+    "sources": [
+      "https://guidedofus.com/v2/un-volcan-seteint",
+      "https://www.dofuserie.com/quetes/un-volcan-s-eteint/"
+    ]
+  },
+  {
+    "quete": 1320,
+    "lieu": "Moteur à explosion",
+    "position": [
+      -49,
+      -82
+    ],
+    "objectifs": [
+      7292
+    ],
+    "monde": 12,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/moteur-agrave-explosion.html",
+      "https://www.dofuserie.com/quetes/moteur-a-explosion/"
+    ]
+  },
+  {
+    "quete": 1569,
+    "lieu": "Grand corps malade",
+    "position": [
+      -58,
+      -72
+    ],
+    "objectifs": [
+      9076
+    ],
+    "monde": 12,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/grand-corps-malade.html",
+      "https://www.dofutheque.com/grand-corps-malade"
+    ]
+  },
+  {
+    "quete": 1569,
+    "lieu": "Grand corps malade",
+    "position": [
+      -60,
+      -69
+    ],
+    "objectifs": [
+      9077
+    ],
+    "monde": 12,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/grand-corps-malade.html",
+      "https://www.dofuserie.com/quetes/grand-corps-malade/"
+    ]
+  },
+  {
+    "quete": 1333,
+    "lieu": "La machine à démonter le temps",
+    "position": [
+      20,
+      25
+    ],
+    "objectifs": [
+      7391
+    ],
+    "monde": 1,
+    "sources": [
+      "https://teckium.fr/pnj-dofus-3/pnj/1590-docteur-hou/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=reves-translucides"
+    ]
+  },
+  {
+    "quete": 1608,
+    "lieu": "Le disparu de Sufokia",
+    "position": [
+      25,
+      28
+    ],
+    "objectifs": [
+      9412
+    ],
+    "monde": 17,
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-disparu-de-sufokia/",
+      "https://teckium.fr/pnj-dofus-3/pnj/2778-vardo-tercar/"
+    ]
+  },
+  {
+    "quete": 1608,
+    "lieu": "Le disparu de Sufokia",
+    "position": [
+      25,
+      28
+    ],
+    "objectifs": [
+      9413
+    ],
+    "monde": 17,
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-disparu-de-sufokia/",
+      "https://teckium.fr/pnj-dofus-3/pnj/2778-vardo-tercar/"
+    ]
+  },
+  {
+    "quete": 1629,
+    "lieu": "L'anneau de tous les dangers",
+    "position": [
+      1,
+      1
+    ],
+    "objectifs": [
+      9655
+    ],
+    "monde": 41,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/bien-debuter.html",
+      "https://www.dofutheque.com/l-anneau-de-tous-les-dangers"
+    ]
+  },
+  {
+    "quete": 1630,
+    "lieu": "Sous le regard des dieux",
+    "position": [
+      1,
+      1
+    ],
+    "objectifs": [
+      9680
+    ],
+    "monde": 41,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sous-le-regard-des-dieux.html",
+      "https://www.dofutheque.com/sous-le-regard-des-dieux"
+    ]
+  },
+  {
+    "quete": 523,
+    "lieu": "Joyeux Nowel",
+    "position": [
+      -54,
+      16
+    ],
+    "objectifs": [
+      3589
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuserie.com/quetes/joyeux-nowel-523/",
+      "https://teckium.fr/quetes-dofus/quete/523-joyeux-nowel/",
+      "https://www.dofuspourlesnoobs.com/canopeacutee-du-kimbo.html"
+    ]
+  },
+  {
+    "quete": 653,
+    "lieu": "Donjons et trouffions",
+    "position": [
+      -80,
+      -75
+    ],
+    "objectifs": [
+      4244
+    ],
+    "monde": 1,
+    "sources": [
+      "https://teckium.fr/quetes-dofus/quete/653-donjons-et-trouffions/",
+      "https://dofusdb.com/d2/quetes/donjons-et-trouffions",
+      "https://www.dofuspourlesnoobs.com/taniegravere-givrefoux.html"
+    ]
+  },
+  {
+    "quete": 699,
+    "lieu": "Guerriers foux",
+    "position": [
+      -80,
+      -75
+    ],
+    "objectifs": [
+      4537
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofusdb.com/quetes/guerriers-foux",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-guerriers-foux-dofus",
+      "https://www.dofuspourlesnoobs.com/taniegravere-givrefoux.html"
+    ]
+  },
+  {
+    "quete": 714,
+    "lieu": "Le pouvoir des fleurs",
+    "position": [
+      -2,
+      -6
+    ],
+    "objectifs": [
+      4631
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.kilyan.fr/quetes/714-le-pouvoir-des-fleurs/",
+      "https://www.dofutheque.com/le-pouvoir-des-fleurs"
+    ]
+  },
+  {
+    "quete": 714,
+    "lieu": "Le pouvoir des fleurs",
+    "position": [
+      10,
+      15
+    ],
+    "objectifs": [
+      4637
+    ],
+    "monde": 1,
+    "sources": [
+      "https://dofus.kilyan.fr/quetes/714-le-pouvoir-des-fleurs/",
+      "https://www.dofuserie.com/quetes/le-pouvoir-des-fleurs/"
+    ]
+  },
+  {
+    "quete": 915,
+    "lieu": "Tour de main",
+    "position": [
+      -54,
+      16
+    ],
+    "objectifs": [
+      5588
+    ],
+    "monde": 1,
+    "sources": [
+      "https://guidedofus.com/v2/tour-de-main",
+      "https://www.gamosaurus.com/guide/solution-de-la-quete-tour-de-main-dofus",
+      "https://www.dofuspourlesnoobs.com/canopeacutee-du-kimbo.html"
+    ]
+  },
+  {
+    "quete": 1509,
+    "lieu": "Maudite générosité",
+    "position": [
+      1,
+      -4
+    ],
+    "objectifs": [
+      8519
+    ],
+    "monde": 13,
+    "sources": [
+      "https://www.dofusmate.com/quetes/maudite-generosite-1509/",
+      "https://www.dofuspourlesnoobs.com/maudite-geacuteneacuterositeacute.html"
+    ]
+  },
+  {
+    "quete": 1912,
+    "lieu": "Une voix de crystal",
+    "position": [
+      0,
+      -3
+    ],
+    "objectifs": [
+      13130
+    ],
+    "monde": 2,
+    "sources": [
+      "https://guidedofus.com/v2/une-voix-de-crystal",
+      "https://www.dofuserie.com/quetes/une-voix-de-crystal/"
+    ]
+  },
+  {
+    "quete": 2553,
+    "lieu": "Une vision de glace et de feu",
+    "position": [
+      3,
+      -17
+    ],
+    "objectifs": [
+      19548
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-vision-de-glace-et-de-feu.html",
+      "https://www.gamingcommunity.org/index.php/2026/11/07/dofus-welsh-shedar-quetes-codes-recompenses/"
+    ]
+  },
+  {
+    "quete": 2554,
+    "lieu": "Les résistants de Brassica",
+    "position": [
+      -33,
+      -53
+    ],
+    "objectifs": [
+      19549
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-resistants-de-brassica.html",
+      "https://www.gamingcommunity.org/index.php/2026/11/07/dofus-welsh-shedar-quetes-codes-recompenses/"
+    ]
+  },
+  {
+    "quete": 2554,
+    "lieu": "Les résistants de Brassica",
+    "position": [
+      1,
+      1
+    ],
+    "objectifs": [
+      19575
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-resistants-de-brassica.html",
+      "https://www.gamingcommunity.org/index.php/2026/11/07/dofus-welsh-shedar-quetes-codes-recompenses/"
+    ]
+  },
+  {
+    "quete": 2555,
+    "lieu": "Deux Dofus pour trois royaumes",
+    "position": [
+      4,
+      -6
+    ],
+    "objectifs": [
+      19578
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-dofus-pour-trois-royaumes.html",
+      "https://www.xn--hodon-dsa.com/guide?id=9065&kind=achievement&mini=1"
+    ]
+  },
+  {
+    "quete": 2555,
+    "lieu": "Deux Dofus pour trois royaumes",
+    "position": [
+      23,
+      24
+    ],
+    "objectifs": [
+      19579
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/deux-dofus-pour-trois-royaumes.html",
+      "https://www.xn--hodon-dsa.com/guide?id=9065&kind=achievement&mini=1"
+    ]
+  },
+  {
+    "quete": 2556,
+    "lieu": "La maison qui s'enfuit",
+    "position": [
+      -30,
+      -55
+    ],
+    "objectifs": [
+      19551
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-maison-qui-s-enfuit.html",
+      "https://www.xn--hodon-dsa.com/guide?id=9065&kind=achievement&mini=1"
+    ]
+  },
+  {
+    "quete": 2557,
+    "lieu": "L'amour est aveugle",
+    "position": [
+      -2,
+      -2
+    ],
+    "objectifs": [
+      19552
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-amour-aveugle.html",
+      "https://www.xn--hodon-dsa.com/guide?id=9065&kind=achievement&mini=1"
+    ]
+  },
+  {
+    "quete": 2560,
+    "lieu": "La peste soit des chachas noirs !",
+    "position": [
+      -4,
+      25
+    ],
+    "objectifs": [
+      19593
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-peste-soit-des-chachas-noirs.html",
+      "https://www.wiki-dofus.eu/w/Position_des_PNJ"
+    ]
+  },
+  {
+    "quete": 2560,
+    "lieu": "La peste soit des chachas noirs !",
+    "position": [
+      11,
+      16
+    ],
+    "objectifs": [
+      19594
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-peste-soit-des-chachas-noirs.html",
+      "https://teckium.fr/pnj-dofus-3/pnj/169-vid-cheber/"
+    ]
+  },
+  {
+    "quete": 1906,
+    "lieu": "Examen de passage",
+    "position": [
+      -54,
+      14
+    ],
+    "objectifs": [
+      13043
+    ],
+    "monde": 1,
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/examen-de-passage.html",
+      "https://dofuspourlespros.com/examen-de-passage.html",
+      "https://api.dofusdb.fr/img/maps/1/63964422.jpg",
+      "https://www.dofuspourlesnoobs.com/uploads/1/3/0/1/13010384/47_16_orig.jpg"
+    ]
+  },
+  {
+    "quete": 1511,
+    "lieu": "Prise d'otages",
+    "position": [
+      -7,
+      -5
+    ],
+    "objectifs": [
+      8565
+    ],
+    "monde": 13,
+    "sources": [
+      "https://dofus.jeuxonline.info/article/14144/quetes-enutrosor",
+      "https://www.dofuspourlesnoobs.com/prise-dotages.html",
+      "https://www.dofutheque.com/prise-d-otages"
+    ]
+  }
+]

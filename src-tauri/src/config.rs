@@ -204,6 +204,8 @@ pub struct Config {
     /// Ranger la team dans l'ordre réel du combat, appris grâce aux clignotements.
     #[serde(default = "vrai")]
     pub ordre_auto: bool,
+    #[serde(default)]
+    pub chef_fin: String,
     /// Opacité de la barre, de 20 à 100 %.
     #[serde(default = "cent")]
     pub opacite_barre: u32,
@@ -364,6 +366,7 @@ impl Default for Config {
             barre_visible: false,
             focus_auto: true,
             ordre_auto: true,
+            chef_fin: String::new(),
             opacite_barre: 100,
             barre_compacte: false,
             barre_verticale: false,

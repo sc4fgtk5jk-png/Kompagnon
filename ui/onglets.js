@@ -1,9 +1,10 @@
 // Onglets de la fenêtre principale (feuille de route 0.55) : Carte, Quêtes, Donjons, Équipe,
-// Outils, Réglages (0.59.9). L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…5 pour changer.
+// Outils, Réglages (0.59.9). L'onglet choisi est retenu (localStorage « onglet-principal »). Ctrl+1…6 pour changer.
 // Les pastilles d'onglet reprennent le résumé de la checklist et des minuteurs.
 (function () {
   const CLE = "onglet-principal";
-  const boutons = Array.from(document.querySelectorAll(".onglet[data-onglet]"));
+  const boutons = Array.from(document.querySelectorAll("#onglets [data-onglet]"));
+  const accueil = document.getElementById("home");
   const panneaux = Array.from(document.querySelectorAll(".panneau[data-panneau]"));
   if (!boutons.length) return;
   const noms = boutons.map((b) => b.dataset.onglet);
@@ -20,7 +21,10 @@
       b.tabIndex = actif ? 0 : -1;
     }
     for (const p of panneaux) p.hidden = p.dataset.panneau !== nom;
+    accueil.hidden = nom !== "accueil";
     document.body.dataset.onglet = nom;
+    document.getElementById("page-title").textContent = boutons[noms.indexOf(nom)].children[1].textContent;
+    document.dispatchEvent(new Event("rubrique-visible"));
     if (retenir) { try { localStorage.setItem(CLE, nom); } catch (_) {} }
     window.scrollTo(0, 0);
   }
@@ -32,25 +36,25 @@
 
   // Flèches gauche/droite quand un onglet a le focus.
   document.getElementById("onglets").addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
     const i = noms.indexOf(document.body.dataset.onglet);
-    const j = (i + (e.key === "ArrowRight" ? 1 : noms.length - 1)) % noms.length;
+    const j = (i + ((e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : noms.length - 1)) % noms.length;
     choisir(noms[j]);
     boutons[j].focus();
     e.preventDefault();
   });
 
-  // Ctrl+1…5 (pas pendant la saisie d'un raccourci : la case garde la touche).
+  // Ctrl+1…6 (pas pendant la saisie d'un raccourci : la case garde la touche).
   document.addEventListener("keydown", (e) => {
     if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
     if (document.activeElement && document.activeElement.classList.contains("raccourci")) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= noms.length) { choisir(noms[n - 1]); e.preventDefault(); }
+    if (n >= 1 && n < noms.length) { choisir(noms[n]); e.preventDefault(); }
   });
 
   let depart = null;
   try { depart = localStorage.getItem(CLE); } catch (_) {}
-  choisir(depart || noms[0], false);
+  choisir(depart || noms[1], false);
 
   // Pastilles : « 2/4 » pour la checklist, nombre de minuteurs en cours.
   function pastille(id, texte, classe) {
@@ -88,7 +92,7 @@
   for (const b of boutonsCases) {
     b.addEventListener("click", () => {
       const c = document.getElementById(b.dataset.case);
-      if (c) c.click();
+      if (c && !c.disabled) { c.checked = !c.checked; c.dispatchEvent(new Event("change",{bubbles:true})); }
       majBoutonsCases();
     });
     const c = document.getElementById(b.dataset.case);
