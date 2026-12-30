@@ -1,0 +1,17 @@
+#plan-open { flex:none; margin:3px 9px; padding:4px 10px; font-size:12px; color:#ffcb91; background:#321f34; border:1px solid #925548; border-radius:8px; cursor:pointer }
+#plan { box-sizing:border-box; width:min(440px,96vw); max-width:96vw; max-height:94vh; background:#171323; color:#fff5ee; border:1px solid #795387; border-radius:14px; padding:0 12px 12px; overflow:auto; font:13px/1.45 "Segoe UI",sans-serif; overflow-wrap:anywhere; color-scheme:dark }
+#plan::backdrop { background:#080511bc }
+#plan .plan-tools, #plan .plan-row { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+#plan .plan-row { padding:8px 0; border-top:1px solid #ffffff19 }
+#plan .plan-row div { flex:1 1 105px; min-width:90px }
+#plan .plan-tools b { flex:1; min-width:74px; color:#ffc283 }
+#plan .plan-tools:first-child { padding:6px 0 }
+#plan #plan-head { position:sticky; top:0; background:#171323; padding:10px 0; z-index:1 }
+#plan button, #plan input { font:inherit; border:1px solid #604775; background:#332440; color:#fff; border-radius:7px; cursor:pointer; padding:4px 8px; height:auto; white-space:normal; text-align:left }
+#plan button:hover, #plan button:focus-visible { background:#583476; border-color:#cd9fff }
+#plan input { width:100%; box-sizing:border-box; cursor:text; background:#100e18; padding:8px; margin-bottom:6px }
+#plan small, #plan-status { display:block; font-size:12px; color:#d5c9e6; margin:4px 0 }
+#plan section { margin:9px 0; padding:4px 9px 9px; border-radius:10px; border:1px solid #51375e; background:linear-gradient(125deg,#2c1e39,#211b2e) }
+#plan #plan-add, #plan section b + button { color:#291322; background:linear-gradient(#ffce91,#ffa14a); font-weight:700; border-color:#ffb36b }
+#plan-results button { display:block; width:100%; margin-bottom:4px }
+#plan [hidden] { display:none!important }
