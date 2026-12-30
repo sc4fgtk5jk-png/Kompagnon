@@ -249,5 +249,18 @@
   }
   window.actualiserPlan = refresh;
   open.onclick = () => { panel.showModal(); refresh(); };
+  // Signal unique, même si le guide finit de démarrer après le clic.
+  function resumeFromHome(){
+    try{
+      const stamp=localStorage.getItem("accueil-plan");
+      if(!stamp)return;
+      localStorage.removeItem("accueil-plan");
+      const age=Date.now()-Number(stamp);
+      if(age>=0 && age<15000 && !panel.open)open.click();
+    }catch{ /* Le bouton Parcours reste disponible. */ }
+  }
+  window.addEventListener("storage",e=>{if(e.key==="accueil-plan")resumeFromHome();});
+  if(document.readyState==="complete")resumeFromHome();
+  else window.addEventListener("load",resumeFromHome,{once:true});
   $("plan-close").onclick = () => panel.close();
 })();

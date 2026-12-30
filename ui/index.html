@@ -21,7 +21,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.63.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.64.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -37,9 +37,15 @@
     <div id="matches"></div>
   </dialog>
   <div id="home" role="tabpanel" hidden>
-    <div id="hero"><small id="date-home"></small><strong>Kompagnon</strong><button data-go="team">Gérer mon équipe</button></div>
-    <div id="pulse"></div><h3>Accès rapide</h3>
-    <div id="quick"><button data-go="carte">Mini-map</button><button data-go="almanax">Almanax</button><button data-go="forgemagie">Forgemagie</button><button data-go="metiers">Métiers</button></div>
+    <div id="hero"><small id="date-home"></small><strong>Kompagnon</strong><button id="home-plan"></button></div>
+    <div id="home-info" role="status"></div><div id="pulse"></div>
+    <div class="home-heading"><h3>Accès rapide</h3><button id="edit-pins" aria-haspopup="dialog"></button></div>
+    <dialog id="pin-picker" aria-labelledby="pin-count">
+      <h3 id="pin-count" aria-live="polite"></h3><div id="pin-options"></div>
+      <div class="pin-actions"><button id="pin-reset"></button><button id="pin-cancel"></button><button class="principal" id="pin-save"></button></div>
+    </dialog>
+    <div id="quick"></div>
+    <div id="home-recent" hidden><h3 id="recent-title"></h3><div id="recent-links"></div></div>
     <div id="dashboard"><article><button data-go="team">Mon équipe</button><div id="roster"></div></article>
     <article><button data-go="checklist">Checklist du jour</button><div id="daily"></div><progress id="done" max="1" value="0"></progress><button data-go="minuteurs">Minuteurs</button><div id="timers"></div></article></div>
   </div>

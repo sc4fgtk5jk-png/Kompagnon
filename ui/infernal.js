@@ -43,9 +43,7 @@
     sec.scrollIntoView({block:'start'});
   }
   for(const b of document.querySelectorAll('#home [data-go]')){
-    const quick=b.parentNode.id==='quick';
-    const glyph=icon(quick?b.dataset.go:'arrow');
-    if(quick)b.prepend(glyph);else b.append(glyph);
+    b.append(icon('arrow'));
     b.onclick=()=>go(b.dataset.go);
   }
   const groups = {
@@ -81,6 +79,104 @@
   const parent=s=>s.closest('[data-panneau]').dataset.panneau;
   const keys=g=>g[2].split(' ');
   const memories=new Map();
+  // Les préférences d'accueil ne contiennent ni noms ni données de jeu.
+  const defaults=['carte','almanax','forgemagie','metiers'];
+  const labels=new Map([['carte',t('Mini-map','Mini-map')],['team',t('Équipe','Team')]]);
+  for(const tab of ['outils','quetes','donjons'])
+    for(const [fr,english,sections] of groups[tab])
+      labels.set(sections.split(' ')[0],t(fr,english));
+  const readList=(key,fallback)=>{
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(Array.isArray(data))return [...new Set(data.filter(k=>labels.has(k)))];
+    }catch{}
+    return fallback;
+  };
+  let pins=readList('accueil-favoris',defaults).slice(0,4);
+  if(!pins.length)pins=defaults;
+  let recent=readList('accueil-recents',[]).slice(0,3);
+  function save(key,data){
+    try{localStorage.setItem(key,JSON.stringify(data));}
+    catch{id('home-info').textContent=t('Stockage indisponible. Modifications temporaires.','Storage unavailable. Temporary changes.');}
+  }
+  function remember(key){
+    if(!labels.has(key)||recent[0]===key)return;
+    recent=[key,...recent.filter(k=>k!==key)].slice(0,3);
+    save('accueil-recents',recent);
+    renderRecent();
+  }
+  function link(key){
+    const b=document.createElement('button');
+    b.dataset.go=key;
+    b.append(icon(paths[key]?key:key==='team'?'equipe':'outils'),labels.get(key));
+    b.onclick=()=>go(key);
+    return b;
+  }
+  function renderRecent(){
+    id('home-recent').hidden=!recent.length;
+    id('recent-links').replaceChildren(...recent.map(link));
+  }
+  function renderPins(){
+    id('quick').replaceChildren(...pins.map(link));
+    id('quick').style.setProperty('--count',pins.length);
+  }
+  const edit=id('edit-pins'), picker=id('pin-picker');
+  edit.textContent=t('Personnaliser','Customize');
+  id('recent-title').textContent=t('Dernières rubriques','Recently opened');
+  id('pin-reset').textContent=t('Par défaut','Reset');
+  id('pin-cancel').textContent=t('Annuler','Cancel');
+  id('pin-save').textContent=t('Appliquer','Apply');
+  let draft;
+  function updatePicker(){
+    id('pin-count').textContent=t('Favoris','Favorites')+' · '+draft.length+'/4';
+    for(const b of id('pin-options').children){
+      const on=draft.includes(b.dataset.go);
+      b.setAttribute('aria-pressed',String(on));
+      b.disabled=!on && draft.length===4;
+    }
+    id('pin-save').disabled=!draft.length;
+  }
+  for(const key of labels.keys()){
+    const b=link(key);
+    b.onclick=()=>{
+      draft=draft.includes(key)?draft.filter(k=>k!==key):[...draft,key];
+      updatePicker();
+    };
+    id('pin-options').append(b);
+  }
+  edit.onclick=()=>{draft=[...pins];updatePicker();picker.showModal();};
+  id('pin-cancel').onclick=()=>picker.close();
+  id('pin-reset').onclick=()=>{draft=[...defaults];updatePicker();};
+  id('pin-save').onclick=()=>{
+    pins=draft;
+    save('accueil-favoris',pins);
+    renderPins();
+    picker.close();
+  };
+  renderPins();
+  renderRecent();
+  const resume=id('home-plan');
+  resume.textContent=t('Ouvrir mon parcours','Open my route');
+  resume.append(icon('arrow'));
+  resume.onclick=async()=>{
+    resume.disabled=true;
+    id('home-info').textContent='';
+    try{
+      await window.__TAURI__.core.invoke('afficher_guide',{visible:true});
+      id('guide-visible').checked=true;
+      localStorage.setItem('accueil-plan',String(Date.now()));
+      remember('quetes');
+    }catch{
+      id('home-info').textContent=t('Ouvre le parcours depuis Quêtes → Guide de quêtes.','Open the route from Quests → Quest guide.');
+    }finally{resume.disabled=false;}
+  };
+  document.addEventListener('click',e=>{
+    const tab=e.target.closest('#onglets [data-onglet]');
+    if(tab){
+      const key=tab.dataset.onglet;
+      remember(key==='carte'?key:nav.querySelector('[aria-pressed=true]')?.dataset.group);
+    }
+  });
   const openOriginal=window.ouvrirRubrique;
   function showGroups(target){
     const tab=document.body.dataset.onglet, list=groups[tab] || [];
@@ -105,6 +201,7 @@
       b.setAttribute('aria-pressed',String(group===current));
       b.onclick=()=>{
         showGroups(b.dataset.group);
+        remember(b.dataset.group);
         nav.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
         window.scrollTo(0,0);
       };
@@ -114,7 +211,10 @@
   }
   window.ouvrirRubrique=key=>{
     const sec=id(key);
-    if(sec && parent(sec)===document.body.dataset.onglet)showGroups(key.slice(8));
+    if(sec && parent(sec)===document.body.dataset.onglet){
+      showGroups(key.slice(8));
+      remember(key.slice(8));
+    }
     openOriginal(key);
   };
   // Les champs conservent leurs identifiants et leurs écouteurs d’origine.
@@ -252,6 +352,7 @@
       avatar.textContent=p.nom.slice(0,1).toUpperCase();
       avatar.style.color=p.couleur;
       name.textContent=p.nom;
+      name.title=p.nom;
       row.append(avatar,name);
       if(id('chef-fin').value===p.nom){
         row.title=t('Chef sélectionné','Selected leader');
