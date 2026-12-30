@@ -323,6 +323,18 @@ for(const scale of [1,1.25,1.5]){
    for(const sec of panel.querySelectorAll(':scope > section')){
      window.ouvrirRubrique(sec.id);
      if(!sec.getClientRects().length || sec.classList.contains('replie'))throw Error(sec.id);
+     // Mesurer chaque rubrique ouverte, y compris les grilles internes.
+     // Un champ long ne doit jamais comprimer les libellés lettre par lettre.
+     for(const label of sec.querySelectorAll('.reglages > label')){
+       if(!label.getClientRects().length) continue;
+       if(label.clientWidth < 110 || label.scrollWidth > label.clientWidth+2)
+         throw Error('Largeur du libellé '+sec.id+' '+label.clientWidth+' à '+innerWidth);
+     }
+     if(sec.id==='section-affichage'){
+       const compact=document.querySelector('#overlay-compact').parentElement;
+       if(compact.offsetHeight>60 || !compact.offsetWidth || sec.scrollWidth>sec.clientWidth+2)
+         throw Error('Overlay compact illisible à '+innerWidth);
+     }
      visited.add(sec.id);
    }
  }

@@ -93,7 +93,7 @@ body[data-onglet=accueil] .pied{position:static;background:none;border:0;padding
  #team .ligne .titre{flex-basis:calc(100% - 115px)}
  #team .ligne .ini{width:63px}
  #team .ligne .raccourci{width:95px}
- .principale .panneau section{overflow-wrap:anywhere}
+ .principale .panneau section{overflow-wrap:break-word}
  .principale #section-checklist,.principale #section-ecart,.principale #section-dofus,.principale #section-la-source{overflow-x:auto}
 }
 @media(max-width:620px){
@@ -151,3 +151,55 @@ body:not(.ancienne-interface) .panneau>section.outside-group,
  .principale main>header h1{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.principale .panneau{animation:none}}
+/* Réglages : deux colonnes bornées par la place réellement disponible. */
+.principale .panneau section:has(> .reglages){container-type:inline-size}
+.principale .panneau section .reglages{
+ grid-template-columns:minmax(0,1fr) minmax(0,39%);
+ gap:0 18px;align-items:center;overflow-wrap:normal;word-break:normal;
+}
+.principale .reglages>*{min-width:0;max-width:100%;box-sizing:border-box}
+.principale .reglages>label{line-height:1.45;padding:10px 0;font-size:13px;text-align:left}
+.principale .reglages>label:has(+span:empty:not([id])){grid-column:1/-1}
+.principale .reglages>span:empty:not([id]){display:none}
+.principale .reglages>label:has(select){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,48%);gap:8px;align-items:center}
+.principale .reglages :is(select,input[type=range],input.raccourci){width:100%;min-width:0;max-width:100%;box-sizing:border-box;justify-self:end;margin:0}
+.principale .reglages :is(select,input.raccourci){padding:8px 10px;border-radius:8px;color:#f4efff;font-size:13px;min-height:34px}
+.principale .reglages input.raccourci{max-width:156px}
+.principale .reglages>label strong{font-variant-numeric:tabular-nums;color:#ffca88;white-space:nowrap}
+.principale .reglages>.case{gap:12px}
+.principale .reglages>span:has(button.lien){justify-self:end}
+.principale .reglages>.notif-sujet{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.principale .reglages #notif-sujet{width:100%;min-width:0}
+.principale .reglages input[type=range]{accent-color:#ba95ff}
+.principale .panneau h3.sous-titre{margin:15px 0 4px;display:flex;align-items:center;gap:10px;color:#ffc686;font:650 12px var(--corps-police);letter-spacing:.25px}
+.principale .panneau h3.sous-titre:after{content:"";height:1px;flex:auto;background:linear-gradient(90deg,#84553666,transparent)}
+.principale #section-affichage .reglages>label{min-height:43px;align-content:center}
+.principale #section-affichage .reglages>label[for=donjon-detection]{grid-column:1/-1;min-height:0;padding-bottom:5px}
+.principale #overlay-reglages #donjon-detection{grid-column:1/-1}
+.principale #section-affichage .layout-mode{margin-top:13px;border-top:1px solid #40364e;padding-top:5px}
+.principale #section-en-jeu .reglages>.case{grid-column:1/-1}
+.principale #section-en-jeu .reglages>label:has(select){grid-template-columns:1fr}
+.principale #section-en-jeu .reglages>.case+.case{border-top:1px solid #413450;margin-top:3px;padding-top:13px}
+.principale #section-raccourcis .reglages>label{padding:13px 0}
+.principale .reglages .case:hover{color:var(--or-clair)}
+.principale .reglages input:focus-visible,.principale .reglages select:focus-visible{outline:2px solid #c8a9ff;outline-offset:3px}
+@media (forced-colors:none){
+ .principale .panneau section .reglages .case>input[type=checkbox]{
+  appearance:none;box-sizing:border-box;flex:0 0 32px;width:32px;height:18px;border:1px solid #756985;border-radius:18px;padding:2px;margin:0;background:#352d45;cursor:pointer
+ }
+ .principale .reglages .case>input[type=checkbox]:before{display:block;content:"";width:12px;height:12px;border-radius:50%;background:#c9c1d9}
+ .principale .panneau section .reglages .case>input[type=checkbox]:checked{background:#8651cc;border-color:#c49bff}
+ .principale .reglages .case>input[type=checkbox]:checked:before{transform:translateX(14px);background:white}
+ .principale .reglages .case>input[type=checkbox]:disabled{opacity:.55;cursor:default}
+}
+@container(max-width:470px){
+ .principale .panneau section .reglages{grid-template-columns:minmax(0,1fr);gap:0}
+ .principale .panneau .reglages>label{padding:10px 0 6px}
+ .principale .panneau .reglages>:is(select,input,span:not(:empty)){margin-bottom:8px}
+ .principale .panneau .reglages>label:has(select){grid-template-columns:1fr}
+ .principale .panneau .reglages input.raccourci{max-width:none}
+ .principale #section-raccourcis .reglages{grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:6px 12px}
+ .principale #section-raccourcis .reglages input{margin:0}
+ .principale .panneau .mixeur-ligne{grid-template-columns:minmax(80px,1fr) auto;gap:6px}
+ .principale .panneau .reglages>.notif-sujet{width:100%}
+}
