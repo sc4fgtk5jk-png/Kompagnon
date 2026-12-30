@@ -28,7 +28,7 @@ conditions d'utilisation de Dofus :
 
 Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Kompagnon. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
 
-[Lire les notes de la version 0.62.1](notes/RELEASE-0.62.1.md)
+[Lire les notes de la version 0.63.0](notes/RELEASE-0.63.0.md)
 
 ## Fonctionnalités
 

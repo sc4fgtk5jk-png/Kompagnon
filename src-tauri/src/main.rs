@@ -15,6 +15,7 @@ mod chasse;
 mod combat;
 mod config;
 mod sauvegarde;
+mod profil;
 mod dofus;
 mod dofusdb;
 mod dpln;
@@ -1755,6 +1756,8 @@ fn main() {
             lister_fenetres,
             lire_config,
             config::alertes_sauvegarde,
+            profil::profil_bilan,
+            profil::profil_lire, profil::profil_verifier, profil::profil_exporter, profil::profil_importer,
             enregistrer_config,
             aller_a,
             perso_devant,

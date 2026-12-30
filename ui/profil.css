@@ -1,0 +1,13 @@
+#profil-panel { border:1px solid #674677; background:linear-gradient(120deg,#302039,#1c1729); padding:14px; margin:14px 0; border-radius:12px; min-width:0; overflow-wrap:anywhere }
+#profil-panel h3 { margin:0; color:#ffcb90; font-size:15px }
+#profil-panel [hidden] { display:none!important }
+#profil-panel .boutons { display:flex; flex-wrap:wrap; gap:8px }
+#profil-panel button { white-space:normal; height:auto; padding:8px 12px; max-width:100% }
+#profil-panel #profil-export { background:linear-gradient(#ffca8d,#ff9941); color:#221128; font-weight:700 }
+#profil-panel #profil-apply { border:1px solid #ffa868; color:#ffd3a3; background:#422435 }
+#profil-status:empty { display:none }
+#profil-summary { white-space:pre-line; line-height:1.55; font-size:13px }
+
+#profil-diag { margin-top:12px; border-top:1px solid #674677; padding-top:10px }
+#profil-diag summary { cursor:pointer; color:#e4ccff }
+#profil-bilan { white-space:pre-line }
