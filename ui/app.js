@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.62.0", [
+    "Guide de quêtes → Parcours. Regroupe les prochaines cibles de plusieurs quêtes par personnage et retrouve les arrêts numérotés sur la carte.",
+    "La tournée de l’équipe sépare désormais les mondes."
+  ]],
   ["0.61.27", [
     "82 objectifs guidés, dont 13 couverts par quatre parcours communs."
   ]],
