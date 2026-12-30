@@ -640,8 +640,42 @@ await planner.evaluate(async () => {
   await window.actualiserPlan();
 });
 assert.deepEqual(await planState(),[[1,8,5],[2,2,5]]);
+// La zone au départ prime sur une case voisine située dans une autre zone.
+await planner.evaluate(async () => {
+  const fixtures = [[9101,1,2],[9102,1,3],[9103,1,-2],[9104,2,2],[9105,null,null]];
+  for (const [id,monde,x] of fixtures) {
+    const o={id,texte:"Arrêt",monde,x,y:-18};
+    if(id===9101) Object.assign(o,{origine:"acces",indice:"Entrée par les escaliers"});
+    if(id===9105) Object.assign(o,{variable:true,via_temple:true,indice:"Temple de classe"});
+    quetes[id]={id,nom:"Zone "+id,etapes:[{objectifs:[o]}]};
+  }
+  localStorage.setItem("plan-v1/Plan A",JSON.stringify({ids:fixtures.map(a=>a[0])}));
+  document.querySelector("#plan").showModal();
+  await window.actualiserPlan();
+});
+assert.deepEqual(await planState(),[[1,2,-18],[1,3,-18],[1,-2,-18],[2,2,-18]]);
+await planner.evaluate(async () => {
+  document.querySelector('#plan button[aria-label="Par zone"]').onclick();
+  await window.actualiserPlan();
+});
+assert.deepEqual(await planState(),[[1,2,-18],[1,-2,-18],[1,3,-18],[2,2,-18]]);
+assert.equal(await planner.locator("#plan .plan-zone").count(),3);
+assert.equal(await planner.locator("#plan .plan-access").textContent(),"Entrée par les escaliers");
+assert((await planner.locator("#plan-list").textContent()).includes("Temple de classe"));
 await planner.evaluate(()=>{localStorage.removeItem("plan-v1/Plan A");localStorage.removeItem("carte-plan-v1")});
 await mapPlan.close();
+// Sans fond de carte, les arrêts restent disponibles et les mondes séparés.
+await planner.reload();
+await planner.waitForFunction(()=>document.querySelector("#perso").textContent==="Cra");
+await planner.evaluate(() => {
+  window.__carteHorsLigne = true;
+  perso = "Plan A";
+  localStorage.setItem("plan-v1/Plan A", JSON.stringify({ids:[9001,9003,9005],byZone:true}));
+});
+await testPlan();
+assert.deepEqual(await planState(),[[1,2,5],[1,8,5],[2,2,5]]);
+assert((await planner.textContent("#plan-list")).includes("Zones indisponibles"));
+await planner.evaluate(()=>{localStorage.removeItem("plan-v1/Plan A");localStorage.removeItem("carte-plan-v1")});
 await planner.close();
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

@@ -11,6 +11,7 @@
     return {
       ids: Array.isArray(data.ids) ? [...new Set(data.ids.filter(Number.isSafeInteger))] : [],
       order: Array.isArray(data.order) ? data.order.filter(x => typeof x === "string") : [],
+      byZone: data.byZone === true,
       start: typeof data.start === "string" ? data.start : ""
     };
   }
@@ -52,6 +53,24 @@
     } catch { if (token === search) results.textContent = "Recherche indisponible. Réessaie."; }
   };
 
+  // Le fond décrit uniquement les cases extérieures du Monde des Douze.
+  // Une seule lecture par fenêtre, avec retour au tri de proximité hors ligne.
+  let zoneIndex, loadingZones, retryAfter = 0;
+  function zones() {
+    if (zoneIndex || Date.now() < retryAfter) return Promise.resolve(zoneIndex);
+    loadingZones ||= invoke("carte_fond", { forcer: false }).then(f => {
+      const index = new Map();
+      for (const [x, y, id] of f.cartes || []) {
+        const name = f.zones?.[id]?.[0];
+        if (name) index.set([1, x, y].join("/"), { id, name });
+      }
+      if (!index.size) throw Error("Fond vide");
+      return zoneIndex = index;
+    }).catch(() => { retryAfter = Date.now() + 60000; })
+      .finally(() => { loadingZones = null; });
+    return loadingZones;
+  }
+
   function next(q, s, name) {
     if (s.terminees?.includes(q.id)) return { note: "Terminée" };
     const active = s.quete?.id === q.id;
@@ -59,12 +78,23 @@
     const step = active ? s.etape : saved?.etape;
     const state = { ...s, etape: Math.max(0, step || 0) };
     const target = cibleDe(q, state, name);
-    const index = target ? target.etape - 1 : state.etape;
+    let index = target ? target.etape - 1 : state.etape;
+    // Si la première étape est déjà cochée, expliquer le blocage de la suivante.
+    while (!target && index + 1 < q.etapes.length) {
+      const step = etapePourSuivi(q, state, index);
+      if (step.attenteLired || step.objectifs.some(o => !s.faits?.includes(o.id))) break;
+      index++;
+    }
     const stepData = etapePourSuivi(q, state, index);
-    if (target && stepData?.objectifs.find(o => o.id === target.id)?.variable) return { note: "Destination variable", index };
+
     const group = window.parcoursGroupes?.[q.id];
     if (stepData?.objectifs.some(o => group?.ids.includes(o.id) && !s.faits?.includes(o.id)))
       return { note: "Parcours collectif à cocher dans le guide", index };
+    const obj = stepData?.objectifs.find(o => target ? o.id === target.id : !s.faits?.includes(o.id));
+    if (obj?.via_temple) return { note: obj.indice || "Passer par le temple de classe", index };
+    if (!target && obj?.milice) return { note: "Choisis ta milice dans le guide", index };
+    if (!target && obj?.camp) return { note: "Choisis ton camp dans le guide", index };
+    if (obj?.variable) return { note: obj.indice || "Destination variable", index };
     if (!target) {
       const remaining = q.etapes.slice(index).some((_, offset) => {
         const step = etapePourSuivi(q, state, index + offset);
@@ -74,7 +104,9 @@
     }
     if (!Number.isSafeInteger(target.monde) || target.monde <= 0)
       return { note: "Monde à confirmer", index };
-    return { target, index };
+    const access = obj?.origine === "acces" ? obj.indice || "Le repère indique une entrée." :
+      q.acces?.[0] === target.x && q.acces[1] === target.y ? q.aide : null;
+    return { target, index, access };
   }
 
   function orderStops(points, data) {
@@ -89,7 +121,9 @@
       if (current) {
         const distance = p => p.monde !== current.monde ? Infinity :
           Math.abs(current.x - p.x) + Math.abs(current.y - p.y);
-        remaining.sort((a, b) => distance(a) - distance(b));
+        const priority = p => p.monde !== current.monde ? 2 :
+          data.byZone && current.zone && current.zone.id !== p.zone?.id ? 1 : 0;
+        remaining.sort((a, b) => priority(a) - priority(b) || distance(a) - distance(b));
       }
       current = remaining.shift();
       ordered.push(current);
@@ -125,13 +159,19 @@
       quests.forEach((q, i) => {
         const id = data.ids[i];
         if (!q) { pending.push({ id, note: "Chargement impossible" }); return; }
-        const { target, index, note } = next(q, suivi() || {}, name);
-        const row = { q, id, index, note, target };
+        const { target, index, note, access } = next(q, suivi() || {}, name);
+        const row = { q, id, index, note, target, access };
         if (!target) { pending.push(row); return; }
         const key = pointKey(target);
         if (!points.has(key)) points.set(key, { key, ...target, world: worlds.get(target.monde) || "Monde " + target.monde, rows: [] });
         points.get(key).rows.push(row);
       });
+    }
+    const hasSurface = [...points.values()].some(p => p.monde === 1);
+    if (hasSurface && (data.byZone || panel.open)) {
+      const index = await zones();
+      if (!current()) return;
+      for (const p of points.values()) p.zone = index?.get(p.key);
     }
     const stops = orderStops([...points.values()].filter(p => !skip.has(p.key)), data);
     const pins = stops.map(({ x, y, monde, rows }) => ({ x, y, monde, label: rows.map(r => r.q.nom).join(" · ") }));
@@ -145,6 +185,7 @@
       const title = row.q?.nom || "Quête " + row.id;
       const text = el("div");
       text.append(el("strong", "", title), el("small", "", row.note || row.target.texte));
+      if (row.access) text.append(el("small", "plan-access", row.access));
       line.append(text);
       if (row.q && row.note !== "Terminée") line.append(button("Guide", async () => {
         if (!current()) return;
@@ -166,12 +207,27 @@
       }), "Retirer " + title + " du parcours"));
       return line;
     };
-    if (stops.length) list.append(el("small", "", "Proximité par monde, sans calcul des obstacles. Valide chaque objectif dans le guide."));
+    if (stops.length) {
+      if (hasSurface) {
+        const modes = el("div", "plan-tools");
+        for (const [label, enabled] of [["Proximité", false], ["Par zone", true]]) {
+          const b = button(label, () => change(d => { d.byZone = enabled; d.order = []; }));
+          b.setAttribute("aria-pressed", String(!data.order.length && enabled === data.byZone));
+          modes.append(b);
+        }
+        list.append(modes);
+      }
+      const help = data.order.length ? "Ordre manuel. Choisis un mode pour recalculer." :
+        data.byZone && hasSurface ? (zoneIndex ? "Priorité à la même zone dans le Monde des Douze." :
+        "Zones indisponibles. Tri par proximité pour le moment.") : "Tri par proximité dans chaque monde.";
+      list.append(el("small", "", help + " Obstacles et transports non pris en compte."));
+    }
     stops.forEach((p, i) => {
       const card = el("section"), head = el("div", "plan-tools");
       head.append(el("b", "", (i + 1) + " · " + p.world),
         button("[" + p.x + "," + p.y + "]", () => copierTrajetObjectif(p.x, p.y), "Copier /travel " + p.x + "," + p.y));
       card.append(head);
+      if (p.zone) card.append(el("div", "plan-zone", p.zone.name));
       for (const row of p.rows) card.append(rowNode(row));
       const tools = el("div", "plan-tools");
       const move = delta => change(d => {

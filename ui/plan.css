@@ -15,3 +15,7 @@
 #plan #plan-add, #plan section b + button { color:#291322; background:linear-gradient(#ffce91,#ffa14a); font-weight:700; border-color:#ffb36b }
 #plan-results button { display:block; width:100%; margin-bottom:4px }
 #plan [hidden] { display:none!important }
+
+#plan button[aria-pressed="true"] { border-color:#ffa65d; color:#ffce90; background:#452632 }
+#plan .plan-zone { color:#dac0ff; font-weight:600; padding-bottom:6px }
+#plan .plan-access { color:#ffce90; border-left:2px solid #ff944e; padding-left:6px }
