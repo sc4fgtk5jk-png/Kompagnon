@@ -22923,5 +22923,484 @@
       "https://www.dofuspourlesnoobs.com/une-bien-etrange-prophetie.html",
       "https://www.dofuserie.com/quetes/une-bien-etrange-prophetie/"
     ]
+  },
+  "18048": {
+    "quete": 2408,
+    "monde": 28,
+    "cartes": [
+      [
+        0,
+        0
+      ]
+    ],
+    "note": "Dans le Royaume de papier, monte les escaliers et demande à Urazawi de te conduire auprès de Tanukang Jei.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-ce-serment-s-ecrit-le-monde.html",
+      "https://www.dofuserie.com/quetes/par-ce-serment-s-ecrit-le-monde/"
+    ]
+  },
+  "18050": {
+    "quete": 2408,
+    "variable": true,
+    "note": "Après la téléportation dans le rêve étoilé, adresse-toi à la Théière céleste. C’est sous cette forme que se présente Tanukang Jei.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-ce-serment-s-ecrit-le-monde.html",
+      "https://www.dofuserie.com/quetes/par-ce-serment-s-ecrit-le-monde/"
+    ]
+  },
+  "18165": {
+    "quete": 2412,
+    "monde": 1,
+    "cartes": [
+      [
+        43,
+        -58
+      ]
+    ],
+    "note": "Passe par les escaliers en [42,-57] pour accéder à la taverne du Pandamonium et parle à Hâ’Boârr l’Assoiffée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-chant-du-pandamonium.html",
+      "https://www.dofuserie.com/quetes/le-chant-du-pandamonium/"
+    ]
+  },
+  "18170": {
+    "quete": 2412,
+    "monde": 1,
+    "cartes": [
+      [
+        -85,
+        -59
+      ]
+    ],
+    "note": "Prévois une clef du Ventre de la Baleine. Explique à Mathilde Oualtgniz que tu as entendu l’appel puis parle à l’esprit de Kidibom après le transfert.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-chant-du-pandamonium.html",
+      "https://www.dofuserie.com/quetes/le-chant-du-pandamonium/"
+    ]
+  },
+  "18171": {
+    "quete": 2412,
+    "monde": 1,
+    "cartes": [
+      [
+        43,
+        -57
+      ]
+    ],
+    "note": "Devant le donjon de l’Atoll des Possédés, utilise l’Ambre gris spirituel de ton inventaire de quête. Après le combat, parle à l’esprit de Bakujikera.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-chant-du-pandamonium.html",
+      "https://www.dofuserie.com/quetes/le-chant-du-pandamonium/"
+    ]
+  },
+  "18174": {
+    "quete": 2413,
+    "monde": 1,
+    "cartes": [
+      [
+        -22,
+        33
+      ]
+    ],
+    "note": "Monte au sommet de la tour de Brâkmar pour rencontrer Djaul. Au deuxième étage, va à gauche puis à droite avant de prendre l’escalier.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-debut-de-la-fin.html",
+      "https://www.dofuserie.com/quetes/le-debut-de-la-fin/"
+    ]
+  },
+  "18179": {
+    "quete": 2413,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        -14
+      ]
+    ],
+    "note": "Retrouve Ilaster Kro’Li dans la baie de Cania.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-debut-de-la-fin.html",
+      "https://www.dofuserie.com/quetes/le-debut-de-la-fin/"
+    ]
+  },
+  "18254": {
+    "quete": 2418,
+    "monde": 1,
+    "cartes": [
+      [
+        39,
+        -53
+      ]
+    ],
+    "note": "Sur l’Atoll des Possédés, demande à Gob’Li’Terr le Ravagé pourquoi il a trahi ton groupe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-loi-du-plus-faible.html",
+      "https://www.dofuserie.com/quetes/la-loi-du-plus-faible/"
+    ]
+  },
+  "18283": {
+    "quete": 2423,
+    "monde": 1,
+    "cartes": [
+      [
+        3,
+        -21
+      ]
+    ],
+    "note": "À l’atelier des alchimistes d’Astrub, demande au Mage Ax de te guider. Dans l’arbre, montre l’anneau au Chuchoteur en vadrouille puis reparle-lui pour joindre Prosperus Elementor.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-heritage-tourmente.html",
+      "https://www.dofuserie.com/quetes/un-heritage-tourmente/"
+    ]
+  },
+  "18286": {
+    "quete": 2423,
+    "monde": 1,
+    "cartes": [
+      [
+        -24,
+        39
+      ]
+    ],
+    "note": "Monte au deuxième étage de la bibliothèque de Brâkmar et propose ton aide à Ilaster Kro’Li.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-heritage-tourmente.html",
+      "https://www.dofuserie.com/quetes/un-heritage-tourmente/"
+    ]
+  },
+  "18323": {
+    "quete": 2426,
+    "monde": 1,
+    "cartes": [
+      [
+        -3,
+        3
+      ]
+    ],
+    "note": "Depuis le cauchemar, concentre-toi sur les tambours pour rejoindre Somniak au camp des Gobelins. Parle-lui à l’arrivée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lecon-d-histoire.html",
+      "https://www.dofuserie.com/quetes/lecon-d-histoire/"
+    ]
+  },
+  "18329": {
+    "quete": 2426,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        5
+      ],
+      [
+        39,
+        -53
+      ]
+    ],
+    "note": "Interroge un Bwariok Ravageur à l’entrée du camp des Gobelins pour savoir qui il attend. Puis questionne Gob’Li’Terr sur l’Atoll des Possédés.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lecon-d-histoire.html",
+      "https://www.dofuserie.com/quetes/lecon-d-histoire/"
+    ]
+  },
+  "18425": {
+    "quete": 2434,
+    "monde": 1,
+    "cartes": [
+      [
+        -36,
+        -59
+      ]
+    ],
+    "note": "À Bonta, parle à Faramis et prépare-toi à l’affronter en duel.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-geste-de-ratagnan.html",
+      "https://www.dofuserie.com/quetes/la-geste-de-ratagnan/"
+    ]
+  },
+  "18427": {
+    "quete": 2434,
+    "monde": 1,
+    "cartes": [
+      [
+        -35,
+        -59
+      ]
+    ],
+    "note": "Parle à Emmy Lady de son chacha disparu, puis demande à Ratagnan de te suivre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-geste-de-ratagnan.html",
+      "https://www.dofuserie.com/quetes/la-geste-de-ratagnan/"
+    ]
+  },
+  "18429": {
+    "quete": 2441,
+    "monde": 1,
+    "cartes": [
+      [
+        7,
+        -19
+      ]
+    ],
+    "note": "À la bibliothèque d’Astrub, demande le traité à Prim puis monte voir Aisling. Prévois 50 kamas pour obtenir le livre et lis-le.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/soldats-d-infortune.html",
+      "https://www.dofuserie.com/quetes/soldats-d-infortune/"
+    ]
+  },
+  "18430": {
+    "quete": 2441,
+    "monde": 1,
+    "cartes": [
+      [
+        5,
+        -19
+      ]
+    ],
+    "note": "À la milice d’Astrub, décris la mercenaire du cauchemar à Badufron.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/soldats-d-infortune.html",
+      "https://www.dofuserie.com/quetes/soldats-d-infortune/"
+    ]
+  },
+  "18435": {
+    "quete": 2441,
+    "monde": 30,
+    "cartes": [
+      [
+        2,
+        3
+      ]
+    ],
+    "note": "Dans le Cauchemar des Ravageurs, dépose un kama aux pieds de Théa puis réclame le pacte à Mamm’Mmmon. Le combat se fait seul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/soldats-d-infortune.html",
+      "https://www.dofuserie.com/quetes/soldats-d-infortune/"
+    ]
+  },
+  "18459": {
+    "quete": 2442,
+    "monde": 1,
+    "cartes": [
+      [
+        -5,
+        10
+      ]
+    ],
+    "note": "Au village des Bworks, entre dans la grotte en forme de crâne et tourne à gauche pour questionner Bworknroll.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-raison-du-plus-fort.html",
+      "https://www.dofuserie.com/quetes/la-raison-du-plus-fort/"
+    ]
+  },
+  "18464": {
+    "quete": 2442,
+    "monde": 1,
+    "cartes": [
+      [
+        4,
+        4
+      ]
+    ],
+    "note": "Entre dans la base des Justiciers et cherche Bwodigardh pour lui parler avant de retrouver Jykel.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-raison-du-plus-fort.html",
+      "https://www.dofuserie.com/quetes/la-raison-du-plus-fort/"
+    ]
+  },
+  "18468": {
+    "quete": 2442,
+    "variable": true,
+    "note": "Utilise la Potion de Jykel dans ton inventaire de quête pour rejoindre directement Jykel dans l’arbre Hakam.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-raison-du-plus-fort.html",
+      "https://www.dofuserie.com/quetes/la-raison-du-plus-fort/"
+    ]
+  },
+  "18473": {
+    "quete": 2443,
+    "variable": true,
+    "note": "Équipe l’Anneau Ocre confié par Otomaï puis double-clique sur l’Ambre antédiluvien dans l’inventaire de quête.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/apres-lui-le-deluge.html",
+      "https://www.dofuserie.com/quetes/apres-lui-le-deluge/"
+    ]
+  },
+  "18484": {
+    "quete": 2444,
+    "variable": true,
+    "note": "Avec l’Anneau Ocre équipé, double-clique sur l’Ambre enchanté dans l’inventaire de quête pour obtenir l’ambre brun purifié.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/comme-un-corbac-sur-sa-branche.html",
+      "https://www.dofuserie.com/quetes/comme-un-corbac-sur-sa-branche/"
+    ]
+  },
+  "18502": {
+    "quete": 2446,
+    "variable": true,
+    "note": "Termine la quête « Arrête-la si tu peux » pour déjouer la surveillance de la gardienne. À la fin du donjon de Hell Mina, repère l’ambre dans les ronces.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/pas-de-fumee-sans-feu.html",
+      "https://www.dofuserie.com/quetes/pas-de-fumee-sans-feu/"
+    ]
+  },
+  "18513": {
+    "quete": 2447,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        -27
+      ]
+    ],
+    "note": "À Pandala, demande à Surivitna de t’aider à identifier l’esprit avant de partir pour Grobe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-les-esprits-s-echauffent.html",
+      "https://www.dofuserie.com/quetes/quand-les-esprits-s-echauffent/"
+    ]
+  },
+  "18528": {
+    "quete": 2449,
+    "monde": 1,
+    "cartes": [
+      [
+        -7,
+        19
+      ]
+    ],
+    "note": "Emporte un Substrat de Sylve et examine le squelette pour faire apparaître le Vieux moussu. Prépare-toi à un combat en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-bete-au-bois-dormant.html",
+      "https://www.dofuserie.com/quetes/la-bete-au-bois-dormant/"
+    ]
+  },
+  "18550": {
+    "quete": 2453,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        12
+      ],
+      [
+        2,
+        13
+      ],
+      [
+        1,
+        14
+      ]
+    ],
+    "note": "Examine le tissu sur la clôture, suis les empreintes de sabots puis ramasse le flacon vide avant de retourner voir Yeleka.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-campagne-hallucinee.html",
+      "https://www.dofuserie.com/quetes/la-campagne-hallucinee/"
+    ]
+  },
+  "18557": {
+    "quete": 2453,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        16
+      ],
+      [
+        0,
+        17
+      ],
+      [
+        -1,
+        17
+      ]
+    ],
+    "note": "Inspecte les empreintes, la plante carnivore en bas à droite puis les traces de sang en bas à gauche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-campagne-hallucinee.html",
+      "https://www.dofuserie.com/quetes/la-campagne-hallucinee/"
+    ]
+  },
+  "18559": {
+    "quete": 2453,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        18
+      ],
+      [
+        -2,
+        17
+      ]
+    ],
+    "note": "En [-2,17], attire le sectateur aux ornements verts vers le sud-est. En [0,18], place-toi derrière lui pour prendre sa bure. Reviens déguisé devant l’arbre et insiste pour transmettre un message de Boufona.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-campagne-hallucinee.html",
+      "https://www.dofuserie.com/quetes/la-campagne-hallucinee/"
+    ]
+  },
+  "18566": {
+    "quete": 2451,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        15
+      ],
+      [
+        -4,
+        14
+      ],
+      [
+        -3,
+        14
+      ],
+      [
+        -3,
+        15
+      ],
+      [
+        -2,
+        16
+      ],
+      [
+        -1,
+        16
+      ]
+    ],
+    "note": "Inspecte les buissons dans l’ordre. Sur la dernière carte, cherche les baies écrasées dans l’arbuste en haut à droite.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/arrete-la-si-tu-peux.html",
+      "https://www.dofuserie.com/quetes/arrete-la-si-tu-peux/"
+    ]
+  },
+  "18582": {
+    "quete": 2452,
+    "monde": 1,
+    "cartes": [
+      [
+        -1,
+        19
+      ]
+    ],
+    "note": "Depuis [0,16], descends dans le Dédale du Dark Vlad et retrouve Edgar Hé, qui a perdu son chemin.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-mal-qui-fait-bien.html",
+      "https://www.dofuserie.com/quetes/le-mal-qui-fait-bien/"
+    ]
+  },
+  "18584": {
+    "quete": 2452,
+    "monde": 1,
+    "cartes": [
+      [
+        -7,
+        21
+      ]
+    ],
+    "note": "Sors du dédale par la gauche en [-5,20]. À l’orée de la forêt, examine les cannes à pêche d’Edgar Hé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-mal-qui-fait-bien.html",
+      "https://www.dofuserie.com/quetes/le-mal-qui-fait-bien/"
+    ]
   }
 }
