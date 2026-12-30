@@ -13,21 +13,29 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Mise à jour réelle depuis le ZIP public 0.61.1
+      - name: Mise à jour réelle depuis le ZIP stable précédent
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $depart = '0.61.2'
+          $empreinte = 'ef14a51fb2021feb9afb604915f26c5f94031576ada9623178145b4d053c96c6'
+          # Avant publication, valider le parcours entre les deux versions déjà en ligne.
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
+            $version = $depart
+            $depart = '0.61.1'
+            $empreinte = 'e2ef3ca94a4fa9ee4fd3d4af307732cfc4a56e1acaa9485a6d9969b7b725e364'
+          }
           $base = 'https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download'
           $dir = Join-Path $env:RUNNER_TEMP ('maj-' + [guid]::NewGuid())
           New-Item -ItemType Directory $dir | Out-Null
-          Invoke-WebRequest "$base/v0.61.1/Kompagnon-0.61.1-Windows.zip" -OutFile "$dir/ancienne.zip"
-          if ((Get-FileHash "$dir/ancienne.zip").Hash -ne 'e2ef3ca94a4fa9ee4fd3d4af307732cfc4a56e1acaa9485a6d9969b7b725e364') { throw 'Archive de départ incorrecte' }
+          Invoke-WebRequest "$base/v$depart/Kompagnon-$depart-Windows.zip" -OutFile "$dir/ancienne.zip"
+          if ((Get-FileHash "$dir/ancienne.zip").Hash -ne $empreinte) { throw 'Archive de départ incorrecte' }
           Expand-Archive "$dir/ancienne.zip" "$dir/test"
           Invoke-WebRequest "$base/v$version/Kompagnon-$version-Windows.zip" -OutFile "$dir/nouvelle.zip"
           Expand-Archive "$dir/nouvelle.zip" "$dir/reference"
           $hash = (Get-FileHash "$dir/reference/Kompagnon-$version/Kompagnon.exe").Hash
-          $exe = (Get-Item -LiteralPath "$dir/test/Kompagnon-0.61.1/Kompagnon.exe").FullName
+          $exe = (Get-Item -LiteralPath "$dir/test/Kompagnon-$depart/Kompagnon.exe").FullName
           $profil = "$env:APPDATA/fr.organiseurdofus.app"
           if (Test-Path $profil) { throw 'Profil non vierge' }
           $log = "$profil/journal.txt"
@@ -42,7 +50,7 @@ jobs:
               if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Exécutable différent du ZIP officiel' }
               if (!$new) { throw 'Fenêtre mise à jour absente ou sans réponse' }
               Write-Output "Version active $($new.MainModule.FileVersionInfo.ProductVersion), fenêtre réactive, SHA-256 $hash"
-              Write-Output "Installation automatique et redémarrage confirmés de 0.61.1 vers $version. Exécutable identique au ZIP public."
+              Write-Output "Installation automatique et redémarrage confirmés de $depart vers $version. Exécutable identique au ZIP public."
               exit 0
             }
           }

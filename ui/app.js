@@ -680,6 +680,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.3", [
+    "Clic droit près de l’horloge • ouvrir Kompagnon, afficher ou masquer les overlays, accéder aux paramètres ou quitter.",
+    "Si aucun overlay n’est ouvert, le menu te conduit directement au choix des fenêtres."
+  ]],
   ["0.61.2", [
     "Équipe → Combat regroupe les tours, les annonces et le retour au chef.",
     "Recherche une rubrique, un outil ou un réglage depuis le haut de la fenêtre.",

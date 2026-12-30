@@ -331,18 +331,6 @@ fn preparer_par_perso(c: &mut Config, devant: Option<&str>) {
     c.chasse_visible = par_perso::ouverte(&c.chasse_persos, &cle);
 }
 
-fn overlay_visible(c: &Config, label: &str) -> bool {
-    match label {
-        "barre" => c.barre_visible,
-        "guide" => c.guide_visible,
-        "pl" => c.pl_visible,
-        "chasse" => c.chasse_visible,
-        "carte" => c.carte_visible,
-        "vignettes" => c.vignettes_visible,
-        _ => false,
-    }
-}
-
 /// Affiche ou cache une fenêtre flottante et retient le choix.
 fn basculer(app: &AppHandle, label: &str, visible: bool) -> Result<(), String> {
     // Le guide et la chasse sont retenus pour le perso qu'on joue.
@@ -831,7 +819,7 @@ fn basculer_overlay(app: &AppHandle) {
 // ---------- Overlay compact, opacité, clic à travers ----------
 
 /// Fenêtres qui laissent passer la souris en mode « clic à travers ». La barre reste cliquable :
-/// c'est par elle (bouton 👻), la touche ou l'icône près de l'horloge qu'on le coupe.
+/// c'est par elle (bouton 👻), la touche ou les paramètres qu'on le coupe.
 const FENETRES_TRAVERSABLES: [&str; 5] = ["guide", "pl", "chasse", "carte", "vignettes"];
 
 fn appliquer_clic_travers(app: &AppHandle, actif: bool) {
@@ -1541,55 +1529,35 @@ fn ecrire_donnees(app: AppHandle, nom: String, valeur: Value) -> Result<(), Stri
 
 // ---------- Icône près de l'horloge ----------
 
+fn menu_overlays(app: &AppHandle) {
+    // Une restauration en attente a la priorité. Sans fenêtre à masquer,
+    // ouvrir le sélecteur au lieu de changer les préférences du joueur.
+    let restaurer = !OVERLAY_CACHE.lock().unwrap().is_empty();
+    if restaurer || FENETRES_OVERLAY.iter().any(|label| {
+        app.get_webview_window(label).and_then(|f| f.is_visible().ok()).unwrap_or(false)
+    }) {
+        basculer_overlay(app);
+    } else {
+        ouvrir_kompagnon(app.clone(), Some("en-jeu".into()));
+    }
+}
+
 fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
-    let afficher = MenuItem::with_id(app, "afficher", "Afficher Kompagnon", true, None::<&str>)?;
-    let barre = MenuItem::with_id(app, "barre", "Afficher / cacher la barre de la team", true, None::<&str>)?;
-    let guide = MenuItem::with_id(app, "guide", "Afficher / cacher le guide", true, None::<&str>)?;
-    let pl = MenuItem::with_id(app, "pl", "Afficher / cacher le carnet PL", true, None::<&str>)?;
-    let chasse = MenuItem::with_id(app, "chasse", "Afficher / cacher la chasse au trésor", true, None::<&str>)?;
-    let carte = MenuItem::with_id(app, "carte", "Afficher / cacher la mini-map", true, None::<&str>)?;
-    let recherche = MenuItem::with_id(app, "recherche", "Recherche rapide (monstre, donjon, PNJ…)", true, None::<&str>)?;
-    let vignettes = MenuItem::with_id(app, "vignettes", "Afficher / cacher les vignettes live", true, None::<&str>)?;
-    let mixeur = MenuItem::with_id(app, "mixeur", "Pause / reprise du mixeur de son", true, None::<&str>)?;
-    let travers = MenuItem::with_id(app, "clic-travers", "Clic à travers l'overlay (oui / non)", true, None::<&str>)?;
-    let dossier = MenuItem::with_id(app, "dossier", "Ouvrir le dossier de Kompagnon", true, None::<&str>)?;
+    let ouvrir = MenuItem::with_id(app, "afficher", "Ouvrir Kompagnon", true, None::<&str>)?;
+    let overlays = MenuItem::with_id(app, "overlays", "Afficher / masquer les overlays", true, None::<&str>)?;
+    let parametres = MenuItem::with_id(app, "parametres", "Paramètres", true, None::<&str>)?;
+    let separateur = PredefinedMenuItem::separator(app)?;
     let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
-    let separateur1 = PredefinedMenuItem::separator(app)?;
-    let separateur2 = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(
-        app,
-        &[&afficher, &separateur1, &recherche, &barre, &vignettes, &guide, &pl, &chasse, &carte, &mixeur, &travers, &dossier, &separateur2, &quitter],
-    )?;
+    let menu = Menu::with_items(app, &[&ouvrir, &overlays, &parametres, &separateur, &quitter])?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
         .tooltip(format!("Kompagnon {VERSION}"))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, evenement| match evenement.id().as_ref() {
             "afficher" => montrer_principale(app),
-            "recherche" => {
-                if let Err(e) = ouvrir_recherche(app.clone()) {
-                    config::journal(&e);
-                }
-            }
-            "dossier" => {
-                if let Err(e) = ouvrir_dossier_config(app.clone()) {
-                    config::journal(&e);
-                }
-            }
+            "overlays" => menu_overlays(app),
+            "parametres" => ouvrir_kompagnon(app.clone(), Some("reglages".into())),
             "quitter" => quitter_kompagnon(app),
-            "mixeur" => changer_pause_mixeur(app, !son::en_pause()),
-            "clic-travers" => {
-                let actif = !app.state::<Etat>().config.lock().unwrap().overlay_clic_travers;
-                if let Err(e) = changer_clic_travers(app, actif) {
-                    config::journal(&e);
-                }
-            }
-            label @ ("barre" | "guide" | "pl" | "chasse" | "carte" | "vignettes") => {
-                let visible = !overlay_visible(&app.state::<Etat>().config.lock().unwrap(), label);
-                if let Err(e) = basculer(app, label, visible) {
-                    config::journal(&e);
-                }
-            }
             _ => {}
         })
         .on_tray_icon_event(|icone, evenement| {
