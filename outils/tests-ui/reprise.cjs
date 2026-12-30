@@ -93,8 +93,13 @@ async function afficher(id){
   return {contenu:document.getElementById('contenu').textContent,cible:JSON.parse(localStorage.getItem('carte-objectif'))};
  },{q,id});
 }
+const choix17=await afficher(14115);
+assert(choix17.contenu.includes("Emplacements possibles"));
 // Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
-for(const [id,quete,attendu] of [[11232,1756,[[20,25,1],[21,22,1]]],
+for(const [id,quete,attendu] of [[14810,2058,[[-1,-2,21],[-1,-8,21],[-2,-3,21]]],
+                                [14846,2060,[[-1,-9,21],[-2,-9,21],[-2,-10,21]]],
+                                [15116,2087,[[-83,-14,22],[-82,-16,22],[-81,-17,22],[-83,-18,22],[-85,-18,22]]],
+                                [11232,1756,[[20,25,1],[21,22,1]]],
                                 [11377,1774,[[-15,-60,1],[-12,-62,1],[-14,-62,1]]],
                                 [15920,2119,[[3,0,26],[4,1,26]]],
                                 [18715,2472,[[35,-70,1],[34,-70,1]]],

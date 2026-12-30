@@ -21281,5 +21281,901 @@
       "https://www.dofuspourlesnoobs.com/le-vent-se-leve.html",
       "https://www.dofuserie.com/quetes/le-vent-se-leve/"
     ]
+  },
+  "13659": {
+    "quete": 1951,
+    "variable": true,
+    "note": "Cherche cinq débris interactifs dans les Marches Magmatiques. Change de carte si les objets ont déjà été pris.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/plantes-contre-trepamorts.html",
+      "https://www.dofuserie.com/quetes/plantes-contre-trepamorts/"
+    ]
+  },
+  "13685": {
+    "quete": 1952,
+    "variable": true,
+    "note": "Fouille les cartes de la caserne du Jour sans fin. Ramasse cinq objets éthérés, sans ordre imposé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-heros-de-plantes-contre-trepamorts.html",
+      "https://www.dofuserie.com/quetes/le-heros-de-plantes-contre-trepamorts/"
+    ]
+  },
+  "13820": {
+    "quete": 1984,
+    "variable": true,
+    "note": "À Astrub, chasse un piou avec une arme de chasse, puis récolte du frêne, du blé et une ortie. Pêche aussi un goujon dans le lac.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/crise-sanitaire.html",
+      "https://www.dofuserie.com/quetes/crise-sanitaire/"
+    ]
+  },
+  "13969": {
+    "quete": 1976,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        -17
+      ]
+    ],
+    "note": "Accès aux souterrains. Descends dans la mine et cherche Marie-Denise. Pendant le combat, protège les trois touristes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/six-pieds-sous-terre.html",
+      "https://www.dofuserie.com/quetes/six-pieds-sous-terre/"
+    ]
+  },
+  "14115": {
+    "quete": 1977,
+    "monde": 1,
+    "cartes": [
+      [
+        3,
+        -21
+      ],
+      [
+        1,
+        -17
+      ],
+      [
+        7,
+        -15
+      ],
+      [
+        7,
+        -19
+      ]
+    ],
+    "note": "Un seul lieu suffit. Parle à un Investigateur Amaknéen sur la carte qui t’arrange avant de rejoindre le temple.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tel-est-pris-qui-croyait-prendre.html",
+      "https://www.dofuserie.com/quetes/tel-est-pris-qui-croyait-prendre/"
+    ]
+  },
+  "14123": {
+    "quete": 1966,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        -18
+      ]
+    ],
+    "note": "Rattrape le Voyageur pressé et engage la conversation pour démasquer l’escroc.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/crime-et-chatiment.html",
+      "https://www.dofuserie.com/quetes/crime-et-chatiment/"
+    ]
+  },
+  "14132": {
+    "quete": 1987,
+    "monde": 1,
+    "cartes": [
+      [
+        -2,
+        -18
+      ]
+    ],
+    "note": "Sous la tente, ouvre le livre pour rejoindre Fée Brèze dans la cachette.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-rebelle-de-la-foret.html",
+      "https://www.dofuserie.com/quetes/le-rebelle-de-la-foret/"
+    ]
+  },
+  "14134": {
+    "quete": 1987,
+    "monde": 1,
+    "cartes": [
+      [
+        -3,
+        -22
+      ]
+    ],
+    "note": "Examine la hache plantée dans la souche pour retrouver la piste de Vangey.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-rebelle-de-la-foret.html",
+      "https://www.dofuserie.com/quetes/le-rebelle-de-la-foret/"
+    ]
+  },
+  "14135": {
+    "quete": 1987,
+    "monde": 1,
+    "cartes": [
+      [
+        -2,
+        -24
+      ]
+    ],
+    "note": "Remonte la piste vers le nord-est et fouille la charrette blanche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-rebelle-de-la-foret.html",
+      "https://www.dofuserie.com/quetes/le-rebelle-de-la-foret/"
+    ]
+  },
+  "14169": {
+    "quete": 1971,
+    "monde": 1,
+    "cartes": [
+      [
+        7,
+        -10
+      ]
+    ],
+    "note": "À l’approche du Cloaque, interpelle un voleur de pommes et prépare le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/c-est-pour-ta-pomme.html",
+      "https://www.dofuserie.com/quetes/c-est-pour-ta-pomme/"
+    ]
+  },
+  "14224": {
+    "quete": 1964,
+    "monde": 3,
+    "cartes": [
+      [
+        1,
+        -17
+      ]
+    ],
+    "note": "Dans la mine, garde le Sanglier fouisseur avec toi et parle à un Gazteropod.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/serie-animaliere.html",
+      "https://www.dofuserie.com/quetes/serie-animaliere/"
+    ]
+  },
+  "14227": {
+    "quete": 1964,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        -16
+      ]
+    ],
+    "note": "Le bouftou a fui vers l’épicerie. Entre dans la boutique à la surface.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/serie-animaliere.html",
+      "https://www.dofuserie.com/quetes/serie-animaliere/"
+    ]
+  },
+  "14231": {
+    "quete": 1964,
+    "monde": 3,
+    "cartes": [
+      [
+        1,
+        -17
+      ]
+    ],
+    "note": "Dans la mine, approche un Gazteropod avec le Chienchien fidèle avant de suivre sa fuite.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/serie-animaliere.html",
+      "https://www.dofuserie.com/quetes/serie-animaliere/"
+    ]
+  },
+  "14294": {
+    "quete": 2019,
+    "monde": 12,
+    "cartes": [
+      [
+        -68,
+        -78
+      ]
+    ],
+    "note": "Demande à Mina Spirite, à la milice de Frigost III, comment séparer les deux camps.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-ennemis-de-mes-ennemis-sont-mes-ennemis.html",
+      "https://www.dofuserie.com/quetes/les-ennemis-de-mes-ennemis-sont-mes-ennemis/"
+    ]
+  },
+  "14306": {
+    "quete": 2012,
+    "monde": 1,
+    "cartes": [
+      [
+        -65,
+        -72
+      ]
+    ],
+    "note": "Va dans la cuisine des Nimbos et adresse-toi à Graillevent.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-ninsoumis.html",
+      "https://www.dofuserie.com/quetes/les-ninsoumis/"
+    ]
+  },
+  "14351": {
+    "quete": 2017,
+    "monde": 1,
+    "cartes": [
+      [
+        -69,
+        -70
+      ]
+    ],
+    "note": "Accompagne Dundivad jusqu’à Monsieur Glace au nord-ouest du royaume.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/nincassable.html",
+      "https://www.dofuserie.com/quetes/nincassable/"
+    ]
+  },
+  "14449": {
+    "quete": 2034,
+    "monde": 1,
+    "cartes": [
+      [
+        -5,
+        10
+      ]
+    ],
+    "note": "Entre dans la grotte, prends à gauche et cherche Bworknroll.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-citwouille-pour-halouine.html",
+      "https://www.dofuserie.com/quetes/une-citwouille-pour-halouine/"
+    ]
+  },
+  "14465": {
+    "quete": 2045,
+    "monde": 1,
+    "cartes": [
+      [
+        -12,
+        8
+      ]
+    ],
+    "note": "Retrouve Paindep pour demander son aide au sujet de la dette de Bworknroll.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-rituel-de-la-biere.html",
+      "https://www.dofuserie.com/quetes/le-rituel-de-la-biere/"
+    ]
+  },
+  "14483": {
+    "quete": 2040,
+    "monde": 1,
+    "cartes": [
+      [
+        -25,
+        -52
+      ]
+    ],
+    "note": "Derrière les remparts de Bonta, examine la fissure au sol pour accéder à la caverne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-douloureuse-separation.html",
+      "https://www.dofuserie.com/quetes/une-douloureuse-separation/"
+    ]
+  },
+  "14505": {
+    "quete": 2041,
+    "monde": 1,
+    "cartes": [
+      [
+        -70,
+        -71
+      ]
+    ],
+    "note": "Passe la grande porte du royaume des Martegel avant de rejoindre la brasserie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-noir.html",
+      "https://www.dofuserie.com/quetes/le-dragon-noir/"
+    ]
+  },
+  "14516": {
+    "quete": 2041,
+    "variable": true,
+    "note": "Depuis le guide du fort, traverse quatre cartes vers le haut, la droite, le haut puis la droite. Vérifie que tu as une Larve avide de sang avant de quitter la jungle.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-noir.html",
+      "https://www.dofuserie.com/quetes/le-dragon-noir/"
+    ]
+  },
+  "14525": {
+    "quete": 2042,
+    "monde": 1,
+    "cartes": [
+      [
+        -82,
+        6
+      ]
+    ],
+    "note": "Dans le temple, reviens à la première salle puis va à gauche et examine le sarcophage de Crocahualpa.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-vengeance-du-dernier-empereur.html",
+      "https://www.dofuserie.com/quetes/la-vengeance-du-dernier-empereur/"
+    ]
+  },
+  "14530": {
+    "quete": 2042,
+    "monde": 1,
+    "cartes": [
+      [
+        -10,
+        2
+      ]
+    ],
+    "note": "Essaie de discuter avec Talok dans les marécages avant de chercher un dictionnaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-vengeance-du-dernier-empereur.html",
+      "https://www.dofuserie.com/quetes/la-vengeance-du-dernier-empereur/"
+    ]
+  },
+  "14538": {
+    "quete": 2042,
+    "monde": 1,
+    "cartes": [
+      [
+        -24,
+        -4
+      ]
+    ],
+    "note": "Interroge Shushuaïa sur les démons traqués. Prépare-toi à combattre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-vengeance-du-dernier-empereur.html",
+      "https://www.dofuserie.com/quetes/la-vengeance-du-dernier-empereur/"
+    ]
+  },
+  "14542": {
+    "quete": 2042,
+    "monde": 1,
+    "cartes": [
+      [
+        -36,
+        -10
+      ]
+    ],
+    "note": "Cherche le Iop fiévreux dans la baie de Cania. Parle-lui pour débusquer Bulak.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-vengeance-du-dernier-empereur.html",
+      "https://www.dofuserie.com/quetes/la-vengeance-du-dernier-empereur/"
+    ]
+  },
+  "14552": {
+    "quete": 2043,
+    "monde": 1,
+    "cartes": [
+      [
+        10,
+        16
+      ]
+    ],
+    "note": "Interroge l’Agent Smisse au temple des Roublards avant de partir à l’atelier des forgerons.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-oeuf-de-crocabulia.html",
+      "https://www.dofuserie.com/quetes/l-oeuf-de-crocabulia/"
+    ]
+  },
+  "14554": {
+    "quete": 2043,
+    "variable": true,
+    "note": "Franchis le portail actif de Srambad. La position de l’entrée de la dimension varie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-oeuf-de-crocabulia.html",
+      "https://www.dofuserie.com/quetes/l-oeuf-de-crocabulia/"
+    ]
+  },
+  "14555": {
+    "quete": 2043,
+    "monde": 14,
+    "cartes": [
+      [
+        5,
+        1
+      ]
+    ],
+    "note": "Dans les Hauts Ténébreux, commence par rencontrer Franche Smisse.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-oeuf-de-crocabulia.html",
+      "https://www.dofuserie.com/quetes/l-oeuf-de-crocabulia/"
+    ]
+  },
+  "14563": {
+    "quete": 2044,
+    "variable": true,
+    "note": "Réunis vingt âmes de Calcinés dans les Marches Magmatiques, hors du donjon. Utilise-les depuis ton inventaire.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-nouvel-heritier.html",
+      "https://www.dofuserie.com/quetes/un-nouvel-heritier/"
+    ]
+  },
+  "14564": {
+    "quete": 2044,
+    "monde": 2,
+    "cartes": [
+      [
+        2,
+        -3
+      ]
+    ],
+    "note": "Sur Incarnam, entre dans la bibliothèque et demande conseil à Maître Yakasi.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-nouvel-heritier.html",
+      "https://www.dofuserie.com/quetes/un-nouvel-heritier/"
+    ]
+  },
+  "14566": {
+    "quete": 2044,
+    "monde": 2,
+    "cartes": [
+      [
+        -3,
+        -5
+      ]
+    ],
+    "note": "Aux Vestiges d’Osamodas, examine l’escalier près de la statue. Le combat contre Crocobur se joue seul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-nouvel-heritier.html",
+      "https://www.dofuserie.com/quetes/un-nouvel-heritier/"
+    ]
+  },
+  "14567": {
+    "quete": 2044,
+    "monde": 2,
+    "cartes": [
+      [
+        -1,
+        0
+      ]
+    ],
+    "note": "Sur Incarnam, cache l’œuf dans les roseaux avant de le défendre contre les Gloots.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-nouvel-heritier.html",
+      "https://www.dofuserie.com/quetes/un-nouvel-heritier/"
+    ]
+  },
+  "14583": {
+    "quete": 2035,
+    "monde": 1,
+    "cartes": [
+      [
+        -29,
+        -54
+      ]
+    ],
+    "note": "Montre ta copie du sceau à Merlan l’Enchaîneur dans l’atelier des alchimistes de Bonta.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-epee-du-rocher.html",
+      "https://www.dofuserie.com/quetes/l-epee-du-rocher/"
+    ]
+  },
+  "14594": {
+    "quete": 2036,
+    "monde": 1,
+    "cartes": [
+      [
+        -23,
+        21
+      ]
+    ],
+    "note": "Accès à la forge. Dans la mine, reste à gauche puis utilise l’enclume pour rejoindre Volkaragnar.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-forgeur-de-legende.html",
+      "https://www.dofuserie.com/quetes/le-forgeur-de-legende/"
+    ]
+  },
+  "14691": {
+    "quete": 2035,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        -3
+      ]
+    ],
+    "note": "Descends par la trappe chez Mériana et examine les livres à droite au sous-sol.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-epee-du-rocher.html",
+      "https://www.dofuserie.com/quetes/l-epee-du-rocher/"
+    ]
+  },
+  "14708": {
+    "quete": 2051,
+    "monde": 2,
+    "cartes": [
+      [
+        2,
+        -3
+      ]
+    ],
+    "note": "Interroge Maître Yakasi dans la bibliothèque d’Incarnam au sujet des phénix.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-silence-est-d-aure.html",
+      "https://www.dofuserie.com/quetes/le-silence-est-d-aure/"
+    ]
+  },
+  "14710": {
+    "quete": 2051,
+    "monde": 1,
+    "cartes": [
+      [
+        4,
+        -6
+      ]
+    ],
+    "note": "Entre au château d’Amakna et prends la salle à gauche pour rencontrer Georges de Segrob.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-silence-est-d-aure.html",
+      "https://www.dofuserie.com/quetes/le-silence-est-d-aure/"
+    ]
+  },
+  "14718": {
+    "quete": 2051,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        28
+      ]
+    ],
+    "note": "Écoute la conversation des deux chasseurs d’étoiles en parlant à l’un d’eux.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-silence-est-d-aure.html",
+      "https://www.dofuserie.com/quetes/le-silence-est-d-aure/"
+    ]
+  },
+  "14789": {
+    "quete": 2041,
+    "variable": true,
+    "note": "Traverse les trois cartes de Tikoltenak en restant loin des Crocodailles. Garde la larve pour détourner les gardes à l’entrée du temple.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-noir.html",
+      "https://www.dofuserie.com/quetes/le-dragon-noir/"
+    ]
+  },
+  "14810": {
+    "quete": 2058,
+    "monde": 21,
+    "cartes": [
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -8
+      ],
+      [
+        -2,
+        -3
+      ]
+    ],
+    "note": "Questionne les trois employés de la chocolaterie sur la disparition de Kadillak.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chocomagie-contre-chocomancie.html",
+      "https://www.dofuserie.com/quetes/chocomagie-contre-chocomancie/"
+    ]
+  },
+  "14846": {
+    "quete": 2060,
+    "monde": 21,
+    "cartes": [
+      [
+        -1,
+        -9
+      ],
+      [
+        -2,
+        -9
+      ],
+      [
+        -2,
+        -10
+      ]
+    ],
+    "note": "Interroge Alain Dukrass, Léa Nidos et Kris Machilik sur le Mystère au chocolat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-cas-kao.html",
+      "https://www.dofuserie.com/quetes/le-cas-kao/"
+    ]
+  },
+  "14962": {
+    "quete": 2075,
+    "variable": true,
+    "note": "Demande les plumes d’Aziz au marchand de ta milice. Va en [-32,-57] à Bonta ou au sous-sol en [-25,33] à Brâkmar.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/rencontres-d-un-soir.html",
+      "https://www.dofuserie.com/quetes/rencontres-d-un-soir/"
+    ]
+  },
+  "14983": {
+    "quete": 2078,
+    "monde": 1,
+    "cartes": [
+      [
+        -1,
+        24
+      ]
+    ],
+    "note": "Après Grozilla, retourne dans la maison de la première carte de l’anomalie et affronte le chef du village.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/amaknanomalie.html",
+      "https://www.dofuserie.com/quetes/amaknanomalie/"
+    ]
+  },
+  "14990": {
+    "quete": 2078,
+    "monde": 15,
+    "cartes": [
+      [
+        1,
+        6
+      ]
+    ],
+    "note": "Dans l’avant-poste du Xélorium, ressors de la première salle et prends la seconde entrée. Cherche la boule d’énergie au fond.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/amaknanomalie.html",
+      "https://www.dofuserie.com/quetes/amaknanomalie/"
+    ]
+  },
+  "15003": {
+    "quete": 2079,
+    "monde": 22,
+    "cartes": [
+      [
+        -84,
+        -15
+      ]
+    ],
+    "note": "Prends la barque de Crocuzko, puis avance d’une carte vers le nord pour atteindre l’antre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-mere-des-dragoeufs.html",
+      "https://www.dofuserie.com/quetes/la-mere-des-dragoeufs/"
+    ]
+  },
+  "15012": {
+    "quete": 2080,
+    "variable": true,
+    "note": "Cherche la Proie d’Oyukipoca dans les salles des Songes infinis. Après la téléportation, parle à Oyukipoca.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemar-infini.html",
+      "https://www.dofuserie.com/quetes/cauchemar-infini/"
+    ]
+  },
+  "15013": {
+    "quete": 2080,
+    "variable": true,
+    "note": "Dans la salle des Songes, combats seul le Cauchemar rocailleux en gardant Oyukipoca en vie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemar-infini.html",
+      "https://www.dofuserie.com/quetes/cauchemar-infini/"
+    ]
+  },
+  "15014": {
+    "quete": 2080,
+    "variable": true,
+    "note": "Après la victoire, reparle à Oyukipoca avant de quitter la salle des Songes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/cauchemar-infini.html",
+      "https://www.dofuserie.com/quetes/cauchemar-infini/"
+    ]
+  },
+  "15024": {
+    "quete": 2081,
+    "variable": true,
+    "note": "Affronte des groupes de Crocuzkiens avec Kinichinti comme suiveur. Utilise la Flamme de Kinichinti dès que tu l’obtiens.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-nuit-qui-rugit.html",
+      "https://www.dofuserie.com/quetes/la-nuit-qui-rugit/"
+    ]
+  },
+  "15033": {
+    "quete": 2081,
+    "monde": 22,
+    "cartes": [
+      [
+        -82,
+        -15
+      ]
+    ],
+    "note": "Propose de la nourriture au Crocuzkien dévôt pour le convertir.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-nuit-qui-rugit.html",
+      "https://www.dofuserie.com/quetes/la-nuit-qui-rugit/"
+    ]
+  },
+  "15046": {
+    "quete": 2082,
+    "variable": true,
+    "note": "Après la vision dans le rêve de Terrakourial, ouvre les Songes infinis pour rejoindre Draconiros.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-raisons-de-la-colere.html",
+      "https://www.dofuserie.com/quetes/les-raisons-de-la-colere/"
+    ]
+  },
+  "15075": {
+    "quete": 2085,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        1
+      ]
+    ],
+    "note": "Demande à l’envoyée de Xélor d’envoyer une spécialiste à Astrub.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/perdu-dans-le-temps.html",
+      "https://www.dofuserie.com/quetes/perdu-dans-le-temps/"
+    ]
+  },
+  "15116": {
+    "quete": 2087,
+    "monde": 22,
+    "cartes": [
+      [
+        -83,
+        -14
+      ],
+      [
+        -82,
+        -16
+      ],
+      [
+        -81,
+        -17
+      ],
+      [
+        -83,
+        -18
+      ],
+      [
+        -85,
+        -18
+      ]
+    ],
+    "note": "Plonge sous la surface du lac et cueille une algue à chaque emplacement. Reviens ensuite au socle en [-84,-13].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-sens-du-sacrifice.html",
+      "https://www.dofuserie.com/quetes/le-sens-du-sacrifice/"
+    ]
+  },
+  "15126": {
+    "quete": 2087,
+    "monde": 22,
+    "cartes": [
+      [
+        -83,
+        -15
+      ]
+    ],
+    "note": "Avec Crokalcrolak, rejoins le zaap de Crocuzko et emprunte-le pour rentrer à Astrub.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-sens-du-sacrifice.html",
+      "https://www.dofuserie.com/quetes/le-sens-du-sacrifice/"
+    ]
+  },
+  "15829": {
+    "quete": 2115,
+    "monde": 1,
+    "cartes": [
+      [
+        -15,
+        19
+      ]
+    ],
+    "note": "Cherche Goultard près de la statue du village de Gisgoul et propose-lui de se joindre à toi.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-dela-de-la-gloire.html",
+      "https://www.dofuserie.com/quetes/au-dela-de-la-gloire/"
+    ]
+  },
+  "15831": {
+    "quete": 2115,
+    "monde": 1,
+    "cartes": [
+      [
+        4,
+        1
+      ]
+    ],
+    "note": "Monte à l’étage de la bibliothèque d’Amakna et fouille l’étagère du fond.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-dela-de-la-gloire.html",
+      "https://www.dofuserie.com/quetes/au-dela-de-la-gloire/"
+    ]
+  },
+  "15838": {
+    "quete": 2115,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        -10
+      ]
+    ],
+    "note": "Au cimetière d’Astrub, examine la tombe en haut à gauche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-dela-de-la-gloire.html",
+      "https://www.dofuserie.com/quetes/au-dela-de-la-gloire/"
+    ]
+  },
+  "15848": {
+    "quete": 2117,
+    "monde": 26,
+    "cartes": [
+      [
+        0,
+        -1
+      ]
+    ],
+    "note": "Évite les vents et rejoins Reg Chanamo devant les éboulis qui bloquent la caverne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vent-se-leve.html",
+      "https://www.dofuserie.com/quetes/le-vent-se-leve/"
+    ]
+  },
+  "15890": {
+    "quete": 2118,
+    "monde": 26,
+    "cartes": [
+      [
+        4,
+        1
+      ]
+    ],
+    "note": "Entre dans l’Oasis pour retrouver Mazaithe, devenu collecteur. Prépare-toi à un combat en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tournent-les-vents.html",
+      "https://www.dofuserie.com/quetes/tournent-les-vents/"
+    ]
+  },
+  "15939": {
+    "quete": 2120,
+    "monde": 1,
+    "cartes": [
+      [
+        10,
+        -19
+      ]
+    ],
+    "note": "Accès depuis Astrub. Entre dans la mine et avance tout droit de deux cartes. Emprunte la brèche à gauche vers l’Arche de Vili.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/reves-translucides.html",
+      "https://www.dofuserie.com/quetes/reves-translucides/"
+    ]
+  },
+  "15945": {
+    "quete": 2121,
+    "monde": 1,
+    "cartes": [
+      [
+        -5,
+        -54
+      ]
+    ],
+    "note": "Parle à Kanish devant le donjon de Kanigroula pour demander une audience à la Matriarche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-sentiers-de-la-guerre.html",
+      "https://www.dofuserie.com/quetes/les-sentiers-de-la-guerre/"
+    ]
+  },
+  "15948": {
+    "quete": 2121,
+    "monde": 1,
+    "cartes": [
+      [
+        -9,
+        -40
+      ]
+    ],
+    "note": "Retrouve Maisial dans la tente de Yova Etna.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-sentiers-de-la-guerre.html",
+      "https://www.dofuserie.com/quetes/les-sentiers-de-la-guerre/"
+    ]
   }
 }

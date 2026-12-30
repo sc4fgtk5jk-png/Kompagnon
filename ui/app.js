@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.17", [
+    "62 objectifs documentés, dont 49 avec des repères. Suivi par personnage pour trois nouveaux parcours."
+  ]],
   ["0.61.16", [
     "Quêtes par zone plus fiables, liens directs pour 280 quêtes et 51 objectifs documentés. Trois parcours communs à cocher par personnage."
   ]],
