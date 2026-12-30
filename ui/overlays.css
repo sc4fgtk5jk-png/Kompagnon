@@ -1,0 +1,84 @@
+/* Œuf infernal · fenêtres en jeu. Les dimensions natives restent pilotées par chaque fenêtre. */
+#cadre {
+  background: radial-gradient(ellipse at 0 0,#48256855,transparent 58%),linear-gradient(145deg,#1d182b,#100e18 85%);
+  border-color:#795c9a;
+  box-shadow:inset 0 1px #ffcf9426;
+}
+#cadre :is(header,.entete,.vue-recherche .champ) {
+  background:linear-gradient(105deg,#41265e,#241c36 65%,#241927);
+  border-color:#634580;
+}
+#cadre :is(header,.entete) .titre {
+  font:700 13px var(--corps-police);
+  color:var(--or-clair);
+  letter-spacing:0;
+  white-space:nowrap;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#cadre header .titre::before {margin-right:4px}
+#cadre header :is(#fermer,#voix,#opacite) {flex:none}
+#cadre #fermer:hover,#cadre #b-fermer:hover {background:#773946;color:white}
+#cadre #contenu :is(h1,h2,h3) {font-family:var(--corps-police);letter-spacing:0;color:var(--or-clair)}
+#cadre :is(.aide,.vide-msg) {color:#c7bfd9;line-height:1.45}
+#cadre input::placeholder {color:#a89bbd;opacity:1}
+#cadre :is(button,input,select):focus-visible {outline:2px solid var(--or);outline-offset:-2px}
+#cadre :is(.onglet,.modes button) {
+  border-radius:7px;
+  color:#d5cbe6;
+  padding:4px 6px;
+  box-shadow:none;
+  text-shadow:none;
+}
+#cadre :is(.onglet,.modes button):hover {background:#44315e;color:white}
+#cadre :is(.onglet,.modes button).actif {
+  background:linear-gradient(115deg,#613b93,#3c295a);
+  border-color:#a17bdb;
+  color:white;
+  box-shadow:inset 0 -2px #ffc07a;
+}
+#cadre #contenu button:is(.principal,.b):disabled:not(:hover),#cadre #contenu button.principal:disabled {background:#30273d;color:#c3b6d2;opacity:1;text-shadow:none;box-shadow:none;border-color:#433854}
+#cadre :is(.ok,kbd) {border-radius:5px;text-shadow:none}
+#cadre #contenu button.principal:enabled:not(.geant):not(:hover),#cadre button.ok {background:linear-gradient(#ffdb9a,#ffac58);color:#281328;border-color:#ffc07a}
+#cadre footer {background:#211a30;border-color:#443555}
+
+/* Isoler la ligne de navigation des commandes de fenêtre. */
+:is(.vue-pl,.vue-chasse) #cadre header {display:flex;flex-wrap:wrap;gap:4px}
+:is(.vue-pl,.vue-chasse) #cadre header .onglet {order:1;flex:1 0 auto;font-size:12px}
+.vue-pl #cadre header .titre::after {content:" · Carnet"}
+:is(.vue-pl,.vue-chasse) #cadre header .espace {flex:1 0 calc(100% - 180px)}
+@media(max-width:350px){
+  .vue-pl #cadre header .onglet {font-size:11px;padding-inline:3px}
+}
+.vue-guide #cadre .modes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vue-guide #cadre .modes button {width:auto;min-width:0;padding:5px 2px}
+.vue-guide #cadre .alma-guide {background:linear-gradient(110deg,#473050,#241c34)}
+.vue-guide #cadre .barre-persos {background:#181222}
+.vue-guide #cadre .barre-persos button {padding-inline:8px}
+
+/* Garder les coordonnées et le diagnostic de position lisibles à 300 px. */
+.vue-carte #cadre .km-barre {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
+.vue-carte #cadre .km-texte {width:100%;box-sizing:border-box}
+.vue-carte #cadre .km-reset {grid-area:1/3}
+.vue-carte #cadre .km-pos {grid-area:2/1;white-space:normal;text-align:left;min-width:0;font-size:11px;animation:none}
+.vue-carte #cadre .km-monde {grid-area:2/2/3/4;max-width:clamp(92px,32vw,145px);width:100%}
+.vue-carte #cadre .km-commandes button {background-color:#1b132bee;color:#ffe1b9;border-color:#8865a3}
+.vue-recherche #cadre .champ {box-shadow:inset 3px 0 var(--amethyste)}
+.vue-recherche #cadre .vide-msg {padding:12px}
+.vue-recherche #cadre kbd {background:#392951;border-color:#695283;color:#fff4de}
+.vue-alerte #cadre .entete {box-shadow:inset 3px 0 var(--or)}
+.vue-vignettes #cadre .ecran {background:radial-gradient(ellipse,#302049,#120f1c)}
+.vue-vignettes #cadre .lettre {color:#ffdcad;background:#372452;border-color:#9468c3}
+
+/* Barre ajustée au contenu. Conserver les couleurs des personnages et les points d’état. */
+.vue-barre #cadre {background:linear-gradient(104deg,#302040,#181322 58%,#291d35);border-color:#906cb6}
+.vue-barre #cadre .perso.actif {background:linear-gradient(115deg,#693aa2,#402764);box-shadow:inset 0 -2px var(--or);color:white}
+.vue-barre #cadre .perso:not(.absent):hover {border-color:var(--or-clair)}
+:is(.vue-barre,.vue-vignettes) #cadre .poignee {color:#d2abff}
+:is(.vue-barre,.vue-vignettes) #cadre .outil:enabled {color:#eddefe}
+:is(.vue-barre,.vue-vignettes) #cadre .outil:enabled:hover {background-color:#58387c;border-color:#bf95fa;color:white}
+.vue-barre #cadre .outil {min-width:22px}
+.vue-barre #cadre :is(#b-quetes,#b-chasse,#b-pl) {background-color:#b690ff1c}
+.vue-barre #cadre :is(#b-kompagnon,#b-carte) .ico {font-size:0;width:14px;height:15px;background:center/contain no-repeat url(oeuf.png)}
+.vue-barre #cadre #b-carte .ico {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23ffdbac' fill='none' stroke-linejoin='round'%3E%3Cpath d='M1 4L6 2l4 2 5-2v10l-5 2-4-2-5 2zM6 2v10m4-8v10'/%3E%3C/svg%3E")}

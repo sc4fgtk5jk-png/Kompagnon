@@ -680,6 +680,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.6", [
+    "Barre et fenêtres en jeu aux couleurs de l’Œuf infernal.",
+    "Recherche de carte élargie, onglets du guide, du carnet PL et de la chasse réorganisés."
+  ]],
   ["0.61.5", [
     "Navigation • chaque onglet retrouve sa dernière rubrique. Les sous-menus restent accessibles en défilant.",
     "Guide des Dofus • filtre les séries par nom, par quête ou par progression.",
