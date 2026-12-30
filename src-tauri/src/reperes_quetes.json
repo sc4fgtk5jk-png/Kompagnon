@@ -23402,5 +23402,678 @@
       "https://www.dofuspourlesnoobs.com/le-mal-qui-fait-bien.html",
       "https://www.dofuserie.com/quetes/le-mal-qui-fait-bien/"
     ]
+  },
+  "18627": {
+    "quete": 2464,
+    "monde": 1,
+    "cartes": [
+      [
+        36,
+        -81
+      ],
+      [
+        36,
+        -82
+      ]
+    ],
+    "note": "Dans la carrière, affronte les deux groupes avec les Forgelances. Parle au Thomondor pâle puis au Thomondor blafard.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/colonie-de-vaillance.html",
+      "https://www.dofuserie.com/quetes/colonie-de-vaillance/"
+    ]
+  },
+  "18717": {
+    "quete": 2472,
+    "monde": 1,
+    "cartes": [
+      [
+        33,
+        -70
+      ]
+    ],
+    "note": "Entre dans les galeries d’Ereboria par la gauche, puis avance jusqu’en [33,-71] dans les profondeurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-ile-maudite.html",
+      "https://www.dofuserie.com/quetes/l-ile-maudite/"
+    ]
+  },
+  "18724": {
+    "quete": 2473,
+    "monde": 31,
+    "cartes": [
+      [
+        32,
+        -65
+      ]
+    ],
+    "note": "À la résidence de Vitkour Pied-Vif, adresse-toi au Surveillant Marteau-Aigri.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chercher-un-marteau-aigri-dans-une-galerie-d-ereboria.html",
+      "https://www.dofuserie.com/quetes/chercher-un-marteau-aigri-dans-une-galerie-d-ereboria/"
+    ]
+  },
+  "18816": {
+    "quete": 2482,
+    "monde": 1,
+    "cartes": [
+      [
+        26,
+        -86
+      ]
+    ],
+    "note": "Entre dans le château et parle à la Serpyn désarmée au sujet de sa serpe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-risques-du-metier.html",
+      "https://www.dofuserie.com/quetes/les-risques-du-metier/"
+    ]
+  },
+  "18817": {
+    "quete": 2482,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -82
+      ]
+    ],
+    "note": "Approche le Sanglirok aux abois pour le libérer des bourdards.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-risques-du-metier.html",
+      "https://www.dofuserie.com/quetes/les-risques-du-metier/"
+    ]
+  },
+  "18823": {
+    "quete": 2482,
+    "monde": 1,
+    "cartes": [
+      [
+        24,
+        -81
+      ]
+    ],
+    "note": "Examine le puits au milieu des ronces pour entendre le Marthos, puis préviens le capitaine sur la plage.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-risques-du-metier.html",
+      "https://www.dofuserie.com/quetes/les-risques-du-metier/"
+    ]
+  },
+  "18832": {
+    "quete": 2480,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        -36
+      ]
+    ],
+    "note": "Retrouve Namuna en Aerdala avant de passer dans les Royaumes célestes par [20,-38].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-derniere-volonte.html",
+      "https://www.dofuserie.com/quetes/une-derniere-volonte/"
+    ]
+  },
+  "18843": {
+    "quete": 2480,
+    "monde": 1,
+    "cartes": [
+      [
+        -36,
+        -60
+      ]
+    ],
+    "note": "Au palais de Bonta, demande au roi Beldarion qui pourrait prendre la relève.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-derniere-volonte.html",
+      "https://www.dofuserie.com/quetes/une-derniere-volonte/"
+    ]
+  },
+  "18897": {
+    "quete": 2479,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        -70
+      ]
+    ],
+    "note": "Après la traversée en bateau, monte les escaliers de l’atoll pour porter secours à Edgard.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-l-heritage-qui-vous-lie.html",
+      "https://www.dofuserie.com/quetes/par-l-heritage-qui-vous-lie/"
+    ]
+  },
+  "18901": {
+    "quete": 2479,
+    "monde": 1,
+    "cartes": [
+      [
+        -29,
+        -54
+      ]
+    ],
+    "note": "Cherche Rapaselce dans l’atelier des alchimistes de Bonta.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/par-l-heritage-qui-vous-lie.html",
+      "https://www.dofuserie.com/quetes/par-l-heritage-qui-vous-lie/"
+    ]
+  },
+  "18921": {
+    "quete": 2486,
+    "monde": 1,
+    "cartes": [
+      [
+        -82,
+        -73
+      ]
+    ],
+    "note": "Entre dans les ruines de la Forêt Pétrifiée et traverse la première salle par la droite.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-derniers-d-entre-nous.html",
+      "https://www.dofuserie.com/quetes/les-derniers-d-entre-nous/"
+    ]
+  },
+  "18924": {
+    "quete": 2486,
+    "monde": 1,
+    "cartes": [
+      [
+        -73,
+        -69
+      ]
+    ],
+    "note": "Devant l’Antre du Korriandre, décris la fugitive à Sylvie Barbe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-derniers-d-entre-nous.html",
+      "https://www.dofuserie.com/quetes/les-derniers-d-entre-nous/"
+    ]
+  },
+  "18979": {
+    "quete": 2489,
+    "monde": 1,
+    "cartes": [
+      [
+        40,
+        -84
+      ],
+      [
+        38,
+        -80
+      ],
+      [
+        38,
+        -78
+      ],
+      [
+        38,
+        -77
+      ]
+    ],
+    "note": "Équipe le Dom de Pin pour parler aux quatre Pom de pin. La troisième est à la cave de la taverne. Le dernier repère est l’entrée du souterrain vers [38,-81]. Retourne voir la Pom après le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/flovoraison.html",
+      "https://www.dofuserie.com/quetes/flovoraison/"
+    ]
+  },
+  "18981": {
+    "quete": 2489,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        -80
+      ],
+      [
+        22,
+        -81
+      ]
+    ],
+    "note": "Avec les colliers de ronces obtenus après Belladone, parle à chacun des deux esprits sauvages pour le dompter.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/flovoraison.html",
+      "https://www.dofuserie.com/quetes/flovoraison/"
+    ]
+  },
+  "18984": {
+    "quete": 2489,
+    "variable": true,
+    "note": "Dans la sylve, équipe le Dofus Ivoire et approche-le du Dom de Pin en lui parlant. Récupère ensuite le Dofus Sylvestre avant de partir.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/flovoraison.html",
+      "https://www.dofuserie.com/quetes/flovoraison/"
+    ]
+  },
+  "19147": {
+    "quete": 2500,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -37
+      ],
+      [
+        -11,
+        -38
+      ],
+      [
+        -11,
+        -39
+      ],
+      [
+        -10,
+        -38
+      ],
+      [
+        -9,
+        -37
+      ],
+      [
+        -9,
+        -39
+      ]
+    ],
+    "note": "Interroge les six marchands de la Foire du Trool sur leur commerce. Garde les entretiens avec les Gobs pour après le rapport.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/foire-en-question.html",
+      "https://www.dofuserie.com/quetes/foire-en-question/"
+    ]
+  },
+  "19148": {
+    "quete": 2500,
+    "monde": 1,
+    "cartes": [
+      [
+        -12,
+        -38
+      ],
+      [
+        -12,
+        -39
+      ],
+      [
+        -13,
+        -40
+      ],
+      [
+        -13,
+        -41
+      ],
+      [
+        -11,
+        -41
+      ],
+      [
+        -10,
+        -41
+      ],
+      [
+        -10,
+        -40
+      ],
+      [
+        -9,
+        -40
+      ],
+      [
+        -10,
+        -39
+      ],
+      [
+        -10,
+        -37
+      ]
+    ],
+    "note": "Entre dans les tentes en [-12,-38], [-10,-41], [-9,-40] et [-10,-37]. En [-12,-39], passe dans la grotte. Visite aussi les cinq attractions en extérieur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/foire-en-question.html",
+      "https://www.dofuserie.com/quetes/foire-en-question/"
+    ]
+  },
+  "19152": {
+    "quete": 2500,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -37
+      ],
+      [
+        -12,
+        -38
+      ],
+      [
+        -13,
+        -41
+      ],
+      [
+        -12,
+        -39
+      ],
+      [
+        -9,
+        -39
+      ]
+    ],
+    "note": "Avec la brochure, mène six entretiens sur cinq cartes. En [-12,-38], interroge le Gobelin Crétin dehors et la Gobeline Scénographe sous la tente.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/foire-en-question.html",
+      "https://www.dofuserie.com/quetes/foire-en-question/"
+    ]
+  },
+  "19272": {
+    "quete": 2514,
+    "monde": 1,
+    "cartes": [
+      [
+        -13,
+        -29
+      ]
+    ],
+    "note": "Entre au Kolizéum et avance jusqu’à la deuxième salle. Sur l’établi de Peltifera, fabrique la pierre adaptée au niveau du boss puis associe-la à la clef du donjon.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/gladiateur-dans-l-ame.html",
+      "https://www.dofuserie.com/quetes/gladiateur-dans-l-ame/"
+    ]
+  },
+  "19321": {
+    "quete": 2523,
+    "monde": 34,
+    "cartes": [
+      [
+        5,
+        10
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        8,
+        11
+      ]
+    ],
+    "note": "À la sortie du nid, reparle au Kabombz stasifié. Suis le groupe vers le sud-est en interrogeant un Kabombz à chaque étape.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/derive-insectaire.html",
+      "https://www.dofuserie.com/quetes/derive-insectaire/"
+    ]
+  },
+  "19344": {
+    "quete": 2525,
+    "variable": true,
+    "note": "Reste sur la carte de la proie choisie et reparle à la Jeune Léosa pour faire apparaître la prêtresse. Note ta position pour le rituel.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/suivre-son-instinct.html",
+      "https://www.dofuserie.com/quetes/suivre-son-instinct/"
+    ]
+  },
+  "19348": {
+    "quete": 2525,
+    "variable": true,
+    "note": "Sur place, observe la Jeune Léosa après les incantations. Tu incarnes la chasseuse pour le combat en solo contre la proie choisie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/suivre-son-instinct.html",
+      "https://www.dofuserie.com/quetes/suivre-son-instinct/"
+    ]
+  },
+  "19350": {
+    "quete": 2517,
+    "variable": true,
+    "note": "Avance dans « Quand on la cherche, on finit par tomber dessus ». Les combats contre les différentes espèces de zarbivores font progresser les deux enquêtes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-proie-des-verites.html",
+      "https://www.dofuserie.com/quetes/la-proie-des-verites/"
+    ]
+  },
+  "19357": {
+    "quete": 2530,
+    "monde": 34,
+    "cartes": [
+      [
+        3,
+        13
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        5,
+        13
+      ],
+      [
+        6,
+        12
+      ],
+      [
+        4,
+        10
+      ]
+    ],
+    "note": "Cherche les prélèvements près de la tente, des racines, de la pierre, de la corne dorée puis de l’arbre en haut à gauche. Parle à l’Esprit animal après le dernier.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-on-la-cherche-on-finit-par-tomber-dessus.html",
+      "https://www.dofuserie.com/quetes/quand-on-la-cherche-on-finit-par-tomber-dessus/"
+    ]
+  },
+  "19359": {
+    "quete": 2530,
+    "variable": true,
+    "note": "Pendant les analyses de Marlyze, poursuis « La proie des vérités » jusqu’à la rencontre avec Crâ et au retour à l’avant-poste.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-on-la-cherche-on-finit-par-tomber-dessus.html",
+      "https://www.dofuserie.com/quetes/quand-on-la-cherche-on-finit-par-tomber-dessus/"
+    ]
+  },
+  "19366": {
+    "quete": 2517,
+    "variable": true,
+    "note": "Termine les cinq prélèvements de « Quand on la cherche, on finit par tomber dessus ». L’Esprit animal apparaît à l’emplacement du dernier prélèvement.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-proie-des-verites.html",
+      "https://www.dofuserie.com/quetes/la-proie-des-verites/"
+    ]
+  },
+  "19419": {
+    "quete": 2525,
+    "variable": true,
+    "note": "Retourne sur la carte de ta proie avec l’outil et la ressource demandés. Après la remise, reparle à la Prêtresse Léosa pour commencer le rituel.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/suivre-son-instinct.html",
+      "https://www.dofuserie.com/quetes/suivre-son-instinct/"
+    ]
+  },
+  "19424": {
+    "quete": 2529,
+    "variable": true,
+    "note": "Cherche trois groupes de pupuces dans l’Osavane. Leurs emplacements varient selon le personnage. Les combats peuvent se faire en groupe.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-petite-demangeaison.html",
+      "https://www.dofuserie.com/quetes/une-petite-demangeaison/"
+    ]
+  },
+  "19556": {
+    "quete": 2561,
+    "monde": 1,
+    "cartes": [
+      [
+        -37,
+        -61
+      ]
+    ],
+    "note": "Monte au sommet de la tour des Huppermages derrière le palais de Bonta et interroge Chunivers.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/d-ombre-et-de-lumiere.html",
+      "https://gremiowhitewolves.com/fr/quete-dombre-et-de-lumiere"
+    ]
+  },
+  "19562": {
+    "quete": 2551,
+    "monde": 1,
+    "cartes": [
+      [
+        19,
+        65
+      ]
+    ],
+    "note": "Retrouve Joris et examine derrière lui la fresque de la naissance d’une Bellaphone.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/open-source.html",
+      "https://www.dofusmate.com/en/quests/open-source-2551/"
+    ]
+  },
+  "19563": {
+    "quete": 2551,
+    "monde": 1,
+    "cartes": [
+      [
+        18,
+        63
+      ],
+      [
+        19,
+        61
+      ],
+      [
+        23,
+        62
+      ],
+      [
+        24,
+        62
+      ]
+    ],
+    "note": "Pour la première fresque, entre dans la pyramide et va au fond. Examine ensuite les trois autres avant de retrouver Joris en [21,61].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/open-source.html",
+      "https://www.dofusmate.com/en/quests/open-source-2551/"
+    ]
+  },
+  "19565": {
+    "quete": 2551,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        60
+      ]
+    ],
+    "note": "Rejoins le seuil du temple pour examiner les statues qui en bloquent l’entrée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/open-source.html",
+      "https://www.dofusmate.com/en/quests/open-source-2551/"
+    ]
+  },
+  "19566": {
+    "quete": 2551,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        66
+      ],
+      [
+        18,
+        64
+      ],
+      [
+        18,
+        63
+      ]
+    ],
+    "note": "Récupère le harpon antique, le bâton de cérémonie et l’écaille bleutée. Ignore les objets déjà obtenus puis dépose-les sur les statues en [21,60].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/open-source.html",
+      "https://www.dofusmate.com/en/quests/open-source-2551/"
+    ]
+  },
+  "19596": {
+    "quete": 2561,
+    "monde": 1,
+    "cartes": [
+      [
+        -17,
+        -10
+      ]
+    ],
+    "note": "Aux Lacs enchantés, lis l’inscription sur la tombe à droite. Surveille les dalles si le déplacement s’interrompt.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/d-ombre-et-de-lumiere.html",
+      "https://gremiowhitewolves.com/fr/quete-dombre-et-de-lumiere"
+    ]
+  },
+  "19597": {
+    "quete": 2561,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        -37
+      ]
+    ],
+    "note": "Dans les anciens locaux du journal, questionne le Maître des clefs sur la rumeur du lac.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/d-ombre-et-de-lumiere.html",
+      "https://gremiowhitewolves.com/fr/quete-dombre-et-de-lumiere"
+    ]
+  },
+  "19691": {
+    "quete": 2568,
+    "monde": 1,
+    "cartes": [
+      [
+        13,
+        59
+      ]
+    ],
+    "note": "Réunis six chairs de charbosaure puis dépose-les dans le chaudron rituel pour ouvrir l’accès à l’Arène Vitrifiée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-fureur-de-la-protectrice.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=la-fureur-de-la-protectrice"
+    ]
+  },
+  "19770": {
+    "quete": 2573,
+    "monde": 43,
+    "cartes": [
+      [
+        1,
+        1
+      ]
+    ],
+    "note": "Inspecte la première fresque de Tiama et Aguabrial dans les profondeurs du temple.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-memoire-de-l-eau.html",
+      "https://gremiowhitewolves.com/fr/quete-la-memoire-de-leau"
+    ]
+  },
+  "19772": {
+    "quete": 2573,
+    "monde": 43,
+    "cartes": [
+      [
+        -1,
+        4
+      ]
+    ],
+    "note": "Après le premier combat, examine la fresque de la mort d’Aguabrial au deuxième palier du temple.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-memoire-de-l-eau.html",
+      "https://www.torrentearcano.com/la-memoria-del-agua"
+    ]
+  },
+  "19774": {
+    "quete": 2573,
+    "monde": 43,
+    "cartes": [
+      [
+        1,
+        6
+      ]
+    ],
+    "note": "Après la troisième fresque, reparle au vortex d’eau pour affronter les vagues de thalasshydres avant le donjon.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-memoire-de-l-eau.html",
+      "https://gremiowhitewolves.com/fr/quete-la-memoire-de-leau"
+    ]
   }
 }
