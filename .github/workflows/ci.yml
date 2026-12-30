@@ -99,6 +99,9 @@ jobs:
           path: sortie/
 
   manifeste:
+    strategy:
+      matrix:
+        echelle: ["1", "1.25", "1.5"]
     needs: windows
     runs-on: windows-2022
     steps:
@@ -121,6 +124,8 @@ jobs:
 
       - name: Premier démarrage réel sur Windows
         shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--force-device-scale-factor=${{ matrix.echelle }}"
         run: ./outils/test-demarrage.ps1
 
   release:

@@ -20524,5 +20524,762 @@
       "https://www.xn--hodon-dsa.com/guide-global?guide=xelorium&mini=1",
       "https://lemondedesdouze.fr/quetes/guide.php?slug=les-demons-de-midi"
     ]
+  },
+  "2750": {
+    "quete": 257,
+    "monde": 1,
+    "cartes": [
+      [
+        -30,
+        -53
+      ]
+    ],
+    "note": "Questionne Hersa Griffe Sombre à la sortie sud de Bonta après avoir montré l’épée au forgeron.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/vin-diou.html",
+      "https://www.dofuserie.com/quetes/vin-diou/"
+    ]
+  },
+  "3758": {
+    "quete": 591,
+    "monde": 1,
+    "cartes": [
+      [
+        -61,
+        -58
+      ]
+    ],
+    "note": "Sur le chantier de l’hôtel de glace, parle à Aurore Boréale.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-chasseurs.html",
+      "https://www.dofuserie.com/quetes/les-chasseurs/"
+    ]
+  },
+  "5310": {
+    "quete": 839,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        -12
+      ]
+    ],
+    "note": "À l’entrée de l’îlot des Tombeaux, interroge Lelievwe Pâle Pitane.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-y-a-un-os-de-wabbit.html",
+      "https://www.dofuserie.com/quetes/il-y-a-un-os-de-wabbit/"
+    ]
+  },
+  "7379": {
+    "quete": 1337,
+    "monde": 1,
+    "cartes": [
+      [
+        -53,
+        -41
+      ]
+    ],
+    "note": "Cherche Gobiling dans la plaine de Sakaï pour faire traduire le message.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-desseins-de-sylargh.html",
+      "https://www.dofuserie.com/quetes/les-desseins-de-sylargh/"
+    ]
+  },
+  "8230": {
+    "quete": 1474,
+    "variable": true,
+    "note": "Bats un Kanigrou sur les Routes Rocailleuses puis questionne le suiveur. Il te conduit au chef.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-monstres-aboient-la-diligence-casse.html",
+      "https://www.dofuserie.com/quetes/les-monstres-aboient-la-diligence-casse/"
+    ]
+  },
+  "8364": {
+    "quete": 1487,
+    "variable": true,
+    "note": "Garde Tiyette avec toi et traverse le portail actif d’Enutrosor. Sa position change.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/elle-va-finir-par-se-faire-coffrer.html",
+      "https://www.dofuserie.com/quetes/elle-va-finir-par-se-faire-coffrer/"
+    ]
+  },
+  "10391": {
+    "quete": 1689,
+    "monde": 16,
+    "cartes": [
+      [
+        1,
+        -3
+      ]
+    ],
+    "note": "Sur Écaflipus, récupère les sandales gardées par une Gériatique.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/puce-de-luxe.html",
+      "https://www.dofuserie.com/quetes/puce-de-luxe/"
+    ]
+  },
+  "10987": {
+    "quete": 1732,
+    "monde": 1,
+    "cartes": [
+      [
+        15,
+        21
+      ]
+    ],
+    "note": "Entre dans l’épave et examine le luth dans le bateau.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-musique-de-rykke-zane.html",
+      "https://www.dofuserie.com/quetes/la-musique-de-rykke-zane/"
+    ]
+  },
+  "11001": {
+    "quete": 1732,
+    "monde": 17,
+    "cartes": [
+      [
+        27,
+        27
+      ]
+    ],
+    "note": "Présente le luth à l’Esprit mélancolique avant de lancer la fusée.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-musique-de-rykke-zane.html",
+      "https://www.dofuserie.com/quetes/la-musique-de-rykke-zane/"
+    ]
+  },
+  "11064": {
+    "quete": 1740,
+    "monde": 1,
+    "cartes": [
+      [
+        22,
+        22
+      ]
+    ],
+    "note": "Entrée de la base abyssale. Utilise l’ascenseur vers les salles des Courants pour rejoindre Stim Power.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sur-fond-de-crise.html",
+      "https://www.dofuserie.com/quetes/sur-fond-de-crise/"
+    ]
+  },
+  "11232": {
+    "quete": 1756,
+    "monde": 1,
+    "cartes": [
+      [
+        20,
+        25
+      ],
+      [
+        21,
+        22
+      ]
+    ],
+    "note": "Examine les livres par terre dans la bibliothèque puis entre dans la maison pour examiner le bassin.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-les-astres-seront-propices.html",
+      "https://www.dofuserie.com/quetes/quand-les-astres-seront-propices/"
+    ]
+  },
+  "11377": {
+    "quete": 1774,
+    "monde": 1,
+    "cartes": [
+      [
+        -15,
+        -60
+      ],
+      [
+        -12,
+        -62
+      ],
+      [
+        -14,
+        -62
+      ]
+    ],
+    "note": "Inspecte un tronc sur chacune des trois cartes avant de retourner voir Natacha.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/oiseau-de-mauvais-augure.html",
+      "https://www.dofuserie.com/quetes/oiseau-de-mauvais-augure/"
+    ]
+  },
+  "11813": {
+    "quete": 1802,
+    "monde": 1,
+    "cartes": [
+      [
+        15,
+        -57
+      ]
+    ],
+    "note": "Commence par interroger Ovée Hasch au Sabloon de Sarakech.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-etoile-de-la-mer.html",
+      "https://www.dofuserie.com/quetes/l-etoile-de-la-mer/"
+    ]
+  },
+  "12212": {
+    "quete": 1847,
+    "monde": 1,
+    "cartes": [
+      [
+        -65,
+        30
+      ]
+    ],
+    "note": "Explique le problème de Jano Wapin à l’alchimiste Stinn Watson.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-armes-egales.html",
+      "https://www.dofuserie.com/quetes/a-armes-egales/"
+    ]
+  },
+  "12322": {
+    "quete": 1853,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        13
+      ]
+    ],
+    "note": "Montre la page du registre à Nevark dans l’atelier des chasseurs.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-la-rescousse-des-magypus.html",
+      "https://www.dofuserie.com/quetes/a-la-rescousse-des-magypus/"
+    ]
+  },
+  "12326": {
+    "quete": 1853,
+    "monde": 1,
+    "cartes": [
+      [
+        9,
+        -4
+      ]
+    ],
+    "note": "Entre dans la maison et confronte Mori Arty avec le document.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-la-rescousse-des-magypus.html",
+      "https://www.dofuserie.com/quetes/a-la-rescousse-des-magypus/"
+    ]
+  },
+  "12327": {
+    "quete": 1853,
+    "monde": 1,
+    "cartes": [
+      [
+        -19,
+        -19
+      ]
+    ],
+    "note": "Rejoins les magypus et parle au Ruffian affamé. Prépare un combat en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-la-rescousse-des-magypus.html",
+      "https://www.dofuserie.com/quetes/a-la-rescousse-des-magypus/"
+    ]
+  },
+  "12631": {
+    "quete": 1877,
+    "variable": true,
+    "note": "Poursuis la quête Division par deux pour obtenir le soutien de MC Dimote.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/retour-aux-sources.html",
+      "https://www.dofuserie.com/quetes/retour-aux-sources/"
+    ]
+  },
+  "12632": {
+    "quete": 1877,
+    "variable": true,
+    "note": "Termine la quête Cours Forestière, puis vérifie la progression auprès de Chourave.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/retour-aux-sources.html",
+      "https://www.dofuserie.com/quetes/retour-aux-sources/"
+    ]
+  },
+  "12954": {
+    "quete": 1897,
+    "monde": 12,
+    "cartes": [
+      [
+        -67,
+        -77
+      ]
+    ],
+    "note": "Au camp de la garde, demande à Ness Gessé ce qu’elle sait du passage d’Erazal.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-glacer-le-sang.html",
+      "https://www.dofuserie.com/quetes/a-glacer-le-sang/"
+    ]
+  },
+  "12955": {
+    "quete": 1897,
+    "monde": 12,
+    "cartes": [
+      [
+        -71,
+        -88
+      ]
+    ],
+    "note": "Interroge Noo à l’entrée du donjon de Missiz Frizz avant d’y entrer.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-glacer-le-sang.html",
+      "https://www.dofuserie.com/quetes/a-glacer-le-sang/"
+    ]
+  },
+  "14355": {
+    "quete": 2018,
+    "monde": 1,
+    "cartes": [
+      [
+        -64,
+        -69
+      ]
+    ],
+    "note": "Récupère les skis souples en discutant avec le Nimbos nigaud.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/planche-neige-et-les-sept-nimb.html",
+      "https://www.dofuserie.com/quetes/planche-neige-et-les-sept-nimb/"
+    ]
+  },
+  "14357": {
+    "quete": 2018,
+    "monde": 1,
+    "cartes": [
+      [
+        -63,
+        -55
+      ]
+    ],
+    "note": "Cherche le Nimbos ronchon sur le Lac gelé pour les skis sombres.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/planche-neige-et-les-sept-nimb.html",
+      "https://www.dofuserie.com/quetes/planche-neige-et-les-sept-nimb/"
+    ]
+  },
+  "14360": {
+    "quete": 2018,
+    "monde": 1,
+    "cartes": [
+      [
+        -69,
+        -36
+      ]
+    ],
+    "note": "Inspecte les traces près du Nimbos guilleret pour les skis rustiques.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/planche-neige-et-les-sept-nimb.html",
+      "https://www.dofuserie.com/quetes/planche-neige-et-les-sept-nimb/"
+    ]
+  },
+  "14363": {
+    "quete": 2018,
+    "monde": 1,
+    "cartes": [
+      [
+        -84,
+        -48
+      ]
+    ],
+    "note": "Rattrape le Nimbos ninstruit pour les skis glissants.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/planche-neige-et-les-sept-nimb.html",
+      "https://www.dofuserie.com/quetes/planche-neige-et-les-sept-nimb/"
+    ]
+  },
+  "15209": {
+    "quete": 2098,
+    "monde": 1,
+    "cartes": [
+      [
+        6,
+        -21
+      ]
+    ],
+    "note": "Entre chez la fleuriste à Astrub et parle au Chasseur de cauchemars.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/partie-de-chasse.html",
+      "https://www.dofuserie.com/quetes/partie-de-chasse/"
+    ]
+  },
+  "15684": {
+    "quete": 2098,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -37
+      ]
+    ],
+    "note": "Demande une peluche musicale à Hinss Hairt à la Foire du Trool.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/partie-de-chasse.html",
+      "https://www.dofuserie.com/quetes/partie-de-chasse/"
+    ]
+  },
+  "15908": {
+    "quete": 2119,
+    "monde": 26,
+    "cartes": [
+      [
+        2,
+        0
+      ]
+    ],
+    "note": "Inspecte les points d’appui de la muraille près de l’arbre et du tuyau.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/avis-de-tempete.html",
+      "https://www.dofuserie.com/quetes/avis-de-tempete/"
+    ]
+  },
+  "15920": {
+    "quete": 2119,
+    "monde": 26,
+    "cartes": [
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "note": "Interroge le collecteur anonyme puis le collecteur aguerri dans l’Oasis.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/avis-de-tempete.html",
+      "https://www.dofuserie.com/quetes/avis-de-tempete/"
+    ]
+  },
+  "15925": {
+    "quete": 2119,
+    "monde": 26,
+    "cartes": [
+      [
+        -1,
+        0
+      ]
+    ],
+    "note": "Inspecte l’épave dans le désert pour faire apparaître Siv Striknos.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/avis-de-tempete.html",
+      "https://www.dofuserie.com/quetes/avis-de-tempete/"
+    ]
+  },
+  "16010": {
+    "quete": 2131,
+    "monde": 1,
+    "cartes": [
+      [
+        3,
+        -21
+      ]
+    ],
+    "note": "Demande au Mage Ax comment rejoindre l’arbre des vagabonds.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-pouvoir-merydique.html",
+      "https://www.dofuserie.com/quetes/un-pouvoir-merydique/"
+    ]
+  },
+  "16049": {
+    "quete": 2131,
+    "variable": true,
+    "note": "Interagis avec la statue de ton temple de classe et choisis le Domaine des dieux.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-pouvoir-merydique.html",
+      "https://www.dofuserie.com/quetes/un-pouvoir-merydique/"
+    ]
+  },
+  "16052": {
+    "quete": 2131,
+    "monde": 1,
+    "cartes": [
+      [
+        -27,
+        17
+      ]
+    ],
+    "note": "Présente l’offrande à Dek pour obtenir sa bénédiction.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-pouvoir-merydique.html",
+      "https://www.dofuserie.com/quetes/un-pouvoir-merydique/"
+    ]
+  },
+  "16053": {
+    "quete": 2131,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        -14
+      ]
+    ],
+    "note": "Présente l’offrande à Jébédaï pour obtenir sa bénédiction.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-pouvoir-merydique.html",
+      "https://www.dofuserie.com/quetes/un-pouvoir-merydique/"
+    ]
+  },
+  "18712": {
+    "quete": 2472,
+    "monde": 31,
+    "cartes": [
+      [
+        33,
+        -70
+      ]
+    ],
+    "note": "Dans les galeries, interroge Vitkour Pied-Vif.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-ile-maudite.html",
+      "https://www.dofuserie.com/quetes/l-ile-maudite/"
+    ]
+  },
+  "18715": {
+    "quete": 2472,
+    "monde": 1,
+    "cartes": [
+      [
+        35,
+        -70
+      ],
+      [
+        34,
+        -70
+      ]
+    ],
+    "note": "Traverse la jungle vers la gauche. Prépare les deux combats contre les morts-brûlés.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-ile-maudite.html",
+      "https://www.dofuserie.com/quetes/l-ile-maudite/"
+    ]
+  },
+  "18716": {
+    "quete": 2472,
+    "monde": 1,
+    "cartes": [
+      [
+        33,
+        -70
+      ]
+    ],
+    "note": "Va vers la gauche pour retrouver l’entrée des galeries. Une fois à l’intérieur, rejoins [33,-71].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-ile-maudite.html",
+      "https://www.dofuserie.com/quetes/l-ile-maudite/"
+    ]
+  },
+  "18718": {
+    "quete": 2472,
+    "monde": 31,
+    "cartes": [
+      [
+        31,
+        -68
+      ],
+      [
+        31,
+        -64
+      ]
+    ],
+    "note": "Garde ton déguisement et descends les escaliers jusqu’au niveau inférieur.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-ile-maudite.html",
+      "https://www.dofuserie.com/quetes/l-ile-maudite/"
+    ]
+  },
+  "18759": {
+    "quete": 2474,
+    "monde": 31,
+    "cartes": [
+      [
+        32,
+        -62
+      ]
+    ],
+    "note": "Repasse derrière la cascade pour retrouver Vitkour Pied-Vif.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-fin-des-maningances.html",
+      "https://www.dofuserie.com/quetes/la-fin-des-maningances/"
+    ]
+  },
+  "19073": {
+    "quete": 2492,
+    "monde": 1,
+    "cartes": [
+      [
+        2,
+        -5
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        4,
+        -5
+      ]
+    ],
+    "note": "Parle au colporteur, au dresseur amaknéen puis à l’éleveuse autour du château.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-royaume-des-manigances.html",
+      "https://www.dofuserie.com/quetes/au-royaume-des-manigances/"
+    ]
+  },
+  "19077": {
+    "quete": 2492,
+    "monde": 1,
+    "cartes": [
+      [
+        8,
+        -4
+      ],
+      [
+        7,
+        -4
+      ],
+      [
+        8,
+        -2
+      ]
+    ],
+    "note": "Interroge successivement les dresseurs pandalien, bontarien et brâkmarien sur les quais.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-royaume-des-manigances.html",
+      "https://www.dofuserie.com/quetes/au-royaume-des-manigances/"
+    ]
+  },
+  "8281": {
+    "quete": 1478,
+    "variable": true,
+    "note": "Dans la carrière, présente la fiole à un esclave de ton choix.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/remegravede-miracle.html",
+      "https://www.dofuserie.com/quetes/remede-miracle/"
+    ]
+  },
+  "8283": {
+    "quete": 1478,
+    "variable": true,
+    "note": "Bois l’échantillon remis par Ripley Scott et prépare-toi à combattre Déjé.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/remegravede-miracle.html",
+      "https://www.dofuserie.com/quetes/remede-miracle/"
+    ]
+  },
+  "9287": {
+    "quete": 1584,
+    "monde": 15,
+    "cartes": [
+      [
+        3,
+        1
+      ]
+    ],
+    "note": "Dans le Muséum du Jour présent, choisis la salle de gauche parmi les trois à droite. Relis le Compendium après le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/aux-origines-du-mal.html",
+      "https://www.dofuserie.com/quetes/aux-origines-du-mal/"
+    ]
+  },
+  "10453": {
+    "quete": 1703,
+    "monde": 16,
+    "cartes": [
+      [
+        -4,
+        -8
+      ]
+    ],
+    "note": "Ordre conseillé à Écaflipus. Équipe le bouclier en mousse avant le premier combat. Si tu as déjà utilisé ce lieu, essaie [0,-4].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/acides-animeacutes.html",
+      "https://www.dofuserie.com/quetes/acides-animes/"
+    ]
+  },
+  "10597": {
+    "quete": 1703,
+    "monde": 16,
+    "cartes": [
+      [
+        0,
+        -4
+      ]
+    ],
+    "note": "Équipe le bouclier en laine avant le second combat. Si tu as commencé ici, rejoins [-4,-8].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/acides-animeacutes.html",
+      "https://www.dofuserie.com/quetes/acides-animes/"
+    ]
+  },
+  "10601": {
+    "quete": 1703,
+    "monde": 16,
+    "cartes": [
+      [
+        2,
+        -8
+      ]
+    ],
+    "note": "Récupère le troisième bouclier auprès de Fizik. Équipe-le avant de parler à l’Écaflipuce.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/acides-animeacutes.html",
+      "https://www.dofuserie.com/quetes/acides-animes/"
+    ]
+  },
+  "11683": {
+    "quete": 1793,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        -62
+      ]
+    ],
+    "note": "À l’assemblée des Pénates, cherche le corbac qui reste silencieux.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-destin-de-kalisthe.html",
+      "https://www.dofuserie.com/quetes/le-destin-de-kalisthe/"
+    ]
+  },
+  "12584": {
+    "quete": 1875,
+    "monde": 1,
+    "cartes": [
+      [
+        -9,
+        24
+      ]
+    ],
+    "note": "Entre dans l’église pour voir le Comte d’Ourlette. Reparle-lui dehors avant le combat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/entretien-avec-une-vampyre.html",
+      "https://www.dofuserie.com/quetes/entretien-avec-une-vampyre/"
+    ]
+  },
+  "13181": {
+    "quete": 1915,
+    "monde": 1,
+    "cartes": [
+      [
+        -16,
+        13
+      ]
+    ],
+    "note": "Dans la vallée de la Morh’Kitu, attaque le Chevaucheur macabre pour affronter le Vieux Fauchalak.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-est-temps-de-mourir.html",
+      "https://www.dofuserie.com/quetes/il-est-temps-de-mourir/"
+    ]
+  },
+  "15860": {
+    "quete": 2117,
+    "variable": true,
+    "note": "Ouvre les trois documents récupérés dans la caverne et consulte le journal de Siv Striknos.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vent-se-leve.html",
+      "https://www.dofuserie.com/quetes/le-vent-se-leve/"
+    ]
   }
 }

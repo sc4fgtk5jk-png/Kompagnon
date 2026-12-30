@@ -266,7 +266,10 @@
       case "ecrire_chasse": stockage.chasse = a.carnet; return null;
       case "chercher_quetes": return Object.values(quetes).filter((q) => q.nom.toLowerCase().includes(a.texte.toLowerCase().trim()));
       case "charger_quete": return a.id === 101 ? quete101 : { ...quete101, ...quetes[a.id], etapes: [quete101.etapes[0]], prerequis: { niveau: null, quetes: [], au_choix: [] }, objets: [] };
-      case "resumes_quetes": return a.ids.map((id) => quetes[id] || { id, nom: "Quête " + id, niveau: 1 });
+      case "resumes_quetes":
+        if (window.__testZone === "panne") throw Error("DofusDB 500");
+        if (window.__testZone === "attente") return new Promise(resolve => { window.__finZone = () => resolve([]); });
+        return a.ids.filter(id=>window.__testZone !== "partiel" || id !== 102).map((id) => quetes[id] || { id, nom: "Quête " + id, niveau: 1 });
       case "quetes_debloquees": return [quetes[104]];
       case "parcours_quete": return [
         { id: 103, nom: "Premiers pas", niveau: 1, au_choix_parmi: 0 },

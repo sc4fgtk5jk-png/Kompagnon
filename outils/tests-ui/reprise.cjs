@@ -35,7 +35,43 @@ async function page(file){
  const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
  await p.goto(pathToFileURL(path.resolve('ui',file)).href);await p.waitForTimeout(500);return p;
 }
+const zones=await page('guide.html');
+await zones.evaluate(()=>{window.__testZone="panne";modeRecherche="zones";afficherRecherche()});
+await zones.locator('.zone-ligne').first().click();
+await zones.getByText('Quêtes de cette zone momentanément indisponibles.',{exact:false}).first().waitFor();
+await zones.evaluate(()=>window.__testZone="partiel");
+await zones.getByText('Réessayer',{exact:true}).first().click();
+await zones.getByText('Fiches indisponibles sur DofusDB (1 sur 2).',{exact:false}).first().waitFor();
+await zones.evaluate(()=>window.__testZone="ok");
+await zones.getByText('Réessayer',{exact:true}).first().click();
+await zones.getByText('/ 2 faites',{exact:false}).first().waitFor();
+assert((await zones.locator('#contenu').innerText()).includes('/ 2 faites'));
+await zones.evaluate(()=>{window.__testZone="attente";afficherZone({nom:'Test',quetes:[101]})});
+await zones.waitForFunction(()=>!!window.__finZone);
+await zones.evaluate(()=>{afficherRecherche();window.__finZone()});
+await zones.locator('.zone-ligne').first().waitFor();
+assert.equal(await zones.locator('.zone-ligne').count(),2);
+assert(!(await zones.locator('#contenu').innerText()).includes('triées par niveau'));
+await zones.close();
 const guide=await page('guide.html');
+assert(await guide.evaluate(()=>{
+ const sites=new Set(["www.dofuspourlesnoobs.com","www.dofuserie.com","lemondedesdouze.fr","teckium.fr"]);
+ return Object.keys(window.guidesQuetes).length>=280 && Object.entries(window.guidesQuetes).every(([id,urls])=>
+   urls.length && urls.every(u=>new URL(u).protocol==="https:"&&sites.has(new URL(u).hostname))
+   && boutonsSolution("Essai",id).querySelectorAll('button').length===urls.length);
+}));
+assert(await guide.evaluate(()=>{
+  for(const [id,g] of Object.entries(window.parcoursGroupes)){
+    const q={id:+id},e={objectifs:g.ids.map(id=>({id}))};
+    const bloc=perso=>parcoursGroupe(q,e,perso);
+    const coche=bloc("testA").querySelector("input");
+    coche.checked=true;coche.dispatchEvent(new Event("change"));
+    if(!bloc("testA").querySelector("input").checked||bloc("testB").querySelector("input").checked)return false;
+    if(bloc("testA").querySelectorAll(".pos").length!==g.lieux.length)return false;
+    if(cibleDe({etapes:[e]},{faits:[],etape:0}))return false;
+  }
+  return true;
+}));
 const checks=await guide.evaluate(fiches=>{
  let n=0;
  for(const q of fiches)for(const e of q.etapes)for(const o of e.objectifs){
@@ -58,7 +94,14 @@ async function afficher(id){
  },{q,id});
 }
 // Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
-for(const [id,quete,attendu] of [[12099,1832,[[6,-73,1],[5,-74,1]]],
+for(const [id,quete,attendu] of [[11232,1756,[[20,25,1],[21,22,1]]],
+                                [11377,1774,[[-15,-60,1],[-12,-62,1],[-14,-62,1]]],
+                                [15920,2119,[[3,0,26],[4,1,26]]],
+                                [18715,2472,[[35,-70,1],[34,-70,1]]],
+                                [18718,2472,[[31,-68,31],[31,-64,31]]],
+                                [19073,2492,[[2,-5,1],[4,-4,1],[4,-5,1]]],
+                                [19077,2492,[[8,-4,1],[7,-4,1],[8,-2,1]]],
+                                [12099,1832,[[6,-73,1],[5,-74,1]]],
                                 [16077,2133,[[3,3,25],[4,1,25],[1,0,25]]],
                                 [18124,2407,[[26,-30,1],[27,-29,1],[27,-27,1]]],
                                 [18135,2407,[[38,-47,1],[22,-29,1]]],
