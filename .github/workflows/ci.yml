@@ -119,6 +119,10 @@ jobs:
           if ($archives.Count -ne 1) { throw 'Une archive Windows attendue' }
           python outils/verifier-livraison.py $archives[0].FullName
 
+      - name: Premier démarrage réel sur Windows
+        shell: pwsh
+        run: ./outils/test-demarrage.ps1
+
   release:
     if: github.event_name == 'workflow_dispatch'
     needs: [tests, windows, manifeste]
