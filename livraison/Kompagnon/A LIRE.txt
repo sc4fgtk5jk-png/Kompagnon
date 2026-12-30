@@ -1,5 +1,11 @@
-KOMPAGNON v0.61.2
+KOMPAGNON v0.61.3
 Ton compagnon multi-comptes pour Dofus — le K, c'est comme Krosmoz ;)
+
+## Kompagnon 0.61.3
+
+- Un clic gauche sur l’icône près de l’horloge rouvre Kompagnon. Le clic droit propose quatre actions. Ouvre Kompagnon, affiche ou masque les overlays, accède aux paramètres ou quitte complètement.
+- Masquer les overlays mémorise les fenêtres ouvertes pour les réafficher ensemble. Si aucune fenêtre n’est ouverte ni masquée, cette commande ouvre Réglages → Affichage → Fenêtres par-dessus le jeu.
+- La recherche rapide reste disponible via son raccourci. Retrouve le mixeur dans Réglages → Commandes et le dossier de données dans Réglages → Aide → Dépannage.
 
 ## Kompagnon 0.61.2
 
@@ -416,14 +422,12 @@ Utilisation :
   bouton "⇅" = barre verticale.
 - La croix ou le bouton « réduire » rangent Kompagnon près de l'horloge (icône dans la barre
   des tâches) : il continue de marcher. Clic sur l'icône = le rouvrir.
-  Clic droit sur l'icône : afficher / cacher la barre, le guide, le carnet PL, la chasse,
-  ouvrir le dossier de Kompagnon, ou "Quitter Kompagnon" pour le fermer.
+  Clic droit pour ouvrir Kompagnon, afficher ou masquer les overlays, accéder aux paramètres ou quitter.
 - Les fenêtres flottantes se déplacent en les attrapant par leur titre, et s'agrandissent par
   le coin en bas à droite. Kompagnon retient leur place.
 
 Guide de quêtes :
-- Coche "Afficher le guide de quêtes" dans Kompagnon (ou bouton "G" de la barre, ou l'icône
-  près de l'horloge).
+- Coche "Afficher le guide de quêtes" dans Kompagnon (ou bouton "G" de la barre).
 - Cherche une quête par son nom : ses étapes et objectifs s'affichent, à cocher au fur et à mesure.
 - Clic sur une position [x,y] = la commande /travel est copiée : colle-la dans le chat du jeu
   (Ctrl+V puis Entrée).

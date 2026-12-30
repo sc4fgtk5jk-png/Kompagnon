@@ -307,6 +307,15 @@ for(const scale of [1,1.25,1.5]){
      throw Error('navigation infernale '+nom+' '+innerWidth+' / '+document.documentElement.scrollWidth);
    if(nom==='accueil' && document.querySelectorAll('#quick button').length!==4)return false;
  }
+ // Clic droit près de l'horloge : événements Tauri simulés, sans toucher au bureau.
+ window.__declencher('ouvrir-onglet','reglages');
+ if(document.body.dataset.onglet!=='reglages')throw Error('Paramètres du menu');
+ window.choisirOnglet('equipe',false);
+ window.__declencher('ouvrir-onglet','en-jeu');
+ const overlays=document.getElementById('section-en-jeu');
+ if(document.body.dataset.onglet!=='reglages'||overlays.classList.contains('replie')||
+    !overlays.getClientRects().length||!document.getElementById('barre').getClientRects().length)
+   throw Error('Sélection des overlays depuis le menu');
  const visited=new Set();
  for(const tab of ['equipe','quetes','donjons','outils','reglages','carte']){
    window.choisirOnglet(tab,false);

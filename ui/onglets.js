@@ -13,6 +13,8 @@
   const ANCIENS = { team: "equipe", combat: "equipe", journee: "quetes" };
   function choisir(nom, retenir = true) {
     const combat = nom === "combat";
+    const overlays = nom === "en-jeu";
+    if (overlays) nom = "reglages";
     if (ANCIENS[nom]) nom = ANCIENS[nom];
     if (!noms.includes(nom)) nom = noms[0];
     for (const b of boutons) {
@@ -29,6 +31,10 @@
     if (combat) window.ouvrirRubrique("section-combat");
     if (retenir) { try { localStorage.setItem(CLE, nom); } catch (_) {} }
     window.scrollTo(0, 0);
+    if (overlays) {
+      window.ouvrirRubrique("section-en-jeu");
+      document.getElementById("section-en-jeu").scrollIntoView({block:"start"});
+    }
   }
   window.choisirOnglet = choisir;
   // La barre flottante peut demander un onglet (bouton Donjon, Carte…).
