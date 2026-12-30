@@ -60,27 +60,39 @@ jobs:
           if-no-files-found: ignore
 
   windows:
-    runs-on: ubuntu-24.04
+    runs-on: windows-2022
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
     steps:
       - uses: actions/checkout@v4
-      - name: Outils de compilation Windows
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mingw-w64 zip
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-gnu
+          toolchain: stable-x86_64-pc-windows-gnu
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-          key: windows
-      - name: Compilation de Kompagnon.exe
+          key: windows-native-gnu
+      - name: Compilation native Windows
         working-directory: src-tauri
-        run: cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
+        run: |
+          gcc --version
+          cargo +stable-x86_64-pc-windows-gnu build --locked --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
       - name: Zip + SHA-256
-        run: outils/emballer.sh sortie
-      - name: Vérifier le manifeste Windows, les notes et le ZIP
-        run: python3 outils/verifier-livraison.py sortie/*.zip
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $nom = "Kompagnon-$version"
+          $build = 'src-tauri/target/x86_64-pc-windows-gnu/release'
+          $stage = Join-Path $env:RUNNER_TEMP $nom
+          Copy-Item livraison/Kompagnon $stage -Recurse
+          Copy-Item "$build/organiseur-dofus.exe" "$stage/Kompagnon.exe"
+          Copy-Item "$build/WebView2Loader.dll" $stage
+          New-Item sortie -ItemType Directory
+          $zip = "$nom-Windows.zip"
+          Compress-Archive -LiteralPath $stage -DestinationPath "sortie/$zip"
+          "$((Get-FileHash "sortie/$zip").Hash.ToLower())  $zip" | Set-Content "sortie/$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: kompagnon-windows
@@ -106,6 +118,10 @@ jobs:
           $archives = @(Get-ChildItem -LiteralPath sortie -Filter '*.zip' -File)
           if ($archives.Count -ne 1) { throw 'Une archive Windows attendue' }
           python outils/verifier-livraison.py $archives[0].FullName
+
+      - name: Premier démarrage réel sur Windows
+        shell: pwsh
+        run: ./outils/test-demarrage.ps1
 
   release:
     if: github.event_name == 'workflow_dispatch'
