@@ -203,3 +203,31 @@ body:not(.ancienne-interface) .panneau>section.outside-group,
  .principale .panneau .mixeur-ligne{grid-template-columns:minmax(80px,1fr) auto;gap:6px}
  .principale .panneau .reglages>.notif-sujet{width:100%}
 }
+
+/* Atelier des métiers */
+#section-metiers .atelier-bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px;margin:12px 0 4px}
+.atelier-bilan>div{border:1px solid #865dae66;border-radius:10px;padding:10px 12px;background:linear-gradient(120deg,#9254bd22,#ed85400a)}
+.atelier-bilan strong{display:block;color:#ffbe80;font-size:1.2em;margin-top:3px}
+#metier-guide progress{accent-color:#e5a056;width:100%;height:7px}
+.atelier-filtre,.atelier-objectif,.atelier-recents{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.atelier-recents:empty{display:none}
+#metier-guide .atelier-filtre>*{flex:1 1 124px;min-width:0;max-width:100%;width:auto}
+#metier-guide .atelier-filtre input{flex-basis:172px}
+.atelier-stock{display:block;color:#bba3e6;font-size:.86em;margin-bottom:4px}
+.atelier-objectif input{width:98px}
+.atelier-objectif output,#minu-apercu{color:#ffbf7d}
+.atelier-recents button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+#metier-guide .atelier-filtre button{flex:0 1 auto;padding-inline:9px}
+#metier-guide .atelier-filtre>*{flex-basis:108px}
+#metier-guide .atelier-filtre input{flex-basis:145px}
+#metier-guide .atelier-marge input{width:100%;margin-block:5px}
+.atelier-marge output{display:block}
+#metier-guide .atelier-bilan{margin-top:0}
+
+.atelier-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+#metier-guide .atelier-choix button{display:flex;flex-direction:column;align-items:flex-start;height:auto;gap:4px;padding:10px 12px}
+.atelier-choix small{color:#ffbd76}
+.atelier-lot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}
+#metier-guide .atelier-lot .budget-metier{display:block;width:auto;margin:0}
+#metier-guide [hidden]{display:none}

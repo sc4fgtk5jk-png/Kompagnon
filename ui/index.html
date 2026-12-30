@@ -20,7 +20,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.61.20</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.61.21</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -271,6 +271,7 @@
         <label class="field-title" for="minu-perso">Personnage</label><select id="minu-perso" title="Perso concerné (facultatif)"><option value="">Aucun perso</option></select>
         <button class="principal" id="minu-lancer">Lancer</button>
       </div>
+      <output id="minu-apercu" class="note"></output>
       <div class="minu-options">
         <label class="case"><input type="checkbox" id="minu-repete"> Recommencer tout seul à chaque fin</label>
         <label class="case"><input type="checkbox" id="minu-son" checked> Son</label>
@@ -287,6 +288,7 @@
         <button id="farm-demarrer" class="principal">▶ Démarrer</button>
       </div>
       <div id="farm-session" hidden>
+        <div class="atelier-objectif"><label>Objectif de session <input id="farm-cible" type="number" min="1" step="1" placeholder="Quantité"></label><output id="farm-avance"></output></div>
         <div class="farm-ligne"><b id="farm-titre"></b> <span class="farm-compte" id="farm-compte">0</span> <span id="farm-rythme" class="aide"></span></div>
         <div class="farm-ligne">
           <button data-farm="1">+1</button><button data-farm="5">+5</button><button data-farm="10">+10</button><button data-farm="-1">−1</button>
@@ -302,11 +304,12 @@
       <h2>🔮 Forgemagie</h2>
       <p class="note">L'assistant te dit quelle rune passer et dans quel ordre, avec les chances estimées. En mode Simulateur, tu t'entraînes sans risque. Tu passes toujours les runes toi-même en jeu.</p>
       <label class="field-title" for="fm-recherche">Équipement</label><input id="fm-recherche" class="fm-recherche" placeholder="Équipement (ex. Coiffe du Bouftou)" autocomplete="off" spellcheck="false">
+      <div id="fm-recents" class="atelier-recents"></div>
       <ul id="fm-resultats" class="fm-resultats"></ul>
       <div id="fm-objet" class="fm-objet"></div>
     </section>
-    <section id="section-metiers" data-resume="Quoi fabriquer ou récolter à ton niveau, et le parcours complet de 1 à 200.">
-      <h2>📈 Métiers 1 → 200</h2>
+    <section id="section-metiers" data-resume="Récoltes, recettes, quantités et spécialités de forgemagie. Prix manuels facultatifs.">
+      <h2>Atelier des métiers</h2>
       <div class="metier-choix">
         <label class="field-title" for="metier-choix">Métier</label><select id="metier-choix" aria-label="Métier"><option value="">— Métier —</option></select>
         <label>Niveau <input id="metier-niveau" type="number" min="1" max="200" value="1"></label>

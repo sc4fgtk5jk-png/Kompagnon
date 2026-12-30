@@ -40,6 +40,16 @@
     $("minu-nom").select();
   }
 
+  function apercuDuree(){
+    const brut=$("minu-duree").value.trim();
+    const secondes=Minuteurs.lireDuree(brut);
+    const fin=new Date(Date.now()+secondes*1000);
+    $("minu-apercu").textContent=!brut?"":secondes>0 && Number.isFinite(+fin)?
+      "Si lancé maintenant · fin le "+fin.toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"Durée invalide · essaie 45min ou 1h30";
+  }
+  $("minu-duree").addEventListener("input",apercuDuree);
+  $("minu-duree").addEventListener("focus",apercuDuree);
+  $("minu-duree").addEventListener("blur",()=>{$("minu-apercu").textContent=""});
   function afficherModeles() {
     const zone = $("minu-modeles");
     zone.replaceChildren();
@@ -48,7 +58,7 @@
     for (const m of tous) {
       const b = el("button", "minu-modele", Minuteurs.icone(m.categorie) + " " + m.nom + " · " + Minuteurs.formatDuree(Minuteurs.lireDuree(m.duree)));
       b.title = m.titre || "Remplir avec ce minuteur";
-      b.addEventListener("click", () => remplir(m));
+      b.addEventListener("click", () => {remplir(m);apercuDuree()});
       zone.append(b);
     }
   }
@@ -188,7 +198,7 @@
       });
       retenirRecent(nom, texte, categorie);
       message("Minuteur « " + nom + " » lancé : " + Minuteurs.formatDuree(duree) + ".");
-      $("minu-nom").value = ""; $("minu-duree").value = ""; $("minu-repete").checked = false; categorie = "perso";
+      $("minu-apercu").textContent=""; $("minu-nom").value = ""; $("minu-duree").value = ""; $("minu-repete").checked = false; categorie = "perso";
       afficherModeles();
       afficher();
     } catch (e) { message(e, "erreur"); }

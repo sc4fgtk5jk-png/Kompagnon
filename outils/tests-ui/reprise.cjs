@@ -314,6 +314,10 @@ assert((await p.locator('.km-obj-pos').allTextContents()).includes('[-27,-31]'))
 const result=await p.evaluate(async()=>{
  const $=id=>document.getElementById(id);
  $('metier-choix').value='28';$('metier-niveau').value='1';await window.__metiers.afficher();
+ if($('metier-choix').querySelector('[value="75"],[value="78"]'))throw Error("Temporis dans la liste classique");
+ $('metier-choix').value="44";await window.__metiers.afficher();
+ if(!$('metier-guide').querySelector('.atelier-fm button'))throw Error('Fiche FM');
+ $('metier-choix').value="28";await window.__metiers.afficher();
  const zone=$('metier-guide'),avant=zone.querySelector('.principale');
  const form=zone.querySelector('details form');
  for(const i of form.querySelectorAll('input'))i.value=i.placeholder==='Stock'?'1':i.parentElement.textContent.includes('Blé')?'2':'100';
@@ -322,11 +326,24 @@ const result=await p.evaluate(async()=>{
  if(!montant().includes("à dépenser 6 kamas"))throw Error("stock "+montant());
  const lot=zone.querySelector(".budget-metier select");lot.value="10";lot.dispatchEvent(new Event("change"));
  if(!montant().includes("à dépenser 78 kamas"))throw Error("lot");
- function serveur(nom){const f=zone.querySelector(".budget-metier");f.querySelector("input").value=nom;f.requestSubmit();}
+ function serveur(nom){const f=zone.querySelector("details .budget-metier");f.querySelector("input").value=nom;f.requestSubmit();}
  serveur("Serveur B");
  if(montant())throw Error("prix mélangés");
  serveur("Par défaut");
  if(!montant().includes("78 kamas"))throw Error("profil perdu");
+ const vente=zone.querySelector('.principale .atelier-marge input');
+ vente.value='11';vente.dispatchEvent(new Event('input'));
+ if(!zone.querySelector('.principale output').textContent.includes('30 kamas'))throw Error("Marge hors taxes sur le lot");
+ const recherche=zone.querySelector('.atelier-filtre input');
+ recherche.value='orge';recherche.dispatchEvent(new Event('input'));
+ const palier=zone.querySelector('.atelier-filtre select');
+ palier.value="20";palier.dispatchEvent(new Event("change"));
+ if(!zone.querySelector(".metier-grille").textContent.includes("Pain aux Céréales")||$('metier-niveau').value!=="1")throw Error("Aperçu de recette");
+ zone.querySelector('.atelier-filtre button').click();
+ if(!montant().includes("78 kamas"))throw Error("Retour au palier");
+ const duree=$('minu-duree');duree.value='1h30';duree.dispatchEvent(new Event("input"));
+ if(!$('minu-apercu').textContent.includes('fin le'))throw Error("Aperçu minuteur");
+ duree.value='';duree.dispatchEvent(new Event("input"));
  $('metier-niveau').value='25';await window.__metiers.afficher();
  if(!zone.querySelector('.metier-maintenant')?.textContent.includes('Pain aux Céréales') ||
     !zone.querySelector('.metier-phrase')?.textContent.includes("jusqu'au niveau 40") ||
@@ -457,6 +474,25 @@ for (const file of ["alerte.html","pl.html","barre.html","vignettes.html","carte
        return r.left>=0 && r.right<=innerWidth && r.width>0 && (!b.matches('.km-texte') || r.width>=140);
      })),file+' à 300 px, compact='+compact);
    }
+ }
+ if(file==='pl.html'){
+   await fenetre.setViewportSize({width:320,height:550});
+   await fenetre.evaluate(()=>{
+     onglet='combats';
+     carnet.session={nom:'Session test',prix:50000,combats:2,clients:[
+       {id:1,nom:'Luna',achetes:3,faits:2,paye:150000,present:true},
+       {id:2,nom:'Nox',achetes:8,faits:1,paye:0,present:true},
+       {id:3,nom:'Aube',achetes:2,faits:2,paye:0,present:false}]};
+     afficher();
+   });
+   const initial=await fenetre.evaluate(()=>JSON.stringify(carnet));
+   await fenetre.locator('.pl-pilotage button').nth(1).click();
+   assert.equal(await fenetre.locator('.ligne-bloc:visible').count(),2);
+   assert((await fenetre.locator('#contenu').innerText()).includes('1 en groupe hors filtre'));
+   await fenetre.locator('.pl-recherche').fill('NOX');
+   assert.equal(await fenetre.locator('.ligne-bloc:visible .l-nom').innerText(),'Nox');
+   assert.equal(await fenetre.evaluate(()=>JSON.stringify(carnet)),initial);
+   assert(await fenetre.evaluate(()=>document.querySelector('#contenu').scrollWidth<=document.querySelector('#contenu').clientWidth+1));
  }
  if(file==='carte.html'){
    const signal=fenetre.locator('.km-pos');

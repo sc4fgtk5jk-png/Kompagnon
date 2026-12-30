@@ -27,11 +27,13 @@
   let demande = 0;
 
   champ.addEventListener("input", () => {
+    const n=++demande;
     clearTimeout(minuteur);
+    resultats.replaceChildren();
     const t = champ.value.trim();
     if (t.length < 3) { resultats.innerHTML = ""; return; }
     minuteur = setTimeout(async () => {
-      const n = ++demande;
+
       let liste = [];
       try { liste = await invoke("recherche_objets", { texte: t }); } catch (_) {}
       if (n !== demande) return;
@@ -51,9 +53,11 @@
   nombre.addEventListener("input", afficher);
 
   async function choisir(id) {
+    const revision=++demande;
     resultats.innerHTML = "";
     let d = null;
     try { d = (await invoke("details_objets", { ids: [id] }))[0]; } catch (_) {}
+    if(revision!==demande)return;
     objet = d;
     if (d) champ.value = d.nom;
     afficher();
@@ -65,6 +69,7 @@
     i.min = "0";
     i.className = "calc-prix";
     i.placeholder = "prix/u";
+    i.setAttribute("aria-label","Prix unitaire de "+nom);
     i.title = "Prix à l'unité de « " + nom + " » sur ton serveur";
     i.dataset.id = id;
     const v = prix()[id];
@@ -134,11 +139,13 @@
     let txt = "Coût total : " + kamas(cout) + " (" + kamas(cout / n) + " par objet)";
     if (manquants) txt += " · " + manquants + " prix manquant" + (manquants > 1 ? "s" : "");
     const v = p[objet.id] || 0;
-    if (v) {
+    if(manquants)txt=txt.replace("Coût total","Sous-total connu")+" · marge indisponible";
+    else txt+=" · seuil hors taxes "+kamas(Math.ceil(cout/n))+" par objet";
+    if (v && !manquants) {
       const marge = v * n - cout;
       txt += " · " + (marge >= 0 ? "bénéfice " : "perte ") + kamas(Math.abs(marge));
     }
-    t.textContent = txt;
+    t.textContent = txt+(v && !manquants?" hors taxes":"");
   }
 
   // ---------- Dégâts après résistances ----------

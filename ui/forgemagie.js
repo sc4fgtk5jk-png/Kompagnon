@@ -401,10 +401,28 @@
     sauver(); dessiner();
   }
 
+  let derniereOuverture=0;
+  const recents=[];
+  function memoriserObjet(id){
+    const index=recents.findIndex(o=>o.id===id);
+    if(index>=0)recents.splice(index,1);
+    recents.unshift({id,nom:objet.nom});recents.splice(5);
+    const zone=$("fm-recents");zone.replaceChildren();
+    if(recents.length<2)return;
+    zone.append(el("small","","Revoir un équipement • nouveau jet"));
+    for(const o of recents.slice(1)){
+      const b=el("button","bouton-texte",o.nom);
+      b.onclick=()=>{++numero;clearTimeout(minuteur);resultats.replaceChildren();champ.value=o.nom;ouvrir(o.id)};
+      zone.append(b);
+    }
+  }
   async function ouvrir(id) {
+    const version=++derniereOuverture;
     try {
-      objet = await invoke("fm_objet", { id });
-    } catch (e) { zoneObjet.replaceChildren(el("p", "note", "Objet indisponible : " + e)); return; }
+      const resultat=await invoke("fm_objet", { id });
+      if(version!==derniereOuverture)return;
+      objet=resultat;memoriserObjet(id);
+    } catch (e) { if(version!==derniereOuverture)return; zoneObjet.replaceChildren(el("p", "note", "Objet indisponible : " + e)); return; }
     valeurs = {}; cibles = {}; exos = []; puits = 0; historique = []; choisie = null;
     for (const l of objet.lignes) valeurs[l.effet] = Math.round((l.min + l.max) / 2);
     sauver(); dessiner();
@@ -415,13 +433,14 @@
   const resultats = $("fm-resultats");
   let minuteur = 0, numero = 0;
   champ.addEventListener("input", () => {
+    const n=++numero;resultats.replaceChildren();
     clearTimeout(minuteur);
     minuteur = setTimeout(async () => {
-      const n = ++numero;
+
       const t = champ.value.trim();
       if (t.length < 2) { resultats.replaceChildren(); return; }
       let liste = [];
-      try { liste = await invoke("fm_chercher", { texte: t }); } catch (e) { resultats.replaceChildren(el("li", "note", String(e))); return; }
+      try { liste = await invoke("fm_chercher", { texte: t }); } catch (e) { if(n!==numero)return; resultats.replaceChildren(el("li", "note", String(e))); return; }
       if (n !== numero) return;
       resultats.replaceChildren();
       if (!liste.length) resultats.append(el("li", "note", "Aucun équipement trouvé."));
