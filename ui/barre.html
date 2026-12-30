@@ -92,8 +92,7 @@
     .outil .point.doute { background: #e3b23c; }
     .outil .point.off { background: #d9534f; }
     .outil:disabled { opacity: 0.35; cursor: default; }
-    .outil.suggere { animation: clignote 1s ease-in-out infinite; color: var(--or-clair, #f3d58a); }
-    @keyframes clignote { 50% { box-shadow: 0 0 8px rgba(230, 180, 80, 0.9); border-color: var(--or, #e6b450); } }
+    .outil.suggere { border-color: var(--or, #e6b450); background: rgba(230,180,80,0.16); color: var(--or-clair, #f3d58a); }
     .verticale .outils { flex-direction: column; align-items: stretch; }
     .cache-temp #cadre { opacity: 0.25 !important; }
     /* Plus compacte (demande de Kevin, 0.59.2) : en état normal, seul le perso actif montre son
@@ -136,7 +135,7 @@
   let minuteurRepli = null;
 
   // Boutons possibles, dans l'ordre choisi dans l'onglet Outils (config.barre_boutons).
-  // Le bouton Donjon est toujours là : grisé hors donjon, il clignote quand un donjon est proposé.
+  // Le bouton Donjon est toujours là : grisé hors donjon, il est doré quand un donjon est proposé.
   const BOUTONS = {
     carte: { icone: "🗺", lib: "Carte", titre: "Afficher / cacher la mini-map", clic: () => invoke("afficher_carte", { visible: !config.carte_visible }) },
     quetes: { icone: "G", lib: "Guide", titre: "Afficher / cacher le guide de quêtes", clic: () => invoke("afficher_guide", { visible: !config.guide_visible }) },
@@ -329,8 +328,12 @@
     afficher();
     setInterval(async () => {
       try {
-        fenetres = await invoke("lister_fenetres");
-        config = await invoke("lire_config");
+        const liste = await invoke("lister_fenetres");
+        const reglages = await invoke("lire_config");
+        if (JSON.stringify(liste) === JSON.stringify(fenetres) &&
+            JSON.stringify(reglages) === JSON.stringify(config)) return;
+        fenetres = liste;
+        config = reglages;
         afficher();
       } catch (_) {}
     }, 3000);

@@ -398,10 +398,19 @@ for (const file of ["alerte.html","pl.html","barre.html","vignettes.html","carte
      })),file+' à 300 px, compact='+compact);
    }
  }
+ if(file==='carte.html'){
+   const signal=fenetre.locator('.km-pos');
+   await fenetre.waitForFunction(()=>document.querySelector('.km-pos')?.dataset.etat==='rien');
+   assert.equal(await signal.evaluate(b=>getComputedStyle(b).animationName),'none');
+   await fenetre.evaluate(()=>window.__declencher('position-joueur',{x:1,y:2,monde:1,fiable:true,source:'ecran',perso:'Cra'}));
+   await fenetre.waitForFunction(()=>document.querySelector('.km-pos').dataset.etat==='ok');
+ }
  if(file==='barre.html'){
    assert.deepEqual(await fenetre.locator('#outils button').evaluateAll(bs=>bs.map(b=>b.id)),
     ['b-carte','b-quetes','b-chasse','b-pl','b-son','b-kompagnon','b-donjon','b-etat','b-sens']);
    assert(await fenetre.locator('#b-donjon').isDisabled());
+   await fenetre.evaluate(()=>window.__declencher('donjon-detecte',{nom:'Test',suggere:true}));
+   assert.equal(await fenetre.locator('#b-donjon.suggere').evaluate(b=>getComputedStyle(b).animationName),'none');
  }
 }
 // Même cycle que les contrôles historiques, avec un installateur factice.

@@ -106,7 +106,7 @@
   }
   let tuilesEnCours = 0, tuilesOk = 0;
   const abonnes = new Set();
-  let prevenirPrevu = false;
+  let prevenirPrevu = false, repriseTuiles;
   function prevenir() {
     if (prevenirPrevu) return;
     prevenirPrevu = true;
@@ -126,7 +126,12 @@
       invoke("carte_tuile", { echelle: e, numero: +n, monde: +m })
         .then((octets) => createImageBitmap(new Blob([octets], { type: "image/jpeg" })))
         .then((img) => { t.img = img; t.etat = "ok"; tuilesOk++; })
-        .catch(() => { t.etat = "erreur"; t.reessai = Date.now() + 30000; })
+        .catch(() => {
+          t.etat = "erreur"; t.reessai = Date.now() + 30000;
+          // Regrouper les nouvelles tentatives même si la carte reste immobile.
+          clearTimeout(repriseTuiles);
+          repriseTuiles = setTimeout(prevenir, 30100);
+        })
         .finally(() => { tuilesEnCours--; limiterTuiles(); lancerTuiles(invoke); prevenir(); });
     }
   }
@@ -261,7 +266,7 @@
     let dernierTravel = lireJSON(CLE_TRAVEL, null);
     let survol = null;
     let resultats = [], choix = 0, numero = 0;
-    let modeTuiles = true, animation = 0;
+    let modeTuiles = true;
     let joueur = null, objectif = lireJSON(CLE_OBJECTIF, null), placer = false;
     // 🚩 de tes autres persos (guide) + ceux des membres de l'équipe par code.
     const lireTeam = () => (lireJSON(CLE_TEAM, []) || []).concat(lireJSON(CLE_EQUIPE, []) || []);
@@ -269,7 +274,7 @@
     let tournee = !!lireJSON(CLE_TOURNEE, false);
     let suivre = lireJSON(CLE_SUIVRE, true);
     let arriveSignale = "";
-    abonnes.add(() => { if (!animation) dessiner(); });
+    abonnes.add(() => { if (racine.isConnected) dessiner(); });
 
     // ---------- Messages ----------
     function annoncer(t, type = "ok") {
@@ -515,15 +520,13 @@
           ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,10,5,0.55)";
           ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
           ctx.setLineDash([7, 6]);
-          ctx.lineDashOffset = -(performance.now() / 60) % 13; // les tirets avancent vers l'objectif
           ctx.lineWidth = 2.5; ctx.strokeStyle = coul;
           ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(ox, oy); ctx.stroke();
           ctx.restore();
         }
         const r = Math.max(6, Math.min(11, s * 0.35));
-        const t = (performance.now() / 600) % 1;
-        ctx.beginPath(); ctx.arc(ox, oy, r + t * r * 1.6, 0, Math.PI * 2);
-        ctx.strokeStyle = rgba(coul, 0.8 * (1 - t)); ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(ox, oy, r * 1.6, 0, Math.PI * 2);
+        ctx.strokeStyle = rgba(coul, 0.55); ctx.lineWidth = 2; ctx.stroke();
         drapeau(objectif.x, objectif.y, coul, r, "");
       }
       // Tournée de la team : trait doré dans l'ordre conseillé, numéro sur chaque arrêt.
@@ -554,9 +557,8 @@
         const incertain = joueur.fiable === false;
         const [jx, jy] = versEcran(joueur.x, joueur.y);
         const r = Math.max(5, Math.min(10, s * 0.3));
-        const t = (performance.now() / 900) % 1;
-        ctx.beginPath(); ctx.arc(jx, jy, r + t * r * 2, 0, Math.PI * 2);
-        if (!incertain) { ctx.strokeStyle = `rgba(90,190,255,${0.7 * (1 - t)})`; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(jx, jy, r * 1.7, 0, Math.PI * 2);
+        if (!incertain) { ctx.strokeStyle = "rgba(90,190,255,0.5)"; ctx.lineWidth = 2; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(jx, jy, r, 0, Math.PI * 2);
         ctx.fillStyle = incertain ? "#8a8a8a" : joueur.source === "ecran" ? "#3aa8ff" : "#7fb4d8"; ctx.fill();
         ctx.lineWidth = 2.5; ctx.strokeStyle = incertain ? "#cfcfcf" : "#ffffff"; ctx.stroke();
@@ -574,9 +576,6 @@
         ctx.lineWidth = 1.5; ctx.strokeStyle = placer ? "#3aa8ff" : "#f6d88a";
         ctx.strokeRect(px - s / 2 - 0.5, py - sy / 2 - 0.5, s + 1 - espace, sy + 1 - espace);
       }
-      // Les cercles qui pulsent : ~12 images par seconde suffisent (léger pendant le jeu).
-      if ((joueur || objectif || team.length) && !animation && racine.isConnected)
-        animation = setTimeout(() => requestAnimationFrame(() => { animation = 0; dessiner(); }), 85);
     }
 
     // Les tuiles de la vraie carte : d'abord la carte entière en petit (64 images), puis la
@@ -1245,9 +1244,10 @@
     }
     function majBoutonPos() {
       const [cle, texteBouton, titre] = etatPosition();
-      boutonPos.dataset.etat = cle;
-      q(".km-pos-texte").textContent = texteBouton;
-      boutonPos.title = titre;
+      if (boutonPos.dataset.etat !== cle) boutonPos.dataset.etat = cle;
+      const libelle = q(".km-pos-texte");
+      if (libelle.textContent !== texteBouton) libelle.textContent = texteBouton;
+      if (boutonPos.title !== titre) boutonPos.title = titre;
       // Rien lu depuis 45 s alors que la lecture est allumée : on propose le calibrage une fois.
       if (cle === "rien" && !bandeauAutoMontre && Date.now() - debutCarte > 45000) {
         bandeauAutoMontre = true;
