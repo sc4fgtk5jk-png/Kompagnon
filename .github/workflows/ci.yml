@@ -46,8 +46,8 @@ jobs:
       - name: Tests de l'interface
         run: |
           npm ci
-          npx playwright install --with-deps chromium
-          export CHROME="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          export CHROME="$(command -v google-chrome)"
+          "$CHROME" --version
           # L'ancien parcours injectait des clics et des frappes. Contrôler sa syntaxe uniquement.
           node --check outils/tests-ui/run.js
           node outils/tests-ui/mesurer.cjs
