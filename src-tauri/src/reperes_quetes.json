@@ -19387,5 +19387,83 @@
       "https://www.dofuspourlesnoobs.com/ccedila-manque-de-sel.html",
       "https://www.dofutheque.com/ca-manque-de-sel"
     ]
+  },
+  "3915": {
+    "quete": 640,
+    "monde": 10,
+    "cartes": [
+      [
+        -55,
+        15
+      ]
+    ],
+    "note": "Monte dans l’Arbre Hakam pour montrer la créature d’eau à Otomaï dans sa maison.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/un-volcan-s-eteint/",
+      "https://guidedofus.com/v2/un-volcan-seteint"
+    ]
+  },
+  "3983": {
+    "quete": 593,
+    "variable": true,
+    "note": "Combats des Atomystiques dans les Larmes d’Ouronigride jusqu’à ce qu’un Atomystique intrigant te suive. Avec lui, retourne voir Pleni en [-68,-85].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chauffage-agrave-moindre-frais.html",
+      "https://www.dofuserie.com/quetes/chauffage-a-moindre-frais/"
+    ]
+  },
+  "3999": {
+    "quete": 594,
+    "monde": 1,
+    "cartes": [
+      [
+        -71,
+        -87
+      ]
+    ],
+    "note": "Interroge Ogivol Victor dans les Larmes d’Ouronigride pour retrouver la piste de Dan Lavy.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/a-la-recherche-de-dan-lavy.html",
+      "https://www.dofutheque.com/a-la-recherche-de-dan-lavy"
+    ]
+  },
+  "8766": {
+    "quete": 1541,
+    "monde": 14,
+    "cartes": [
+      [
+        6,
+        2
+      ]
+    ],
+    "note": "Dans les Ruelles des Eaux-Suaires, interroge Alradin sur les meurtres.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-seinoise.html",
+      "https://dofus-portals.fr/quetes/la-seinoise/"
+    ]
+  },
+  "8767": {
+    "quete": 1541,
+    "variable": true,
+    "note": "À Srambad, si tu joues Sram ou Roublard, parle à Tonio Socrâno en [4,1], puis au Crâne Antipathique en [4,2]. Pour les autres classes, interroge le Crâne Myope en [3,3].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-seinoise.html",
+      "https://www.dofuserie.com/quetes/la-seinoise/"
+    ]
+  },
+  "8772": {
+    "quete": 1541,
+    "monde": 14,
+    "cartes": [
+      [
+        3,
+        3
+      ]
+    ],
+    "note": "Après avoir donné le Krosmoglob à Bonnie, demande au Crâne Myope où elle cache son butin.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-seinoise.html",
+      "https://dofus-portals.fr/quetes/la-seinoise/"
+    ]
   }
 }
