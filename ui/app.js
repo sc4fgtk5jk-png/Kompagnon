@@ -329,8 +329,33 @@ function etat(texte, ok) {
   e.className = "etat-appli " + (ok ? "ok" : "erreur");
 }
 
+async function afficherAlertesSauvegarde() {
+  const alertes = await invoke("alertes_sauvegarde");
+  if (!alertes.length) return;
+  let zone = $("alerte-sauvegarde");
+  if (!zone) {
+    zone = document.createElement("aside");
+    zone.id = "alerte-sauvegarde";
+    zone.setAttribute("role", "alert");
+    const fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.textContent = "Fermer";
+    fermer.onclick = () => zone.remove();
+    zone.append(fermer);
+    document.body.append(zone);
+  }
+  for (const texte of alertes) {
+    if ([...zone.querySelectorAll("p")].some(p => p.textContent === texte)) continue;
+    const ligne = document.createElement("p");
+    ligne.textContent = texte;
+    zone.append(ligne);
+  }
+}
+
 async function demarrer() {
   brancherBoutons();
+  const verifierSauvegardes = () => afficherAlertesSauvegarde().catch(e => message(String(e), "erreur"));
+  listen("alerte-sauvegarde", verifierSauvegardes).then(verifierSauvegardes).catch(e => message(String(e), "erreur"));
   // Par sécurité, on réessaie quelques fois si l'appli n'est pas encore tout à fait prête.
   let derniereErreur = null;
   // Jusqu'à ~20 s : au démarrage de Windows, l'appli peut mettre du temps à être prête.
@@ -680,6 +705,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.12", [
+    "Sauvegardes locales protégées contre les écritures simultanées.",
+    "Une copie de secours et une alerte en cas de récupération ou d’échec."
+  ]],
   ["0.61.11", [
     "37 objectifs guidés et cinq parcours à cocher, de Pandala au Royaume Corrompu."
   ]],

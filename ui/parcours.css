@@ -155,3 +155,7 @@ body.principale:not(.ancienne-interface) .panneau>section{scroll-margin-top:60px
 .principale #section-dofus .dofus-titre strong{overflow-wrap:anywhere}
 .principale .panneau .donjons-liste li{overflow-wrap:break-word}
 .principale #guide-empty:not([hidden]){padding:18px;border:1px dashed #645277;border-radius:10px;text-align:center}
+
+#alerte-sauvegarde { position: fixed; z-index: 10000; inset: auto 16px 16px; max-height: 35vh; overflow: auto; padding: 12px; border: 1px solid var(--or); border-radius: 10px; background: var(--carte); color: var(--texte); box-shadow: 0 6px 24px #0008; }
+#alerte-sauvegarde button { float: right; margin-left: 12px; }
+#alerte-sauvegarde p { margin: 4px; overflow-wrap: anywhere; }

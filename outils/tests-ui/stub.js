@@ -117,6 +117,7 @@
         return JSON.parse(JSON.stringify(window.__archives));
       }
       case "cacher_alerte": window.__alerteCachee = (window.__alerteCachee || 0) + 1; return null;
+      case "alertes_sauvegarde": return (window.__alertesSauvegarde || []).splice(0);
       case "lire_config": return JSON.parse(JSON.stringify(config));
       case "reglage_fermeture": config.fermeture = a.choix; return null;
       case "choix_fermeture": if (a.retenir) config.fermeture = a.choix; return null;

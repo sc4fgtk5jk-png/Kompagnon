@@ -117,7 +117,7 @@ pub fn couleur_valide(texte: &str) -> Option<String> {
 pub const POSITIONS_NOM: [&str; 6] = ["haut", "haut-gauche", "haut-droite", "bas-gauche", "bas-droite", "aucun"];
 
 /// Un personnage de la team.
-#[derive(Serialize, Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Perso {
     /// Nom du personnage, tel qu'il apparaît au début du titre de la fenêtre Dofus.
     #[serde(default)]
@@ -142,7 +142,7 @@ impl Perso {
     }
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Config {
     /// La team, dans l'ordre de jeu (initiative).
     #[serde(default)]
@@ -513,12 +513,28 @@ pub fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(d)
 }
 
-/// Lit les réglages ; en cas d'absence ou d'erreur, repart des réglages par défaut.
+// Une récupération au démarrage peut précéder la création de la fenêtre.
+static ALERTES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+#[tauri::command]
+pub fn alertes_sauvegarde() -> Vec<String> {
+    std::mem::take(&mut *ALERTES.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn signaler(app: &AppHandle, texte: String) {
+    use tauri::Emitter;
+    journal(&texte);
+    let mut alertes = ALERTES.lock().unwrap_or_else(|e| e.into_inner());
+    if !alertes.contains(&texte) {
+        alertes.push(texte);
+        drop(alertes);
+        let _ = app.emit_to("main", "alerte-sauvegarde", ());
+    }
+}
+
 pub fn charger(app: &AppHandle) -> Config {
-    let mut config = dossier(app)
-        .ok()
-        .and_then(|d| fs::read_to_string(d.join("config.json")).ok())
-        .and_then(|texte| serde_json::from_str::<Config>(&texte).ok())
+    let mut config = lire_json(app, "config.json")
+        .and_then(|v| serde_json::from_value::<Config>(v).ok())
         .unwrap_or_default();
     config.reparer();
     config
@@ -529,26 +545,42 @@ pub fn sauver(app: &AppHandle, config: &Config) -> Result<(), String> {
     ecrire_json(app, "config.json", &valeur).map_err(|e| format!("Enregistrement impossible : {e}"))
 }
 
-/// Lit un fichier JSON du dossier de l'appli (None s'il n'existe pas ou est abîmé).
-pub fn lire_json(app: &AppHandle, nom: &str) -> Option<Value> {
-    let d = dossier(app).ok()?;
-    let texte = fs::read_to_string(d.join(nom)).ok()?;
-    serde_json::from_str(&texte).ok()
+pub fn sauver_courante<'a>(app: &AppHandle, copie: &'a Config) -> Result<std::borrow::Cow<'a, Config>, String> {
+    dossier(app).and_then(|d| {
+        let etat = app.state::<crate::Etat>();
+        crate::sauvegarde::version_courante(&d, &etat.config, copie).map_err(|e| e.to_string())
+    }).map_err(|e| {
+        let texte = format!("Réglages non enregistrés sur le disque ({e}).");
+        signaler(app, texte.clone());
+        texte
+    })
 }
 
-/// Écrit un fichier JSON sans risque de le laisser à moitié écrit :
-/// on écrit d'abord « nom.tmp », puis on le renomme.
+pub fn lire_json(app: &AppHandle, nom: &str) -> Option<Value> {
+    use crate::sauvegarde::Lecture;
+    match dossier(app).and_then(|d| crate::sauvegarde::lire(&d, nom).map_err(|e| e.to_string())) {
+        Ok(Lecture::Normale(v)) => v,
+        Ok(Lecture::Secours(v)) => {
+            signaler(app, format!("Copie de secours chargée pour {nom}. Vérifie les dernières modifications."));
+            Some(v)
+        }
+        Err(e) => {
+            signaler(app, format!("Lecture impossible de {nom} ({e}). Vérifie tes sauvegardes avant de continuer."));
+            None
+        }
+    }
+}
+
 pub fn ecrire_json(app: &AppHandle, nom: &str, valeur: &Value) -> Result<(), String> {
-    let d = dossier(app)?;
-    ecrire_json_dans(&d, nom, valeur)
+    let resultat = dossier(app).and_then(|d| ecrire_json_dans(&d, nom, valeur));
+    if let Err(e) = &resultat {
+        signaler(app, format!("Échec de sauvegarde de {nom} ({e})."));
+    }
+    resultat
 }
 
 pub fn ecrire_json_dans(d: &Path, nom: &str, valeur: &Value) -> Result<(), String> {
-    let texte = serde_json::to_string_pretty(valeur).map_err(|e| e.to_string())?;
-    let final_ = d.join(nom);
-    let temporaire = d.join(format!("{nom}.tmp"));
-    fs::write(&temporaire, texte).map_err(|e| e.to_string())?;
-    fs::rename(&temporaire, &final_).map_err(|e| e.to_string())
+    crate::sauvegarde::ecrire(d, nom, valeur).map_err(|e| e.to_string())
 }
 
 // ---------- Journal ----------
