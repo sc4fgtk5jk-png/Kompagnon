@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.61.26", [
+    "90 objectifs documentés et 7 parcours à cocher par personnage."
+  ]],
   ["0.61.25", [
     "25 objectifs documentés et trois parcours à cocher par personnage."
   ]],

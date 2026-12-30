@@ -25533,5 +25533,1279 @@
       "https://www.dofuspourlesnoobs.com/l-union-sacree.html",
       "https://www.dofuserie.com/quetes/l-union-sacree/"
     ]
+  },
+  "1052": {
+    "quete": 258,
+    "monde": 1,
+    "cartes": [
+      [
+        -35,
+        -56
+      ],
+      [
+        -35,
+        -55
+      ]
+    ],
+    "note": "À Bonta, interroge Nek Feubuk à la taverne du Feubuk puis Garret Abass à la Tabasse.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-ecas-ne-flippent-pas.html",
+      "https://www.dofuserie.com/quetes/les-ecas-ne-flippent-pas/"
+    ]
+  },
+  "1550": {
+    "quete": 384,
+    "variable": true,
+    "note": "Cherche un Croc Gland Enragé dans la Bordure de Brâkmar et bats-le en un combat. Tu peux être accompagné.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tecircte-de-gland.html",
+      "https://www.dofuserie.com/quetes/tete-de-gland/"
+    ]
+  },
+  "3391": {
+    "quete": 352,
+    "monde": 1,
+    "cartes": [
+      [
+        -23,
+        39
+      ]
+    ],
+    "note": "Au port de Brâkmar, demande au guerrier Nager Nacmeil si ses camarades sont prêts à servir. Il t’orientera vers leur hiérarchie.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-trou-d-uk/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=le-trou-d-uk"
+    ]
+  },
+  "4803": {
+    "quete": 749,
+    "variable": true,
+    "note": "Lis la Réponse de l’ADC. Suivant le nom indiqué, va voir Liselle [-45,45], Otto [-48,44], Stok [-50,45], Stak [-55,43] ou Seb [-53,40].",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-enquete-alambiquee-confrontation/",
+      "https://www.dofuspourlesnoobs.com/une-enquecircte-alambiqueacutee---confrontation.html"
+    ]
+  },
+  "8639": {
+    "quete": 1527,
+    "monde": 1,
+    "cartes": [
+      [
+        -10,
+        -44
+      ]
+    ],
+    "note": "Termine la Volière de la Haute Truche et interroge Janseb à la sortie au sujet d’Alain.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/comment-perdre-ses-plumes.html",
+      "https://www.dofuserie.com/quetes/comment-perdre-ses-plumes/"
+    ]
+  },
+  "8691": {
+    "quete": 1527,
+    "monde": 1,
+    "cartes": [
+      [
+        -11,
+        -44
+      ]
+    ],
+    "note": "Descends sous la Volière pour rejoindre le laboratoire secret puis parle à Elbert Weskarre.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/comment-perdre-ses-plumes.html",
+      "https://www.dofuserie.com/quetes/comment-perdre-ses-plumes/"
+    ]
+  },
+  "8701": {
+    "quete": 1528,
+    "monde": 4,
+    "cartes": [
+      [
+        -42,
+        -17
+      ]
+    ],
+    "note": "Après le Minogolem, parle de la trahison du Minotot à Lorkos dans l’entrée du labyrinthe.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/une-ame-en-peine/",
+      "https://teckium.fr/quetes-dofus/quete/1528-une-ame-en-peine/"
+    ]
+  },
+  "8707": {
+    "quete": 1529,
+    "monde": 4,
+    "cartes": [
+      [
+        -42,
+        -17
+      ]
+    ],
+    "note": "À l’entrée du labyrinthe du Minotoror, montre la clef d’Apisaphé à Lorkos pour accéder au trône.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-pouvoir-derriegravere-le-trocircne.html",
+      "https://www.dofuserie.com/quetes/le-pouvoir-derriere-le-trone/"
+    ]
+  },
+  "8880": {
+    "quete": 1555,
+    "monde": 14,
+    "cartes": [
+      [
+        7,
+        -1
+      ]
+    ],
+    "note": "Dans les Hauts Ténébreux, interroge Patxi Misce puis démasque Pépérimé en feignant de ramasser un kama.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/comme-un-poison-dans-leau.html",
+      "https://www.dofuserie.com/quetes/comme-un-poison-dans-l-eau/"
+    ]
+  },
+  "8885": {
+    "quete": 1556,
+    "monde": 14,
+    "cartes": [
+      [
+        4,
+        0
+      ]
+    ],
+    "note": "Demande à Baal Hans de te cacher chez lui. Entre dans la chambre voisine puis reviens dans la première pièce.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/la-chapelle-noire/",
+      "https://www.dofuspourlesnoobs.com/la-chapelle-noire.html"
+    ]
+  },
+  "8969": {
+    "quete": 1561,
+    "monde": 14,
+    "cartes": [
+      [
+        4,
+        0
+      ]
+    ],
+    "note": "Interroge Will Killson sur le passage du voleur dans le quartier.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-grosse-commission.html",
+      "https://www.dofuserie.com/quetes/la-grosse-commission/"
+    ]
+  },
+  "8970": {
+    "quete": 1561,
+    "monde": 14,
+    "cartes": [
+      [
+        7,
+        0
+      ]
+    ],
+    "note": "Demande à Georges dans quelle direction est parti le Sram chargé d’une caisse.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-grosse-commission.html",
+      "https://www.dofuserie.com/quetes/la-grosse-commission/"
+    ]
+  },
+  "8986": {
+    "quete": 1550,
+    "variable": true,
+    "note": "Au bazar de Srambad, les Srams et les Roublards interrogent Madame Loseil en [8,3]. Les autres classes doivent voir Ellie Ksir en [8,4].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-chafer-dans-le-placard.html",
+      "https://www.dofuserie.com/quetes/un-chafer-dans-le-placard/"
+    ]
+  },
+  "9014": {
+    "quete": 1550,
+    "monde": 14,
+    "cartes": [
+      [
+        6,
+        -1
+      ]
+    ],
+    "note": "Dans les Hauts Ténébreux, affronte Flèche Mauve puis reparle-lui pour retrouver Kochmardouk.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-chafer-dans-le-placard.html",
+      "https://www.dofuserie.com/quetes/un-chafer-dans-le-placard/"
+    ]
+  },
+  "9086": {
+    "quete": 1570,
+    "variable": true,
+    "note": "La cible varie entre Virustine, Bacterrib et Tabacille isolés. Pour la Virustine, essaie [-83,-61]. Utilise la solution sur la cible adaptée à ton personnage.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/ponctions-leacutetales.html",
+      "https://www.dofuserie.com/quetes/ponctions-letales/"
+    ]
+  },
+  "9097": {
+    "quete": 1577,
+    "monde": 15,
+    "cartes": [
+      [
+        4,
+        0
+      ]
+    ],
+    "note": "Dans les Chemins d’hier en [3,5], utilise la montre en avance puis va à droite et descends pour retrouver Terminutor.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/terminutor--le-jugement-de-la-machine.html",
+      "https://www.dofuserie.com/quetes/terminutor-le-jugement-de-la-machine/"
+    ]
+  },
+  "9117": {
+    "quete": 1588,
+    "monde": 15,
+    "cartes": [
+      [
+        4,
+        4
+      ]
+    ],
+    "note": "Depuis Primeval en [4,5], monte d’une carte et cueille la touffe d’herbe à gauche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/anomalies-temporelles.html",
+      "https://www.dofuserie.com/quetes/anomalies-temporelles/"
+    ]
+  },
+  "9301": {
+    "quete": 1584,
+    "monde": 15,
+    "cartes": [
+      [
+        3,
+        6
+      ]
+    ],
+    "note": "Rejoins les Chemins d’hier à cet emplacement pour accéder à l’entrée du Muséum.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/aux-origines-du-mal.html",
+      "https://www.dofuserie.com/quetes/aux-origines-du-mal/"
+    ]
+  },
+  "9427": {
+    "quete": 1610,
+    "variable": true,
+    "note": "Dans Enutrosor, suis les traces du convoi jusqu’au bord de la falaise et monte dans le seau pour atteindre le digicode.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/secret-de-fabrication/",
+      "https://www.dofuspourlesnoobs.com/secret-de-fabrication.html"
+    ]
+  },
+  "9429": {
+    "quete": 1610,
+    "variable": true,
+    "note": "Demande un temps de réflexion au digicode puis ouvre un coffre d’Enutrosor. Consulte les Notes griffonnées dans tes objets de quête pour lire ton code personnel.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/secret-de-fabrication/",
+      "https://www.dofuspourlesnoobs.com/secret-de-fabrication.html"
+    ]
+  },
+  "9442": {
+    "quete": 1611,
+    "monde": 14,
+    "cartes": [
+      [
+        4,
+        3
+      ]
+    ],
+    "note": "À Srambad, demande à Arielle si elle a aperçu Gein.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/s-emparer-des-commandes/",
+      "https://www.dofuspourlesnoobs.com/semparer-des-commandes.html"
+    ]
+  },
+  "9455": {
+    "quete": 1611,
+    "monde": 14,
+    "cartes": [
+      [
+        7,
+        2
+      ]
+    ],
+    "note": "À la sortie de la prison, interroge le Malveilleur aux aguets avant de retrouver Ballotin au marché.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/s-emparer-des-commandes/",
+      "https://www.dofuspourlesnoobs.com/semparer-des-commandes.html"
+    ]
+  },
+  "9463": {
+    "quete": 1611,
+    "monde": 14,
+    "cartes": [
+      [
+        8,
+        3
+      ]
+    ],
+    "note": "Au marché, interroge Madame Loseil puis prends la ruelle de droite.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/s-emparer-des-commandes/",
+      "https://www.dofuspourlesnoobs.com/semparer-des-commandes.html"
+    ]
+  },
+  "9468": {
+    "quete": 1609,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        0
+      ]
+    ],
+    "note": "Descends jusqu’à la dernière salle du temple Sram et examine le cercueil entrouvert pour faire apparaître Gein.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/rendez-vous-avec-la-mort/",
+      "https://www.dofuspourlesnoobs.com/rendez-vous-avec-la-mort.html"
+    ]
+  },
+  "9500": {
+    "quete": 1614,
+    "monde": 15,
+    "cartes": [
+      [
+        7,
+        3
+      ]
+    ],
+    "note": "Passe par le Mégalithe de Fraktale et rejoins la salle de la Pierre de Méthée pour retrouver Khelebragon. Prévois quatre personnages.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-quete-de-l-oiseau-du-temps.html",
+      "https://www.dofuserie.com/quetes/la-quete-de-l-oiseau-du-temps/"
+    ]
+  },
+  "9619": {
+    "quete": 382,
+    "monde": 1,
+    "cartes": [
+      [
+        -28,
+        38
+      ]
+    ],
+    "note": "À la taverne du Chabrûlé, achète une bière à la tenancière pour faire parler l’Ivrogne anonyme.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-gardes-dhonneur-agrave-punir.html",
+      "https://www.dofuserie.com/quetes/les-gardes-d-honneur-a-punir/"
+    ]
+  },
+  "9969": {
+    "quete": 1654,
+    "monde": 1,
+    "cartes": [
+      [
+        -4,
+        0
+      ]
+    ],
+    "note": "Interroge le garde d’Amakna devant le temple Sram au sujet de l’ombre.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/extinction-des-feux/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=extinction-des-feux"
+    ]
+  },
+  "9998": {
+    "quete": 1656,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        34
+      ]
+    ],
+    "note": "Rejoins l’autel du Sud pour examiner le site avant de commencer les fouilles.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/on-dirait-le-sud.html",
+      "https://www.dofuserie.com/quetes/on-dirait-le-sud/"
+    ]
+  },
+  "10039": {
+    "quete": 1659,
+    "monde": 2,
+    "cartes": [
+      [
+        -1,
+        -1
+      ]
+    ],
+    "note": "À Incarnam, demande son nom au pêcheur gobelin pour retrouver Goboune.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-eacutetait-une-foi-dans-louest.html",
+      "https://www.dofuserie.com/quetes/il-etait-une-foi-dans-l-ouest/"
+    ]
+  },
+  "10042": {
+    "quete": 1659,
+    "monde": 1,
+    "cartes": [
+      [
+        -32,
+        -12
+      ]
+    ],
+    "note": "Dans la baie de Cania, récupère le totem de l’Ouest avant de retourner auprès de Mériana.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-eacutetait-une-foi-dans-louest.html",
+      "https://www.dofuserie.com/quetes/il-etait-une-foi-dans-l-ouest/"
+    ]
+  },
+  "10142": {
+    "quete": 1665,
+    "monde": 1,
+    "cartes": [
+      [
+        33,
+        3
+      ]
+    ],
+    "note": "Interroge Jack Martel devant le donjon du Chouque sur l’île de Moon.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lombre-et-la-proie.html",
+      "https://www.dofuserie.com/quetes/l-ombre-et-la-proie/"
+    ]
+  },
+  "10143": {
+    "quete": 1665,
+    "monde": 1,
+    "cartes": [
+      [
+        29,
+        6
+      ]
+    ],
+    "note": "Poursuis vers la jungle interdite pour retrouver la servante.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/lombre-et-la-proie.html",
+      "https://www.dofuserie.com/quetes/l-ombre-et-la-proie/"
+    ]
+  },
+  "10415": {
+    "quete": 1693,
+    "monde": 1,
+    "cartes": [
+      [
+        9,
+        21
+      ]
+    ],
+    "note": "Demande à Oshimo au chanil comment attirer les chachas.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chacun-cherche-son-chacha.html",
+      "https://www.dofuserie.com/quetes/chacun-cherche-son-chacha/"
+    ]
+  },
+  "10421": {
+    "quete": 1701,
+    "monde": 16,
+    "cartes": [
+      [
+        -13,
+        -18
+      ]
+    ],
+    "note": "Rejoins le tribunal du Grand Jeu et attends que le juge ouvre le procès d’Ecalice.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-parodie-de-jeustice.html",
+      "https://www.dofuserie.com/quetes/une-parodie-de-jeustice/"
+    ]
+  },
+  "10422": {
+    "quete": 1702,
+    "monde": 16,
+    "cartes": [
+      [
+        -9,
+        -22
+      ]
+    ],
+    "note": "Sur place, écoute Absolum puis plaide la cause d’Ecalice auprès de Chester avant de lui annoncer la décision.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/de-l-autre-cote-du-chaloeil/",
+      "https://www.dofuspourlesnoobs.com/de-lautre-cocircteacute-du-chaloeil.html"
+    ]
+  },
+  "10462": {
+    "quete": 1712,
+    "monde": 16,
+    "cartes": [
+      [
+        -13,
+        -19
+      ]
+    ],
+    "note": "Une fois le piège central vaincu, entre dans la salle du butin et ouvre le coffre pour trouver l’anneau.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-sen-est-fallu-dun-poil.html",
+      "https://www.dofuserie.com/quetes/il-s-en-est-fallu-d-un-poil/"
+    ]
+  },
+  "10477": {
+    "quete": 1712,
+    "variable": true,
+    "note": "Après le combat contre Charcaroth, ouvre tes objets de quête et double-clique sur la Main de Larry Slim.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-sen-est-fallu-dun-poil.html",
+      "https://www.dofuserie.com/quetes/il-s-en-est-fallu-d-un-poil/"
+    ]
+  },
+  "10569": {
+    "quete": 1693,
+    "monde": 1,
+    "cartes": [
+      [
+        8,
+        2
+      ]
+    ],
+    "note": "Consulte Zeurg au temple Osamodas pour apprendre à capturer une souris.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chacun-cherche-son-chacha.html",
+      "https://www.dofuserie.com/quetes/chacun-cherche-son-chacha/"
+    ]
+  },
+  "10571": {
+    "quete": 1693,
+    "monde": 1,
+    "cartes": [
+      [
+        1,
+        -5
+      ]
+    ],
+    "note": "Interroge Filgar au temple Ecaflip et accepte de jouer avec lui.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/chacun-cherche-son-chacha.html",
+      "https://www.dofuserie.com/quetes/chacun-cherche-son-chacha/"
+    ]
+  },
+  "10592": {
+    "quete": 1695,
+    "monde": 16,
+    "cartes": [
+      [
+        -12,
+        -20
+      ]
+    ],
+    "note": "Équipe la Loupe d’improbabilité sur ta tête et garde-la pour parler à Chester.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/matou-vu/",
+      "https://www.dofuspourlesnoobs.com/matou-vu.html"
+    ]
+  },
+  "10642": {
+    "quete": 1700,
+    "monde": 16,
+    "cartes": [
+      [
+        -9,
+        -19
+      ]
+    ],
+    "note": "Retrouve Ecalice et demande-lui comment elle est arrivée ici.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/dimensions-absurdes/",
+      "https://www.dofuspourlesnoobs.com/dimensions-absurdes.html"
+    ]
+  },
+  "10657": {
+    "quete": 1701,
+    "monde": 16,
+    "cartes": [
+      [
+        -9,
+        -22
+      ]
+    ],
+    "note": "Après le combat, vérifie qu’Ecalice te suit et escorte-la jusqu’au temple de Kerubim en évitant les gardes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-parodie-de-jeustice.html",
+      "https://www.dofuserie.com/quetes/une-parodie-de-jeustice/"
+    ]
+  },
+  "10672": {
+    "quete": 1711,
+    "monde": 16,
+    "cartes": [
+      [
+        1,
+        1
+      ]
+    ],
+    "note": "Retrouve Domino au Miausolée. Si le dialogue manque, vérifie que tu l’as déjà rencontré pendant la quête des sanctuaires.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/tu-peux-te-brosser.html",
+      "https://www.dofuserie.com/quetes/tu-peux-te-brosser/"
+    ]
+  },
+  "11028": {
+    "quete": 1734,
+    "monde": 17,
+    "cartes": [
+      [
+        23,
+        31
+      ]
+    ],
+    "note": "Après la fuite de Topo, passe derrière la grande cuve pour accéder à la carte cachée. Traverse-la jusqu’aux hiéroglyphes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/topo-le-petit-robot.html",
+      "https://www.dofuserie.com/quetes/topo-le-petit-robot/"
+    ]
+  },
+  "11051": {
+    "quete": 1738,
+    "monde": 1,
+    "cartes": [
+      [
+        0,
+        32
+      ]
+    ],
+    "note": "Sur le territoire des Porcos, interroge le Trafiquant Porcos au sujet du coffre caché derrière lui.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/rancon-nage/",
+      "https://www.dofuspourlesnoobs.com/ranccedilon-nage.html"
+    ]
+  },
+  "11153": {
+    "quete": 1749,
+    "monde": 17,
+    "cartes": [
+      [
+        25,
+        28
+      ]
+    ],
+    "note": "Récupère huit cerveaux sur les monstres du domaine des Trithons. Entre par la case cachée devant la grotte et examine les trois jarres.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/meacutemoires-dun-amneacutesique.html",
+      "https://www.dofuserie.com/quetes/memoires-d-un-amnesique/"
+    ]
+  },
+  "11173": {
+    "quete": 1750,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        24
+      ]
+    ],
+    "note": "Remonte à la surface et demande à l’assistant de Deks, au palais de Sufokia, de venir réparer la machine.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/qui-a-la-plus-grosse/",
+      "https://www.dofuspourlesnoobs.com/qui-a-la-plus-grosse.html"
+    ]
+  },
+  "11234": {
+    "quete": 1756,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        24
+      ]
+    ],
+    "note": "Au palais de Sufokia, parle à Pinke Tada du mal des abîmes et de la statuette de Snedon.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/quand-les-astres-seront-propices.html",
+      "https://www.dofuserie.com/quetes/quand-les-astres-seront-propices/"
+    ]
+  },
+  "11298": {
+    "quete": 1766,
+    "monde": 1,
+    "cartes": [
+      [
+        21,
+        8
+      ]
+    ],
+    "note": "Sur l’île de Kartonpath, adresse-toi à Paula Rice et prépare le combat contre ses gardes.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/leffet-paula-rice.html",
+      "https://www.dofuserie.com/quetes/l-effet-paula-rice/"
+    ]
+  },
+  "11301": {
+    "quete": 1766,
+    "monde": 1,
+    "cartes": [
+      [
+        22,
+        6
+      ]
+    ],
+    "note": "Retrouve Paula Rice, exige la libération de Markaris puis propose à ce dernier de rentrer.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/leffet-paula-rice.html",
+      "https://www.dofuserie.com/quetes/l-effet-paula-rice/"
+    ]
+  },
+  "11392": {
+    "quete": 1775,
+    "variable": true,
+    "note": "Cherche Capsaaloocke dans la Bibliothèque du Maître Corbac. Bats-le en un combat pour rejoindre la salle du boss.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/voler-dans-les-plumes.html",
+      "https://www.dofuserie.com/quetes/voler-dans-les-plumes/"
+    ]
+  },
+  "11590": {
+    "quete": 1787,
+    "monde": 1,
+    "cartes": [
+      [
+        14,
+        -65
+      ]
+    ],
+    "note": "Rééquipe la baguette bénie à la place de ton arme puis examine le Puits miroitant.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-dragon-des-eaux.html",
+      "https://www.dofuserie.com/quetes/le-dragon-des-eaux/"
+    ]
+  },
+  "11664": {
+    "quete": 1792,
+    "monde": 1,
+    "cartes": [
+      [
+        -6,
+        -2
+      ]
+    ],
+    "note": "Sur la carte voisine de Mériana, questionne Incognita sur les deux Miss.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mississitudes.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=mississitudes"
+    ]
+  },
+  "11665": {
+    "quete": 1792,
+    "monde": 1,
+    "cartes": [
+      [
+        17,
+        27
+      ]
+    ],
+    "note": "À Sufokia, parle au Bagarreur clandestin. Son défi se joue en solo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/mississitudes.html",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=mississitudes"
+    ]
+  },
+  "11700": {
+    "quete": 1794,
+    "monde": 1,
+    "cartes": [
+      [
+        16,
+        -59
+      ],
+      [
+        16,
+        -60
+      ],
+      [
+        15,
+        -60
+      ]
+    ],
+    "note": "Examine la touffe d’herbe puis l’arbre. Entre ensuite dans la grotte pour retrouver l’Ombre Blanche.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-allegorie-de-la-taverne.html",
+      "https://www.dofuserie.com/quetes/l-allegorie-de-la-taverne/"
+    ]
+  },
+  "11745": {
+    "quete": 1802,
+    "monde": 1,
+    "cartes": [
+      [
+        23,
+        24
+      ]
+    ],
+    "note": "Au palais de Sufokia, demande une clef de déchiffrement à Deks puis retourne auprès d’ERDE en [13,-58].",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/l-etoile-de-la-mer.html",
+      "https://www.dofuserie.com/quetes/l-etoile-de-la-mer/"
+    ]
+  },
+  "11749": {
+    "quete": 1800,
+    "monde": 1,
+    "cartes": [
+      [
+        15,
+        -57
+      ]
+    ],
+    "note": "Sors du Sabloon et adresse-toi à Ali Babaorom devant la taverne pour affronter la bande.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/demande-anonyme-urgente.html",
+      "https://www.dofuserie.com/quetes/demande-anonyme-urgente/"
+    ]
+  },
+  "11879": {
+    "quete": 1815,
+    "variable": true,
+    "note": "Tolerro change de carte. Essaie [14,-65], [13,-65], [12,-64], [13,-63], [15,-62] ou [16,-63]. Une fois sur place, reparle à Ammar Shall.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/le-quiki-de-tous-les-quikis/",
+      "https://www.dofuspourlesnoobs.com/le-quiki-de-tous-les-quikis.html"
+    ]
+  },
+  "11899": {
+    "quete": 1816,
+    "monde": 1,
+    "cartes": [
+      [
+        16,
+        -57
+      ],
+      [
+        15,
+        -57
+      ]
+    ],
+    "note": "Montre ta découverte à Shadout Maine, interroge Willfrey Maine puis retourne voir Shadout.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/les-bizarreries-du-phare-ouest.html",
+      "https://www.dofuserie.com/quetes/les-bizarreries-du-phare-ouest/"
+    ]
+  },
+  "11959": {
+    "quete": 1819,
+    "monde": 1,
+    "cartes": [
+      [
+        15,
+        -60
+      ]
+    ],
+    "note": "Après avoir acheté l’alcool à Pikmama en [15,-64], retrouve Mayko. Protège-le pendant le combat puis reparle-lui.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/sans-chair-et-en-os.html",
+      "https://www.dofuserie.com/quetes/sans-chair-et-en-os/"
+    ]
+  },
+  "12151": {
+    "quete": 1836,
+    "monde": 1,
+    "cartes": [
+      [
+        12,
+        -69
+      ]
+    ],
+    "note": "Dans le canyon, demande à Jeanne Porc-Vaillant comment protéger la maison du vent.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/perche-la-haut.html",
+      "https://www.dofuserie.com/quetes/perche-la-haut/"
+    ]
+  },
+  "12183": {
+    "quete": 1841,
+    "monde": 1,
+    "cartes": [
+      [
+        7,
+        -24
+      ]
+    ],
+    "note": "Dans les champs d’Astrub, retrouve l’Ouginak allergique près de l’atelier des paysans.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-vie-de-milichien.html",
+      "https://www.dofuserie.com/quetes/une-vie-de-milichien/"
+    ]
+  },
+  "12185": {
+    "quete": 1841,
+    "monde": 1,
+    "cartes": [
+      [
+        7,
+        -24
+      ]
+    ],
+    "note": "Entre dans l’atelier des paysans et demande un remède à Emia Elliesol.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-vie-de-milichien.html",
+      "https://www.dofuserie.com/quetes/une-vie-de-milichien/"
+    ]
+  },
+  "12203": {
+    "quete": 1845,
+    "monde": 1,
+    "cartes": [
+      [
+        -28,
+        -31
+      ],
+      [
+        -63,
+        29
+      ]
+    ],
+    "note": "Prends le Muldobus d’Agathe Mainate vers Nimotopia puis montre le message à Coqueline.",
+    "sources": [
+      "https://www.dofuserie.com/quetes/ne-tirez-pas-sur-le-messager/",
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=ne-tirez-pas-sur-le-messager"
+    ]
+  },
+  "12285": {
+    "quete": 1854,
+    "monde": 1,
+    "cartes": [
+      [
+        -63,
+        29
+      ]
+    ],
+    "note": "Montre le manuel à Coqueline sur Nimotopia pour découvrir ce que les chasseurs en font.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/la-valse-des-manuels.html",
+      "https://www.dofuserie.com/quetes/la-valse-des-manuels/"
+    ]
+  },
+  "12369": {
+    "quete": 1859,
+    "variable": true,
+    "note": "Selon ton personnage, examine le tofu noir sur la tombe en [-14,41] ou le crâne lumineux en [-16,41]. Un seul des deux indices fonctionne.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/faire-le-mort.html",
+      "https://www.dofuserie.com/quetes/faire-le-mort/"
+    ]
+  },
+  "12431": {
+    "quete": 1864,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        29
+      ]
+    ],
+    "note": "Après avoir ravivé la fournaise, examine le chariot couvert de champignons pour réactiver la magie.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-bapteme-du-feu.html",
+      "https://www.dofuserie.com/quetes/le-bapteme-du-feu/"
+    ]
+  },
+  "12445": {
+    "quete": 1867,
+    "monde": 1,
+    "cartes": [
+      [
+        -27,
+        33
+      ]
+    ],
+    "note": "Cherche Relik dans la taverne Atolmond de Brâkmar et sollicite son aide pour contacter Azrim.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/dernier-contact.html",
+      "https://www.dofuserie.com/quetes/dernier-contact/"
+    ]
+  },
+  "12555": {
+    "quete": 1873,
+    "monde": 1,
+    "cartes": [
+      [
+        -17,
+        21
+      ],
+      [
+        -14,
+        21
+      ]
+    ],
+    "note": "Prends un gobelin auprès de Gobovette puis emmène-le dans les égouts de Gisgoul pour affronter Pwouerk.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/un-salaire-germinable.html",
+      "https://www.dofuserie.com/quetes/un-salaire-germinable/"
+    ]
+  },
+  "12577": {
+    "quete": 1875,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        27
+      ],
+      [
+        -15,
+        27
+      ],
+      [
+        -17,
+        28
+      ],
+      [
+        -17,
+        25
+      ]
+    ],
+    "note": "Au bourg des Katrepat, interroge le Prétendant vampire, Hellébore Niolle puis les deux habitants du bourg.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/entretien-avec-une-vampyre.html",
+      "https://www.dofuserie.com/quetes/entretien-avec-une-vampyre/"
+    ]
+  },
+  "13125": {
+    "quete": 1912,
+    "monde": 12,
+    "cartes": [
+      [
+        -76,
+        -78
+      ]
+    ],
+    "note": "Dans la caserne du Jour sans fin, avance deux fois tout droit. Libère la salle de ses monstres pour trouver le fantôme mélomane.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-voix-de-crystal.html",
+      "https://www.dofuserie.com/quetes/une-voix-de-crystal/"
+    ]
+  },
+  "13128": {
+    "quete": 1912,
+    "monde": 17,
+    "cartes": [
+      [
+        24,
+        27
+      ]
+    ],
+    "note": "Termine le Vaisseau du Capitaine Meno puis interroge Meno dans la salle de sortie au sujet de Kallishindri.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/une-voix-de-crystal.html",
+      "https://www.dofuserie.com/quetes/une-voix-de-crystal/"
+    ]
+  },
+  "13139": {
+    "quete": 1913,
+    "monde": 1,
+    "cartes": [
+      [
+        -16,
+        25
+      ]
+    ],
+    "note": "Rassure le Vampire Kontratak pour apprendre où se cache Funestaro.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-mort-dans-l-ame.html",
+      "https://www.dofuserie.com/quetes/le-mort-dans-l-ame/"
+    ]
+  },
+  "13154": {
+    "quete": 1913,
+    "monde": 1,
+    "cartes": [
+      [
+        -14,
+        25
+      ]
+    ],
+    "note": "Propose à Funestaro de t’accompagner depuis la crypte en [-11,37]. Conduis-le devant le manoir des Katrepat.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-mort-dans-l-ame.html",
+      "https://www.dofuserie.com/quetes/le-mort-dans-l-ame/"
+    ]
+  },
+  "13174": {
+    "quete": 1915,
+    "variable": true,
+    "note": "Sur la deuxième carte d’Externam, indique à la Mâne lugubre que tu cherches Agonie pour vaincre Hyrkul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-est-temps-de-mourir.html",
+      "https://www.dofuserie.com/quetes/il-est-temps-de-mourir/"
+    ]
+  },
+  "13182": {
+    "quete": 1915,
+    "monde": 1,
+    "cartes": [
+      [
+        -33,
+        38
+      ]
+    ],
+    "note": "Entre dans la Caverne du Tendancieux à Brâkmar pour retrouver le phylactère d’Hyrkul.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/il-est-temps-de-mourir.html",
+      "https://www.dofuserie.com/quetes/il-est-temps-de-mourir/"
+    ]
+  },
+  "15846": {
+    "quete": 2117,
+    "monde": 26,
+    "cartes": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "note": "Dans le désert de Misère, interroge Bascova Silemphra puis Lame Pysca et enfin Lavra Jamahder sur l’accès à l’Oasis.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vent-se-leve.html",
+      "https://www.dofuserie.com/quetes/le-vent-se-leve/"
+    ]
+  },
+  "15992": {
+    "quete": 2117,
+    "monde": 26,
+    "cartes": [
+      [
+        0,
+        3
+      ]
+    ],
+    "note": "Après avoir détruit les trois sources, interroge Mazaithe sur la disparition de Reg Chanamo.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/le-vent-se-leve.html",
+      "https://www.dofuserie.com/quetes/le-vent-se-leve/"
+    ]
+  },
+  "18346": {
+    "quete": 2437,
+    "monde": 30,
+    "cartes": [
+      [
+        1,
+        0
+      ]
+    ],
+    "note": "Dans le donjon de la Bataille de l’Aurore Pourpre, combats les Démolochs pour obtenir un Jouet brigandin.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-bout-du-rouleau.html",
+      "https://www.dofuserie.com/donjons/bataille-de-l-aurore-pourpre/"
+    ]
+  },
+  "18348": {
+    "quete": 2437,
+    "monde": 30,
+    "cartes": [
+      [
+        1,
+        0
+      ]
+    ],
+    "note": "Retrouve Ayuto sous son apparence d’enfant près du cénotaphe. Parle ensuite au Démoloch qui apparaît.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-bout-du-rouleau.html",
+      "https://www.dofuserie.com/donjons/bataille-de-l-aurore-pourpre/"
+    ]
+  },
+  "18350": {
+    "quete": 2437,
+    "monde": 30,
+    "cartes": [
+      [
+        3,
+        2
+      ]
+    ],
+    "note": "Équipe le Rouleau d’Ayuto à la place de ton arme et suis ses indications jusqu’à la cachette.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/au-bout-du-rouleau.html",
+      "https://www.dofuserie.com/donjons/bataille-de-l-aurore-pourpre/"
+    ]
+  },
+  "19023": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Traverse la salle de la ligue d’Osatopia et emprunte le portail situé derrière Erdnasyl.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19024": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Au sommet de la ligue, adresse-toi au dieu Osamodas pour recevoir ses félicitations.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19025": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Reste au sommet et parle à Spiritia lorsqu’elle interrompt Osamodas.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19026": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Écoute Draconiros, le frère de Spiritia, avant de prendre ta décision.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19027": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Parle à Osamodas pour rester maître des Altérés, à Spiritia pour les libérer ou à Draconiros pour suivre ta propre voie. Le titre obtenu dépend de ce choix.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19072": {
+    "quete": 2494,
+    "variable": true,
+    "note": "Après la victoire sur Erdnasyl, reparle-lui dans la salle de la ligue avant de passer le portail.",
+    "sources": [
+      "https://www.dofuspourlesnoobs.com/en-ligue-et-contre-tous.html",
+      "https://www.dofuserie.com/quetes/en-ligue-et-contre-tous/"
+    ]
+  },
+  "19652": {
+    "quete": 2552,
+    "variable": true,
+    "note": "Termine le dialogue avec Guira après le passage des flammes, puis descends l’escalier qui apparaît.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=la-bellaphone-endormie",
+      "https://teckium.fr/quetes-dofus/quete/2552-la-bellaphone-endormie/"
+    ]
+  },
+  "19653": {
+    "quete": 2552,
+    "variable": true,
+    "note": "Autour d’Elil, touche le chapeau en haut à gauche, le cristal à gauche, la pipe en haut à droite, la bourse à droite et le médaillon en bas à droite.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=la-bellaphone-endormie",
+      "https://teckium.fr/quetes-dofus/quete/2552-la-bellaphone-endormie/"
+    ]
+  },
+  "19654": {
+    "quete": 2552,
+    "variable": true,
+    "note": "Une fois les chaînes rompues, achève les dialogues du souvenir d’Elil et emprunte l’escalier vers le souvenir suivant.",
+    "sources": [
+      "https://lemondedesdouze.fr/quetes/guide.php?slug=la-bellaphone-endormie",
+      "https://teckium.fr/quetes-dofus/quete/2552-la-bellaphone-endormie/"
+    ]
   }
 }
