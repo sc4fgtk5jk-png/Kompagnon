@@ -1505,7 +1505,7 @@ mod tests {
                  "objectives": [
                     {"id": 8445, "typeId": 0, "mapId": 0, "coords": null, "text": {"fr": "Récupérer les paquetages"}},
                     {"id": 9999, "typeId": 6, "mapId": 0, "coords": {"x": 25, "y": -8}, "text": {"fr": "Vaincre x1 {monster,182} en un seul combat"}},
-                    {"id": 9998, "typeId": 0, "mapId": 0, "coords": null, "text": {"fr": "Finir la quête Monarchie absolue"}},
+                    {"id": 999998, "typeId": 0, "mapId": 0, "coords": null, "text": {"fr": "Finir la quête Monarchie absolue"}},
                     {"id": 9997, "typeId": 16, "mapId": 149165056, "coords": null, "text": {"fr": "Vaincre x1 {monster,3996} sur la carte {map,149165056} en un seul combat"}}
                  ]}
             ]

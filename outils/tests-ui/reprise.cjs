@@ -96,7 +96,14 @@ async function afficher(id){
 const choix17=await afficher(14115);
 assert(choix17.contenu.includes("Emplacements possibles"));
 // Les enquêtes et collectes ont plusieurs destinations pour un même objectif.
-for(const [id,quete,attendu] of [[17005,2204,[[-2,-2,28],[-1,-3,28]]],
+for(const [id,quete,attendu] of [[1052,258,[[-35,-56,1],[-35,-55,1]]],
+                                [11700,1794,[[16,-59,1],[16,-60,1],[15,-60,1]]],
+                                [11899,1816,[[16,-57,1],[15,-57,1]]],
+                                [12203,1845,[[-28,-31,1],[-63,29,1]]],
+                                [12555,1873,[[-17,21,1],[-14,21,1]]],
+                                [12577,1875,[[-14,27,1],[-15,27,1],[-17,28,1],[-17,25,1]]],
+                                [15846,2117,[[3,2,26],[2,3,26],[4,3,26]]],
+                                [17005,2204,[[-2,-2,28],[-1,-3,28]]],
                                 [18060,2408,[[-11,-13,1],[25,-33,1]]],
                                 [19404,2518,[[10,5,34],[23,26,34],[5,12,34],[1,17,34],[7,12,34]]],
                                 [18259,2421,[[4,3,30],[3,3,30],[2,4,30],[2,2,30]]],
@@ -223,7 +230,14 @@ for (const [id,nom] of [[18601,'Orsaine'],[18602,'Ganymède'],[18988,'Oraurme'],
  const vue=await afficher(id);
  assert(!vue.cible && vue.contenu.includes(nom) && !vue.contenu.includes("Position inconnue"),"tutoriel "+id);
 }
-const sansRepere=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs)).find(o=>o.x==null&&!o.camp&&!o.variable&&!o.milice&&!o.conflit&&!o.hors_atlas);
+const groupes=new Set(await guide.evaluate(()=>Object.values(window.parcoursGroupes).flatMap(g=>g.ids)));
+const objectifsCatalogue=data.flatMap(q=>q.etapes.flatMap(e=>e.objectifs));
+const commun=objectifsCatalogue.find(o=>groupes.has(o.id)&&o.x==null&&!o.variable);
+if(commun){
+ const vue=await afficher(commun.id);
+ assert(!vue.cible&&vue.contenu.includes('Voir le parcours commun'));
+}
+const sansRepere=objectifsCatalogue.find(o=>!groupes.has(o.id)&&o.x==null&&!o.camp&&!o.variable&&!o.milice&&!o.conflit&&!o.hors_atlas);
 if(sansRepere){
 const inconnu=await afficher(sansRepere.id);assert(!inconnu.cible&&inconnu.contenu.includes('Position inconnue'));
 }
