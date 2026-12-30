@@ -241,6 +241,14 @@ assert(await guide.evaluate(async()=>{
  return window.__copie==='/travel 0,-2';
 }));
 const p=await page('index.html');
+await p.evaluate(()=>{
+ window.__alertesSauvegarde=['Copie de secours chargée pour progression.json.','Copie de secours chargée pour progression.json.'];
+ window.__declencher('alerte-sauvegarde',null);
+});
+await p.locator('#alerte-sauvegarde p').first().waitFor({state:'visible'});
+assert.equal(await p.locator('#alerte-sauvegarde p').count(),1);
+await p.locator('#alerte-sauvegarde button').evaluate(b=>b.click());
+assert.equal(await p.locator('#alerte-sauvegarde').count(),0);
 console.log('Carte',await p.locator('.km-obj-pos').allTextContents());
 assert((await p.locator('.km-obj-pos').allTextContents()).includes('[-27,-31]'));
 const result=await p.evaluate(async()=>{

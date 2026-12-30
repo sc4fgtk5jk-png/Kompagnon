@@ -14,6 +14,7 @@ mod carte;
 mod chasse;
 mod combat;
 mod config;
+mod sauvegarde;
 mod dofus;
 mod dofusdb;
 mod dpln;
@@ -153,10 +154,13 @@ fn mode_test() -> bool {
 
 /// Enregistre les réglages et prévient toutes les fenêtres (barre, guide…).
 fn sauver_et_diffuser(app: &AppHandle, config: &Config) -> Result<(), String> {
-    let r = config::sauver(app, config);
-    cadres::configurer(config);
-    let _ = app.emit("config-maj", config);
-    r
+    // Ordonner les publications sans garder le verrou d'état pendant les E/S.
+    static PUBLICATION: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _publication = PUBLICATION.lock().unwrap_or_else(|e| e.into_inner());
+    let version = config::sauver_courante(app, config)?;
+    cadres::configurer(version.as_ref());
+    let _ = app.emit("config-maj", version.as_ref());
+    Ok(())
 }
 
 /// Modifie les réglages, les enregistre et prévient toutes les fenêtres.
@@ -1448,21 +1452,8 @@ fn version_actuelle() -> &'static str {
 
 // ---------- Fichiers de données (guide, carnet PL, chasse) ----------
 
-/// Lit un fichier de données. S'il est abîmé, une copie est gardée de côté (nom.abime)
-/// avant de repartir de zéro : rien n'est perdu.
 fn lire_fichier(app: &AppHandle, nom: &str, defaut: Value) -> Value {
-    if let Some(v) = config::lire_json(app, nom) {
-        return v;
-    }
-    if let Ok(d) = config::dossier(app) {
-        let chemin = d.join(nom);
-        let abime = d.join(format!("{nom}.abime"));
-        if chemin.exists() && !abime.exists() {
-            let _ = std::fs::copy(&chemin, &abime);
-            config::journal(&format!("{nom} illisible : copie gardée dans {nom}.abime"));
-        }
-    }
-    defaut
+    config::lire_json(app, nom).unwrap_or(defaut)
 }
 
 fn ecrire_fichier(app: &AppHandle, nom: &str, valeur: &Value) -> Result<(), String> {
@@ -1761,6 +1752,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lister_fenetres,
             lire_config,
+            config::alertes_sauvegarde,
             enregistrer_config,
             aller_a,
             perso_devant,
