@@ -4,11 +4,24 @@
 
 [English](README.md) · **Français** · [Télécharger pour Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
-**Compagnon overlay multi-comptes pour Dofus 3**, pour Windows.
+**Organisateur multi-comptes et overlay en jeu pour Dofus 3 sur Windows**
 
-Kompagnon aide à jouer plusieurs personnages en même temps : on passe d'une fenêtre à l'autre
-en une touche, une petite barre au-dessus du jeu montre la team dans l'ordre du combat, et un
-guide de quêtes, l'almanax et un assistant de chasse au trésor sont à portée de main.
+À qui de jouer ? Quel personnage doit encore valider cette quête ? Kompagnon affiche l’ordre de jeu au-dessus de Dofus et garde le fil des quêtes de chaque personnage.
+
+| Outil | Ce que tu peux faire |
+| --- | --- |
+| **Barre flottante** | Passe d’un personnage à l’autre en une touche et repère ton chef grâce à la couronne. |
+| **Parcours de quêtes** | Regroupe les étapes proches et retrouve les prérequis manquants de chaque personnage. |
+| **Fiches de donjons** | Consulte les résistances du boss et note ta stratégie, les rôles et l’ordre des salles. |
+| **Chasse au trésor** | Recherche un indice et copie la destination à coller en jeu. |
+| **Carnet PL** | Chronomètre tes runs et compare ton record à la moyenne du groupe. |
+
+<details>
+<summary>Voir le parcours de quêtes avec un personnage fictif</summary>
+
+![Étapes proches et accès à vérifier](docs/preview/route.png)
+
+</details>
 
 > Kompagnon est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
 > Dofus est une marque d'Ankama Games.

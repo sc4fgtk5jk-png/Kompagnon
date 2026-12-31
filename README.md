@@ -4,9 +4,24 @@
 
 **English** · [Français](README.fr.md) · [Download for Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
-**Multi-account overlay and window manager for Dofus 3 on Windows.**
+**Multi-account organizer & in-game overlay for Dofus 3 on Windows**
 
-Switch characters with a shortcut, see your team in turn order and pick up each character’s quests where you left off. The floating team bar stays above the game so you can keep the map in view.
+Whose turn is it? Which character still needs that quest? Kompagnon keeps your team in turn order above the game and remembers where each character left off.
+
+| Tool | What you can do |
+| --- | --- |
+| **Floating team bar** | Switch windows with one shortcut and spot your leader by the crown. |
+| **Quest planner** | Group nearby stops and see which character still needs a prerequisite. |
+| **Dungeon guides** | Check boss resistances, then save your strategy, team roles and room order. |
+| **Treasure hunts** | Look up clues and copy a destination to paste into the game. |
+| **Levelling log** | Time your runs and compare your best time with your group average. |
+
+<details>
+<summary>Preview the quest planner · French interface, sample character</summary>
+
+![Quest route with nearby stops and requirements to check](docs/preview/route.png)
+
+</details>
 
 ## Get started
 
