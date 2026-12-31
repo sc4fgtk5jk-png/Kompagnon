@@ -15,6 +15,7 @@ use tauri::State;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Ingredient {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub quantite: i64,
@@ -33,6 +34,7 @@ pub struct Recette {
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DetailObjet {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub niveau: Option<i64>,
@@ -181,6 +183,7 @@ pub async fn details_objets(etat: State<'_, Etat>, ids: Vec<i64>) -> Result<Vec<
         );
         let objets_ing = objets_ing.unwrap_or_default();
         let noms_metiers = noms_metiers.unwrap_or_default();
+        let noms_en: HashMap<i64,String> = objets_ing.iter().filter_map(|v| Some((entier(&v["id"])?, dofusdb::anglais(&v["name"])?))).collect();
         let noms_ing: HashMap<i64, String> =
             objets_ing.iter().filter_map(|v| Some((entier(&v["id"])?, nom_fr(v)))).filter(|(_, n)| !n.is_empty()).collect();
         // Qui lâche quoi : objets sans recette + ingrédients sans recette.
@@ -206,7 +209,7 @@ pub async fn details_objets(etat: State<'_, Etat>, ids: Vec<i64>) -> Result<Vec<
             }
             c.insert(
                 id,
-                DetailObjet { id, nom: nom_fr(v), niveau: None, image: None, recette: None, butins: butins.get(&id).cloned().unwrap_or_default() },
+                DetailObjet { id, nom: nom_fr(v), nom_en:dofusdb::anglais(&v["name"]), niveau: None, image: None, recette: None, butins: butins.get(&id).cloned().unwrap_or_default() },
             );
         }
         for v in &objets {
@@ -217,6 +220,7 @@ pub async fn details_objets(etat: State<'_, Etat>, ids: Vec<i64>) -> Result<Vec<
                 ingredients: ing
                     .iter()
                     .map(|(i, q)| Ingredient {
+                        nom_en:noms_en.get(i).cloned(),
                         id: *i,
                         nom: noms_ing.get(i).cloned().unwrap_or_else(|| format!("Objet {i}")),
                         quantite: *q,
@@ -226,6 +230,7 @@ pub async fn details_objets(etat: State<'_, Etat>, ids: Vec<i64>) -> Result<Vec<
                     .collect(),
             });
             let d = DetailObjet {
+                nom_en:dofusdb::anglais(&v["name"]),
                 id,
                 nom: nom_fr(v),
                 niveau: entier(&v["level"]).filter(|n| *n > 0),
@@ -253,6 +258,7 @@ pub struct ObjetCite {
 pub struct AideObjectif {
     /// Ce que dit le PNJ à cette étape (l'explication que le jeu donne en dialogue).
     pub pnj: Option<String>,
+    pub pnj_en: Option<String>,
     /// Objets cités dans l'objectif ou le dialogue sans être listés par le jeu
     /// (ex. « récupérer 5 de ces pépites » → Pépite aurifère × 5).
     pub objets: Vec<ObjetCite>,
@@ -407,7 +413,10 @@ pub fn meilleur_candidat<'a>(candidats: &'a [Value], mot: &str, textes_norm: &st
 
 /// Texte d'un message de PNJ, nettoyé (balises éventuelles retirées).
 pub fn texte_pnj(v: &Value) -> Option<String> {
-    let brut = dofusdb::texte_fr(&v["message"]);
+    nettoyer_message(&dofusdb::texte_fr(&v["message"]))
+}
+
+fn nettoyer_message(brut: &str) -> Option<String> {
     let mut t = String::with_capacity(brut.len());
     let mut dans_balise = false;
     for c in brut.chars() {
@@ -449,6 +458,7 @@ pub async fn aide_objectif(
     if let Some(d) = dialogue.filter(|d| *d > 0) {
         if let Ok((data, _)) = liste(client, "/npc-messages", &[p("id", d), p("$limit", 1)]).await {
             aide.pnj = data.first().and_then(texte_pnj);
+            aide.pnj_en = data.first().and_then(|v| dofusdb::anglais(&v["message"])).as_deref().and_then(nettoyer_message);
         }
     }
     let tout = format!("{texte} . {}", aide.pnj.clone().unwrap_or_default());
@@ -595,6 +605,7 @@ mod tests {
     fn dialogue_nettoye_et_butins() {
         let v = json!({"message": {"fr": "Bonjour <b>aventurier</b>,\n  va voir   les Phorreurs."}});
         assert_eq!(texte_pnj(&v).as_deref(), Some("Bonjour aventurier, va voir les Phorreurs."));
+        assert_eq!(nettoyer_message("<b>Hello</b>   there!").as_deref(), Some("Hello there!"));
         assert!(texte_pnj(&json!({"message": {"fr": "  "}})).is_none());
         assert_eq!(texte_butin("Phossile", &["Mine".into()]), "Phossile (Mine)");
         assert_eq!(texte_butin("Tofu", &["A".into(), "B".into(), "C".into()]), "Tofu (A, B +1)");

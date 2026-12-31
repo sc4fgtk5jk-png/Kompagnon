@@ -46,8 +46,8 @@
         const q=await invoke("charger_quete",{id});
         const list=add(line,"ol","");
         for(const step of q.etapes) {
-          const li=add(list,"li",step.nom||"Étape");
-          for(const o of step.objectifs) add(li,"div",o.texte,"aide");
+          const li=add(list,"li",(document.documentElement.lang==="en"&&step.nom_en)||step.nom||"Étape");
+          for(const o of step.objectifs) add(li,"div",(document.documentElement.lang==="en"&&o.texte_en)||o.texte,"aide");
         }
         text.remove();
       } catch {

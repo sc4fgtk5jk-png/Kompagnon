@@ -260,6 +260,32 @@ window.translateControl=(value)=>{
   const fixed=label(value);
   if(fixed!==value)return fixed;
   return value
+    .replace(/^Niveau (\d+) · (\d+) étapes?$/,(_,level,n)=>"Level "+level+" · "+n+(n==="1"?" step":" steps"))
+    .replace(/^Niveau (\d+) minimum$/,"Minimum level $1")
+    .replace(/^Étape (\d+)$/,"Step $1")
+    .replace(/^💬 Pistes? de dialogue avec (.+)$/,"💬 Dialogue tips for $1")
+    .replace(/^Chargement de « (.+) »…$/,"Loading “$1”…")
+    .replace(/^Chargement des (\d+) quêtes…$/,"Loading quests · $1…")
+    .replace(/^← Revenir à « (.+) »$/,"← Back to “$1”")
+    .replace(/^« (.+) » copié\.$/,"Copied “$1”.")
+    .replace(/^Offrande copiée : « (.+) »\.$/,"Offering copied · $1")
+    .replace(/^Copié : (.+) — colle-le dans le chat du jeu\.$/,"Copied $1 · Paste it in game chat.")
+    .replace(/^✔ Objectif fait \(touche\) : /,"✔ Objective complete · ")
+    .replace(/^Lieu visité • (\d+) restant\(s\)$/,"Location visited · $1 left")
+    .replace(/^(\d+) position\(s\) ajoutée\(s\)\.$/,"Coordinates added · $1")
+    .replace(/^🏰 Donjon : /,"🏰 Dungeon · ")
+    .replace(/^📍 Se trouve : /,"📍 Found in ")
+    .replace(/^au choix \((\d+)\)$/,"choose one of $1")
+    .replace(/^… et (\d+) autres\.$/,"… and $1 more.")
+    .replace(/^Niveau (\d+) requis · niveau indiqué (\d+)$/,"Level $1 required · current level $2")
+    .replace(/^Niveau (\d+) requis · indique ton niveau/,"Level $1 required · enter your level")
+    .replace(/^Ouvrir (.+) dans le guide$/,"Open $1 in the guide")
+    .replace(/^Retirer (.+) du parcours$/,"Remove $1 from route")
+    .replace(/^Hors des cartes publiques • (.+) à vérifier$/,"Outside public maps · check $1")
+    .replace(/^À vérifier • objectif (.+) et carte (.+)$/,"Check objective $1 and map $2")
+    .replace(/^Position enregistrée : /,"Position saved · ")
+    .replace(/^Quête (\d+)$/,"Quest $1")
+    .replace(/^Chargement de la quête (.+)$/,"Loading quest $1")
     .replace(/^Rien trouvé pour « (.+) »\.$/,"No results for “$1”.")
     .replace(/^Copier « (\/travel [^»]+) ».*$/,"Copy $1 and paste it in game chat (Ctrl+V, then Enter)")
     .replace(/^Les archimonstres apparaissent .+ Coche ceux que (.+) a capturés\.$/,"Check off the archmonsters captured by $1.")
@@ -328,4 +354,59 @@ Object.assign(window.overlayEN,{
 "Chasse abandonnée. Les indices notés sont gardés.":"Hunt abandoned. Your saved clues are kept.",
 "Carte oubliée.":"Map removed.","Base copiée : colle-la à ton ami, il pourra l'ajouter à la sienne.":"Clues copied. Share them with a friend.",
 "Ex. 10":"E.g. 10","Ex. 2m":"E.g. 2m"
+});
+Object.assign(window.overlayEN,{
+"Choisis la réponse qui marque ton accord.":"Choose the reply that expresses agreement.",
+"Décline la proposition.":"Decline the offer.",
+"Indique que tu reviendras.":"Say that you will come back.",
+"Demande des renseignements sur ce que tu recherches.":"Ask for information about what you are looking for.",
+"Offre ton aide.":"Offer to help.",
+"💬 Ta réponse notée :":"💬 Your saved answer",
+"💬 Recherche d’un indice de dialogue…":"💬 Looking up dialogue tips…",
+"D'après Dofus pour les Noobs":"Based on Dofus pour les Noobs",
+"Texte de la quête dans le jeu":"In-game quest description",
+"Quête terminée ✔":"Quest complete ✔","Étape terminée ✔ On passe à la suivante…":"Step complete ✔ Moving to the next step…",
+"Étape terminée : passe à la suivante ▸":"Step complete · Continue to the next step ▸",
+"Certaines conditions de départ sont à vérifier en jeu.":"Check the remaining starting requirements in game.",
+"Aucune condition particulière.":"No special requirements.",
+"Une seule au choix parmi :":"Complete one of the following",
+"Prérequis indisponibles pour l'instant.":"Prerequisites unavailable right now.",
+"Aucune quête ne dépend directement de celle-ci.":"No other quest directly requires this one.",
+"Indisponible pour l'instant.":"Currently unavailable.","Avant cette quête":"Prerequisites","Elle débloque ensuite":"Unlocks",
+"Calcul du parcours… (peut prendre quelques secondes)":"Calculating route… This can take a few seconds.",
+"Le parcours n'a pas pu être calculé.":"Could not calculate the route.",
+"Relevé copié. Aucun envoi effectué.":"Report copied. Nothing was sent.",
+"La quête n'a pas pu être chargée.":"Could not load this quest.","Aucune quête trouvée.":"No quests found.",
+"Recherche momentanément indisponible.":"Search temporarily unavailable.","Recherche…":"Searching…",
+"Masquer les quêtes déjà faites":"Hide completed quests",
+"Ce ne sont pas des positions valides.":"Invalid coordinates.",
+"Parcours commun à plusieurs objectifs. Coche les lieux visités puis valide les objectifs séparément.":"These objectives share a route. Check off the locations you visit and complete each objective separately.",
+"Cette quête n'a pas d'étape détaillée.":"No detailed steps available for this quest.",
+"Direction indiquée par Lired":"Direction given by Lired",
+"Sélectionne la direction de ton personnage pour afficher la suite. Les trois autres parcours sont facultatifs.":"Select your character’s direction to continue. The other three routes are optional.",
+"Choisis la direction indiquée par Lired.":"Choose the direction given by Lired.",
+"Tous les lieux sont visités. Confirme la collecte dans le guide.":"All locations visited. Confirm collection in the guide.",
+"Dernier lieu visité. Confirme la collecte dans le guide.":"Last location visited. Confirm collection in the guide.",
+"Ni recette ni monstre connus : il s'obtient pendant la quête (vois ce que dit le PNJ).":"No known recipe or monster drop. Check the NPC dialogue for instructions.",
+"Succès à valider":"Required achievements","Terminé":"Complete","Terminée":"Complete","Prérequis non cochés dans le guide":"Unchecked prerequisites",
+"Une quête requise par groupe":"One quest required per group","Objets de départ à vérifier dans le guide":"Check starting items in the guide",
+"Autres conditions à vérifier en jeu":"Check other requirements in game","Annuler la confirmation":"Undo confirmation",
+"Parcours collectif à cocher dans le guide":"Check off the shared route in the guide","Passer par le temple de classe":"Go through your class temple",
+"Choisis ta milice dans le guide":"Select your militia in the guide","Choisis ton camp dans le guide":"Select your side in the guide",
+"Destination variable":"Variable destination","Étape à vérifier dans le guide":"Check this step in the guide",
+"Tous les objectifs sont cochés":"All objectives checked","Monde à confirmer":"Confirm world","Chargement impossible":"Unable to load",
+"Proximité":"Nearest first","Monter cet arrêt":"Move stop up","Descendre cet arrêt":"Move stop down",
+"Départ":"Start here","Recalculer depuis cet arrêt":"Recalculate from here","Passer":"Skip","Masquer pour cette session":"Hide for this session",
+"Rétablir les arrêts passés":"Restore skipped stops",
+"Ordre manuel. Choisis un mode pour recalculer. Obstacles et transports non pris en compte.":"Manual order. Choose a mode to recalculate. Obstacles and transport are ignored.",
+"Priorité à la même zone dans le Monde des Douze. Obstacles et transports non pris en compte.":"Stay in the same area of the World of Twelve when possible. Obstacles and transport are ignored.",
+"Zones indisponibles. Tri par proximité pour le moment. Obstacles et transports non pris en compte.":"Area data unavailable. Nearest stops first. Obstacles and transport are ignored.",
+"Tri par proximité dans chaque monde. Obstacles et transports non pris en compte.":"Nearest stops first within each world. Obstacles and transport are ignored."
+});
+Object.assign(window.overlayEN,{
+"Position inconnue":"Unknown location","Étapes du trajet":"Route steps","Chercher une solution":"Find a walkthrough",
+"🎒 À récupérer (d'après le jeu)":"🎒 Suggested items","🎒 Objets à avoir sur toi":"🎒 Items to bring","🎒 À avoir pour cet objectif":"🎒 Required items",
+"Voir le parcours commun de l’étape":"See the shared route for this step","💬 Dialogue tips":"💬 Dialogue tips",
+"📍 Reste à bord et reparle au capitaine Ardier à chaque arrêt.":"📍 Stay aboard and speak to Captain Ardier again at each stop.",
+"Quête introuvable dans DofusDB.":"Quest not found in DofusDB.","Objectif":"Objective","Étape":"Step","+ position":"+ location"
 });

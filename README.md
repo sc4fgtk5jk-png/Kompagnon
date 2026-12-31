@@ -65,7 +65,7 @@ _Screenshots from 0.79.1 with sample characters. English item and stat labels us
 2. Run **Tizécaille.exe** with WebView2Loader.dll beside it.
 3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
 
-Choose **English** or **French** at first launch. Change it later in **Settings → Display**. Some labels and game data remain in French.
+Choose **English** or **French** at first launch. Change it later in **Settings → Display**. Search for quests in English. The guide uses English objectives and NPC dialogue where available, keeping the French text when a translation is missing.
 
 Already installed? If you use 0.73.0 or earlier, extract this version into a new folder and update your shortcut once. Your profile stays in the same location.
 

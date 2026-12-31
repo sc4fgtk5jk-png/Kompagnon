@@ -47,11 +47,11 @@
     await new Promise(resolve => setTimeout(resolve, 220));
     if (token !== search) return;
     try {
-      const rows = await invoke("chercher_quetes", { texte });
+      const rows = await invoke("chercher_quetes", { texte,english:questEnglish() });
       if (token !== search) return;
       const ids = read(cle()).ids;
       for (const q of rows.filter(q => !ids.includes(q.id)).slice(0, 10))
-        results.append(button("+ " + q.nom, () => add(q.id)));
+        results.append(button("+ " + questField(q), () => add(q.id)));
       if (!results.childElementCount) results.textContent = "Aucune autre quête trouvée.";
     } catch { if (token === search) results.textContent = "Recherche indisponible. Réessaie."; }
   };
@@ -96,7 +96,7 @@
     if (groups.length) reasons.push("Une quête requise par groupe");
     if (q.objets?.length) reasons.push("Objets de départ à vérifier dans le guide");
     if (q.acces_a_confirmer) reasons.push("Autres conditions à vérifier en jeu");
-    return reasons.length ? { blocked: true, note: reasons.join(" · "), missing, groups, canConfirm: true } : {};
+    return reasons.length ? { blocked: true, note: (questEnglish()?reasons.map(x=>window.translateControl(x)):reasons).join(" · "), missing, groups, canConfirm: true } : {};
   }
 
   // Les noms sont facultatifs. Ne jamais bloquer la carte sur une requête de libellés.
@@ -114,15 +114,15 @@
     }
     function render() {
       for (const {line,ids,choice} of nodes) {
-        line.textContent = (choice ? "Au choix • " : "À terminer • ") +
-          ids.map(id => titles.get(id) || quetes[id]?.nom || "Quête " + id).join(choice ? " ou " : ", ");
+        line.textContent = (questEnglish()?(choice?"Choose one • ":"Required • "):(choice ? "Au choix • " : "À terminer • ")) +
+          ids.map(id => questField(titles.get(id)) || questField(quetes[id]) || "Quête " + id).join(choice ? (questEnglish()?" or ":" ou ") : ", ");
       }
     }
     render();
     const ids = [...new Set(nodes.flatMap(n=>n.ids))].filter(id=>!titles.has(id) && !quetes[id]).slice(0,100);
     if (!ids.length || !panel.open) return;
     invoke("resumes_quetes",{ids}).then(infos=>{
-      for (const info of infos) if (info.nom) titles.set(info.id,info.nom);
+      for (const info of infos) if (info.nom) titles.set(info.id,info);
       if (current()) render();
     }).catch(()=>{});
   }
@@ -232,7 +232,7 @@
       for (const p of points.values()) p.zone = index?.get(p.key);
     }
     const stops = orderStops([...points.values()].filter(p => !skip.has(p.key)), data);
-    const pins = stops.map(({ x, y, monde, rows }) => ({ x, y, monde, label: rows.map(r => r.q.nom).join(" · ") }));
+    const pins = stops.map(({ x, y, monde, rows }) => ({ x, y, monde, label: rows.map(r => questField(r.q)).join(" · ") }));
     const payload = pins.length ? { name, pins } : null;
     ecrireLocal("carte-plan-v1", payload);
     list.replaceChildren();
@@ -240,9 +240,9 @@
       "Ajoute une quête en cours. Seule sa prochaine cible connue sera proposée.";
     const rowNode = row => {
       const line = el("div", "plan-row");
-      const title = row.q?.nom || "Quête " + row.id;
+      const title = questField(row.q) || (questEnglish()?"Quest ":"Quête ") + row.id;
       const text = el("div");
-      text.append(el("strong", "", title), el("small", "", row.note || row.target.texte));
+      text.append(el("strong", "", title), el("small", "", row.note || questField(row.target,"texte")));
       if (row.access) text.append(el("small", "plan-access", row.access));
       if (row.missing) row.requirements = text;
       if (row.canConfirm || row.confirmed) {
@@ -261,7 +261,7 @@
           s.historique.push({ quete: s.quete, etape: s.etape || 0 });
           s.historique = s.historique.slice(-20);
         }
-        s.quete = { id: row.id, nom: title };
+        s.quete = { id: row.id, nom: row.q.nom };
         s.etape = row.index ?? 0;
         await sauver();
         afficher();

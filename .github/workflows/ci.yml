@@ -68,6 +68,7 @@ jobs:
           node outils/tests-ui/catalogue-en.cjs
           node outils/tests-ui/moisson.cjs
           node outils/tests-ui/overlays-en.cjs
+          node outils/tests-ui/quests-en.cjs
           node outils/tests-ui/reprise.cjs --hors-ligne
       - uses: actions/upload-artifact@v4
         if: always()

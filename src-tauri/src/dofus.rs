@@ -80,7 +80,7 @@ async fn resumes(etat: &Etat, ids: &[i64]) -> Vec<ResumeQuete> {
     let trouves = dofusdb::par_ids(&etat.http, "/quests", ids, &["id", "name", "levelMin"]).await.unwrap_or_default();
     let mut r: Vec<ResumeQuete> = trouves
         .iter()
-        .map(|v| ResumeQuete { id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), niveau: entier(&v["levelMin"]).unwrap_or(0) })
+        .map(|v| ResumeQuete { id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), nom_en: dofusdb::anglais(&v["name"]), niveau: entier(&v["levelMin"]).unwrap_or(0) })
         .collect();
     r.sort_by(|a, b| a.niveau.cmp(&b.niveau).then_with(|| a.id.cmp(&b.id)));
     r

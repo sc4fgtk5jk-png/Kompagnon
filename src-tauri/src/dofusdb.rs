@@ -276,7 +276,11 @@ pub async fn par_champ(
 
 // ---------- Lecture des champs ----------
 
-/// Texte français d'un champ traduit : { "fr": "…", "en": "…" }.
+/// Optional English label. Empty translations fall back to the original.
+pub fn anglais(v: &Value) -> Option<String> {
+    v.get("en")?.as_str().map(str::trim).filter(|s| !s.is_empty() && *s != "null").map(str::to_owned)
+}
+
 pub fn texte_fr(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -409,6 +413,7 @@ pub async fn noms(client: &Client, caches: &Caches, genre: &str, ids: &[i64]) ->
     let mut cache = caches.noms.lock().unwrap();
     for v in trouves {
         if let Some(id) = entier(&v["id"]) {
+            if let Some(en) = anglais(&v["name"]) { cache.insert(format!("en:{genre}:{id}"), en); }
             let nom = nom_fr(&v);
             if !nom.is_empty() {
                 cache.insert(format!("{genre}:{id}"), nom.clone());
@@ -441,6 +446,7 @@ pub async fn monstres(client: &Client, caches: &Caches, ids: &[i64]) -> Result<H
         for v in trouves {
             if let Some(id) = entier(&v["id"]) {
                 let m = (nom_fr(&v), liste_entiers(&v["subareas"]));
+                if let Some(en) = anglais(&v["name"]) { noms.insert(format!("en:monster:{id}"), en); }
                 noms.insert(format!("monster:{id}"), m.0.clone());
                 cache.insert(id, m.clone());
                 resultat.insert(id, m);

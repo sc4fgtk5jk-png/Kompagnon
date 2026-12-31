@@ -261,7 +261,8 @@
     main details > p { line-height: 1.55; background: rgba(0, 0, 0, .15); border-radius: 8px; padding: 8px 10px; }
 </style>
   <link rel="stylesheet" href="theme-dofus.css">
-  <script src="moisson.js"></script>
+  <script src="quest-language.js"></script>
+<script src="moisson.js"></script>
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
   <script src="guides-quetes.js"></script>
@@ -408,7 +409,7 @@
   }
 
   // Les positions se lisent « en 4, moins 18 » plutôt que « 4 tiret 18 ».
-  function nombreParle(v) { return v < 0 ? "moins " + Math.abs(v) : String(v); }
+  function nombreParle(v) { return v < 0 ? (questEnglish()?"minus ":"moins ") + Math.abs(v) : String(v); }
 
   function parlerWindows(texte) {
     if (!synthese) return;
@@ -475,19 +476,19 @@
   // Texte lu pour une étape : nom de la quête (si nouvelle), étape, puis les objectifs.
   function texteEtape(q, s, etape, avecQuete) {
     const morceaux = [];
-    if (avecQuete) morceaux.push(q.nom + ".");
+    if (avecQuete) morceaux.push(questField(q) + ".");
     const n = q.etapes.length;
-    const nom = propre(etape.nom);
-    morceaux.push("Étape " + (s.etape + 1) + " sur " + n + (nom ? " : " + nom : "") + ".");
+    const nom = propre(questField(etape));
+    morceaux.push((questEnglish()?"Step ":"Étape ") + (s.etape + 1) + (questEnglish()?" of ":" sur ") + n + (nom ? " : " + nom : "") + ".");
     const faits = new Set(s.faits || []);
     for (const o of etape.objectifs) {
       if (faits.has(o.id)) continue;
-      let t = propre(o.texte);
+      let t = propre(questField(o,"texte"));
       if (!t) continue;
       t = t.replace(/[.\s]+$/, "").replace(/\bx\s?(\d+)\b/g, "$1"); // « Vaincre x3 Tofu » → « Vaincre 3 Tofu »
       const perso_ = positionsPerso[o.id];
-      if (aPos(o)) t += ", en " + nombreParle(o.x) + ", " + nombreParle(o.y);
-      else if (perso_) t += ", en " + nombreParle(perso_.x) + ", " + nombreParle(perso_.y);
+      if (aPos(o)) t += (questEnglish()?", at ":", en ") + nombreParle(o.x) + ", " + nombreParle(o.y);
+      else if (perso_) t += (questEnglish()?", at ":", en ") + nombreParle(perso_.x) + ", " + nombreParle(perso_.y);
       morceaux.push(t + ".");
     }
     return morceaux.join(" ");
@@ -571,7 +572,7 @@
       const bloc = el("div", "recents");
       bloc.append(el("div", "aide", "Récentes :"));
       for (const q of recents) {
-        const b = el("button", "puce-recente", q.nom);
+        const b = questNode("button","puce-recente",quetes[q.id]||q);
         b.addEventListener("click", () => choisirQuete(q));
         bloc.append(b);
       }
@@ -763,7 +764,7 @@
       bParcours.title = "Toutes les quêtes à faire avant, dans l'ordre";
       bParcours.addEventListener("click", () => {
         const derniere = d.quetes[d.quetes.length - 1];
-        afficherParcours({ id: derniere.id, nom: derniere.nom });
+        afficherParcours(derniere);
       });
       const actions = el("div", "actions");
       actions.append(bParcours);
@@ -973,7 +974,7 @@
     for (const c of categories) {
       const b = el("button", "zone-ligne");
       const faites = c.quetes.filter((id) => estTerminee(id)).length;
-      b.append(el("span", "", c.nom), el("span", "compte", (faites ? faites + " / " : "") + c.quetes.length + " quêtes"));
+      b.append(questNode("span","",c), el("span", "compte", (faites ? faites + " / " : "") + c.quetes.length + " quêtes"));
       b.addEventListener("click", () => afficherZone(c));
       liste.append(b);
     }
@@ -986,7 +987,7 @@
     const tete = el("div", "etape-tete");
     const retour = el("button", "bouton-texte", "← Zones");
     retour.addEventListener("click", () => afficherRecherche());
-    tete.append(el("span", "quete-nom", c.nom), retour);
+    tete.append(questNode("span","quete-nom",c), retour);
     zone.append(tete);
     const chargement = el("div", "chargement", "Chargement des " + c.quetes.length + " quêtes…");
     zone.append(chargement);
@@ -1034,7 +1035,7 @@
     if (texte.trim().length < 2) { zone.innerHTML = ""; return; }
     zone.innerHTML = '<div class="chargement">Recherche…</div>';
     try {
-      const liste = await invoke("chercher_quetes", { texte });
+      const liste = await invoke("chercher_quetes", { texte, english:questEnglish() });
       if (numero !== rechercheEnCours) return; // une recherche plus récente a été lancée
       zone.innerHTML = "";
       if (liste.length === 0) {
@@ -1043,7 +1044,7 @@
       }
       for (const q of liste) {
         const b = el("button", "resultat");
-        b.append(el("span", "", q.nom), el("span", "niveau", "niv. " + q.niveau));
+        b.append(questNode("span", "", q), el("span", "niveau", "niv. " + q.niveau));
         b.addEventListener("click", () => choisirQuete(q));
         zone.append(b);
       }
@@ -1094,7 +1095,7 @@
   function noterRecente(q) {
     try {
       let liste = recentes().filter((x) => x.id !== q.id);
-      liste.unshift({ id: q.id, nom: q.nom });
+      liste.unshift({ id:q.id,nom:q.nom,nom_en:q.nom_en });
       localStorage.setItem("quetes_recentes", JSON.stringify(liste.slice(0, 6)));
     } catch (_) {}
   }
@@ -1154,10 +1155,10 @@
       ligne.append(img);
     }
     if (qte) ligne.append(el("span", "qte", qte + " ×"));
-    const nom = el("button", "nom-objet", d.nom || "Objet " + d.id);
+    const nom = questNode("button","nom-objet",d,"nom",(questEnglish()?"Item ":"Objet ")+d.id);
     nom.title = "Copier le nom (pour l'HDV ou la recherche de l'inventaire)";
     nom.addEventListener("click", async () => {
-      try { await invoke("copier", { texte: d.nom }); message("« " + d.nom + " » copié."); } catch (e) { message(e, "erreur"); }
+      try { await invoke("copier", { texte: questField(d) }); message("« " + questField(d) + " » copié."); } catch (e) { message(e, "erreur"); }
     });
     ligne.append(nom);
     if (d.niveau) ligne.append(el("span", "niv-objet", "niv. " + d.niveau));
@@ -1177,7 +1178,7 @@
       for (const ing of d.recette.ingredients) {
         const li = el("li");
         const total = ing.quantite * (qte > 1 ? qte : 1);
-        li.append(el("span", "qte", total + " ×"), " " + ing.nom);
+        li.append(el("span", "qte", total + " ×"), " ",questNode("span","",ing));
         if (!ing.craftable && (ing.butins || []).length) li.append(el("div", "butins", "🐾 " + ing.butins.join(" · ")));
         if (ing.craftable && profondeur < 3) {
           const b = el("button", "deplier", "▸ recette");
@@ -1216,10 +1217,10 @@
       deja: (o.objets || []).map((x) => x.id),
     }).then((a) => {
       if ((a.objets || []).length) bloc.append(blocObjets(a.objets.map((x) => [x.id, x.quantite]), "À récupérer (d'après le jeu)"));
-      if (a.pnj) {
+      if (a.pnj || (questEnglish() && a.pnj_en)) {
         const d = el("details", "pnj");
         d.append(el("summary", "", "💬 Ce que dit le PNJ"));
-        d.append(el("div", "pnj-texte", a.pnj));
+        d.append(questNode("div","pnj-texte",a,"pnj"));
         bloc.append(d);
       }
     }).catch(() => {});
@@ -1342,7 +1343,7 @@
     const etape = etapePourSuivi(q, s, s.etape);
 
     zone.innerHTML = "";
-    const nomQuete = el("p", "quete-nom", q.nom);
+    const nomQuete = questNode("p", "quete-nom", q);
     // Même couleur que le drapeau de cette quête sur la mini-map.
     nomQuete.style.borderLeft = "4px solid " + (couleursQuetes()[String(q.id)] || "transparent");
     nomQuete.style.paddingLeft = "7px";
@@ -1383,7 +1384,7 @@
     }
 
     const tete = el("div", "etape-tete");
-    tete.append(el("span", "etape-nom", propre(etape.nom) || "Étape " + (s.etape + 1)), el("span", "compteur", "Étape " + (s.etape + 1) + " / " + n));
+    tete.append(questNode("span","etape-nom",etape,"nom",(questEnglish()?"Step ":"Étape ")+(s.etape+1)), el("span", "compteur", "Étape " + (s.etape + 1) + " / " + n));
     zone.append(tete);
     if(q.id===439)zone.append(moisson.panel(etape.id===881));
     if (n > 1) {
@@ -1421,12 +1422,12 @@
       });
       if (o.quete_liee) {
         // « Finir la quête … » : le nom ouvre cette quête.
-        const lien = el("button", "lien-texte texte", propre(o.texte));
+        const lien = questNode("button","lien-texte texte",o,"texte");
         lien.title = "Ouvrir cette quête";
         lien.addEventListener("click", () => choisirQuete({ id: o.quete_liee, nom: propre(o.texte).replace(/^Finir la quête /, "") }, true));
         ligne.append(coche, lien);
       } else {
-        ligne.append(coche, el("span", "texte", propre(o.texte) || "Objectif"));
+        ligne.append(coche, questNode("span","texte",o,"texte",questEnglish()?"Objective":"Objectif"));
       }
       const parcours = lieuxRestants(o,cle());
       const aPosition = aPos(o);
@@ -1504,8 +1505,9 @@
       corps.append(signalementPosition(q,etape,o));
       const rep = blocReponse(q, etape, o);
       if (rep) corps.append(rep);
-      if (o.donjon) corps.append(el("div", "indice donjon", "🏰 " + (/^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon)));
-      else if (o.indice) corps.append(el("div", "indice", "📍 " + o.indice));
+      if(questEnglish()&&o.donjon_en) corps.append(el("div","indice donjon","🏰 Dungeon · "+o.donjon_en));
+      else if (o.donjon) corps.append(el("div", "indice donjon", "🏰 " + (/^donjon/i.test(o.donjon) ? o.donjon : "Donjon : " + o.donjon)));
+      else if (o.indice) corps.append(el("div", "indice", "📍 " + questField(o,"indice")));
       // Objets à apporter / fabriquer : la recette et où les trouver, sans chercher sur internet.
       if ((o.objets || []).length) corps.append(blocObjets(o.objets.map((x) => [x.id, x.quantite]), "À avoir pour cet objectif"));
       // Ce que le jeu ne liste pas : le dialogue du PNJ et les objets qu'il cite (« 5 de ces pépites »).
@@ -1531,9 +1533,9 @@
     if (tousFaits && s.etape + 1 >= n && !estTerminee(q.id)) await marquerTerminee(q.id, true);
 
     const description = propre(etape.description);
-    if (description) {
+    if (description || (questEnglish() && etape.description_en)) {
       const d = el("details");
-      d.append(el("summary", "", "Texte de la quête dans le jeu"), el("p", "", description));
+      d.append(el("summary", "", "Texte de la quête dans le jeu"), questNode("p","",etape,"description"));
       zone.append(d);
     }
 
@@ -1637,7 +1639,7 @@
       return b;
     };
     if (connue) {
-      bloc.append(el("span", "aide", "💬 Ta réponse notée :"), el("span", "rep-texte", connue));
+      bloc.append(el("span", "aide", "💬 Ta réponse notée :"), Object.assign(el("span","rep-texte",connue),{translate:false}));
       const m = el("button", "lien-texte", "✎");
       m.title = "Modifier la réponse notée";
       m.addEventListener("click", editer);
@@ -1668,7 +1670,7 @@
       if (!liste || !liste.length) { repli(); return; }
       carte.className = "repliques";
       carte.replaceChildren();
-      carte.append(el("div", "repliques-titre", liste.length > 1 ? "💬 Pistes de dialogue avec " + pnj : "💬 Piste de dialogue avec " + pnj));
+      carte.append(el("div", "repliques-titre", questEnglish() ? "💬 Dialogue tips" : liste.length > 1 ? "💬 Pistes de dialogue avec " + pnj : "💬 Piste de dialogue avec " + pnj));
       const ol = el("ol");
       for (const r of liste) ol.append(el("li", "", r));
       carte.append(ol);
@@ -1764,13 +1766,13 @@
       for (const o of restants) {
         if (pagesEnCours && o.id === 5428) continue;
         const milice = (o.milice || o.camp) && o.positions[lireLocal((o.camp?"camp-vulkania-":"milice-")+personnage,"")];
-        if (milice && !positionsPerso[o.id]) return {x:milice[0],y:milice[1],monde:1,texte:propre(o.texte),id:o.id,etape:e+1,etapes:n,restants:restants.length};
+        if (milice && !positionsPerso[o.id]) return {x:milice[0],y:milice[1],monde:1,texte:propre(questField(o,"texte")),id:o.id,etape:e+1,etapes:n,restants:restants.length};
         const parcours=lieuxRestants(o,personnage);
         if (parcours?.length===0) continue;
         const [x,y]=parcours?.[0] || [o.x,o.y];
         const p = aPos(o) ? {x,y} : positionsPerso[o.id];
         if (p && Number.isSafeInteger(p.x) && Number.isSafeInteger(p.y))
-          return { x: +p.x, y: +p.y, collecte: parcours?.length, monde: aPos(o) ? mondeChoisi(o) : undefined, texte: (o.origine==="acces"?"Entrée • ":"")+(propre(o.texte) || "Objectif"), id: o.id, etape: e + 1, etapes: n, restants: restants.length };
+          return { x: +p.x, y: +p.y, collecte: parcours?.length, monde: aPos(o) ? mondeChoisi(o) : undefined, texte: (o.origine==="acces"?"Entrée • ":"")+(propre(questField(o,"texte")) || (questEnglish()?"Objective":"Objectif")), id: o.id, etape: e + 1, etapes: n, restants: restants.length };
       }
       return null; // objectifs restants sans position : pas de 🎯 tant qu'ils ne sont pas faits
     }
@@ -1788,7 +1790,7 @@
     const couleurs = couleursQuetes();
     const c = cibleDe(q, s);
     partagerEquipe(q, s, c);
-    ecrireLocal("carte-objectif", c ? { ...c, quete: q.nom, quete_id: q.id, perso: perso || "", couleur: couleurs[String(q.id)] } : null);
+    ecrireLocal("carte-objectif", c ? { ...c, quete: questField(q), quete_id: q.id, perso: perso || "", couleur: couleurs[String(q.id)] } : null);
     publierTeam(couleurs);
   }
   // Équipe par code (0.58) : l'étape où tu en es, validée par toi dans le guide, partagée
@@ -1796,7 +1798,7 @@
   let dernierPartage = "";
   function partagerEquipe(q, s, c) {
     if (!q || !s) return;
-    const e = { quete: q.nom, quete_id: q.id, etape: (s.etape || 0) + 1, etapes: q.etapes.length, perso: perso || "" };
+    const e = { quete: questField(q), quete_id: q.id, etape: (s.etape || 0) + 1, etapes: q.etapes.length, perso: perso || "" };
     if (c) Object.assign(e, { texte: c.texte, x: c.x, y: c.y, monde: c.monde });
     const k = JSON.stringify(e);
     if (k === dernierPartage) return;
@@ -1817,7 +1819,7 @@
       let q;
       try { q = await chargerQuete(s.quete.id); } catch (_) { continue; }
       const c = cibleDe(q, s, nom);
-      if (c) liste.push({ ...c, quete: q.nom, quete_id: q.id, perso: nom, couleur: couleurs[String(q.id)] });
+      if (c) liste.push({ ...c, quete: questField(q), quete_id: q.id, perso: nom, couleur: couleurs[String(q.id)] });
     }
     if (n === numeroTeam) ecrireLocal("carte-objectifs-team", liste.length ? liste : null);
   }
@@ -2001,7 +2003,7 @@
   function lienQuete(r, avecEtat = true) {
     const b = el("button", "lien");
     if (avecEtat) b.append(el("span", estTerminee(r.id) ? "ok-mark" : "ko-mark", estTerminee(r.id) ? "✔" : "·"));
-    b.append(el("span", "", r.nom || "Quête " + r.id));
+    b.append(questNode("span","",r,"nom",(questEnglish()?"Quest ":"Quête ")+r.id));
     if (r.niveau) b.append(el("span", "niveau", "niv. " + r.niveau));
     b.title = "Ouvrir cette quête";
     b.addEventListener("click", () => choisirQuete(r, true));
@@ -2059,7 +2061,7 @@
   async function afficherParcours(q) {
     const zone = $("contenu");
     zone.innerHTML = "";
-    zone.append(el("p", "quete-nom", "Parcours vers « " + q.nom + " »"), el("div", "chargement", "Calcul du parcours… (peut prendre quelques secondes)"));
+    zone.append(el("p", "quete-nom", questEnglish()?"Route to "+questField(q):"Parcours vers « " + q.nom + " »"), el("div", "chargement", "Calcul du parcours… (peut prendre quelques secondes)"));
     const pied = $("pied");
     pied.innerHTML = "";
     const retour = el("button", "", "← Revenir à la quête");
@@ -2082,7 +2084,7 @@
     const zone = $("contenu");
     zone.innerHTML = "";
     const faites = liste.filter((r) => estTerminee(r.id)).length;
-    zone.append(el("p", "quete-nom", "Parcours vers « " + q.nom + " »"));
+    zone.append(el("p", "quete-nom", questEnglish()?"Route to "+questField(q):"Parcours vers « " + q.nom + " »"));
     zone.append(el("p", "aide", faites + " / " + liste.length + " quêtes faites · dans l'ordre où les faire"));
     const barre = el("div", "barre-progres");
     const plein = el("div");

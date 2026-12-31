@@ -13,19 +13,20 @@
    const state=progress[picker.value];
    output.replaceChildren();
    if(!state?.quete)return;
-   add('strong',state.quete.nom);
+   const heading=add('strong',state.quete.nom);
    const status=add('small',t('Chargement…','Loading…'));
    try{
      const q=await invoke('charger_quete',{id:state.quete.id});
      if(token!==revision)return;
+     if(document.documentElement.lang==='en'&&q.nom_en)heading.textContent=q.nom_en;
      const i=state.etape||0,step=q.etapes[i];
      if(!step)throw Error();
-     status.textContent=t('Étape ','Step ')+(i+1)+' / '+q.etapes.length+' · '+step.nom;
+     status.textContent=t('Étape ','Step ')+(i+1)+' / '+q.etapes.length+' · '+t(step.nom,step.nom_en||step.nom);
      const done=new Set(state.faits||[]);
      for(const o of step.objectifs){
        const row=add('div','');
        const label=document.createElement('span');
-       label.textContent=(done.has(o.id)?'✓ ':'○ ')+o.texte;
+       label.textContent=(done.has(o.id)?'✓ ':'○ ')+t(o.texte,o.texte_en||o.texte);
        if(done.has(o.id))label.className='duo-done';
        row.append(label);
        if(!Number.isInteger(o.x)||!Number.isInteger(o.y)||o.positions?.length>1)continue;

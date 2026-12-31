@@ -19,6 +19,7 @@ use tauri::{AppHandle, Emitter, State};
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct ResumeQuete {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub niveau: i64,
@@ -36,6 +37,9 @@ pub struct Prerequis {
 
 #[derive(Serialize, Clone, Debug, Default)]
 pub struct Objectif {
+    pub texte_en: Option<String>,
+    pub donjon_en: Option<String>,
+    pub indice_en: Option<String>,
     pub id: i64,
     pub texte: String,
     pub x: Option<i64>,
@@ -74,14 +78,17 @@ pub struct ObjetRequis {
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Etape {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub description: String,
+    pub description_en: Option<String>,
     pub objectifs: Vec<Objectif>,
 }
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Quete {
+    pub nom_en: Option<String>,
     pub aide: Option<String>,
     pub acces: Option<[i64;2]>,
     pub departs: Vec<[i64;2]>,
@@ -100,6 +107,7 @@ pub struct Quete {
 
 #[derive(Serialize, Clone, Debug)]
 pub struct EtapeParcours {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub niveau: i64,
@@ -109,6 +117,7 @@ pub struct EtapeParcours {
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Categorie {
+    pub nom_en: Option<String>,
     pub id: i64,
     pub nom: String,
     pub quetes: Vec<i64>,
@@ -992,7 +1001,7 @@ async fn preparer_contexte(client: &Client, caches: &Caches, q: &Value) -> Conte
 }
 
 fn resume_de(v: &Value) -> ResumeQuete {
-    ResumeQuete { id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), niveau: entier(&v["levelMin"]).unwrap_or(0) }
+    ResumeQuete { id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), nom_en: dofusdb::anglais(&v["name"]), niveau: entier(&v["levelMin"]).unwrap_or(0) }
 }
 
 fn objets_de(q: &Value) -> Vec<(i64, i64)> {
@@ -1028,6 +1037,39 @@ fn acces_a_confirmer(texte: &str) -> bool {
 }
 
 
+// Resolve English display strings separately. Coordinates, quest links, item
+// quantities and dialogue matching are derived from the original objective.
+fn traduire_etapes(result: &mut Quete, q: &Value, ctx: &Contexte, names: &HashMap<String,String>) {
+    let render = |text: &str| remplacer_elements(text, |kind, id| {
+        if kind == "map" {
+            return Some(ctx.cartes.get(&id).map(|(x,y)|format!("[{x},{y}]")).unwrap_or_else(||format!("map #{id}")));
+        }
+        names.get(&format!("en:{kind}:{id}")).or_else(||names.get(&format!("{kind}:{id}")))
+            .cloned().or_else(|| Some(format!("{kind} #{id}")))
+    });
+    for (step, raw) in result.etapes.iter_mut().zip(etapes_triees(q)) {
+        step.nom_en = step.nom_en.as_deref().map(&render);
+        step.description_en = step.description_en.as_deref().map(&render);
+        for (objective, source) in step.objectifs.iter_mut().zip(objectifs_tries(raw)) {
+            objective.texte_en = dofusdb::anglais(&source["text"]).as_deref().map(&render);
+            let ids = liste_entiers(&source["need"]["generated"]["dungeons"]);
+            let dungeons: Vec<_> = ids.iter().filter_map(|id| names.get(&format!("en:dungeon:{id}")).cloned()).collect();
+            if !ids.is_empty() && dungeons.len()==ids.len() {
+                objective.donjon_en = Some(dungeons.join(" or "));
+            }
+            if objective.indice.as_deref().is_some_and(|s|s.starts_with("Se trouve : ")) {
+                let monster = elements_cites(&texte_fr(&source["text"])).into_iter().find(|(kind,_)|kind=="monster");
+                if let Some((_,zones)) = monster.and_then(|(_,id)|ctx.monstres.get(&id)) {
+                    let labels:Vec<_> = zones.iter().filter_map(|id| names.get(&format!("en:subarea:{id}")).cloned()).collect();
+                    if !labels.is_empty() && labels.len()==zones.len() {
+                        objective.indice_en = Some(format!("Found in {}", labels.join(", ")));
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
     let r = resume_de(q);
     static AIDES: OnceLock<Value> = OnceLock::new();
@@ -1044,6 +1086,8 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         .map(|e| Etape {
             id: entier(&e["id"]).unwrap_or(0),
             nom: texte_fr(&e["name"]),
+            nom_en: dofusdb::anglais(&e["name"]),
+            description_en: dofusdb::anglais(&e["description"]),
             description: texte_fr(&e["description"]),
             objectifs: objectifs_tries(e).into_iter().map(|o| construire_objectif(o, ctx)).collect(),
         })
@@ -1054,6 +1098,7 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         departs: lieux,
         id: r.id,
         nom: r.nom,
+        nom_en: r.nom_en,
         niveau: r.niveau,
         etapes,
         prerequis: prerequis_depuis_critere(q["startCriterion"].as_str().unwrap_or("")),
@@ -1106,6 +1151,7 @@ async fn resumes_complets(client: &Client, caches: &Caches, ids: &[i64]) -> Resu
 
 #[derive(Debug, Clone)]
 struct Noeud {
+    nom_en: Option<String>,
     nom: String,
     niveau: i64,
     prerequis: Prerequis,
@@ -1113,6 +1159,7 @@ struct Noeud {
 
 fn noeud_de(v: &Value) -> Noeud {
     Noeud {
+        nom_en: dofusdb::anglais(&v["name"]),
         nom: nom_fr(v),
         niveau: entier(&v["levelMin"]).unwrap_or(0),
         prerequis: prerequis_depuis_critere(v["startCriterion"].as_str().unwrap_or("")),
@@ -1133,7 +1180,7 @@ fn ordonner_parcours(racine: i64, noeuds: &HashMap<i64, Noeud>) -> Vec<EtapeParc
     while let Some((q, parmi, deplie)) = pile.pop() {
         if deplie {
             let (nom, niv) = noeuds.get(&q).map(|n| (n.nom.clone(), n.niveau)).unwrap_or((format!("Quête {q}"), 0));
-            sortie.push(EtapeParcours { id: q, nom, niveau: niv, au_choix_parmi: parmi });
+            sortie.push(EtapeParcours { id: q, nom, nom_en: noeuds.get(&q).and_then(|n| n.nom_en.clone()), niveau: niv, au_choix_parmi: parmi });
             continue;
         }
         if !vus.insert(q) {
@@ -1164,7 +1211,7 @@ fn ordonner_parcours(racine: i64, noeuds: &HashMap<i64, Noeud>) -> Vec<EtapeParc
 // ---------- Commandes ----------
 
 #[tauri::command]
-pub async fn chercher_quetes(etat: State<'_, Etat>, texte: String) -> Result<Vec<ResumeQuete>, String> {
+pub async fn chercher_quetes(etat: State<'_, Etat>, texte: String, english: Option<bool>) -> Result<Vec<ResumeQuete>, String> {
     let t = texte.trim();
     if t.chars().count() < 2 {
         return Ok(Vec::new());
@@ -1176,18 +1223,24 @@ pub async fn chercher_quetes(etat: State<'_, Etat>, texte: String) -> Result<Vec
     }
     let cle = normaliser(t);
     // Le « slug » est le nom sans accents ni majuscules : « eternelle » trouve « L'éternelle moisson ».
-    let mut params: Params = vec![p("slug.fr[$regex]", dofusdb::echapper_regex(&cle)), p("$limit", 50)];
+    let en = english == Some(true);
+    let mut params: Params = vec![p(if en { "slug.en[$regex]" } else { "slug.fr[$regex]" }, dofusdb::echapper_regex(&cle)), p("$limit", 50)];
     choisir_champs(&mut params, &["id", "name", "levelMin"]);
     let (mut data, _) = liste(client, "/quests", &params).await?;
     if data.is_empty() {
         let mut params: Params =
-            vec![p("name.fr[$regex]", dofusdb::echapper_regex(t)), p("name.fr[$options]", "i"), p("$limit", 50)];
+            vec![p(if en { "name.en[$regex]" } else { "name.fr[$regex]" }, dofusdb::echapper_regex(t)), p(if en { "name.en[$options]" } else { "name.fr[$options]" }, "i"), p("$limit", 50)];
         choisir_champs(&mut params, &["id", "name", "levelMin"]);
         data = liste(client, "/quests", &params).await?.0;
     }
+    if en && data.is_empty() {
+        let mut fallback = vec![p("slug.fr[$regex]", dofusdb::echapper_regex(&cle)), p("$limit", 50)];
+        choisir_champs(&mut fallback, &["id","name","levelMin"]);
+        data = liste(client, "/quests", &fallback).await?.0;
+    }
     let mut r: Vec<ResumeQuete> = data.iter().map(resume_de).filter(|q| !q.nom.is_empty()).collect();
     r.sort_by_key(|q| {
-        let n = normaliser(&q.nom);
+        let n = normaliser(if en { q.nom_en.as_deref().unwrap_or(&q.nom) } else { &q.nom });
         let rang = if n == cle {
             0
         } else if n.starts_with(&cle) {
@@ -1205,7 +1258,10 @@ pub async fn chercher_quetes(etat: State<'_, Etat>, texte: String) -> Result<Vec
 pub async fn charger_quete(etat: State<'_, Etat>, id: i64) -> Result<Quete, String> {
     let q = quete_brute(&etat.http, &etat.dofusdb, id).await?;
     let ctx = preparer_contexte(&etat.http, &etat.dofusdb, &q).await;
-    Ok(assembler_quete(&q, &ctx))
+    let mut result = assembler_quete(&q, &ctx);
+    let names = etat.dofusdb.noms.lock().unwrap();
+    traduire_etapes(&mut result, &q, &ctx, &names);
+    Ok(result)
 }
 
 #[tauri::command]
@@ -1298,7 +1354,7 @@ pub async fn categories_quetes(etat: State<'_, Etat>) -> Result<Vec<Categorie>, 
         .map(|v| {
             (
                 entier(&v["order"]).unwrap_or(0),
-                Categorie { id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), quetes: liste_entiers(&v["questIds"]) },
+                Categorie { nom_en:dofusdb::anglais(&v["name"]), id: entier(&v["id"]).unwrap_or(0), nom: nom_fr(v), quetes: liste_entiers(&v["questIds"]) },
             )
         })
         .filter(|(_, c)| !c.quetes.is_empty() && !c.nom.is_empty())
@@ -1426,6 +1482,25 @@ pub async fn verifier_positions(app: AppHandle, etat: State<'_, Etat>) -> Result
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn anglais_sans_modifier_la_progression() {
+        let q = json!({"id":439,"name":{"fr":"Moisson","en":"An Eternal Harvest"},
+            "steps":[{"id":863,"name":{"en":"First step"},"description":{"en":"Find the creatures."},
+            "objectiveIds":[2,1],"objectives":[
+                {"id":1,"text":{"fr":"Second","en":" "}},
+                {"id":2,"text":{"fr":"Voir {npc,6693}","en":"Take 1 {monster,928} soul to {npc,6693}"}}]}]});
+        let ctx = Contexte::default();
+        let mut result = assembler_quete(&q, &ctx);
+        let before = result.etapes[0].objectifs[0].texte.clone();
+        let names = HashMap::from([("en:npc:6693".to_string(),"Assistant".to_string()),("en:monster:928".to_string(),"Boss".to_string())]);
+        traduire_etapes(&mut result,&q,&ctx,&names);
+        let objectives = &result.etapes[0].objectifs;
+        assert_eq!(objectives[0].id,2);
+        assert_eq!(objectives[0].texte,before);
+        assert_eq!(objectives[0].texte_en.as_deref(),Some("Take 1 Boss soul to Assistant"));
+        assert!(objectives[1].texte_en.is_none());
+    }
 
     #[test]
     fn quantites_dans_le_texte() {
@@ -1601,7 +1676,7 @@ mod tests {
     #[test]
     fn parcours_dans_l_ordre() {
         let mut n = HashMap::new();
-        let noeud = |nom: &str, niveau, crit: &str| Noeud { nom: nom.into(), niveau, prerequis: prerequis_depuis_critere(crit) };
+        let noeud = |nom: &str, niveau, crit: &str| Noeud { nom_en: None, nom: nom.into(), niveau, prerequis: prerequis_depuis_critere(crit) };
         n.insert(1, noeud("Finale", 100, "Qf=2&Qf=3&(Qf=4|Qf=5)"));
         n.insert(2, noeud("B", 50, "Qf=6"));
         n.insert(3, noeud("C", 20, ""));
