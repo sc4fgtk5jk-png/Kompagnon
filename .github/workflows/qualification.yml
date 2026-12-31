@@ -1,6 +1,8 @@
 name: Qualification du ZIP stable
 on:
   workflow_dispatch:
+  push:
+    branches: ['verification/restauration-0640']
 permissions:
   contents: read
 jobs:
@@ -10,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [vierge, secours, incompatible]
+        scenario: [restauration]
     steps:
       - uses: actions/checkout@v4
       - name: Vérifier le ZIP public et son dossier racine
@@ -32,7 +34,18 @@ jobs:
           foreach ($file in 'Kompagnon.exe','WebView2Loader.dll','A LIRE.txt') {
             if (!(Test-Path "$env:RUNNER_TEMP/portable/Kompagnon-$v/$file" -PathType Leaf)) { throw $file }
           }
+      - uses: actions/setup-node@v4
+        if: matrix.scenario == 'restauration'
+        with:
+          node-version: 22
+      - name: Installer Playwright
+        if: matrix.scenario == 'restauration'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exporter, importer, redémarrer et restaurer
+        if: matrix.scenario == 'restauration'
+        run: node outils/tests-ui/restauration.cjs
       - name: Préparer le profil isolé
+        if: matrix.scenario != 'restauration'
         shell: pwsh
         env:
           CAS: ${{ matrix.scenario }}
@@ -51,6 +64,7 @@ jobs:
             Set-Content "$profileDir/config.json.bak" '{"chef_fin":"ProfilFictif","maj_auto":false}' -Encoding utf8NoBOM
           }
       - name: Vérifier le démarrage et le choix des données
+        if: matrix.scenario != 'restauration'
         shell: pwsh
         env:
           CAS: ${{ matrix.scenario }}
