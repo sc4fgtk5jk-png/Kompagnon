@@ -1,0 +1,84 @@
+name: Qualification du ZIP stable
+on:
+  workflow_dispatch:
+  push:
+    branches: ['verification/qualification-0640']
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [vierge, secours, incompatible]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier le ZIP public et son dossier racine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
+          $release = Invoke-RestMethod $url
+          if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
+          $name = "Kompagnon-$v-Windows.zip"
+          $asset = $release.assets | Where-Object name -eq $name
+          $zip = Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest $asset.browser_download_url -OutFile $zip
+          $digest = (Get-FileHash $zip).Hash
+          if ("sha256:$digest" -ne $asset.digest) { throw 'Empreinte invalide' }
+          if ($v -eq '0.64.0' -and $digest -ne 'f28858c5047084bee81850ee27e6f6c1f57b0842830da6f23370c9ea1e3e20c2') { throw 'ZIP modifié' }
+          Expand-Archive $zip "$env:RUNNER_TEMP/portable"
+          foreach ($file in 'Kompagnon.exe','WebView2Loader.dll','A LIRE.txt') {
+            if (!(Test-Path "$env:RUNNER_TEMP/portable/Kompagnon-$v/$file" -PathType Leaf)) { throw $file }
+          }
+      - name: Préparer le profil isolé
+        shell: pwsh
+        env:
+          CAS: ${{ matrix.scenario }}
+        run: |
+          $profileDir = "$env:APPDATA/fr.organiseurdofus.app"
+          if (Test-Path $profileDir) { throw 'Profil non vierge' }
+          if ($env:CAS -eq 'vierge') { exit 0 }
+          New-Item "$profileDir/donnees" -ItemType Directory | Out-Null
+          $old = "$env:RUNNER_TEMP/evenements.json"
+          Invoke-WebRequest 'https://raw.githubusercontent.com/sc4fgtk5jk-png/Kompagnon/430348774a30de05f6f3786c8f19a4e464934112/src-tauri/src/evenements.json' -OutFile $old
+          $pack = @{format=1;version='qualification-ancienne';fichiers=@{'evenements.json'=(Get-Content $old -Raw)}}
+          if ($env:CAS -eq 'incompatible') { $pack.app_min='99.0.0' }
+          $pack | ConvertTo-Json -Depth 4 | Set-Content "$profileDir/donnees/actuel.json" -Encoding utf8NoBOM
+          if ($env:CAS -eq 'secours') {
+            Set-Content "$profileDir/config.json" '{' -Encoding utf8NoBOM
+            Set-Content "$profileDir/config.json.bak" '{"chef_fin":"ProfilFictif","maj_auto":false}' -Encoding utf8NoBOM
+          }
+      - name: Vérifier le démarrage et le choix des données
+        shell: pwsh
+        env:
+          CAS: ${{ matrix.scenario }}
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Machine jetable requise' }
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $dir = "$env:RUNNER_TEMP/portable/Kompagnon-$v"
+          $p = Start-Process "$dir/Kompagnon.exe" -WorkingDirectory $dir -PassThru
+          try {
+            for ($i=0;$i -lt 60;$i++) {
+              Start-Sleep 1
+              $p.Refresh()
+              if ($p.HasExited) { throw 'Arrêt prématuré' }
+              if ($p.MainWindowHandle -and $p.Responding) { break }
+            }
+            Start-Sleep 12
+            $p.Refresh()
+            if ($p.HasExited -or !$p.MainWindowHandle -or !$p.Responding) { throw 'Fenêtre instable' }
+            $log = Get-Content "$env:APPDATA/fr.organiseurdofus.app/journal.txt" -Raw
+            if (!$log.Contains("Démarrage de Kompagnon $v")) { throw 'Version inattendue' }
+            if ($env:CAS -eq 'secours') {
+              if (!$log.Contains('Copie de secours chargée pour config.json')) { throw 'Secours absent' }
+              if (!$log.Contains('paquet qualification-ancienne chargé')) { throw 'Ancien paquet absent' }
+            }
+            if ($env:CAS -eq 'incompatible' -and !$log.Contains('données intégrées utilisées')) { throw 'Repli absent' }
+          } finally {
+            if (!$p.HasExited) { $p.Kill($true) }
+          }
+
