@@ -1,108 +1,45 @@
-<img src="ui/oeuf.png" width="92" alt="Œuf infernal">
+<img src="ui/oeuf.png" width="92" alt="Infernal Egg">
 
 # Kompagnon
 
-**Compagnon overlay multi-comptes pour Dofus 3**, pour Windows.
+**English** · [Français](README.fr.md) · [Download for Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
-Kompagnon aide à jouer plusieurs personnages en même temps : on passe d'une fenêtre à l'autre
-en une touche, une petite barre au-dessus du jeu montre la team dans l'ordre du combat, et un
-guide de quêtes, l'almanax et un assistant de chasse au trésor sont à portée de main.
+**Multi-account overlay and window manager for Dofus 3 on Windows.**
 
-> Kompagnon est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
-> Dofus est une marque d'Ankama Games.
+Switch characters with a shortcut, see your team in turn order and pick up each character’s quests where you left off. The floating team bar stays above the game so you can keep the map in view.
 
-## Un outil qui respecte les règles du jeu
+## Get started
 
-Kompagnon fonctionne comme un Alt+Tab amélioré. Il est conçu pour rester du bon côté des
-conditions d'utilisation de Dofus :
+1. Download the Windows ZIP from the [latest stable release](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest).
+2. Extract the entire archive. Keep `WebView2Loader.dll` next to `Kompagnon.exe`.
+3. Run `Kompagnon.exe`. With your characters connected, open **Équipe** to select your leader. Check **Réglages → Commandes** for your shortcuts.
 
-- **aucune lecture** de la mémoire ou du trafic réseau du jeu ;
-- **aucun clic ni aucune frappe** envoyés au jeu : Kompagnon choisit seulement quelle fenêtre
-  passe au premier plan ;
-- les commandes `/travel` sont **copiées dans le presse-papier** : c'est le joueur qui les colle
-  et valide lui-même ;
-- l'ordre du combat est appris en observant le clignotement des fenêtres dans la barre des
-  tâches de Windows. Le retour facultatif au chef utilise aussi une reconnaissance locale de l’écran de fin de combat. Cette option expérimentale est désactivée par défaut.
+Kompagnon checks GitHub for stable releases at startup. The French labels below match the French interface.
 
-## Interface Œuf infernal
+## Play across windows
 
-Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Kompagnon. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
+- **Team bar** — Jump to the next or previous character, or assign a shortcut to each window. The bar learns turn order from Windows taskbar notifications.
+- **Window layout** — Identify characters by name and colour, and restore their window positions.
+- **Quest routes** — Open **Quêtes → Parcours de quêtes** and enter your character’s level. Use 200 for Omega characters. Each route starts at the first unfinished step recorded for that character.
+- **Uncertain requirements** — Check **Accès à vérifier** for quests that need confirmation. If you already accepted one in game, choose **Déjà acceptée en jeu**. You can undo this without changing prerequisite progress.
+- **Tools** — Look up the daily Almanax, follow treasure hunt clues, track Archmonsters and compare run times in the levelling log. Timers keep running while their windows are hidden.
 
-[Lire les notes de la version 0.63.0](notes/RELEASE-0.63.0.md)
+## What Kompagnon can see
 
-## Fonctionnalités
+Kompagnon brings windows to the foreground. It does not read game memory, inspect game traffic or send clicks or keystrokes to the game. You paste and confirm copied `/travel` commands yourself. The optional return-to-leader feature uses local recognition of the combat results screen. Quest routes rely on progress you record, without reading your inventory or quest log.
 
-- **Changement de fenêtre** : F1 / F2 (ou les touches de son choix) pour passer au personnage
-  suivant ou précédent, et une touche par personnage.
-- **Barre de team** au-dessus du jeu, qui suit l'ordre de jeu appris pendant les combats.
-- **Cadres de couleur** : un liseré fin de la couleur du perso autour de chaque fenêtre de jeu,
-  avec son nom, pour s'y retrouver en grille (transparent aux clics).
-- **Guide de quêtes** : recherche, étapes, positions vérifiées, prérequis, parcours ; la
-  commande `/travel` est prête à coller.
-- **Guides des Dofus** et suivi de l'Archidex.
-- **Almanax** du jour (via [api.dofusdu.de](https://api.dofusdu.de)).
-- **Assistant de chasse au trésor** (via l'API publique de [DofusDB](https://dofusdb.fr)).
-- **Équipe par code** : présence, étapes de quête validées par chacun, rendez-vous et messages
-  entre amis, relayés par le service gratuit [ntfy.sh](https://ntfy.sh) (canal tiré du code).
-- **Narration des quêtes** avec des voix naturelles de Microsoft (service de lecture à voix
-  haute d'Edge ; seul le texte de l'étape est envoyé), voix Windows sans Internet.
-- **Carnet PL** pour suivre ses sessions de montée en niveau, avec un chrono de run (record,
-  moyenne, progression par groupe).
-- **Minuteurs** (enclos, craft, événements…) qui tournent même fenêtres cachées, avec une petite
-  alerte au-dessus du jeu qui ne prend pas le clavier.
-- **Mémoire de la place** de chaque fenêtre, icône près de l'horloge, mises à jour signalées
-  par un bandeau (rien ne s'installe tout seul).
+The Almanax and treasure hunts use [DofusDu.de](https://api.dofusdu.de) and [DofusDB](https://dofusdb.fr). Team sharing uses [ntfy.sh](https://ntfy.sh) for presence, progress, meeting points and messages. Online narration sends step text to Microsoft. Windows voices work offline.
 
-## Installer
+## Build and contribute
 
-Télécharger le zip de la dernière version, le dézipper, puis lancer `Kompagnon.exe`
-(garder `WebView2Loader.dll` dans le même dossier). Le fichier `A LIRE.txt` du zip explique
-les premiers pas. WebView2 est déjà présent sur Windows 10 et 11 à jour.
+Kompagnon uses Tauri 2, Rust and an embedded HTML/JavaScript interface. On Windows, install Rust, Visual Studio C++ Build Tools and the Tauri CLI, then run the following from the repository root.
 
-## Compiler
-
-Kompagnon est fait avec [Tauri 2](https://tauri.app) : un cœur en Rust (`src-tauri/`) et une
-interface en HTML/JS (`ui/`) embarquée dans l'exe.
-
-### Sous Windows
-
-Installer Rust, les Build Tools C++ de Visual Studio et `tauri-cli`
-(`cargo install tauri-cli --version "^2"`), puis dans `src-tauri/` :
-
-```
+```sh
+cargo install tauri-cli --version "^2"
+cd src-tauri
 cargo tauri build
 ```
 
-### Depuis Linux (cross-compilation)
+See the [Linux cross-build instructions](README.fr.md#depuis-linux-cross-compilation) and [technical guide](LISEZ-MOI.md) in French. Issues and pull requests are welcome. Check new coordinates against two sources and write guide text in your own words.
 
-```
-rustup target add x86_64-pc-windows-gnu
-sudo apt install gcc-mingw-w64-x86-64
-
-cd src-tauri
-CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
-cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
-```
-
-L'exe sort dans `target/x86_64-pc-windows-gnu/release/organiseur-dofus.exe`, à renommer
-`Kompagnon.exe` et à livrer avec `WebView2Loader.dll`.
-
-### Mises à jour
-
-Kompagnon vérifie tout seul les nouvelles versions via les
-[Releases GitHub](https://github.com/sc4fgtk5jk-png/Kompagnon/releases) de ce dépôt
-(API publique, aucun jeton, aucune donnée envoyée à part l'adresse IP et la version de l'appli).
-Une nouvelle release publiée avec un tag `v0.xx.0` et le zip Windows joint fait apparaître un
-bandeau « Télécharger ». Rien ne s'installe tout seul.
-
-Plus de détails (architecture, tests, mode sans le jeu) : [LISEZ-MOI.md](LISEZ-MOI.md).
-
-## Contribuer
-
-Les suggestions et corrections sont les bienvenues via les issues et les pull requests.
-Deux règles pour le contenu du jeu : chaque position ajoutée est vérifiée sur au moins deux
-sources, et on écrit ses propres explications plutôt que de recopier les guides existants.
-
-## Licence
-
-[MIT](LICENSE)
+Kompagnon is an unofficial fan project, independent of Ankama. Dofus is a trademark of Ankama Games. [MIT licence](LICENSE)
