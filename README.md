@@ -1,6 +1,8 @@
 <img src="ui/oeuf.png" width="92" alt="Infernal Egg">
 
-# Kompagnon
+# Tizécaille
+
+Formerly **Kompagnon**. The Windows executable is still named `Kompagnon.exe`.
 
 **English** · [Français](README.fr.md) · [Download for Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
@@ -16,6 +18,8 @@ Whose turn is it? Which character still needs that quest? Kompagnon keeps your t
 | **Treasure hunts** | Look up clues and copy a destination to paste into the game. |
 | **Levelling log** | Time your runs and compare your best time with your group average. |
 
+ ![Dungeon gallery · sample data](docs/preview/donjons.png)
+
 <details>
 <summary>Preview the quest planner · French interface, sample character</summary>
 
@@ -29,7 +33,7 @@ Whose turn is it? Which character still needs that quest? Kompagnon keeps your t
 2. Extract the entire archive. Keep `WebView2Loader.dll` next to `Kompagnon.exe`.
 3. Run `Kompagnon.exe`. With your characters connected, open **Équipe** to select your leader. Check **Réglages → Commandes** for your shortcuts.
 
-Kompagnon checks GitHub for stable releases at startup. The French labels below match the French interface.
+Tizécaille checks GitHub for stable releases at startup. The French labels below match the French interface.
 
 ## Play across windows
 
@@ -41,13 +45,13 @@ Kompagnon checks GitHub for stable releases at startup. The French labels below 
 
 ## What Kompagnon can see
 
-Kompagnon brings windows to the foreground. It does not read game memory, inspect game traffic or send clicks or keystrokes to the game. You paste and confirm copied `/travel` commands yourself. The optional return-to-leader feature uses local recognition of the combat results screen. Quest routes rely on progress you record, without reading your inventory or quest log.
+Tizécaille brings windows to the foreground. It does not read game memory, inspect game traffic or send clicks or keystrokes to the game. You paste and confirm copied `/travel` commands yourself. The optional return-to-leader feature uses local recognition of the combat results screen. Quest routes rely on progress you record, without reading your inventory or quest log.
 
 The Almanax and treasure hunts use [DofusDu.de](https://api.dofusdu.de) and [DofusDB](https://dofusdb.fr). Team sharing uses [ntfy.sh](https://ntfy.sh) for presence, progress, meeting points and messages. Online narration sends step text to Microsoft. Windows voices work offline.
 
 ## Build and contribute
 
-Kompagnon uses Tauri 2, Rust and an embedded HTML/JavaScript interface. On Windows, install Rust, Visual Studio C++ Build Tools and the Tauri CLI, then run the following from the repository root.
+Tizécaille uses Tauri 2, Rust and an embedded HTML/JavaScript interface. On Windows, install Rust, Visual Studio C++ Build Tools and the Tauri CLI, then run the following from the repository root.
 
 ```sh
 cargo install tauri-cli --version "^2"
@@ -57,4 +61,4 @@ cargo tauri build
 
 See the [Linux cross-build instructions](README.fr.md#depuis-linux-cross-compilation) and [technical guide](LISEZ-MOI.md) in French. Issues and pull requests are welcome. Check new coordinates against two sources and write guide text in your own words.
 
-Kompagnon is an unofficial fan project, independent of Ankama. Dofus is a trademark of Ankama Games. [MIT licence](LICENSE)
+Tizécaille is an unofficial fan project, independent of Ankama. Dofus is a trademark of Ankama Games. [MIT licence](LICENSE)

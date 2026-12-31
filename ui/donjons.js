@@ -176,6 +176,22 @@
     }
     tete.prepend(porte(f));
     a.appendChild(tete);
+    for (const boss of f.boss || []) {
+      const faibles = (boss.faiblesses || []).filter(e => ELEMENTS[e]);
+      if (!faibles.length) continue;
+      const ligne = document.createElement("div");
+      ligne.className = "dj-faibles";
+      const titre = document.createElement("strong");
+      titre.textContent = boss.nom;
+      ligne.append(titre);
+      for (const e of faibles) {
+        const val = boss.resistances?.[e];
+        const badge = document.createElement("span");
+        badge.textContent = ELEMENTS[e] + (Number.isFinite(val) ? " " + val + " %" : "");
+        ligne.append(badge);
+      }
+      a.append(ligne);
+    }
 
     // 1. Stratégie (en premier) : remplie toute seule (données du jeu + conseils rédigés pour
     // Kompagnon), tes notes perso restent possibles en dessous, repliées.
@@ -351,6 +367,22 @@
       plan.appendChild(det);
       a.appendChild(plan);
     }
+    const nav = document.createElement("nav");
+    nav.className = "dj-raccourcis";
+    nav.setAttribute("aria-label", "Fiche du donjon");
+    for (const [type, nom] of [["strategie","Stratégie"],["boss","Boss"],["succes","Succès"],["autres","Clé et monstres"],["plan","Salles"]]) {
+      const cible = a.querySelector(".df-" + type);
+      if (!cible) continue;
+      const bouton = document.createElement("button");
+      bouton.textContent = nom;
+      bouton.onclick = () => {
+        cible.tabIndex = -1;
+        cible.focus({preventScroll:true});
+        cible.scrollIntoView({block:"start"});
+      };
+      nav.append(bouton);
+    }
+    a.insertBefore(nav, strat);
   }
 
   function retourGalerie(a) {

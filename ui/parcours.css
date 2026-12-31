@@ -168,3 +168,8 @@ body.principale:not(.ancienne-interface) .panneau>section{scroll-margin-top:60px
 #section-donjons .dj-porte{grid-column:1/-1;width:100%;height:76px;object-fit:cover;border-radius:7px;display:block;margin-bottom:5px}
 #donjon-fiche .dj-retour{margin:0 0 8px}
 #donjon-fiche header .dj-porte{height:96px;object-fit:contain;background:#151124}
+
+#donjon-fiche .dj-faibles,#donjon-fiche .dj-raccourcis{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+#donjon-fiche .dj-faibles span{border-radius:8px;padding:3px 7px;background:#243631;color:#b8fbd5}
+#donjon-fiche .dj-raccourcis button{padding:5px 9px;border-radius:8px;background:#38274e;color:#ffe4c2;border:1px solid #684987;cursor:pointer}
+#donjon-fiche .dj-raccourcis button:hover{border-color:#ffb65f}

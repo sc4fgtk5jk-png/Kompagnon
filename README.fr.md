@@ -1,6 +1,8 @@
 <img src="ui/oeuf.png" width="92" alt="Œuf infernal">
 
-# Kompagnon
+# Tizécaille
+
+Anciennement **Kompagnon**. Lance toujours `Kompagnon.exe` sous Windows.
 
 [English](README.md) · **Français** · [Télécharger pour Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
@@ -16,6 +18,8 @@
 | **Chasse au trésor** | Recherche un indice et copie la destination à coller en jeu. |
 | **Carnet PL** | Chronomètre tes runs et compare ton record à la moyenne du groupe. |
 
+ ![Galerie de donjons · données de démonstration](docs/preview/donjons.png)
+
 <details>
 <summary>Voir le parcours de quêtes avec un personnage fictif</summary>
 
@@ -28,7 +32,7 @@
 
 ## Un outil qui respecte les règles du jeu
 
-Kompagnon fonctionne comme un Alt+Tab amélioré. Il est conçu pour rester du bon côté des
+Tizécaille fonctionne comme un Alt+Tab amélioré. Il est conçu pour rester du bon côté des
 conditions d'utilisation de Dofus :
 
 - **aucune lecture** de la mémoire ou du trafic réseau du jeu ;
@@ -80,7 +84,7 @@ les premiers pas. WebView2 est déjà présent sur Windows 10 et 11 à jour.
 
 ## Compiler
 
-Kompagnon est fait avec [Tauri 2](https://tauri.app) : un cœur en Rust (`src-tauri/`) et une
+Tizécaille est fait avec [Tauri 2](https://tauri.app) : un cœur en Rust (`src-tauri/`) et une
 interface en HTML/JS (`ui/`) embarquée dans l'exe.
 
 ### Sous Windows

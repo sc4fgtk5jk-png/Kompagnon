@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.66.0", [
+    "Kompagnon devient Tizécaille. Le fichier Kompagnon.exe et tes réglages restent au même endroit.",
+    "Donjons : galerie illustrée, recherche par boss de La Source, faiblesses en tête de fiche et raccourcis vers les sections disponibles."
+  ]],
   ["0.65.0", [
     "Quêtes → Parcours de quêtes. Renseigne le niveau de chaque personnage (200 pour un Oméga). Le parcours vérifie les prérequis connus et respecte les étapes non cochées.",
     "Accès à vérifier regroupe les conditions manquantes. Si tu as déjà accepté la quête en jeu, confirme-le sans modifier ta progression."
