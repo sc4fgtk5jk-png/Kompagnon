@@ -18,6 +18,7 @@
     almanax:'M3 5H21V21H3ZM7 2V8M17 2V8M3 11H21M8 16H11',
     forgemagie:'M2 9L7 3H17L22 9L12 22ZM2 9H22M12 22L8 9L12 3L16 9Z',
     metiers:'M4 4Q15 1 21 14L13 9L5 22L2 19L10 7Z',
+    bilan:'M3 3v18h18M7 16v-3m5 3V9m5 7V5',
     arrow:'M4 12H20M14 6L20 12L14 18',
     crown:'M2 6L7 11L12 4L17 11L22 6L19 18H5ZM6 21H18'
   };
@@ -63,7 +64,7 @@
     ],
     donjons: [['Donjons','Dungeons','donjons'],['Bestiaire','Bestiary','bestiaire']],
     outils: [
-      ['Minuteurs','Timers','minuteurs'],['Farm','Farming','farm'],
+      ['Minuteurs','Timers','minuteurs'],['Farm','Farming','farm'],['Bilan','Sessions','bilan'],
       ['Métiers','Jobs','metiers'],['Forgemagie','Smithmagic','forgemagie'],
       ['Calculs','Calculators','calculateurs']
     ],

@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.71.0", [
+    "Outils → Bilan. Note tes gains, tes dépenses et la durée de tes sessions pour comparer leur rentabilité par heure.",
+    "Filtre par période, activité, personnage ou équipe. Le bilan reste local et fait partie de la sauvegarde du profil."
+  ]],
   ["0.70.0", [
     "Quêtes → Succès. Recherche par nom, catégorie, quête ou donjon. Les coches et le total de points sont propres à chaque personnage.",
     "Consulte les étapes des quêtes liées sans changer le guide. Depuis un donjon, utilise Suivre ce succès pour retrouver sa fiche."

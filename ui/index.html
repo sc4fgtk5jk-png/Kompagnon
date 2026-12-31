@@ -21,7 +21,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.70.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.71.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -321,6 +321,33 @@
       <div id="minu-archives" class="minu-archives" hidden></div>
     </section>
 
+    <section id="section-bilan" data-resume="Sessions, dépenses et rentabilité en kamas par heure.">
+      <h2>Bilan des sessions</h2>
+      <p class="aide">Saisis les kamas réellement reçus et dépensés. Compte une session de groupe une seule fois. Aucun montant ne provient du farm, du carnet PL ou de l’HDV.</p>
+      <form id="bilan-form">
+        <div class="bil-grid">
+          <label>Date<input type="date" id="bilan-jour" required></label>
+          <label>Activité<select id="bilan-activite"></select></label>
+          <label>Personnage ou équipe<input id="bilan-perso" list="bilan-noms" maxlength="64" placeholder="Facultatif"></label>
+          <label>Durée en minutes<input type="number" id="bilan-minutes" min="1" max="1440" step="1" required placeholder="60"></label>
+          <label>Gains en kamas<input type="number" id="bilan-gains" min="0" max="99999999999" step="1" required value="0"></label>
+          <label>Dépenses en kamas<input type="number" id="bilan-frais" min="0" max="99999999999" step="1" required value="0"></label>
+        </div>
+        <datalist id="bilan-noms"></datalist>
+        <div class="bil-actions"><button class="principal" id="bilan-valider" type="submit">Ajouter la session</button><button type="button" id="bilan-annuler" hidden>Annuler</button></div>
+      </form>
+      <p role="status" id="bilan-message"></p>
+      <div class="bil-grid">
+        <label>Période<select id="bilan-periode"><option value="0">Tout l’historique</option><option value="1">Aujourd’hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select></label>
+        <label>Activité<select id="bilan-filtre"><option value="">Toutes les activités</option></select></label>
+        <label>Personnage ou équipe<select id="bilan-personnage"></select></label>
+      </div>
+      <div id="bilan-stats"></div>
+      <div class="bil-actions"><strong id="bilan-total"></strong><button id="bilan-copier" class="bouton-texte">Copier le bilan</button></div>
+      <details id="bilan-comparatif"><summary>Comparer les activités</summary><div id="bilan-activites"></div></details>
+      <div id="bilan-liste"></div>
+      <button id="bilan-suite" hidden>Afficher la suite</button>
+    </section>
     <section id="section-farm" data-resume="Ce que tu farmes, combien, et ton rythme à l'heure.">
       <h2>🌾 Carnet de farm</h2>
       <div id="farm-nouvelle" class="farm-ligne">
@@ -681,6 +708,7 @@
   <script src="ecart.js"></script>
   <script src="equipe.js"></script>
   <script src="farm.js"></script>
+  <script src="bilan.js"></script>
   <script src="calculateurs.js"></script>
   <script src="forgemagie.js"></script>
   <script src="metiers.js"></script>

@@ -57,6 +57,7 @@ jobs:
           node outils/tests-ui/outils.cjs
           node outils/tests-ui/formations.cjs
           node outils/tests-ui/succes.cjs
+          node outils/tests-ui/bilan.cjs
           node outils/tests-ui/reprise.cjs --hors-ligne
       - uses: actions/upload-artifact@v4
         if: always()

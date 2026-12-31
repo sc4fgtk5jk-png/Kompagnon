@@ -237,3 +237,29 @@ body.principale:not(.ancienne-interface) .panneau>section{scroll-margin-top:60px
 #section-succes .sc-row summary{cursor:pointer;color:#debfff}
 #section-succes .sc-row .sc-quest summary{color:#ffd39f}
 #section-succes .sc-row ol{padding-left:22px}
+
+#section-bilan{container-type:inline-size}
+#section-bilan .bil-grid,#bilan-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#section-bilan .bil-grid label{min-width:0;font-size:13px;color:#dacbe9}
+#section-bilan .bil-grid :is(input,select){display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:4px}
+#bilan-form{padding:14px;background:#231b31;border:1px solid #5b4478;border-radius:12px}
+#section-bilan .bil-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#bilan-form .bil-actions{margin-top:12px}
+#bilan-message{color:#ffd198;min-height:1em;margin:7px 0}
+#bilan-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+#bilan-stats>div{border:1px solid #524366;padding:10px;border-radius:10px;background:#20182e}
+#bilan-stats>div:nth-child(n+3){background:#17302e;border-color:#37605d;color:#99f5ce}
+#bilan-stats.perte>div:nth-child(n+3){background:#391f30;border-color:#91405b;color:#ffadbe}
+#section-bilan small{display:block;color:#c9bddb;margin:3px 0}
+#bilan-stats strong{font-size:16px;overflow-wrap:anywhere}
+#section-bilan .bil-row{display:flex;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #4b3b5f}
+.bil-row>div:not(.bil-actions){flex:1 1 140px;overflow-wrap:anywhere}
+#bilan-liste{margin-top:10px}
+.bil-neg{color:#ffabbf}.bil-pos{color:#9df1ce}
+@container(max-width:590px){#section-bilan .bil-grid,#bilan-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:340px){#section-bilan .bil-grid{grid-template-columns:1fr}}
+
+#section-bilan input[type=date]{background:#110d1b;border:1px solid #554366;border-radius:8px;color:#fff;padding:7px;min-height:36px;font:inherit;color-scheme:dark}
+#bilan-comparatif:not([hidden]){margin-top:12px;padding:10px 12px;border:1px solid #543e72;border-radius:10px}
+#bilan-comparatif summary{color:#ffd29b;cursor:pointer}
+#bilan-activites .bil-row{justify-content:space-between;margin-top:8px;padding:8px 0 0}
