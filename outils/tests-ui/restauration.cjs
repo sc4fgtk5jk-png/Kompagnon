@@ -107,6 +107,7 @@ async function run(){
     localStorage.setItem("succes-v1/Essai-A","[37,9104]");
     localStorage.setItem("bilan-v1",JSON.stringify([{jour:"2026-01-15",activite:"Donjon",perso:"Essai-A",minutes:60,gains:25000,frais:4000}]));
     localStorage.setItem("panier-v1/Par défaut",JSON.stringify([{id:289,nom:"Blé",quantite:8}]));
+    localStorage.setItem("equipements-v1",JSON.stringify({A:[],B:[],low:true,diff:false}));
     localStorage.setItem("apparence-v1",JSON.stringify({palette:"lagon",density:"compact",custom:false,color:"#93f7df",overlays:true}));
     localStorage.setItem("temoin-local","intact");
   });
@@ -120,6 +121,7 @@ async function run(){
   assert.equal(a.outils["succes-v1/Essai-A"],"[37,9104]");
   assert.deepEqual(JSON.parse(a.outils["formations-v1"])[0].membres,["Essai-A","Essai-B"]);
   assert.equal(JSON.parse(a.outils["panier-v1/Par défaut"])[0].quantite,8);
+  assert.equal(JSON.parse(a.outils["equipements-v1"]).low,true);
   assert.equal(JSON.parse(a.outils["apparence-v1"]).palette,"lagon");
   assert(!Object.hasOwn(a.outils,"temoin-local"));
   const b=structuredClone(a);
@@ -132,6 +134,7 @@ async function run(){
   delete b.outils["formations-v1"];
   delete b.outils["bilan-v1"];
   delete b.outils["apparence-v1"];
+  delete b.outils["equipements-v1"];
   delete b.outils["panier-v1/Par défaut"];
   delete b.outils["succes-v1/Essai-A"];
   b.outils["metier-stock/Essai"]=JSON.stringify({123:9});
@@ -142,6 +145,7 @@ async function run(){
     ["succès invalides",JSON.stringify({...b,outils:{"succes-v1/Essai-A":"[1,1]"}}),"Suivi des succès invalide"],
     ["bilan invalide",JSON.stringify({...b,outils:{"bilan-v1":"[{}]"}}),"Bilan de sessions invalide"],
     ["panier invalide",JSON.stringify({...b,outils:{"panier-v1/Test":"[{}]"}}),"Panier invalide"],
+    ["comparatif invalide",JSON.stringify({...b,outils:{"equipements-v1":"{}"}}),"Comparatif invalide"],
     ["apparence invalide",JSON.stringify({...b,outils:{"apparence-v1":"{}"}}),"Apparence invalide"],
     ["fichier tronqué",JSON.stringify(b).slice(0,-4),"illisible ou tronqué"],
     ["version incompatible",JSON.stringify({...b,version:999}),"Version de profil incompatible"]

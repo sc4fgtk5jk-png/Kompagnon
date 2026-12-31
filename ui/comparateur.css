@@ -1,0 +1,21 @@
+#equip78 {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container-type:inline-size}
+#equip78 .eqRow {display:flex;align-items:center;gap:6px;margin:4px 0}
+#equip78 .eqRow :is(span,details,input:not([type=checkbox])) {flex:1;min-width:0;width:auto;overflow-wrap:anywhere}
+#equip78 .eqRow button {width:auto;min-width:30px;padding:5px 9px;margin:0}
+#equip78 div.eqRow:has(label) {flex-wrap:wrap}
+#equip78 label {display:flex;align-items:center;gap:5px;width:auto;font-size:12px}
+#equip78 img {width:27px;height:27px;object-fit:contain}
+#equip78 .eqResults {max-height:155px;overflow:auto}
+#equip78 .eqResults:empty {display:none}
+#equip78 .eqBuilds {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#equip78 .eqBuilds>div {padding:10px;border:1px solid var(--bord);border-radius:12px;background:#9563de10}
+#equip78 strong,#equip78 .eqBuilds>div>details {color:var(--or)}
+#equip78 summary {cursor:pointer;font-size:13px}
+#equip78 small {display:block;color:var(--texte-2);margin-top:5px}
+#equip78 table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#equip78 :is(td,th) {padding:6px;text-align:right;border-bottom:1px solid var(--bord)}
+#equip78 :is(td,th):first-child {text-align:left;width:52%;overflow-wrap:anywhere}
+#equip78 th {background:#9563de22;color:var(--or)}
+#equip78 .gain {color:var(--ok);font-weight:bold}
+#equip78 .loss {color:#ff858d;font-weight:bold}
+@container(max-width:425px){#equip78 .eqBuilds{grid-template-columns:1fr}#equip78 table{font-size:12px}}

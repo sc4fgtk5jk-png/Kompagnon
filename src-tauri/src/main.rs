@@ -19,6 +19,7 @@ mod profil;
 mod dofus;
 mod dofusdb;
 mod dpln;
+mod comparateur;
 mod forgemagie;
 mod metiers;
 mod bestiaire;
@@ -1842,6 +1843,8 @@ fn main() {
             copier,
             ouvrir_lien,
             dpln::reponses_dialogue,
+            comparateur::chercher_equipement,
+            comparateur::lire_equipement,
             forgemagie::fm_chercher,
             forgemagie::fm_objet,
             metiers::metiers_liste,

@@ -28,6 +28,10 @@ Group nearby stops, check prerequisites and record progress separately for every
 
 Click **+ Map** in Quests, Dungeons or Tools. In **Quests → Tracking**, choose a character and click the coordinates to locate the objective. **Refresh** reads saved progress.
 
+## What changes with a new set?
+
+In **Tools → Compare**, search for items in French, copy A to B and replace one piece. **B − A** includes set bonuses and penalties. Theoretical rolls exclude smithmagic, requirements and active effects. Data from [DofusDu.de](https://dofusdu.de).
+
 ## Shop once for the whole team
 
 Pick any of the next seven Almanax days for up to eight characters. Add offerings, keys, loot and ingredients to one **Basket**. Tizécaille merges duplicates and deducts saved stock once per profession profile. Prices are entered manually.

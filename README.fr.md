@@ -28,6 +28,10 @@ Regroupe les étapes proches et retrouve les prérequis que tu dois encore véri
 
 Clique sur **+ Carte** dans Quêtes, Donjons ou Outils. Dans **Quêtes → Suivi**, sélectionne un personnage puis clique sur les coordonnées pour repérer son objectif. **Actualiser** relit la progression enregistrée.
 
+## Que gagnes-tu en changeant de panoplie ?
+
+Dans **Outils → Comparateur**, cherche tes objets en français, copie A vers B et remplace une pièce. Les écarts **B − A** incluent les bonus de panoplie et les malus. Jets théoriques hors forgemagie, conditions et effets actifs. Données de [DofusDu.de](https://dofusdu.de).
+
 ## Prépare les courses de toute l’équipe
 
 Dans **Almanax → 7 jours**, coche les jours utiles et choisis de 1 à 8 personnages. Ajoute les offrandes au **Panier**, avec tes clés, butins et ingrédients. Tizécaille regroupe les quantités et déduit une seule fois le stock de ton profil métier. Les prix sont saisis manuellement.
