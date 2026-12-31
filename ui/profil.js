@@ -63,29 +63,6 @@
   const names = p => [...new Set([...p.reglages.persos.map(x=>x.nom),
     ...Object.keys(p.fichiers["progression.json"]),...Object.keys(p.outils).filter(k=>k.startsWith("plan-v1/")).map(k=>k.slice(8))])];
   const snapshot = async () => validate(await call("lire",{outils:collect()}));
-  let report = "";
-  async function diagnostic() {
-    report = "";
-    $("copy").disabled = true;
-    $("bilan").textContent="Lecture locale…";
-    try {
-      const r=await call("bilan");
-      const maj=majEnCours ? "en cours" : majProposee ? "version proposée" : "aucune proposition affichée";
-      report = ["Kompagnon " + r.version + " · Mise à jour " + maj,
-        "Fichiers lisibles • " + r.normaux + " · Secours utilisés • " + r.secours + " · Erreurs • " + r.erreurs,
-        "Sauvegardes avant mise à jour • " + (r.copies ?? "indisponibles"),
-        "Les fichiers jamais créés ne comptent pas comme des erreurs."].join("\n");
-      $("bilan").textContent=report;
-      $("copy").disabled=false;
-    } catch { $("bilan").textContent="Diagnostic indisponible."; }
-  }
-  $("diag").ontoggle=()=>{if ($("diag").open) diagnostic();};
-  $("refresh").onclick=diagnostic;
-  $("copy").onclick=async()=>{
-    if(!report)return;
-    try{ await window.__TAURI__.core.invoke("copier",{texte:report}); $("status").textContent="Résumé copié."; }
-    catch { $("status").textContent="Copie impossible. Sélectionne le résumé."; }
-  };
   let pending, busy=false;
   async function run(fn) {
     if (busy) return;
@@ -95,7 +72,7 @@
     $("status").textContent="Vérification en cours…";
     try { await fn(); }
     catch (e) { $("status").textContent=e instanceof SyntaxError ? "Fichier JSON illisible ou tronqué." : String(e.message || e); }
-    finally { busy=false; buttons.forEach(b=>b.disabled=false); $("copy").disabled=!report; }
+    finally { busy=false; buttons.forEach(b=>b.disabled=false); }
   }
   function cancel() {
     pending=null;

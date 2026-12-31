@@ -146,6 +146,89 @@ fn appliquer(d: &Path, c: &mut Config, avant: &Profil, cible: &Profil) -> Result
     Ok(())
 }
 
+// Lecture à la demande uniquement. Les textes bruts restent dans le journal local.
+fn historique(d: &Path) -> Value {
+    use std::io::Read;
+    let mut verification = None;
+    let mut installation = None;
+    for nom in ["journal.txt", "journal.ancien.txt"] {
+        let Ok(file) = std::fs::File::open(d.join(nom)) else {
+            continue;
+        };
+        let mut bytes = Vec::new();
+        if file.take(1024 * 1024).read_to_end(&mut bytes).is_err() {
+            continue;
+        }
+        for ligne in String::from_utf8_lossy(&bytes).lines().rev() {
+            let Some((date, texte)) = ligne.strip_prefix('[').and_then(|s| s.split_once("] "))
+            else {
+                continue;
+            };
+            if ![
+                "Mise à jour",
+                "Nouvelle version",
+                "Vérification impossible",
+                "Réponse de mise à jour",
+                "Retour à la version",
+            ]
+            .iter()
+            .any(|prefix| texte.starts_with(*prefix))
+            {
+                continue;
+            }
+            let Ok(date) = chrono::NaiveDateTime::parse_from_str(date, "%Y-%m-%d %H:%M:%S") else {
+                continue;
+            };
+            let event =
+                |code: &str| json!({"code":code,"date":date.format("%d/%m/%Y %H:%M").to_string()});
+            if verification.is_none() {
+                verification = match texte {
+                    "Mise à jour : Kompagnon est à jour." => Some(event("aucune")),
+                    t if t.starts_with("Nouvelle version disponible : ") => {
+                        Some(event("disponible"))
+                    }
+                    t if t.starts_with("Vérification impossible : ")
+                        || t.starts_with("Réponse de mise à jour illisible") =>
+                    {
+                        Some(event("erreur"))
+                    }
+                    _ => None,
+                };
+            }
+            if installation.is_none() {
+                installation = match texte {
+                    t if t.starts_with("Mise à jour vers ")
+                        && t.contains(" installée (")
+                        && t.ends_with("redémarrage") =>
+                    {
+                        Some(event("installee"))
+                    }
+                    t if t.starts_with("Mise à jour échouée : ") => Some(event("echec")),
+                    t if t.starts_with("Retour à la version d'avant impossible : ") => {
+                        Some(event("retour_echec"))
+                    }
+                    t if t.starts_with("Retour à la version ") && t.contains(" (depuis ") => {
+                        Some(event("retour"))
+                    }
+                    t if t.starts_with("Mise à jour vers ")
+                        && t.contains(" : téléchargement de ") =>
+                    {
+                        Some(event("inconnue"))
+                    }
+                    _ => None,
+                };
+            }
+            if verification.is_some() && installation.is_some() {
+                break;
+            }
+        }
+        if verification.is_some() && installation.is_some() {
+            break;
+        }
+    }
+    json!({"verification":verification,"installation":installation})
+}
+
 #[tauri::command]
 pub fn profil_bilan(app: AppHandle) -> Result<Value, String> {
     let d = config::dossier(&app)?;
@@ -174,7 +257,7 @@ pub fn profil_bilan(app: AppHandle) -> Result<Value, String> {
         Err(_) => None,
     };
     Ok(
-        json!({"version":crate::VERSION,"normaux":normaux,"secours":secours,"erreurs":erreurs,"copies":copies}),
+        json!({"version":crate::VERSION,"normaux":normaux,"secours":secours,"erreurs":erreurs,"copies":copies,"historique":historique(&d)}),
     )
 }
 
@@ -231,6 +314,29 @@ mod tests {
         ));
         std::fs::create_dir(&d).unwrap();
         d
+    }
+    #[test]
+    fn historique_local_separe_les_resultats_et_filtre_les_details() {
+        let d = dossier("diagnostic");
+        assert!(historique(&d)["verification"].is_null());
+        std::fs::write(
+            d.join("journal.ancien.txt"),
+            "[2026-10-12 08:04:00] Mise à jour échouée : adresse-privee\n",
+        )
+        .unwrap();
+        let log = d.join("journal.txt");
+        std::fs::write(&log, "[2026-10-13 07:00:00] Vérification impossible : perso-secret\n[2026-10-13 08:00:00] Mise à jour : Kompagnon est à jour.\n[invalide] Mise à jour échouée : erreur").unwrap();
+        let h = historique(&d);
+        assert_eq!(h["installation"]["code"], "echec");
+        assert_eq!(h["verification"]["code"], "aucune");
+        assert_eq!(h["verification"]["date"], "13/10/2026 08:00");
+        assert!(!h.to_string().contains("privee"));
+        std::fs::write(&log, "[2026-10-13 08:30:00] Mise à jour vers 0.64.0 installée (5 fichiers), redémarrage\n[2026-10-13 08:31:00] Vérification impossible : perso-secret").unwrap();
+        let h = historique(&d);
+        assert_eq!(h["installation"]["code"], "installee");
+        assert_eq!(h["verification"]["code"], "erreur");
+        assert!(!h.to_string().contains("secret"));
+        std::fs::remove_dir_all(d).unwrap();
     }
     #[test]
     fn transfert_et_retour() {

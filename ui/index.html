@@ -21,7 +21,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.64.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Kompagnon<button id="version" title="Mises à jour">v0.64.1</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -487,12 +487,7 @@
           <button type="button" id="profil-choose">Ouvrir un profil…</button>
           <input type="file" id="profil-file" accept=".json,application/json" hidden>
         </div>
-        <details id="profil-diag">
-          <summary>Diagnostic local des sauvegardes</summary>
-          <p id="profil-bilan" class="aide" role="status"></p>
-          <button type="button" id="profil-refresh">Actualiser</button>
-          <button type="button" id="profil-copy" disabled>Copier ce résumé</button>
-        </details>
+        <button type="button" class="bouton-texte" id="profil-open-diag">Voir le diagnostic et les sauvegardes</button>
         <p id="profil-status" role="status" class="aide"></p>
         <div id="profil-preview" hidden>
           <p id="profil-summary"></p>
@@ -537,8 +532,25 @@
       </div>
     </section>
 
-    <section id="section-depannage" data-resume="Dossier de Kompagnon, mode sûr.">
+    <section id="section-depannage" data-resume="Diagnostic local, sauvegardes, journal et mode sûr.">
       <h2>Dépannage</h2>
+      <details id="profil-diag">
+        <summary>Diagnostic local</summary>
+        <p class="aide">Ce résumé est le texte proposé à la copie. Il exclut les noms, chemins, rapports de plantage et extraits du journal. Rien n’est envoyé.</p>
+        <div id="profil-bilan"></div>
+        <p id="profil-feedback" role="status"></p>
+        <div class="diag-actions">
+          <button type="button" id="profil-refresh">Actualiser</button>
+          <button type="button" class="principal" id="profil-copy" disabled>Copier ce résumé</button>
+        </div>
+        <p class="aide">Les dates proviennent des deux derniers journaux locaux. Les fichiers jamais créés ne comptent pas comme des erreurs.</p>
+        <h3 class="sous-titre">Examiner un problème</h3>
+        <div class="diag-actions">
+          <button type="button" id="profil-updates">Mises à jour et sauvegardes</button>
+          <button type="button" id="profil-combat">Tours et retour au chef</button>
+          <button type="button" id="profil-map">Carte et position</button>
+        </div>
+      </details>
       <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
       <div class="boutons">
         <button id="ouvrir-dossier" title="Ouvre le dossier des réglages et du journal">📁 Ouvrir le dossier de Kompagnon</button>
@@ -612,6 +624,7 @@
 <script src="raccourcis.js"></script>
 <script src="app.js"></script>
 <script src="profil.js"></script>
+<script src="diagnostic.js"></script>
 <script src="minuteurs-outils.js"></script>
 <script src="minuteurs.js"></script>
 <script src="checklist.js"></script>

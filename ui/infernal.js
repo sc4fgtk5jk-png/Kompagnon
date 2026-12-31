@@ -271,7 +271,7 @@
     team:'initiative team équipe ordre perso personnages raccourci',maj:'version update maj sauvegarde backup installation retour',
     'en-jeu':'overlay fenêtres guide chasse',mixeur:'audio volume son',barre:'overlay barre flottante',
     quetes:'guide chasse trésor',affichage:'langue taille opacité',calculateurs:'craft dégâts',
-    fenetres:'couleur cadre',depannage:'diagnostic dossier mode sûr',notif:'notifications téléphone ntfy'
+    fenetres:'couleur cadre',depannage:'diagnostics diagnostic dossier mode sûr bilan erreurs journal sauvegardes historique',notif:'notifications téléphone ntfy'
   };
   function results(){
     const words=clean(query.value).split(/\s+/);

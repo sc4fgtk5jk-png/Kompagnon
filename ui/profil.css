@@ -8,6 +8,13 @@
 #profil-status:empty { display:none }
 #profil-summary { white-space:pre-line; line-height:1.55; font-size:13px }
 
-#profil-diag { margin-top:12px; border-top:1px solid #674677; padding-top:10px }
-#profil-diag summary { cursor:pointer; color:#e4ccff }
-#profil-bilan { white-space:pre-line }
+#profil-open-diag { margin-top:10px }
+#profil-diag { margin:12px 0; padding:14px; border:1px solid #674677; border-radius:14px; background:linear-gradient(125deg,#2c2039,#191524); scroll-margin-top:100px }
+#profil-diag summary { cursor:pointer; color:#ffcb90; font-weight:700 }
+#profil-bilan { font-size:13px; line-height:1.55; user-select:text }
+#profil-bilan div { padding:8px 0; border-bottom:1px solid #483855; color:#ddd1f2 }
+#profil-bilan strong { color:#fff5e8 }
+#profil-bilan .diag-attention { color:#ffbd76 }
+#profil-feedback { font-size:13px; color:#dfcdfa }
+.diag-actions { display:flex; flex-wrap:wrap; gap:8px }
+#profil-diag button,#profil-open-diag { white-space:normal; height:auto; min-width:0; max-width:100%; padding:8px 10px; line-height:1.35 }

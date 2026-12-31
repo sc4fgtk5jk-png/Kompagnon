@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.64.1", [
+    "Réglages → Aide → Dépannage. Retrouve les dernières mises à jour, les sauvegardes, le mode sûr et les données de jeu dans un résumé local.",
+    "Relis le résumé avant de le copier. Les noms, journaux et messages d’erreur détaillés restent sur ton PC."
+  ]],
   ["0.64.0", [
     "Accueil → Personnaliser. Choisis un à quatre favoris et retrouve tes trois dernières rubriques.",
     "Ouvre ton parcours depuis l’accueil. Les raccourcis d’origine restent disponibles avec Par défaut puis Appliquer."
