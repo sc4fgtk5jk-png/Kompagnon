@@ -18,6 +18,7 @@ async function open(){
  await p.goto(url('ui/index.html').href);
  await p.click('[data-onglet=equipe]');
  await p.click('#formations summary');
+ await p.waitForSelector('#formation-membres input[value=Cra]');
 }
 await open();
 await p.fill('#formation-nom','Duo');
@@ -27,6 +28,7 @@ await p.click('[aria-label="Monter Enu"]');
 await p.click('[aria-label="Monter Enu"]');
 await p.click('#formation-sauver');
 assert.equal(await p.evaluate(()=>writes.length),0);
+assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem("formations-v1"))),[{nom:"Duo",membres:["Enu","Cra"]}]);
 await open();
 await p.selectOption('#formation-liste','0');
 await p.click('#formation-activer');

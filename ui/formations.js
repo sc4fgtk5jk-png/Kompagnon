@@ -61,7 +61,8 @@
     note(index<0 ? "Équipe supprimée de la liste." : "Composition sauvegardée. L’équipe en jeu reste inchangée.");
   }
   panel.ontoggle = () => {
-    if (!panel.open || busy) return;
+    if (!panel.open) { field("actions").disabled = true; return; }
+    if (busy) return;
     try {
       const data = JSON.parse(localStorage.getItem(key) || "[]");
       if (!valid(data)) throw Error();
@@ -113,7 +114,7 @@
       if (reverting) refresh();
       note(reverting ? "Composition précédente restaurée." : "Équipe activée · "+row.nom);
     } catch(e) { note("Activation non confirmée. Actualise l’équipe pour vérifier. "+String(e)); }
-    finally { busy = false; field("actions").disabled = false; }
+    finally { busy = false; field("actions").disabled = !panel.open; }
   }
   field("activer").onclick = () => apply(rows[+select.value],false);
   field("annuler").onclick = () => apply(undo,true);
