@@ -706,6 +706,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.72.0", ["Réglages → Affichage. Choisis Œuf infernal, Lagon, Braise ou Glacier et personnalise la couleur d’accent.","Trois densités pour la fenêtre principale. Les fenêtres en jeu peuvent reprendre les couleurs sans changer de taille."]],
   ["0.71.0", [
     "Outils → Bilan. Note tes gains, tes dépenses et la durée de tes sessions pour comparer leur rentabilité par heure.",
     "Filtre par période, activité, personnage ou équipe. Le bilan reste local et fait partie de la sauvegarde du profil."

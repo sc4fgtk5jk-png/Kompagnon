@@ -275,7 +275,7 @@
     combat:'chef leader initiative tour switch auto focus ordre voix fin combat retour',
     team:'initiative team équipe ordre perso personnages raccourci',maj:'version update maj sauvegarde backup installation retour',
     'en-jeu':'overlay fenêtres guide chasse',mixeur:'audio volume son',barre:'overlay barre flottante',
-    quetes:'guide chasse trésor',affichage:'langue taille opacité',calculateurs:'craft dégâts',
+    quetes:'guide chasse trésor',affichage:'langue taille opacité palette couleur apparence densité',calculateurs:'craft dégâts',
     fenetres:'couleur cadre',depannage:'diagnostics diagnostic dossier mode sûr bilan erreurs journal sauvegardes historique',notif:'notifications téléphone ntfy'
   };
   function results(){

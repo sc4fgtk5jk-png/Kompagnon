@@ -1,6 +1,11 @@
 // Interface en anglais : texte français exact → traduction.
 // Les noms du jeu (DofusDB) restent en français.
 window.KOMPAGNON_EN = {
+"Apparence":"Appearance","Œuf infernal":"Infernal Egg","Lagon":"Lagoon","Braise":"Ember","Glacier":"Glacier",
+"Densité":"Density","Aérée":"Spacious","Accent personnalisé":"Custom accent","Couleur d’accent":"Accent color",
+"Appliquer les couleurs aux fenêtres en jeu":"Apply colors to in-game windows",
+"La densité agit sur la fenêtre principale. Les accents personnalisés sont éclaircis pour préserver la lisibilité.":"Density applies to the main window. Custom accents are lightened to keep text legible.",
+"Rétablir l’apparence initiale":"Restore default appearance",
 "● Démarrage…": "● Starting…",
 "Quoi de neuf": "What's new",
 "Donner ton avis ou une idée": "Give feedback or an idea",

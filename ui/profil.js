@@ -2,7 +2,7 @@
   const $ = id => document.getElementById("profil-" + id);
   const call = (cmd, args) => window.__TAURI__.core.invoke("profil_" + cmd, args);
   const limit = 16 * 1024 * 1024;
-  const fixed = new Set(["bilan-v1","formations-v1","metiers","metier-serveur","metier-lot","metier-prix-v1","fm-etat",
+  const fixed = new Set(["apparence-v1","bilan-v1","formations-v1","metiers","metier-serveur","metier-lot","metier-prix-v1","fm-etat",
     "carnet-farm","soiree-donjons","quete-reponses","quetes_recentes","minuteurs-recents",
     "couleurs-quetes","donjon-strategies","prix-hdv"]);
   const allowed = k => fixed.has(k) ||
@@ -31,6 +31,7 @@
       const v = JSON.parse(raw);
       safe(v);
       if (key.startsWith("succes-v1/")) check(Array.isArray(v) && v.every(id=>Number.isSafeInteger(id) && id>=0) && new Set(v).size===v.length,"Suivi des succès invalide.");
+      if (key === "apparence-v1") check(window.apparenceValide(v),"Apparence invalide.");
       if (key === "bilan-v1") check(window.bilanValide(v),"Bilan de sessions invalide.");
       if (key === "formations-v1") check(window.formationsValides(v),"Composition d’équipe invalide.");
       if (key.startsWith("plan-v1/")) check(record(v) && Array.isArray(v.ids) && v.ids.every(Number.isSafeInteger)

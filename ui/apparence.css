@@ -1,0 +1,45 @@
+/* Les palettes modifient les surfaces et les accents, sans teinter les images. */
+:root[data-palette] {
+  --look-deep:color-mix(in srgb,var(--look-base) 6%,#0b0c13);
+  --look-card:color-mix(in srgb,var(--look-base) 12%,#11121a);
+  --look-line:color-mix(in srgb,var(--look-base) 34%,#201f2b);
+  --look-tab:linear-gradient(115deg,color-mix(in srgb,var(--look-base) 43%,#110f1c),var(--look-card));
+  --fond:var(--look-deep);--carte:var(--look-card);--bord:var(--look-line);
+  --or:var(--look-accent);--or-clair:var(--look-accent);--accent:var(--look-accent);
+  --amethyste:var(--look-base);--lueur:color-mix(in srgb,var(--look-base) 60%,white);
+}
+[data-palette] body.principale{background:radial-gradient(ellipse at 75% 0,var(--look-card),transparent 65%) fixed,var(--look-deep)}
+[data-palette] #rail,[data-palette] #cadre{background:linear-gradient(145deg,var(--look-card),var(--look-deep));border-color:var(--look-line)}
+[data-palette] #rail .onglet-ico,[data-palette] #cadre header .titre,[data-palette] #hero small{color:var(--look-accent)}
+[data-palette] #rail #onglets button.actif,[data-palette] #groups button[aria-pressed=true],
+[data-palette] #cadre #persos .perso.actif{background:var(--look-tab);border-color:var(--look-base);box-shadow:inset 3px 0 var(--look-accent);color:white}
+[data-palette] #cadre :is(header,.entete,footer),[data-palette] #barre-bas{background:var(--look-tab);border-color:var(--look-line)}
+[data-palette] #groups,[data-palette] .principale .pied:not([hidden]){background:var(--look-deep);border-color:var(--look-line)}
+[data-palette] .principale .panneau>section,[data-palette] #dashboard article,[data-palette] #home #quick button,
+[data-palette] .principale :is(.ligne,.sc-row:not(:has(input:checked)),.metier-recette,.donjon-fiche){background:var(--look-card);border-color:var(--look-line)}
+[data-palette] .principale section h2:after{background:linear-gradient(90deg,var(--look-base),transparent)}
+[data-palette] .principale button.principal,[data-palette] #home #hero button,[data-palette] #formation-activer:enabled{background:var(--look-accent);color:#110f1c;border-color:var(--look-accent)}
+[data-palette] .principale :is(input,select,textarea):focus-visible,[data-palette] button:focus-visible{outline:2px solid var(--look-accent);outline-offset:1px}
+[data-palette] .principale :is(input[type=checkbox],input[type=range]){accent-color:var(--look-base)}
+[data-palette] .principale button:not(.principal):hover{border-color:var(--look-base)}
+[data-density=compact]{--look-gap:8px;--look-pad:11px;--look-row:6px;--look-nav:36px}
+[data-density=large]{--look-gap:18px;--look-pad:23px;--look-row:14px;--look-nav:48px}
+html:is([data-density=compact],[data-density=large]) .principale .panneau>section{padding:var(--look-pad) min(var(--look-pad),3vw);margin-bottom:var(--look-gap)}
+html:is([data-density=compact],[data-density=large]) .principale .panneau section .reglages{row-gap:var(--look-gap)}
+html:is([data-density=compact],[data-density=large]) #dashboard article{padding:var(--look-pad)}
+html:is([data-density=compact],[data-density=large]) :is(#dashboard,#quick,#succes-liste){gap:var(--look-gap)}
+html:is([data-density=compact],[data-density=large]) .principale :is(#team .ligne,.bil-row,#quick button){padding-block:var(--look-row)}
+@media(min-width:760px){html:is([data-density=compact],[data-density=large]) #rail #onglets button{height:var(--look-nav)}}
+#look-panel{border:1px solid var(--bord);border-radius:11px;padding:12px;margin:10px 0 16px;background:#08071535;min-width:0}
+#look-panel .look-palettes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;margin:10px 0}
+#look-panel button[data-skin]{background:linear-gradient(115deg,color-mix(in srgb,var(--swatch) 28%,#14101d),#13121d);color:white;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:7px;white-space:normal}
+#look-panel button[data-skin]:before{content:"";background:linear-gradient(135deg,var(--swatch) 55%,var(--spark) 55%);width:16px;height:20px;flex:none;border-radius:60% 60% 50% 50% / 74% 74% 42% 42%}
+#look-panel button[aria-pressed=true]{border-color:var(--spark);box-shadow:inset 0 -3px var(--spark)}
+#look-panel .look-options,#look-panel label,#look-panel .look-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#look-panel .look-options{gap:10px 20px}
+#look-panel input[type=color]{height:30px;width:42px;padding:1px;cursor:pointer}
+#look-panel input:disabled{opacity:.5}
+#look-panel .look-foot{margin-top:10px;justify-content:space-between}
+#look-status{color:var(--ok);font-size:12px}
+
+#look-panel button[data-skin][aria-pressed=false]{box-shadow:none;border-color:var(--bord)}

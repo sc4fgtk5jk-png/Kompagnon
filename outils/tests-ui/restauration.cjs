@@ -106,6 +106,7 @@ async function run(){
     localStorage.setItem("formations-v1",JSON.stringify([{nom:"Duo",membres:["Essai-A","Essai-B"]}]));
     localStorage.setItem("succes-v1/Essai-A","[37,9104]");
     localStorage.setItem("bilan-v1",JSON.stringify([{jour:"2026-01-15",activite:"Donjon",perso:"Essai-A",minutes:60,gains:25000,frais:4000}]));
+    localStorage.setItem("apparence-v1",JSON.stringify({palette:"lagon",density:"compact",custom:false,color:"#93f7df",overlays:true}));
     localStorage.setItem("temoin-local","intact");
   });
   phase("export initial");
@@ -117,6 +118,7 @@ async function run(){
   assert.equal(JSON.parse(a.outils["bilan-v1"])[0].gains,25000);
   assert.equal(a.outils["succes-v1/Essai-A"],"[37,9104]");
   assert.deepEqual(JSON.parse(a.outils["formations-v1"])[0].membres,["Essai-A","Essai-B"]);
+  assert.equal(JSON.parse(a.outils["apparence-v1"]).palette,"lagon");
   assert(!Object.hasOwn(a.outils,"temoin-local"));
   const b=structuredClone(a);
   b.reglages.opacite_barre=76;
@@ -127,6 +129,7 @@ async function run(){
   delete b.outils["plan-v1/Essai-A"];
   delete b.outils["formations-v1"];
   delete b.outils["bilan-v1"];
+  delete b.outils["apparence-v1"];
   delete b.outils["succes-v1/Essai-A"];
   b.outils["metier-stock/Essai"]=JSON.stringify({123:9});
   const file=path.join(env.RUNNER_TEMP,"cible.json");
@@ -135,6 +138,7 @@ async function run(){
     ["composition invalide",JSON.stringify({...b,outils:{"formations-v1":"[{}]"}}),"Composition d’équipe invalide"],
     ["succès invalides",JSON.stringify({...b,outils:{"succes-v1/Essai-A":"[1,1]"}}),"Suivi des succès invalide"],
     ["bilan invalide",JSON.stringify({...b,outils:{"bilan-v1":"[{}]"}}),"Bilan de sessions invalide"],
+    ["apparence invalide",JSON.stringify({...b,outils:{"apparence-v1":"{}"}}),"Apparence invalide"],
     ["fichier tronqué",JSON.stringify(b).slice(0,-4),"illisible ou tronqué"],
     ["version incompatible",JSON.stringify({...b,version:999}),"Version de profil incompatible"]
   ]){

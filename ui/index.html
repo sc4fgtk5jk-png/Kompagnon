@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="infernal.css">
   <link rel="stylesheet" href="parcours.css">
 <link rel="stylesheet" href="profil.css">
+  <link rel="stylesheet" href="apparence.css">
+  <script src="apparence.js"></script>
 </head>
 <body class="principale">
 <main>
@@ -21,7 +23,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.71.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.72.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -445,6 +447,23 @@
 
     <section id="section-affichage" data-resume="Langue, taille et opacité des fenêtres, overlay, donjon repéré.">
       <h2>Affichage</h2>
+      <div id="look-panel">
+        <strong>Apparence</strong>
+        <div class="look-palettes" role="group" aria-label="Palette">
+          <button type="button" data-skin="infernal">Œuf infernal</button>
+          <button type="button" data-skin="lagon">Lagon</button>
+          <button type="button" data-skin="braise">Braise</button>
+          <button type="button" data-skin="glacier">Glacier</button>
+        </div>
+        <div class="look-options">
+          <label>Densité<select id="look-density" autocomplete="off"><option value="compact">Compacte</option><option value="standard">Normale</option><option value="large">Aérée</option></select></label>
+          <label><input id="look-custom" autocomplete="off" type="checkbox">Accent personnalisé</label>
+          <input type="color" id="look-color" autocomplete="off" aria-label="Couleur d’accent">
+          <label><input id="look-overlays" autocomplete="off" type="checkbox">Appliquer les couleurs aux fenêtres en jeu</label>
+        </div>
+        <p class="aide">La densité agit sur la fenêtre principale. Les accents personnalisés sont éclaircis pour préserver la lisibilité.</p>
+        <div class="look-foot"><button type="button" id="look-reset">Rétablir l’apparence initiale</button><span id="look-status" role="status"></span></div>
+      </div>
       <div class="reglages">
         <label for="langue">Langue</label>
         <select id="langue" title="Language">
