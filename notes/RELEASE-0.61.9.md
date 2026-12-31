@@ -1,4 +1,4 @@
-## Kompagnon 0.61.9
+## Tizécaille 0.61.9
 
 - 18 objectifs documentés dans cinq quêtes. Deux parcours à cocher par personnage pour Fanfouille et Rester planté là.
 - Srambad · Trouve la caisse d’explosifs dans Os sitôt dit, aussitôt fait.

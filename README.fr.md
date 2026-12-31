@@ -1,46 +1,50 @@
-<img src="ui/oeuf.png" width="92" alt="Œuf infernal">
+[English](README.md) · **Français** · [**Télécharger Tizécaille pour Windows**](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) · [Notes de version](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
-# Tizécaille
+![Tizécaille et sa barre flottante](docs/preview/tizecaille-fr.png)
 
-Anciennement **Kompagnon**. Lance toujours `Kompagnon.exe` sous Windows.
+# Organisateur multi-comptes et overlay pour Dofus 3
 
-[English](README.md) · **Français** · [Télécharger pour Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
+Ton personnage principal mène le groupe, mais un autre joue en premier ? La **couronne** indique le chef que tu as choisi. La **tuile claire** indique la fenêtre active. Passe au personnage suivant au clavier ou clique sur son écaille pour le retrouver.
 
-**Organisateur multi-comptes et overlay en jeu pour Dofus 3 sur Windows**
+## Prêt pour le donjon ?
 
-À qui de jouer ? Quel personnage doit encore valider cette quête ? Kompagnon affiche l’ordre de jeu au-dessus de Dofus et garde le fil des quêtes de chaque personnage.
+Ouvre la fiche du boss, vérifie ses résistances et prépare ta stratégie. Dans **Quêtes liées**, vérifie qui a encore une étape à valider avant de lancer le combat.
 
-| Outil | Ce que tu peux faire |
-| --- | --- |
-| **Barre flottante** | Passe d’un personnage à l’autre en une touche et repère ton chef grâce à la couronne. |
-| **Parcours de quêtes** | Regroupe les étapes proches et retrouve les prérequis manquants de chaque personnage. |
-| **Fiches de donjons** | Consulte les résistances du boss et note ta stratégie, les rôles et l’ordre des salles. |
-| **Chasse au trésor** | Recherche un indice et copie la destination à coller en jeu. |
-| **Carnet PL** | Chronomètre tes runs et compare ton record à la moyenne du groupe. |
+![Galerie des donjons](docs/preview/donjons.png)
 
- ![Galerie de donjons · données de démonstration](docs/preview/donjons.png)
+## Reprends la bonne quête sur le bon perso
 
-Ouvre **Quêtes liées** dans une fiche de donjon pour consulter le suivi de chaque personnage. Les portraits © Ankama sont chargés depuis DofusDB à l’affichage.
+Regroupe les étapes proches et retrouve les prérequis que tu dois encore vérifier. La progression que tu coches reste associée à chaque personnage.
 
-**Quêtes → Succès** · Recherche parmi 2 857 fiches, suis tes succès par personnage et consulte les quêtes et donjons associés.
+![Parcours de quêtes](docs/preview/route.png)
 
-<details>
-<summary>Voir le parcours de quêtes avec un personnage fictif</summary>
+## Que fabriquer avec tes ressources ?
 
-![Étapes proches et accès à vérifier](docs/preview/route.png)
+Dans **Outils → Atelier des métiers**, choisis ton métier et recherche une ressource. Ouvre une recette pour voir ce qui manque à ton lot selon le stock que tu as renseigné.
 
-</details>
+![Recettes associées au blé](docs/preview/atlas.png)
 
-> Kompagnon est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
+**Entre deux combats**, compare tes gains nets par heure dans le bilan, chronomètre tes runs dans le carnet de PL ou change les couleurs de ton HUD.
+
+![Palettes et densité](docs/preview/palettes.png)
+
+_Captures avec données de démonstration. Les portraits en jeu proviennent de DofusDB, © Ankama._
+
+## Installer sur Windows
+
+1. [Télécharge Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) et extrais tout dans un dossier dédié.
+2. Lance **Tizécaille.exe** en conservant WebView2Loader.dll à côté.
+3. Connecte tes personnages, choisis ton chef dans **Équipe** et vérifie tes raccourcis dans **Réglages → Commandes**.
+
+Déjà installé ? Garde ton raccourci. L’archive Kompagnon sert à la mise à jour des anciennes installations.
+
+> Tizécaille est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
 > Dofus est une marque d'Ankama Games.
 
-## Un outil qui respecte les règles du jeu
-
-Tizécaille fonctionne comme un Alt+Tab amélioré. Il est conçu pour rester du bon côté des
-conditions d'utilisation de Dofus :
+## Comment fonctionne la barre ?
 
 - **aucune lecture** de la mémoire ou du trafic réseau du jeu ;
-- **aucun clic ni aucune frappe** envoyés au jeu : Kompagnon choisit seulement quelle fenêtre
+- **aucun clic ni aucune frappe** envoyés au jeu : Tizécaille choisit seulement quelle fenêtre
   passe au premier plan ;
 - les commandes `/travel` sont **copiées dans le presse-papier** : c'est le joueur qui les colle
   et valide lui-même ;
@@ -49,7 +53,7 @@ conditions d'utilisation de Dofus :
 
 ## Interface Œuf infernal
 
-Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Kompagnon. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
+Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Tizécaille. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
 
 [Dernières notes de version](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
@@ -80,12 +84,6 @@ Dans **Quêtes → Parcours de quêtes**, indique le niveau du personnage (200 p
 - **Mémoire de la place** de chaque fenêtre, icône près de l'horloge, mises à jour signalées
   par un bandeau (rien ne s'installe tout seul).
 
-## Installer
-
-Télécharger le zip de la dernière version, le dézipper, puis lancer `Kompagnon.exe`
-(garder `WebView2Loader.dll` dans le même dossier). Le fichier `A LIRE.txt` du zip explique
-les premiers pas. WebView2 est déjà présent sur Windows 10 et 11 à jour.
-
 ## Compiler
 
 Tizécaille est fait avec [Tauri 2](https://tauri.app) : un cœur en Rust (`src-tauri/`) et une
@@ -112,11 +110,11 @@ cargo build --release --target x86_64-pc-windows-gnu --features tauri/custom-pro
 ```
 
 L'exe sort dans `target/x86_64-pc-windows-gnu/release/organiseur-dofus.exe`, à renommer
-`Kompagnon.exe` et à livrer avec `WebView2Loader.dll`.
+`Tizécaille.exe` et à livrer avec `WebView2Loader.dll`.
 
 ### Mises à jour
 
-Au démarrage, Kompagnon recherche les versions stables sur [GitHub](https://github.com/sc4fgtk5jk-png/Kompagnon/releases). Les préversions sont exclues du canal stable.
+Au démarrage, Tizécaille recherche les versions stables sur [GitHub](https://github.com/sc4fgtk5jk-png/Kompagnon/releases). Les préversions sont exclues du canal stable.
 
 Plus de détails (architecture, tests, mode sans le jeu) : [LISEZ-MOI.md](LISEZ-MOI.md).
 

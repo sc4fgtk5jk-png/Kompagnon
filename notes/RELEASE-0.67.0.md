@@ -1,4 +1,4 @@
-## Kompagnon 0.67.0
+## Tizécaille 0.67.0
 
 - Tizécaille affiche les portraits des boss et des monstres dans les donjons et le bestiaire. Les images © Ankama sont demandées à DofusDB à l’affichage. En cas d’indisponibilité, les fiches restent lisibles.
 - Dans une fiche, ouvre Quêtes liées et sélectionne ton personnage. Actualiser relit le guide sans cocher de case. Les 343 quêtes indexées peuvent comporter plusieurs lieux possibles. Une quête liée ne constitue pas un prérequis obligatoire.

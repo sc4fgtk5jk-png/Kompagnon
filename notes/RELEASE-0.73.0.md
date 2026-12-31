@@ -1,4 +1,4 @@
-## Kompagnon 0.73.0
+## Tizécaille 0.73.0
 
 - Tizécaille • Outils → Atelier des métiers → Encyclopédie. Recherche les recettes et ressources du métier sélectionné à tous les niveaux, même sans accents.
 - Passe d’un ingrédient aux recettes qui l’utilisent. Vérifie le niveau de récolte lorsqu’il est connu et les quantités manquantes pour le lot selon le stock enregistré manuellement.

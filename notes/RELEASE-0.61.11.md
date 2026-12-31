@@ -1,4 +1,4 @@
-## Kompagnon 0.61.11
+## Tizécaille 0.61.11
 
 - 37 objectifs documentés dans huit quêtes. Le guide ajoute 19 objectifs cartographiés et 18 étapes sans trajet unique.
 - Les démons de midi · Repères pour Trezz et Vindeux dans le Jour présent.

@@ -1,4 +1,4 @@
-## Kompagnon 0.71.0
+## Tizécaille 0.71.0
 
 - Tizécaille • Outils → Bilan. Saisis la date, la durée, les gains et les dépenses de chaque session. Le personnage ou nom d’équipe est facultatif. Enregistre une session de groupe une seule fois.
 - Compare les activités selon le net par heure. Le calcul divise le net cumulé par la durée totale des sessions retenues. Filtre par période, activité et personnage ou équipe.

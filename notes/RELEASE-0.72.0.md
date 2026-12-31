@@ -1,4 +1,4 @@
-## Kompagnon 0.72.0
+## Tizécaille 0.72.0
 
 - Tizécaille • Réglages → Affichage. Choisis Œuf infernal, Lagon, Braise ou Glacier. La couleur d’accent personnalisée est éclaircie pour rester lisible.
 - Règle la densité de la fenêtre principale et applique les couleurs aux fenêtres en jeu si tu le souhaites. Les automatismes restent inchangés.

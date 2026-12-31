@@ -1,43 +1,42 @@
-<img src="ui/oeuf.png" width="92" alt="Infernal Egg">
+**English** · [Français](README.fr.md) · [**Download Tizécaille for Windows**](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) · [Release notes](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
 
-# Tizécaille
+![Tizécaille and the floating team bar](docs/preview/tizecaille-en.png)
 
-Formerly **Kompagnon**. The Windows executable is still named `Kompagnon.exe`.
+# Multi-account organizer and overlay for Dofus 3
 
-**English** · [Français](README.fr.md) · [Download for Windows](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
+Your leader started the fight. Your fastest character plays first. The **crown** marks your chosen leader while the **bright tile** shows the active window. Switch characters with a shortcut or click their tile above the game.
 
-**Multi-account organizer & in-game overlay for Dofus 3 on Windows**
+## Is everyone ready for the dungeon?
 
-Whose turn is it? Which character still needs that quest? Kompagnon keeps your team in turn order above the game and remembers where each character left off.
+Check the boss’s resistances and save your strategy. Open **Linked quests** to see which characters still have a step to complete before the fight.
 
-| Tool | What you can do |
-| --- | --- |
-| **Floating team bar** | Switch windows with one shortcut and spot your leader by the crown. |
-| **Quest planner** | Group nearby stops and see which character still needs a prerequisite. |
-| **Dungeon guides** | Check boss resistances, then save your strategy, team roles and room order. |
-| **Treasure hunts** | Look up clues and copy a destination to paste into the game. |
-| **Levelling log** | Time your runs and compare your best time with your group average. |
+![Dungeon gallery](docs/preview/donjons.png)
 
- ![Dungeon gallery · sample data](docs/preview/donjons.png)
+## Pick up each character’s quest where you left off
 
-Open **Quêtes liées** on a dungeon card to check each character’s saved progress. Portraits © Ankama load from DofusDB when visible.
+Group nearby stops, check prerequisites and record progress separately for every character.
 
-**Achievements** · Search 2,857 entries, track progress per character and preview linked quests or dungeon guides.
+![Quest route](docs/preview/route.png)
 
-<details>
-<summary>Preview the quest planner · French interface, sample character</summary>
+## What can you craft with your loot?
 
-![Quest route with nearby stops and requirements to check](docs/preview/route.png)
+Choose a profession and search for a resource. Open any matching recipe to see what’s missing for your batch based on the stock you entered.
 
-</details>
+![Recipes using wheat](docs/preview/atlas.png)
 
-## Get started
+**Between fights**, compare net kamas per hour, time your runs or pick a new HUD palette.
 
-1. Download the Windows ZIP from the [latest stable release](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest).
-2. Extract the entire archive. Keep `WebView2Loader.dll` next to `Kompagnon.exe`.
-3. Run `Kompagnon.exe`. With your characters connected, open **Équipe** to select your leader. Check **Réglages → Commandes** for your shortcuts.
+![Palette and density settings](docs/preview/palettes.png)
 
-Tizécaille checks GitHub for stable releases at startup. The French labels below match the French interface.
+_French UI with sample data. Game portraits via DofusDB, © Ankama._
+
+## Get started on Windows
+
+1. [Download Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) and extract everything into a dedicated folder.
+2. Run **Tizécaille.exe** with WebView2Loader.dll beside it.
+3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
+
+Already installed? Keep your shortcut. The Kompagnon archive supports updates for existing installations.
 
 ## Play across windows
 
@@ -47,7 +46,7 @@ Tizécaille checks GitHub for stable releases at startup. The French labels belo
 - **Uncertain requirements** — Check **Accès à vérifier** for quests that need confirmation. If you already accepted one in game, choose **Déjà acceptée en jeu**. You can undo this without changing prerequisite progress.
 - **Tools** — Look up the daily Almanax, follow treasure hunt clues, track Archmonsters and compare run times in the levelling log. Timers keep running while their windows are hidden.
 
-## What Kompagnon can see
+## What Tizécaille can see
 
 Tizécaille brings windows to the foreground. It does not read game memory, inspect game traffic or send clicks or keystrokes to the game. You paste and confirm copied `/travel` commands yourself. The optional return-to-leader feature uses local recognition of the combat results screen. Quest routes rely on progress you record, without reading your inventory or quest log.
 

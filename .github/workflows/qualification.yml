@@ -21,7 +21,7 @@ jobs:
           $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
           $release = Invoke-RestMethod $url
           if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
-          $name = "Kompagnon-$v-Windows.zip"
+          $name = "Tizecaille.zip"
           $asset = $release.assets | Where-Object name -eq $name
           $zip = Join-Path $env:RUNNER_TEMP $name
           Invoke-WebRequest $asset.browser_download_url -OutFile $zip
@@ -29,8 +29,8 @@ jobs:
           if ("sha256:$digest" -ne $asset.digest) { throw 'Empreinte invalide' }
           if ($v -eq '0.64.0' -and $digest -ne 'f28858c5047084bee81850ee27e6f6c1f57b0842830da6f23370c9ea1e3e20c2') { throw 'ZIP modifié' }
           Expand-Archive $zip "$env:RUNNER_TEMP/portable"
-          foreach ($file in 'Kompagnon.exe','WebView2Loader.dll','A LIRE.txt') {
-            if (!(Test-Path "$env:RUNNER_TEMP/portable/Kompagnon-$v/$file" -PathType Leaf)) { throw $file }
+          foreach ($file in 'Tizécaille.exe','WebView2Loader.dll','A LIRE.txt') {
+            if (!(Test-Path "$env:RUNNER_TEMP/portable/$file" -PathType Leaf)) { throw $file }
           }
       - uses: actions/setup-node@v4
         if: matrix.scenario == 'restauration'
@@ -76,8 +76,8 @@ jobs:
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Machine jetable requise' }
           $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $dir = "$env:RUNNER_TEMP/portable/Kompagnon-$v"
-          $p = Start-Process "$dir/Kompagnon.exe" -WorkingDirectory $dir -PassThru
+          $dir = "$env:RUNNER_TEMP/portable"
+          $p = Start-Process "$dir/Tizécaille.exe" -WorkingDirectory $dir -PassThru
           try {
             for ($i=0;$i -lt 60;$i++) {
               Start-Sleep 1
@@ -114,7 +114,7 @@ jobs:
           $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
           $release = Invoke-RestMethod $url
           if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
-          $name = "Kompagnon-$v-Windows.zip"
+          $name = "Tizecaille.zip"
           $asset = $release.assets | Where-Object name -eq $name
           $zip = Join-Path $env:RUNNER_TEMP $name
           Invoke-WebRequest $asset.browser_download_url -OutFile $zip
@@ -122,8 +122,8 @@ jobs:
           if ("sha256:$digest" -ne $asset.digest) { throw 'Empreinte invalide' }
           if ($v -eq '0.64.0' -and $digest -ne 'f28858c5047084bee81850ee27e6f6c1f57b0842830da6f23370c9ea1e3e20c2') { throw 'ZIP modifié' }
           Expand-Archive $zip "$env:RUNNER_TEMP/portable"
-          foreach ($file in 'Kompagnon.exe','WebView2Loader.dll','A LIRE.txt') {
-            if (!(Test-Path "$env:RUNNER_TEMP/portable/Kompagnon-$v/$file" -PathType Leaf)) { throw $file }
+          foreach ($file in 'Tizécaille.exe','WebView2Loader.dll','A LIRE.txt') {
+            if (!(Test-Path "$env:RUNNER_TEMP/portable/$file" -PathType Leaf)) { throw $file }
           }
       - uses: actions/setup-node@v4
         with:

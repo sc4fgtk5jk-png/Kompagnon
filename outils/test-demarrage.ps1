@@ -6,6 +6,7 @@ if ($archives.Count -ne 1) { throw 'Archive unique attendue' }
 $dest = Join-Path $env:RUNNER_TEMP ('essai-' + [guid]::NewGuid())
 Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $dest
 $exe = Get-ChildItem -LiteralPath $dest -Recurse -Filter Kompagnon.exe -File
+$exe = Rename-Item -LiteralPath $exe.FullName -NewName "Tizécaille.exe" -PassThru
 if (Test-Path "$env:APPDATA/fr.organiseurdofus.app") { throw 'Profil non vierge' }
 $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
 try {

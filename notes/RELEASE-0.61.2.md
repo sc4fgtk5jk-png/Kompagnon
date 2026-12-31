@@ -1,4 +1,4 @@
-## Kompagnon 0.61.2
+## Tizécaille 0.61.2
 
 - Le choix du chef, le passage de tour et les annonces sont réunis dans Équipe → Combat. Donjons regroupe les fiches et le bestiaire.
 - Retrouve une rubrique ou un réglage depuis la recherche en haut de la fenêtre. La recherche fonctionne aussi sans accents.

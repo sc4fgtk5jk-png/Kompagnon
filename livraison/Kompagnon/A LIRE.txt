@@ -1,7 +1,16 @@
-KOMPAGNON v0.73.0
+Tizécaille v0.74.0
 Tizécaille • Organisateur multi-comptes pour Dofus 3
 
-## Kompagnon 0.73.0
+## Tizécaille 0.74.0
+
+[Windows · Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.74.0/Tizecaille.zip) — Extrais tout le ZIP et lance Tizécaille.exe. Le second ZIP sert aux mises à jour des installations existantes.
+
+- Repère les noms composés grâce à deux initiales. Un numéro distingue les sigles identiques, même en mode réduit.
+- La couronne indique le chef choisi et la pastille pleine la fenêtre active. Les commandes et les automatismes restent inchangés.
+
+Extract the portable ZIP and run Tizécaille.exe. The team bar now distinguishes similar names, the selected leader and the active window. Existing shortcuts keep working.
+
+## Tizécaille 0.73.0
 
 - Tizécaille • Outils → Atelier des métiers → Encyclopédie. Recherche les recettes et ressources du métier sélectionné à tous les niveaux, même sans accents.
 - Passe d’un ingrédient aux recettes qui l’utilisent. Vérifie le niveau de récolte lorsqu’il est connu et les quantités manquantes pour le lot selon le stock enregistré manuellement.
@@ -9,7 +18,7 @@ Tizécaille • Organisateur multi-comptes pour Dofus 3
 
 Browse recipes and resources across all levels of the selected profession. Follow ingredient links to related recipes and check missing quantities against manually saved stock.
 
-## Kompagnon 0.72.0
+## Tizécaille 0.72.0
 
 - Tizécaille • Réglages → Affichage. Choisis Œuf infernal, Lagon, Braise ou Glacier. La couleur d’accent personnalisée est éclaircie pour rester lisible.
 - Règle la densité de la fenêtre principale et applique les couleurs aux fenêtres en jeu si tu le souhaites. Les automatismes restent inchangés.
@@ -17,7 +26,7 @@ Browse recipes and resources across all levels of the selected profession. Follo
 
 Choose from four palettes, customize the accent color and adjust main window density. Overlay colors are optional. Appearance settings are included in profile exports.
 
-## Kompagnon 0.71.0
+## Tizécaille 0.71.0
 
 - Tizécaille • Outils → Bilan. Saisis la date, la durée, les gains et les dépenses de chaque session. Le personnage ou nom d’équipe est facultatif. Enregistre une session de groupe une seule fois.
 - Compare les activités selon le net par heure. Le calcul divise le net cumulé par la durée totale des sessions retenues. Filtre par période, activité et personnage ou équipe.
@@ -26,7 +35,7 @@ Choose from four palettes, customize the accent color and adjust main window den
 
 Track session income, expenses and duration manually. Filter by period, character or team and compare net kamas per hour across activities. Session history is included in profile exports.
 
-## Kompagnon 0.70.0
+## Tizécaille 0.70.0
 
 - Tizécaille • Quêtes → Succès regroupe 2 857 fiches du catalogue DofusDB. Recherche par nom, objectif, quête ou donjon. Filtre par catégorie, type de lien et état.
 - Sélectionne un personnage et coche ses succès manuellement. Les points affichés correspondent à tes coches locales. Les succès de compte sont signalés et restent suivis séparément. Le suivi est inclus dans les exports à partir de cette version.
@@ -35,7 +44,7 @@ Track session income, expenses and duration manually. Filter by period, characte
 
 Browse 2,857 achievements under Quests → Achievements. Track each character manually, preview linked quests and jump to dungeon guides. Progress is included in profile exports.
 
-## Kompagnon 0.69.0
+## Tizécaille 0.69.0
 
 - Tizécaille • Équipe → Mes équipes. Nomme une composition, coche les membres et utilise les flèches pour régler leur ordre. Sauvegarder ne modifie pas la sélection en cours.
 - Hors combat, clique sur Activer cette équipe. Les autres personnages sont mis de côté. Le chef configuré doit être inclus. Les raccourcis, couleurs, initiatives et progressions restent attachés aux personnages.
@@ -44,14 +53,14 @@ Browse 2,857 achievements under Quests → Achievements. Track each character ma
 
 Save named team lineups, activate them manually outside combat and undo the last switch during the same session. Include your configured leader. Shortcuts and quest progress remain per character.
 
-## Kompagnon 0.68.1
+## Tizécaille 0.68.1
 
 - L’œuf infernal arbore le T de Tizécaille sur Windows, dans les overlays et sur la barre flottante. Dix formats Windows de 16 à 256 pixels.
 - La fenêtre principale et le menu de la zone de notification affichent Tizécaille. Le nom Kompagnon.exe, les sauvegardes et le mécanisme de mise à jour restent inchangés.
 
 The new Tizécaille egg icon is available on Windows and in overlays. Keep using Kompagnon.exe.
 
-## Kompagnon 0.68.0
+## Tizécaille 0.68.0
 
 - Tizécaille harmonise le nom affiché dans les menus et conserve Kompagnon.exe et les dossiers existants.
 - Métiers • Ajoute des lots de plusieurs paliers dans un panier temporaire par métier et profil local. Le panier déduit le stock enregistré une seule fois et signale les prix manquants. Les prix restent manuels. Copie les achats avant de fermer l’application.
@@ -61,7 +70,7 @@ The new Tizécaille egg icon is available on Windows and in overlays. Keep using
 
 Combine recipes in a temporary shopping basket, estimate remaining group runs, copy a session summary and filter monster drops. Prices and stock are entered manually.
 
-## Kompagnon 0.67.0
+## Tizécaille 0.67.0
 
 - Tizécaille affiche les portraits des boss et des monstres dans les donjons et le bestiaire. Les images © Ankama sont demandées à DofusDB à l’affichage. En cas d’indisponibilité, les fiches restent lisibles.
 - Dans une fiche, ouvre Quêtes liées et sélectionne ton personnage. Actualiser relit le guide sans cocher de case. Les 343 quêtes indexées peuvent comporter plusieurs lieux possibles. Une quête liée ne constitue pas un prérequis obligatoire.
@@ -69,7 +78,7 @@ Combine recipes in a temporary shopping basket, estimate remaining group runs, c
 
 Boss and monster portraits load from DofusDB. Review linked quests per character using your local guide progress. The floating HUD now distinguishes the selected leader from the active character.
 
-## Kompagnon 0.66.0
+## Tizécaille 0.66.0
 
 - Tizécaille est le nouveau nom affiché à l’accueil. Le ZIP, Kompagnon.exe, les sauvegardes et le canal de mise à jour gardent leurs noms habituels.
 - Donjons propose sept illustrations symboliques locales et un retour aux résultats qui conserve les filtres. Recherche aussi les boss de La Source par leur nom.
@@ -78,27 +87,27 @@ Boss and monster portraits load from DofusDB. Review linked quests per character
 
 Tizécaille is the new name on the home screen. The illustrated dungeon browser includes boss weaknesses, section shortcuts and boss search for La Source. Keep using Kompagnon.exe.
 
-## Kompagnon 0.65.0
+## Tizécaille 0.65.0
 
 - Quêtes → Parcours de quêtes ouvre directement la préparation du trajet. Indique ton niveau puis clique sur Appliquer. Pour un personnage Oméga, indique 200. Le niveau conseillé des quêtes ne bloque pas la carte.
 - Chaque personnage garde son niveau, ses quêtes et ses confirmations. Le parcours vérifie les quêtes terminées et les alternatives connues. Consulter une étape plus avancée dans le guide ne valide plus les étapes précédentes dans le parcours.
 - Une quête peut quitter la carte et rester dans « Accès à vérifier ». Vérifie les objets et conditions dans le jeu. Si tu as déjà accepté la quête, « Déjà acceptée en jeu » permet de la retrouver sans cocher ses prérequis. Cette confirmation est réversible. Un niveau indiqué trop bas reste bloquant.
-- Kompagnon ne lit ni l’inventaire ni le journal de quêtes du jeu. L’exactitude du parcours dépend des données disponibles et de ta progression renseignée. Les automatismes de combat restent inchangés.
+- Tizécaille ne lit ni l’inventaire ni le journal de quêtes du jeu. L’exactitude du parcours dépend des données disponibles et de ta progression renseignée. Les automatismes de combat restent inchangés.
 
-## Kompagnon 0.64.2
+## Tizécaille 0.64.2
 
 - Le panneau des vignettes adapte les images à la zone disponible sur l’écran, en ligne comme en colonne. La taille demandée reste enregistrée et revient quand la place le permet.
 - Le calcul tient compte du zoom au survol et de la taille des fenêtres en jeu. Le panneau ne se recentre pas automatiquement.
 - Contrôles hors jeu avec quatre personnages fictifs. La projection des fenêtres Dofus en direct reste à confirmer en jeu. Les automatismes de combat restent inchangés.
 
-## Kompagnon 0.64.1
+## Tizécaille 0.64.1
 
 - Dans Réglages → Aide → Dépannage, ouvre Diagnostic local. Tu peux aussi y accéder depuis Mises à jour.
 - Le résumé distingue la dernière vérification de la dernière installation identifiées dans les journaux. Il regroupe les sauvegardes, le mode sûr, les données du jeu et le recours au cache DofusDB.
 - Actualiser relit les informations locales à la demande. Relis le résumé avant de le copier. Aucun envoi automatique.
 - Les détails du combat et de la carte restent accessibles séparément. Les automatismes et les raccourcis sont inchangés.
 
-## Kompagnon 0.64.0
+## Tizécaille 0.64.0
 
 - Sur l’accueil, choisis de un à quatre favoris. Retire un favori pour libérer une place. Pour revenir aux quatre raccourcis d’origine, choisis « Par défaut » puis « Appliquer ».
 - Retrouve les trois dernières rubriques consultées parmi les activités proposées. Les préférences restent locales sur ce PC.
@@ -106,23 +115,23 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 - Les cartes s’adaptent aux petites fenêtres. Survole un nom abrégé pour le lire en entier.
 - Les automatismes de combat restent inchangés.
 
-## Kompagnon 0.63.0
+## Tizécaille 0.63.0
 
 - Dans Réglages → Mises à jour, « Transférer mon profil » exporte tes données vers Téléchargements. Le fichier JSON est personnel et non chiffré. Conserve-le dans un endroit privé.
 - L’export comprend ton équipe locale, les raccourcis, certains réglages d’affichage, les progressions, notes, listes, chasses, le carnet PL et les données de plusieurs outils, dont les parcours, les métiers et la forgemagie.
-- Pour restaurer ton propre fichier, enregistre d’abord tes changements et termine ton combat. L’aperçu indique les personnages en commun. La confirmation remplace les catégories transférées, crée une copie avant import dans Téléchargements et redémarre Kompagnon. Pour revenir en arrière, ouvre cette copie de secours.
+- Pour restaurer ton propre fichier, enregistre d’abord tes changements et termine ton combat. L’aperçu indique les personnages en commun. La confirmation remplace les catégories transférées, crée une copie avant import dans Téléchargements et redémarre Tizécaille. Pour revenir en arrière, ouvre cette copie de secours.
 - Le diagnostic local indique les fichiers lisibles, les copies de secours utilisées et le nombre de sauvegardes. Son résumé peut être copié sans nom de personnage.
 - Les codes d’équipe, les paramètres de notifications, la calibration, les journaux et les caches restent sur le PC. Les mécanismes de combat restent inchangés.
 - Pour une première installation, extrais le ZIP entier et conserve WebView2Loader.dll avec Kompagnon.exe.
 
-## Kompagnon 0.62.1
+## Tizécaille 0.62.1
 
 - Dans Guide de quêtes → Parcours, choisis « Par zone » pour terminer les arrêts du même secteur avant de poursuivre dans le Monde des Douze. « Proximité » reste le choix initial. Le choix est mémorisé par personnage. Les flèches permettent toujours de fixer ton propre ordre.
 - Les zones viennent du fond de carte extérieur. En son absence ou dans un autre monde, le parcours utilise la proximité. Les obstacles et transports ne sont pas calculés.
 - Les entrées disposent de leurs indications d’accès lorsqu’elles sont connues. Les passages par un temple et les choix de camp ou de milice restent à vérifier dans le guide.
 - Les automatismes de combat et raccourcis sont inchangés. Pour une première installation, extrais le ZIP entier et conserve WebView2Loader.dll avec Kompagnon.exe.
 
-## Kompagnon 0.62.0
+## Tizécaille 0.62.0
 
 - Dans Quêtes, ouvre le Guide de quêtes puis Parcours. Ajoute la quête active ou cherche une quête par son nom. La sélection est enregistrée pour chaque personnage sur ce PC.
 - Les prochaines cibles connues sur une même carte partagent un numéro. Choisis un départ ou déplace les arrêts avec les flèches. Passer masque un arrêt pour la session. Rétablir le fait revenir.
@@ -130,110 +139,110 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 - La tournée de l’équipe classe les arrêts du monde affiché. La proximité ne tient pas compte des obstacles ni des moyens de transport.
 - Les automatismes de combat et raccourcis restent inchangés. Pour une première installation, extrais le ZIP entier et conserve WebView2Loader.dll à côté de Kompagnon.exe.
 
-## Kompagnon 0.61.27
+## Tizécaille 0.61.27
 
 - Les 82 derniers objectifs ont désormais une aide de parcours. 59 ont un repère individuel, 10 des consignes sans trajet unique et 13 un parcours commun.
 - Trois nouveaux itinéraires à cocher et quatre parcours communs détaillés, dont la Corporation Parafiole.
 - Pour les 13 objectifs en commun, les lieux sont connus. Leur attribution à chaque identifiant reste à confirmer dans Dofus.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.26
+## Tizécaille 0.61.26
 
 - 90 objectifs documentés sur 62 quêtes, dont 70 avec des repères et 20 avec des indications sans trajet unique.
 - 7 parcours à cocher par personnage, notamment à Bonta, dans le désert de Misère et au bourg des Katrepat.
 - Les consignes précisent les variantes selon la classe à Srambad et les indices à chercher dans les objets de quête.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.25
+## Tizécaille 0.61.25
 
 - 25 objectifs documentés sur 19 quêtes, dont 19 avec des repères et 6 avec des indications sans trajet unique.
 - Trois parcours à cocher par personnage dans le Royaume d’encre, entre Silvosse et Plantala et sur Osavora.
 - La dernière goutte d’encre à Aerdala est indiquée dans la consigne après les deux repères du Royaume d’encre.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.24
+## Tizécaille 0.61.24
 
 - 39 objectifs documentés sur 12 quêtes, dont 16 avec des repères et 23 avec des indications sans trajet unique.
 - Trois parcours à cocher par personnage dans le Cauchemar des Ravageurs.
 - Horaires de Dauredine à Xélorium et indices variables à Nimotopia.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.23
+## Tizécaille 0.61.23
 
 - 42 objectifs documentés sur 31 quêtes, dont 37 avec des repères et 5 avec des indications sans trajet unique.
 - Deux parcours à cocher par personnage à Srambad et dans la baie Tarad.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.22
+## Tizécaille 0.61.22
 
 - 39 objectifs documentés sur 19 quêtes, dont 31 avec des repères et 8 avec des indications sans trajet unique.
 - Dix parcours à cocher par personnage, notamment à la Foire du Trool, à Osavora et sur la Source.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.21
+## Tizécaille 0.61.21
 
 - Carnet PL avec recherche, paiements en attente et derniers combats. Le filtre indique les participants masqués qui restent comptés.
 - Atelier des métiers avec 14 métiers à recettes et 6 spécialités de forgemagie. Les deux métiers Temporis sont masqués. Les quantités par lot se calculent sans prix. Les profils de stock et de prix sont locaux, sans connexion à l’HDV.
 - Objectif de farm, aperçu de fin des minuteurs, équipements récents de forgemagie et seuil de vente hors taxes. La marge attend les prix manquants.
 - Les automatismes de combat restent inchangés.
 
-## Kompagnon 0.61.20
+## Tizécaille 0.61.20
 
 - 31 objectifs documentés sur 17 quêtes, dont 26 avec des repères et 5 avec des instructions sans trajet unique.
 - Cinq parcours à cocher par personnage, dont la piste des baies et les recherches dans la Forêt Maléfique.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.19
+## Tizécaille 0.61.19
 
 - 29 objectifs documentés sur 18 quêtes, dont 27 avec des repères et 2 avec des instructions sans trajet unique.
 - À Pandala, cinq parcours à cocher par personnage pour les Tanuki, les arbres-lanternes, le voyage de Zangzang, les livraisons de lailait et la piste de Barnabé.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.18
+## Tizécaille 0.61.18
 
 - 19 objectifs documentés sur 10 quêtes. 10 ont des repères et 9 des indications pour les Songes infinis ou les salles du Maître Corbac.
 - Coche les huit fleurs du Royaume Corrompu et les deux groupes d’espions de Guerre séparément pour chaque personnage.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.17
+## Tizécaille 0.61.17
 
 - 62 objectifs documentés sur 37 quêtes, dont 49 avec des repères et 13 avec des indications adaptées à la situation.
 - À Astrub, le guide distingue les lieux au choix des étapes obligatoires. Sur Pwâk et à Crocuzko, coche les visites et les algues par personnage.
 - Automatismes de combat inchangés.
 
-## Kompagnon 0.61.16
+## Tizécaille 0.61.16
 
 - Le guide signale les fiches indisponibles et permet de réessayer après une panne. Une réponse tardive ne remplace plus la liste des zones.
 - Liens directs vers les guides de 280 quêtes. 43 objectifs gagnent des repères et 8 des indications sans trajet unique. Trois parcours communs proposent des lieux à cocher pour 12 autres objectifs. Les positions non confirmées restent à vérifier.
 - Contrôles d’affichage à 100 %, 125 % et 150 % avec des facteurs simulés. Les automatismes de combat restent inchangés.
 
-## Kompagnon 0.61.15
+## Tizécaille 0.61.15
 
 - Les fenêtres masquées demandent à WebView2 de réduire sa consommation mémoire sur les versions compatibles. Les scripts restent actifs et la cible normale revient à la réouverture.
 - Après 30 secondes hors écran, la carte libère ses images décodées et sa surface de dessin. Elle se redessine au retour, ce qui peut prendre un court instant.
 - Les réglages, les raccourcis et les automatismes restent inchangés.
 
-## Kompagnon 0.61.14
+## Tizécaille 0.61.14
 
 - Le journal regroupe les lectures de position réussies qui se répètent. Pour chaque préparation secondaire, la première réussite reste visible et la suivante après une minute indique le nombre de répétitions éventuelles.
 - Les erreurs et les autres diagnostics restent consignés immédiatement. Les répétitions en attente à la fermeture ne sont pas enregistrées.
 - Aucun changement des automatismes, de la fréquence de lecture ou des réglages.
 
-## Kompagnon 0.61.13
+## Tizécaille 0.61.13
 
 - La carte garde ses repères visibles sans les faire pulser. Elle se redessine quand son contenu change.
 - Les suggestions du guide et de la barre restent en couleur sans clignoter. Le témoin de position reste lisible même sans coordonnées.
 - La barre et la liste des personnages évitent les reconstructions inutiles quand rien ne change. Les fréquences de détection et les automatismes restent identiques.
 
-## Kompagnon 0.61.12
+## Tizécaille 0.61.12
 
 - Sauvegardes locales · Les écritures dans un même fichier sont sérialisées. Une ancienne copie des réglages ne remplace plus un état plus récent déjà en mémoire.
 - Une copie .bak est créée lors des enregistrements des réglages, de la progression, des carnets PL et chasse, des indices personnels, des positions, des notes et de la checklist. Elle conserve une seule version de secours.
-- Si le fichier manque ou présente un format invalide, Kompagnon charge la copie valide disponible et affiche une alerte. Vérifie les dernières modifications avant de sauvegarder. La copie peut dater de l’enregistrement précédent.
+- Si le fichier manque ou présente un format invalide, Tizécaille charge la copie valide disponible et affiche une alerte. Vérifie les dernières modifications avant de sauvegarder. La copie peut dater de l’enregistrement précédent.
 - Les fichiers endommagés sont mis de côté au prochain enregistrement. En cas d’échec, vérifie l’espace libre et les droits du dossier, puis réessaie.
 - Aucun changement des raccourcis ni des règles de combat.
 
-## Kompagnon 0.61.11
+## Tizécaille 0.61.11
 
 - 37 objectifs documentés dans huit quêtes. Le guide ajoute 19 objectifs cartographiés et 18 étapes sans trajet unique.
 - Les démons de midi · Repères pour Trezz et Vindeux dans le Jour présent.
@@ -241,14 +250,14 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 - Les indications tiennent compte de ta voie dans Au détour d’un rêve perdu et des tombes possibles dans Requiem pour un Yokai.
 - Automatismes et raccourcis inchangés.
 
-## Kompagnon 0.61.10
+## Tizécaille 0.61.10
 
 - 26 objectifs dans cinq quêtes, dont 20 avec des destinations et six avec des indications pour les scènes en intérieur, les accès au choix et les quêtes liées.
 - Deux souffles, une inspiration · Suis les parcours du Wukin et du Wukang, de chaque autel au puits correspondant. Coche les étapes séparément pour chaque personnage.
 - Nouveaux repères pour L’entrée des artistes, De l’encre spectaculaire, Le vol des bourdons et Les démons de midi.
 - Automatismes et raccourcis inchangés.
 
-## Kompagnon 0.61.9
+## Tizécaille 0.61.9
 
 - 18 objectifs documentés dans cinq quêtes. Deux parcours à cocher par personnage pour Fanfouille et Rester planté là.
 - Srambad · Trouve la caisse d’explosifs dans Os sitôt dit, aussitôt fait.
@@ -256,45 +265,45 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 - Une boite pour les asservir tous · Retrouve le fil des dialogues et des combats dans le passé.
 - Aucun changement des automatismes de combat ou de fenêtre.
 
-## Kompagnon 0.61.8
+## Tizécaille 0.61.8
 
 - La seinoise · Repères pour Alradin et la cachette de Bonnie. Le guide distingue les témoins à interroger selon ta classe.
 - Frigost · Retrouve la piste de Dan Lavy, identifie les créatures à combattre dans Chauffage à moindre frais et rejoins Otomaï pour Un volcan s’éteint.
 - Quatre destinations et deux étapes guidées sans trajet unique. Les automatismes et raccourcis restent inchangés.
 
-## Kompagnon 0.61.7
+## Tizécaille 0.61.7
 
 - Vulkania · Ça manque de sel ! Le guide indique le transport de Pinkala et les trois dépôts à récolter sur l’îlot Sans Nom pour les sels Tik, Ofane et Hulite.
 - La carte pointe vers le départ du transport. Si tu es déjà sur l’îlot, suis les indications du guide sur les deux cartes de récolte.
 - Automatismes et raccourcis inchangés.
 
-## Kompagnon 0.61.6
+## Tizécaille 0.61.6
 
-- Œuf infernal habille la barre flottante et les sept autres fenêtres en jeu. Le logo ouvre Kompagnon et la carte a sa propre icône.
+- Œuf infernal habille la barre flottante et les sept autres fenêtres en jeu. Le logo ouvre Tizécaille et la carte a sa propre icône.
 - Le carnet PL et la chasse séparent les onglets des commandes de fenêtre. Le guide affiche ses quatre modes sur deux lignes.
 - La mini-carte réserve une ligne à la recherche et une autre au suivi de position et au choix du monde.
 - Les automatismes, raccourcis et réglages restent inchangés.
 
-## Kompagnon 0.61.5
+## Tizécaille 0.61.5
 
 - Navigation • les sous-menus restent accessibles pendant le défilement et chaque onglet retrouve la dernière rubrique consultée. Le bouton de retour en haut apparaît sur les longues pages.
 - Quêtes • recherche dans le guide des Dofus par nom ou par quête, avec filtre pour les séries à terminer. La checklist garde le nom des tâches visible quand on fait défiler les personnages.
 - Carte et donjons • la recherche dispose de plus de place. Les filtres et les fiches s’adaptent aux petites fenêtres.
 - Équipe, outils et réglages • champs identifiés, listes plus lisibles et formulaires adaptés à la largeur disponible. Les raccourcis et les automatismes restent identiques.
 
-## Kompagnon 0.61.4
+## Tizécaille 0.61.4
 
 - Correction des libellés affichés lettre par lettre dans Réglages → Affichage. La liste de détection des donjons dispose de sa propre ligne.
 - Les réglages s’adaptent à la largeur de la fenêtre. Les commandes longues passent sous leur libellé et les interrupteurs indiquent les options actives.
 - Aucun changement des raccourcis, des profils ou des automatismes de combat.
 
-## Kompagnon 0.61.3
+## Tizécaille 0.61.3
 
-- Un clic gauche sur l’icône près de l’horloge rouvre Kompagnon. Le clic droit propose quatre actions. Ouvre Kompagnon, affiche ou masque les overlays, accède aux paramètres ou quitte complètement.
+- Un clic gauche sur l’icône près de l’horloge rouvre Tizécaille. Le clic droit propose quatre actions. Ouvre Tizécaille, affiche ou masque les overlays, accède aux paramètres ou quitte complètement.
 - Masquer les overlays mémorise les fenêtres ouvertes pour les réafficher ensemble. Si aucune fenêtre n’est ouverte ni masquée, cette commande ouvre Réglages → Affichage → Fenêtres par-dessus le jeu.
 - La recherche rapide reste disponible via son raccourci. Retrouve le mixeur dans Réglages → Commandes et le dossier de données dans Réglages → Aide → Dépannage.
 
-## Kompagnon 0.61.2
+## Tizécaille 0.61.2
 
 - Le choix du chef, le passage de tour et les annonces sont réunis dans Équipe → Combat. Donjons regroupe les fiches et le bestiaire.
 - Retrouve une rubrique ou un réglage depuis la recherche en haut de la fenêtre. La recherche fonctionne aussi sans accents.
@@ -302,13 +311,13 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 - Les raccourcis Ctrl+1 à Ctrl+6, les profils et les automatismes de combat restent inchangés.
 - Si la version 0.61.0 ne démarre pas, extrais le ZIP entier dans un nouveau dossier et lance Kompagnon.exe. Garde WebView2Loader.dll à ses côtés.
 
-## Kompagnon 0.61.1
+## Tizécaille 0.61.1
 
 - Correction du plantage au lancement de la version Windows 0.61.0. Compilation sous Windows et contrôle du démarrage sur un profil vierge avant publication.
-- Si la 0.61.0 ne démarre pas, télécharge le ZIP Windows ci-dessous et extrais tout son contenu dans un nouveau dossier. Garde WebView2Loader.dll à côté de Kompagnon.exe puis lance Kompagnon.exe. Aucune ancienne version de Kompagnon n’est nécessaire.
+- Si la 0.61.0 ne démarre pas, télécharge le ZIP Windows ci-dessous et extrais tout son contenu dans un nouveau dossier. Garde WebView2Loader.dll à côté de Kompagnon.exe puis lance Kompagnon.exe. Aucune ancienne version de Tizécaille n’est nécessaire.
 - Le composant Microsoft Edge WebView2 Runtime est nécessaire. Tes réglages et progressions restent dans ton profil Windows. Les automatismes de combat sont inchangés.
 
-## Kompagnon 0.61.0
+## Tizécaille 0.61.0
 
 - Œuf infernal • nouveau logo, navigation latérale et thème obsidienne, violet et ambre. Dans Accueil, retrouve les personnages connectés, le chef sélectionné, la checklist et les minuteurs. Les raccourcis Ctrl+1 à Ctrl+6 gardent leur fonction.
 - Utilise « Aller à… » pour accéder à une rubrique et les quatre accès rapides pour la mini-map, l’Almanax, la forgemagie et les métiers.
@@ -336,13 +345,13 @@ Tizécaille is the new name on the home screen. The illustrated dungeon browser 
 
 ### Installation
 
-Ferme Kompagnon, décompresse le dossier entier et ouvre Kompagnon.exe en laissant WebView2Loader.dll à côté. Conserve une sauvegarde de tes réglages et de ta progression avant tout essai.
+Ferme Tizécaille, décompresse le dossier entier et ouvre Kompagnon.exe en laissant WebView2Loader.dll à côté. Conserve une sauvegarde de tes réglages et de ta progression avant tout essai.
 
 ### Limites connues
 
 Sur les 1 998 quêtes du relevé, 28 ne proposent aucun trajet sur la carte pour leurs objectifs, notamment les tutoriels et les étapes à bord d’un bateau. Un point de départ est connu pour 22 d’entre elles. Les 32 étapes du Domaine des dieux indiquent de passer par le temple de ta classe. Une carte repérée ne garantit pas la bonne salle. Le déplacement reste manuel, /travel est uniquement copié.
 
-Données de jeu provenant de DofusDB, licence LPNC-IA 1.0, usage non commercial. Kompagnon est un projet indépendant.
+Données de jeu provenant de DofusDB, licence LPNC-IA 1.0, usage non commercial. Tizécaille est un projet indépendant.
 
 Dans la 0.60.0 :
 - Guide : seulement les persos dont la fenêtre Dofus est ouverte, bonne réplique des dialogues affichée, étapes plus aérées.
@@ -456,7 +465,7 @@ Dans la 0.56.3 :
 
 Dans la 0.56.2 :
 
-- Mises à jour quasi instantanées : Kompagnon est prévenu dès qu'une version
+- Mises à jour quasi instantanées : Tizécaille est prévenu dès qu'une version
   sort et te propose de l'installer (sinon il revérifie toutes les 15 minutes).
 
 Dans la 0.56.1 :
@@ -480,11 +489,11 @@ Dans la 0.56 :
 - Barre flottante : 3 tailles, collée aux bords, boutons à choisir, pastilles,
   bouton Donjon. Ctrl+Maj+H cache tout l'overlay, Ctrl+Maj+J clic à travers.
 - Overlay compact et opacité commune des fenêtres en jeu.
-- Mode sûr : une fonction qui plante est coupée, Kompagnon continue.
+- Mode sûr : une fonction qui plante est coupée, Tizécaille continue.
 
 Déjà dans la 0.55 :
 
-- MAJ automatique au lancement : Kompagnon installe tout seul la nouvelle version
+- MAJ automatique au lancement : Tizécaille installe tout seul la nouvelle version
   (bandeau de 5 s pour annuler). Décochable : Réglages > Mises à jour.
 - Filet de sécurité : réglages sauvegardés avant chaque MAJ, et bouton
   "↩ Revenir à cette version" dans les Réglages pour remettre la version d'avant.
@@ -502,7 +511,7 @@ Déjà dans la 0.55 :
 Déjà dans la 0.54 :
 
 - Mini-map v2 : la vraie carte du monde (gardée sur le PC, marche ensuite sans internet).
-- Position auto : Kompagnon lit la zone et les coordonnées écrites en haut à gauche
+- Position auto : Tizécaille lit la zone et les coordonnées écrites en haut à gauche
   de l'écran du jeu (reconnaissance de texte de Windows, rien n'est lu dans le jeu).
   A tester dans la carte : "⚙ Position" puis "Tester maintenant".
   Sinon : copie des coordonnées, ou bouton 📍 puis clic sur la carte.
@@ -518,7 +527,7 @@ Déjà dans la 0.53 :
   quêtes normales. Premier : l'Histoire de Zabelle (Welsh & Shedar). Codes BARLEY,
   WHEAT, MALT, HOP, CLOVER, MINT, CORN copiables en un clic (à taper dans les codes
   cadeaux du jeu), dates de sortie, positions /travel, succès "La reine noire de la
-  cité blanche". L'événement disparaît tout seul de Kompagnon une fois fini.
+  cité blanche". L'événement disparaît tout seul de Tizécaille une fois fini.
 - Gardien de la team : alerte (voix + bip) si un perso se déconnecte ou si Dofus plante.
   Temps de jeu par perso, rappel de pause, anti-veille du PC, pense-bête par perso.
 - Mini-map : carte du monde, zones des monstres (clic = /travel), cases visitées.
@@ -531,7 +540,7 @@ et les minuteurs ont leurs archives.
 - 5 onglets en haut : Team (persos, cadres, vignettes, son), Combat (tour
   auto, annonce du tour, ordre de combat), Journée (Almanax + checklist), Outils
   (minuteurs, guide, carnet PL, chasse, recherche rapide) et Réglages (raccourcis,
-  taille, opacité, dossier). Kompagnon se rouvre sur le dernier onglet choisi.
+  taille, opacité, dossier). Tizécaille se rouvre sur le dernier onglet choisi.
   Ctrl+1 à Ctrl+5 pour passer d'un onglet à l'autre.
 - Pastilles sur les onglets : avancement de la checklist, minuteurs en cours (⏰ = fini).
 - "Quoi de neuf" et le bandeau de mise à jour sont beaucoup plus petits.
@@ -539,7 +548,7 @@ et les minuteurs ont leurs archives.
   fini, arrêté ou rangé y reste. Filtres par type, perso ou issue, bilan de tes runs
   de donjon (meilleur temps, moyenne), relance en un clic, suppression en lot.
   Nouveau modèle "Donjon 45 min".
-- La disposition automatique des fenêtres a été retirée : Kompagnon ne déplace plus
+- La disposition automatique des fenêtres a été retirée : Tizécaille ne déplace plus
   tes fenêtres Dofus.
 
 Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous).
@@ -549,7 +558,7 @@ Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous)
   C'est Windows qui coupe le son (comme le mélangeur de volume) : rien n'est envoyé au jeu,
   et ta musique ou Discord ne sont jamais touchés.
 - Activé d'office. Pour l'enlever : décoche "Son seulement sur le perso actif" dans la
-  fenêtre principale. En fermant Kompagnon, toutes les fenêtres retrouvent le son.
+  fenêtre principale. En fermant Tizécaille, toutes les fenêtres retrouvent le son.
 
 - Cadres de couleur : chaque fenêtre Dofus a un liseré fin de sa couleur, avec le nom
   du perso dans un petit onglet en haut. En grille 2x2, tu vois tout de suite qui est où.
@@ -562,14 +571,14 @@ Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous)
 - Minuteurs (fenêtre principale, section "Minuteurs") : enclos, craft, événement, rappel
   ou ton propre minuteur. Tape la durée comme tu veux : 12h, 1h30, 45min, 90s, 2j…
   Tu peux le lier à un perso et le faire recommencer tout seul à chaque fin.
-- Les minuteurs continuent même si Kompagnon est caché ou fermé. À zéro, une petite alerte
+- Les minuteurs continuent même si Tizécaille est caché ou fermé. À zéro, une petite alerte
   apparaît en haut de l'écran, au-dessus du jeu, sans voler le clavier, avec un carillon
   (son coupable minuteur par minuteur avec la cloche). Boutons : OK, +5 min, relancer.
 - Carnet PL : chrono de run. "▶ Chrono" au début de la run, "■ Fin de run" à la fin.
   Les temps sont gardés par PL : record, moyenne, temps par combat, et si tu vas plus vite
   ou plus lentement (onglet Historique, "Temps des runs").
 
-- Annonce du tour : en combat, Kompagnon dit "Tour de Cra" (avec le nom de ton perso) au
+- Annonce du tour : en combat, Tizécaille dit "Tour de Cra" (avec le nom de ton perso) au
   début du tour de chaque perso qui n'est pas devant toi. Rien pour le perso déjà devant.
 - Même voix que la narration du guide (Ariane naturelle par défaut, voix Windows sans Internet).
 - Coupé par défaut : coche "En combat, dire « Tour de [perso] » à voix haute" dans
@@ -590,7 +599,7 @@ Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous)
 - Monstre présent dans plusieurs zones : Entrée te laisse choisir la zone.
   Tu peux aussi taper des coordonnées (-2,-3). Tes 6 dernières recherches restent affichées.
 - La touche se change dans l'onglet "Outils" (efface-la pour désactiver).
-  Les résultats DofusDB demandent Internet. Kompagnon ne lit toujours rien dans le jeu.
+  Les résultats DofusDB demandent Internet. Tizécaille ne lit toujours rien dans le jeu.
 
 - "Checklist du jour" dans la fenêtre principale : une colonne par perso, une ligne
   par tâche (Almanax, Kolizéum, quêtes répétables, chasse au trésor). Un clic coche,
@@ -598,7 +607,7 @@ Dans la 0.50 : grosse mise à jour, 9 nouveautés d'un coup (détail ci-dessous)
 - "Gérer les tâches" : ajoute les tiennes, masque celles qui ne servent pas, change l'ordre.
   Clic droit sur une case = "pas pour ce perso" (pratique pour une mule).
 - Tout se décoche tout seul chaque jour à minuit (chez toi, ou heure de Paris au choix).
-  Sauvegardé dans checklist.json, dans le dossier de Kompagnon.
+  Sauvegardé dans checklist.json, dans le dossier de Tizécaille.
 
 - Vignettes live : un petit panneau montre en direct une miniature de chaque fenêtre Dofus,
   avec le nom du perso dessous. Clic sur une vignette = tu passes sur ce perso.
@@ -620,7 +629,7 @@ NOUVEAU dans la 0.40 :
 
 NOUVEAU dans la 0.39 :
 - Narration : la vraie voix naturelle d'Ariane ! Avant, le guide retombait sur une voix
-  Windows robotique. Maintenant Kompagnon demande la voix directement au service de
+  Windows robotique. Maintenant Tizécaille demande la voix directement au service de
   Microsoft (le même que la lecture à voix haute d'Edge). Seul le texte de l'étape est envoyé.
 - 8 voix naturelles au choix (Ariane, Denise, Vivienne, Éloïse, Henri, Rémy, Charline, Sylvie).
   Il faut Internet. Sans Internet, une voix Windows prend le relais (choix de voix en orange).
@@ -636,9 +645,9 @@ NOUVEAU dans la 0.38 :
   reprends-le ou vide les archives.
 
 NOUVEAU dans la 0.37 :
-- Si tu laisses Kompagnon ouvert, il regarde tout seul toutes les 6 heures s'il existe
+- Si tu laisses Tizécaille ouvert, il regarde tout seul toutes les 6 heures s'il existe
   une nouvelle version (même après une mise en veille du PC).
-- Bandeau de mise à jour : nouveau bouton "Plus tard". Kompagnon ne te redemande plus pour
+- Bandeau de mise à jour : nouveau bouton "Plus tard". Tizécaille ne te redemande plus pour
   cette version, même après un redémarrage. Un petit lien "⬆ 0.xx disponible" reste en haut
   pour l'installer quand tu veux. Une version encore plus récente fait revenir le bandeau.
 
@@ -652,37 +661,37 @@ NOUVEAU dans la 0.36 :
 
 NOUVEAU dans la 0.35 :
 - Mise à jour en un clic : quand une nouvelle version sort, un bandeau apparaît dans
-  Kompagnon. Clique sur "Installer maintenant" puis "Oui, installer" : Kompagnon la télécharge
+  Tizécaille. Clique sur "Installer maintenant" puis "Oui, installer" : Tizécaille la télécharge
   (tu vois le pourcentage), remplace ses fichiers et redémarre tout seul. Plus rien à dézipper.
 - Tes réglages, ta team et ton ordre de combat sont gardés. En cas de souci, tout est remis
   comme avant et le lien "Télécharger à la main" reste là.
-- Si Kompagnon est dans un dossier protégé (ex. Program Files), la mise à jour auto ne peut pas
+- Si Tizécaille est dans un dossier protégé (ex. Program Files), la mise à jour auto ne peut pas
   écrire : mets plutôt le dossier sur le Bureau ou dans Documents.
 
 NOUVEAU dans la 0.34 :
-- Kompagnon se souvient de l'ordre de combat de ta team : après avoir relancé l'appli,
+- Tizécaille se souvient de l'ordre de combat de ta team : après avoir relancé l'appli,
   la barre est tout de suite dans le bon ordre, plus besoin de refaire un combat.
 - Un perso qui se reconnecte reprend directement sa place dans l'ordre.
-- Mises à jour : Kompagnon regarde maintenant sur GitHub s'il existe une nouvelle version.
+- Mises à jour : Tizécaille regarde maintenant sur GitHub s'il existe une nouvelle version.
 
 NOUVEAU dans la 0.33 :
 - Mises à jour : la vérification marche même si ton fichier de réglages date d'avant la 0.32.
-  Elle se refait toute seule toutes les 6 heures si Kompagnon reste ouvert.
-- Chasse au trésor plus fiable : Kompagnon utilise la vraie base de chasse de DofusDB et te
+  Elle se refait toute seule toutes les 6 heures si Tizécaille reste ouvert.
+- Chasse au trésor plus fiable : Tizécaille utilise la vraie base de chasse de DofusDB et te
   donne la carte exacte dans la direction indiquée.
 - La barre, le guide, le carnet PL et la chasse reviennent à la place où tu les avais laissés.
 - La barre et le guide suivent tout de suite quand tu cliques toi-même sur une fenêtre Dofus.
-- Icône près de l'horloge : afficher / cacher la barre, et ouvrir le dossier de Kompagnon.
+- Icône près de l'horloge : afficher / cacher la barre, et ouvrir le dossier de Tizécaille.
 
 NOUVEAU dans la 0.32 :
-- Mises à jour automatiques : Kompagnon vérifie au démarrage s'il existe une nouvelle version,
+- Mises à jour automatiques : Tizécaille vérifie au démarrage s'il existe une nouvelle version,
   avec un bouton "Télécharger" si c'est le cas.
 
 NOUVEAU dans la 0.31 :
-- L'appli s'appelle désormais Kompagnon ! Nouveau logo original style fantasy.
+- L'appli s'appelle désormais Tizécaille ! Nouveau logo original style fantasy.
 
-1. Ferme l'ancien Kompagnon s'il tourne (clic droit sur son icône près de l'horloge >
-   "Quitter Kompagnon").
+1. Ferme l'ancien Tizécaille s'il tourne (clic droit sur son icône près de l'horloge >
+   "Quitter Tizécaille").
 2. Dézippe ce dossier où tu veux (par exemple sur le Bureau), ou remplace les fichiers de
    l'ancienne version. Garde les deux fichiers ensemble : "Kompagnon.exe" et "WebView2Loader.dll".
    Tes réglages, ta team, tes quêtes, ton carnet PL et tes indices sont gardés.
@@ -690,7 +699,7 @@ NOUVEAU dans la 0.31 :
    clic droit sur "Debloquer-Kompagnon.ps1" > "Exécuter avec PowerShell".
    (Windows 11 : clic droit > "Afficher d'autres options" > "Exécuter avec PowerShell".)
    Une fenêtre PowerShell s'ouvre, affiche "Débloqué" pour les deux fichiers, puis propose de
-   lancer Kompagnon. Le script retire juste la marque "fichier venu d'Internet" (comme la case
+   lancer Tizécaille. Le script retire juste la marque "fichier venu d'Internet" (comme la case
    "Débloquer" des Propriétés), il ne touche à rien d'autre.
 4. Double-clique sur "Kompagnon.exe".
    Si Windows le bloque quand même : clic droit sur Kompagnon.exe > Propriétés > coche
@@ -704,24 +713,24 @@ Utilisation :
   réel (dès le 2e tour) et range la team toute seule.
 - Choisis tes touches (perso suivant, précédent, ou une par perso), puis "Enregistrer et activer".
 - Bouton "Actif" / "De côté" sur chaque perso : un perso mis de côté reste ouvert mais
-  Kompagnon l'ignore.
+  Tizécaille l'ignore.
 - Barre flottante : elle s'adapte à la longueur des noms. Bouton "A" = initiales seulement,
   bouton "⇅" = barre verticale.
-- La croix ou le bouton « réduire » rangent Kompagnon près de l'horloge (icône dans la barre
+- La croix ou le bouton « réduire » rangent Tizécaille près de l'horloge (icône dans la barre
   des tâches) : il continue de marcher. Clic sur l'icône = le rouvrir.
-  Clic droit pour ouvrir Kompagnon, afficher ou masquer les overlays, accéder aux paramètres ou quitter.
+  Clic droit pour ouvrir Tizécaille, afficher ou masquer les overlays, accéder aux paramètres ou quitter.
 - Les fenêtres flottantes se déplacent en les attrapant par leur titre, et s'agrandissent par
-  le coin en bas à droite. Kompagnon retient leur place.
+  le coin en bas à droite. Tizécaille retient leur place.
 
 Guide de quêtes :
-- Coche "Afficher le guide de quêtes" dans Kompagnon (ou bouton "G" de la barre).
+- Coche "Afficher le guide de quêtes" dans Tizécaille (ou bouton "G" de la barre).
 - Cherche une quête par son nom : ses étapes et objectifs s'affichent, à cocher au fur et à mesure.
 - Clic sur une position [x,y] = la commande /travel est copiée : colle-la dans le chat du jeu
   (Ctrl+V puis Entrée).
 - Chaque perso a sa propre quête et son étape : le guide suit le perso actif.
 - "Parcours complet" : toutes les quêtes à faire avant, dans l'ordre.
 - Onglet "Par zone" : toutes les quêtes d'une zone, triées par niveau.
-- Positions en pointillés fins = vérifiées et ajoutées par Kompagnon quand le jeu n'en donne pas.
+- Positions en pointillés fins = vérifiées et ajoutées par Tizécaille quand le jeu n'en donne pas.
 
 Guides des Dofus :
 - Dans le guide, onglet "Dofus" : la liste des Dofus, avec une étiquette (succès, quête, donjon,
@@ -730,7 +739,7 @@ Guides des Dofus :
 
 Chasse au trésor :
 - Coche "Afficher l'assistant de chasse au trésor" (ou bouton "CT" de la barre).
-- Tape ta position de départ, clique la direction (flèche), puis tape l'indice : Kompagnon
+- Tape ta position de départ, clique la direction (flèche), puis tape l'indice : Tizécaille
   cherche dans la base de chasse de DofusDB la première carte où il se trouve (10 cartes au
   plus) et te donne la carte et le /travel. Si un indice manque, des boutons vers les sites de
   chasse, puis un clic sur le nombre de cartes : il est retenu pour tes prochaines chasses.
@@ -750,5 +759,5 @@ Si quelque chose ne marche pas :
 - En haut à droite : "● Prêt" en vert = tout va bien ; "● Problème" en rouge = lis le message.
 - Journal : %APPDATA%\fr.organiseurdofus.app\journal.txt
 
-Kompagnon ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche :
+Tizécaille ne lit jamais le jeu et ne lui envoie aucun clic ni aucune touche :
 il change seulement la fenêtre au premier plan, comme Alt+Tab.

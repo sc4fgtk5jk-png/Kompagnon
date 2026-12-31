@@ -1,4 +1,4 @@
-## Kompagnon 0.61.0
+## Tizécaille 0.61.0
 
 - Œuf infernal • nouveau logo, navigation latérale et thème obsidienne, violet et ambre. Dans Accueil, retrouve les personnages connectés, le chef sélectionné, la checklist et les minuteurs. Les raccourcis Ctrl+1 à Ctrl+6 gardent leur fonction.
 - Utilise « Aller à… » pour accéder à une rubrique et les quatre accès rapides pour la mini-map, l’Almanax, la forgemagie et les métiers.
@@ -26,10 +26,10 @@
 
 ### Installation
 
-Ferme Kompagnon, décompresse le dossier entier et ouvre Kompagnon.exe en laissant WebView2Loader.dll à côté. Conserve une sauvegarde de tes réglages et de ta progression avant tout essai.
+Ferme Tizécaille, décompresse le dossier entier et ouvre Kompagnon.exe en laissant WebView2Loader.dll à côté. Conserve une sauvegarde de tes réglages et de ta progression avant tout essai.
 
 ### Limites connues
 
 Sur les 1 998 quêtes du relevé, 28 ne proposent aucun trajet sur la carte pour leurs objectifs, notamment les tutoriels et les étapes à bord d’un bateau. Un point de départ est connu pour 22 d’entre elles. Les 32 étapes du Domaine des dieux indiquent de passer par le temple de ta classe. Une carte repérée ne garantit pas la bonne salle. Le déplacement reste manuel, /travel est uniquement copié.
 
-Données de jeu provenant de DofusDB, licence LPNC-IA 1.0, usage non commercial. Kompagnon est un projet indépendant.
+Données de jeu provenant de DofusDB, licence LPNC-IA 1.0, usage non commercial. Tizécaille est un projet indépendant.

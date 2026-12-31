@@ -1,4 +1,4 @@
-## Kompagnon 0.61.5
+## Tizécaille 0.61.5
 
 - Navigation • les sous-menus restent accessibles pendant le défilement et chaque onglet retrouve la dernière rubrique consultée. Le bouton de retour en haut apparaît sur les longues pages.
 - Quêtes • recherche dans le guide des Dofus par nom ou par quête, avec filtre pour les séries à terminer. La checklist garde le nom des tâches visible quand on fait défiler les personnages.

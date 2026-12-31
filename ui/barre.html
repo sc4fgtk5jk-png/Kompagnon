@@ -112,6 +112,7 @@
   <link rel="stylesheet" href="infernal.css">
   <link rel="stylesheet" href="overlays.css">
   <link rel="stylesheet" href="apparence.css">
+  <link rel="stylesheet" href="ecailles.css">
   <script src="apparence.js"></script>
 </head>
 <body>
@@ -254,6 +255,17 @@
       zone.innerHTML = '<span class="vide">Aucun perso</span>';
     }
     document.body.classList.toggle("nombreux", persos.length > 4);
+    // Repères visuels calculés sur l’équipe configurée, même après une déconnexion.
+    const noms = config.persos.filter(p=>p.actif!==false).map(p=>p.nom);
+    const sigles = noms.map(n=>{
+      const morceaux=n.toUpperCase().split(/[-\s]+/).filter(Boolean);
+      return (morceaux[0]?.[0]||"?")+(morceaux[1]?.[0]||"");
+    });
+    const reperes = new Map(noms.map((n,i)=>{
+      const s=sigles[i];
+      const groupe=sigles.filter(v=>v===s);
+      return [n,groupe.length===1?s:s[0]+sigles.slice(0,i+1).filter(v=>v===s).length];
+    }));
     for (const p of persos) {
       const b = document.createElement("button");
       b.className = "perso" + (p.nom === actif ? " actif" : "") + (ouvert(p.nom) ? "" : " absent");
@@ -266,7 +278,8 @@
       b.setAttribute("aria-pressed", String(p.nom === actif));
       b.innerHTML = '<span class="pastille"></span><span class="nom"></span>';
       const pastille = b.querySelector(".pastille");
-      pastille.textContent = (p.nom[0] || "?").toUpperCase();
+      pastille.textContent = reperes.get(p.nom);
+      pastille.classList.toggle("duo",pastille.textContent.length>1);
       if (/^#[0-9a-f]{6}$/i.test(p.couleur || "")) { pastille.classList.add("coloree"); pastille.style.setProperty("--couleur-compte", p.couleur); }
       b.querySelector(".nom").textContent = p.nom;
       b.addEventListener("click", () => invoke("aller_a", { nom: p.nom }).catch(() => {}));

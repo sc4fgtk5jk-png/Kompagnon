@@ -1,4 +1,4 @@
-## Kompagnon 0.69.0
+## Tizécaille 0.69.0
 
 - Tizécaille • Équipe → Mes équipes. Nomme une composition, coche les membres et utilise les flèches pour régler leur ordre. Sauvegarder ne modifie pas la sélection en cours.
 - Hors combat, clique sur Activer cette équipe. Les autres personnages sont mis de côté. Le chef configuré doit être inclus. Les raccourcis, couleurs, initiatives et progressions restent attachés aux personnages.

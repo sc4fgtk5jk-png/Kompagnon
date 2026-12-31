@@ -1,4 +1,4 @@
-## Kompagnon 0.70.0
+## Tizécaille 0.70.0
 
 - Tizécaille • Quêtes → Succès regroupe 2 857 fiches du catalogue DofusDB. Recherche par nom, objectif, quête ou donjon. Filtre par catégorie, type de lien et état.
 - Sélectionne un personnage et coche ses succès manuellement. Les points affichés correspondent à tes coches locales. Les succès de compte sont signalés et restent suivis séparément. Le suivi est inclus dans les exports à partir de cette version.

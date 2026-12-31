@@ -18,8 +18,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $depart = '0.72.0'
-          $empreinte = 'e3cc4736cb406b681196764ce6160c0e76124d3b416ce5b0eaff166d1ed69509'
+          $depart = '0.73.0'
+          $empreinte = '7f1b876967e17e786082299cd4d7e723fe48918c0cb92021a9547a2eff2505fe'
           # Avant publication, valider le parcours entre les deux versions déjà en ligne.
           if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
             $version = $depart

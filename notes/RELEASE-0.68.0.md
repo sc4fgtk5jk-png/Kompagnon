@@ -1,4 +1,4 @@
-## Kompagnon 0.68.0
+## Tizécaille 0.68.0
 
 - Tizécaille harmonise le nom affiché dans les menus et conserve Kompagnon.exe et les dossiers existants.
 - Métiers • Ajoute des lots de plusieurs paliers dans un panier temporaire par métier et profil local. Le panier déduit le stock enregistré une seule fois et signale les prix manquants. Les prix restent manuels. Copie les achats avant de fermer l’application.

@@ -10,7 +10,7 @@ assert(env.GITHUB_ACTIONS==="true" && env.RUNNER_ENVIRONMENT==="github-hosted" &
 const dir = path.join(env.APPDATA,"fr.organiseurdofus.app");
 const downloads = path.join(env.USERPROFILE,"Downloads");
 const version = require("../../src-tauri/tauri.conf.json").version;
-const exe = path.join(env.RUNNER_TEMP,"portable","Kompagnon-"+version,"Kompagnon.exe");
+const exe = path.join(env.RUNNER_TEMP,"portable","Tizécaille.exe");
 const read = file=>JSON.parse(fs.readFileSync(file,"utf8"));
 const write = (file,data)=>fs.writeFileSync(file,JSON.stringify(data));
 const copies = ()=>fs.readdirSync(downloads).filter(n=>/^Kompagnon-avant-import-.*\.json$/.test(n));
@@ -18,7 +18,7 @@ let step = "initialisation", browser;
 function phase(s){step=s; console.log(s);}
 function pid(){
   return execFileSync("pwsh",["-NoProfile","-Command",
-    "(Get-Process Kompagnon -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:EXE_TEST -and $_.Responding -and $_.MainWindowHandle }).Id; exit 0"],
+    "(Get-Process Tizécaille -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:EXE_TEST -and $_.Responding -and $_.MainWindowHandle }).Id; exit 0"],
     {env:{...env,EXE_TEST:exe},encoding:"utf8"}).trim();
 }
 async function connect(previous=""){

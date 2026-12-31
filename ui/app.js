@@ -706,6 +706,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.74.0", ["La barre distingue les personnages aux initiales proches. La couronne repère le chef et la couleur pleine indique la fenêtre active.","Le nouveau ZIP portable contient Tizécaille.exe. Les installations existantes conservent leurs raccourcis."]],
   ["0.73.0", ["Outils → Atelier des métiers. Explore les recettes et ressources du métier sélectionné, tous niveaux confondus.","Sélectionne un ingrédient pour retrouver ses recettes. Consulte les quantités manquantes pour ton lot selon le stock enregistré."]],
   ["0.72.0", ["Réglages → Affichage. Choisis Œuf infernal, Lagon, Braise ou Glacier et personnalise la couleur d’accent.","Trois densités pour la fenêtre principale. Les fenêtres en jeu peuvent reprendre les couleurs sans changer de taille."]],
   ["0.71.0", [

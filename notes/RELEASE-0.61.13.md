@@ -1,4 +1,4 @@
-## Kompagnon 0.61.13
+## Tizécaille 0.61.13
 
 - La carte garde ses repères visibles sans les faire pulser. Elle se redessine quand son contenu change.
 - Les suggestions du guide et de la barre restent en couleur sans clignoter. Le témoin de position reste lisible même sans coordonnées.

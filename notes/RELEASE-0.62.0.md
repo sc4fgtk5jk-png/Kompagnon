@@ -1,4 +1,4 @@
-## Kompagnon 0.62.0
+## Tizécaille 0.62.0
 
 - Dans Quêtes, ouvre le Guide de quêtes puis Parcours. Ajoute la quête active ou cherche une quête par son nom. La sélection est enregistrée pour chaque personnage sur ce PC.
 - Les prochaines cibles connues sur une même carte partagent un numéro. Choisis un départ ou déplace les arrêts avec les flèches. Passer masque un arrêt pour la session. Rétablir le fait revenir.

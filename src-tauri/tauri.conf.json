@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Kompagnon",
-  "version": "0.73.0",
+  "productName": "Tizécaille",
+  "version": "0.74.0",
   "identifier": "fr.organiseurdofus.app",
   "build": {
     "frontendDist": "../ui"
@@ -177,8 +177,8 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Kompagnon",
-    "shortDescription": "Kompagnon, ton compagnon multi-comptes pour Dofus",
+    "publisher": "Tizécaille",
+    "shortDescription": "Tizécaille, ton compagnon multi-comptes pour Dofus",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
