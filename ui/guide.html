@@ -186,6 +186,9 @@
     .etiquette { font-size: 10px; text-transform: uppercase; letter-spacing: .3px; border: 1px solid var(--bord); border-radius: 4px; padding: 1px 5px; color: var(--texte-2); white-space: nowrap; }
     .etiquette.archi { color: var(--accent); border-color: var(--accent); }
     .dofus-resume { background: var(--carte); border: 1px solid var(--bord); border-radius: 7px; padding: 7px 9px; margin: 6px 0; line-height: 1.45; }
+    .capture-ocre {padding:9px;border:1px solid var(--carte-2);border-radius:8px}
+    .capture-ocre input {width:75px;padding:4px}
+    .capture-ocre output {display:block;margin-top:5px;color:var(--accent)}
     .archi-ligne { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--carte-2); padding: 4px 2px; }
     .archi-ligne .nom { flex: 1; }
     .archi-ligne .zone { color: var(--texte-2); font-size: 11px; flex: 1.2; }
@@ -258,6 +261,7 @@
     main details > p { line-height: 1.55; background: rgba(0, 0, 0, .15); border-radius: 8px; padding: 8px 10px; }
 </style>
   <link rel="stylesheet" href="theme-dofus.css">
+  <script src="moisson.js"></script>
   <script src="theme.js"></script>
   <script src="overlay.js"></script>
   <script src="guides-quetes.js"></script>
@@ -770,7 +774,7 @@
     if (f.archimonstres) {
       const sec = el("div", "section");
       sec.append(el("h3", "", "Archimonstres"));
-      sec.append(el("p", "aide", "Il faut capturer l'âme de chaque archimonstre. Ils remplacent au hasard un monstre de leur zone : l'Archidex te donne la liste, le niveau (donc la pierre d'âme à prendre) et où chercher."));
+      sec.append(el("p", "aide", "Il faut capturer l'âme de chaque archimonstre. Ils remplacent au hasard un monstre de leur zone : l'Archidex te donne la liste, le niveau de base et où chercher."));
       const b = el("button", "", "Ouvrir l'Archidex");
       b.title = "La liste des archimonstres, leur niveau et leurs zones ; coche ceux que tu as capturés";
       b.addEventListener("click", () => afficherArchidex(f));
@@ -789,6 +793,10 @@
     champ.placeholder = "Filtrer par nom ou par zone…";
     const compte = el("p", "aide");
     const liste = el("div");
+    const tous=el("input"),option=el("label","aide");
+    tous.type="checkbox";tous.onchange=dessiner;
+    option.append(tous,localStorage.getItem("langue")==="en"?" Include archmonsters outside the quest":" Inclure les archimonstres hors quête");
+    zone.append(moisson.panel(),option);
     zone.append(champ, compte, liste, el("p", "aide chargement", "Chargement de la liste (quelques secondes la première fois)…"));
     if (!listeArchis) {
       try { listeArchis = await invoke("archimonstres", {}); }
@@ -800,10 +808,11 @@
     function dessiner() {
       const filtre = champ.value.trim().toLowerCase();
       const s = suiviDofus();
+      const actifs=tous.checked?listeArchis:listeArchis.filter(a=>moisson.ids.has(a.id));
       const pris = new Set(s.archis);
       liste.innerHTML = "";
-      const vus = listeArchis.filter((a) => !filtre || a.nom.toLowerCase().includes(filtre) || (a.zones || "").toLowerCase().includes(filtre));
-      compte.textContent = pris.size + " capturé(s) sur " + listeArchis.length + (filtre ? " · " + vus.length + " affiché(s)" : "");
+      const vus = actifs.filter((a) => !filtre || a.nom.toLowerCase().includes(filtre) || (a.zones || "").toLowerCase().includes(filtre));
+      compte.textContent = actifs.filter(a=>pris.has(a.id)).length + " capturé(s) sur " + actifs.length + (filtre ? " · " + vus.length + " affiché(s)" : "");
       for (const a of vus.slice(0, 400)) {
         const ligne = el("div", "archi-ligne" + (pris.has(a.id) ? " fait" : ""));
         const case_ = el("input");
@@ -815,7 +824,7 @@
           await sauver();
           dessiner();
         });
-        ligne.append(case_, el("span", "niv", "niv " + a.niveau), el("span", "nom", a.nom), el("span", "zone", a.zones || "zone inconnue"));
+        ligne.append(case_, el("span", "niv", "min. " + a.niveau), el("span", "nom", a.nom), el("span", "zone", a.zones || "zone inconnue"));
         liste.append(ligne);
       }
       if (vus.length > 400) liste.append(el("p", "aide", "Affine le filtre : " + (vus.length - 400) + " archimonstres ne sont pas affichés."));
@@ -1196,6 +1205,8 @@
 
   // Aide d'un objectif : objets cités par l'objectif ou le PNJ, et le dialogue (repliable).
   function blocAide(o, q) {
+    // Capture objectives name a monster. Keyword matches on “âme” are not quest requirements.
+    if(q.id===439)return document.createDocumentFragment();
     const bloc = el("div", "aide-objectif");
     invoke("aide_objectif", {
       texte: propre(o.texte) || "",
@@ -1374,6 +1385,7 @@
     const tete = el("div", "etape-tete");
     tete.append(el("span", "etape-nom", propre(etape.nom) || "Étape " + (s.etape + 1)), el("span", "compteur", "Étape " + (s.etape + 1) + " / " + n));
     zone.append(tete);
+    if(q.id===439)zone.append(moisson.panel(etape.id===881));
     if (n > 1) {
       // Frise des étapes : on voit d'un coup d'œil où on en est dans la quête.
       const frise = el("div", "frise-etapes");

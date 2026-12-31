@@ -706,6 +706,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.79.1", gameText.en ? ["An Eternal Harvest · Choose a soul stone by the highest monster level."] : ["L’éternelle moisson · Choisis la pierre selon le niveau maximal du groupe. Les âmes capturées ne sont plus suggérées comme butin."]],
   ["0.79.0", gameText.en ? ["English equipment search, stats, sets, ingredients and Almanax."] : ["Recherche en anglais, statistiques, panoplies, ingrédients et Almanax traduits."]],
   ["0.78.0", ["Outils → Comparateur · Compose deux équipements et compare les stats, résistances et bonus de panoplie.","Copie A dans B puis remplace un objet. Active Écarts seuls pour voir son impact."]],
   ["0.77.0", ["Double affichage · Clique sur + Carte dans Quêtes, Donjons ou Outils. La carte se place à droite dès 1 200 px, au-dessus sinon.","Quêtes → Suivi · Choisis ton personnage. Les coordonnées uniques centrent la carte sans modifier ta progression. Actualiser relit le guide."]],

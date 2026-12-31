@@ -352,7 +352,9 @@
       table.append(tbody);
       zone.append(table);
       if (resume) {
-        resume.textContent = bouclés === persos.length && taches.length ? "Toute la team a bouclé sa journée 🎉" : `${bouclés}/${persos.length} perso${persos.length > 1 ? "s" : ""} fini${bouclés > 1 ? "s" : ""}`;
+        resume.textContent = localStorage.getItem("langue")==="en"
+          ? (bouclés === persos.length && taches.length ? "Your entire team is done for today 🎉" : bouclés + "/" + persos.length + " characters done")
+          : bouclés === persos.length && taches.length ? "Toute la team a bouclé sa journée 🎉" : `${bouclés}/${persos.length} perso${persos.length > 1 ? "s" : ""} fini${bouclés > 1 ? "s" : ""}`;
         resume.classList.toggle("tout-fini", bouclés === persos.length && taches.length > 0);
       }
     }

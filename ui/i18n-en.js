@@ -79,7 +79,7 @@ window.KOMPAGNON_EN = {
 "Retirer tous les donjons de la soirée": "Remove all dungeons from the evening",
 "Vider": "Clear",
 "Jusqu'à 3 donjons, remis dans l'ordre le plus court depuis ta position : zaap le plus proche de chaque entrée, puis la marche. Clic sur une étape : /travel de l'entrée copié.": "Up to 3 dungeons, put in the shortest order from your position: nearest zaap to each entrance, then walking. Click a step: entrance /travel copied.",
-"Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Tizécaille ne coche rien à ta place. Stratégies et conseils rédigés pour Tizécaille (nos propres mots, infos publiques recoupées) ; tes notes perso restent possibles, gardées sur ton PC.": "Game data: DofusDB (LPNC-IA 1.0 licence). Challenges and achievements are for information: Tizécaille ticks nothing for you. Strategies and tips written for Tizécaille (our own words, cross-checked public info); your personal notes stay possible, kept on your PC.",
+"Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Tizécaille ne coche rien à ta place. Stratégies et conseils rédigés pour Tizécaille (nos propres mots, infos publiques recoupées) ; tes notes perso restent possibles, gardées sur ton PC.": "Game data from DofusDB (LPNC-IA 1.0). Mark challenges and achievements yourself. Tizécaille strategies draw on multiple public sources. Your personal notes stay on this PC.",
 "Bestiaire": "Bestiary",
 "Familles de monstres, par grande famille (Créatures de la Source…)": "Monster families, by main family (Creatures of the Source…)",
 "Choisis une famille…": "Choose a family…",

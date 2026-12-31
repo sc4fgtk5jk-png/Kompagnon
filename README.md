@@ -1,8 +1,8 @@
-**English** · [**Lire en français**](README.fr.md) · [**Download for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [What's new](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
+**English** · [**French version**](README.fr.md) · [**Download for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [What's new](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
-# Tizécaille · Automatic turn switching for Dofus 3
+# Tizécaille · Automatic window switching for Dofus 3
 
-**Your turn? Your character’s window comes to the front.** Enable turn switching in Tizécaille and window flashing in Dofus on each account. When Windows signals a turn, Tizécaille brings the matching game window forward.
+**When a character’s turn starts, their window comes to the front.** Turn on automatic switching in Tizécaille and enable turn notifications on each Dofus account. Tizécaille watches for the flashing taskbar icon to identify the right window.
 
 **Zero clicks or keystrokes sent to Dofus.** You choose every spell, move and action. For quick manual switches, use the floating team bar or your own shortcuts.
 
@@ -10,21 +10,21 @@ Between fights, pick up each character’s quests where you left off, check dung
 
 **Free · Windows · English / French interface · Independent fan project**
 
-![Home dashboard with your team, shortcuts and daily checklist](docs/preview/078/start-en.png)
+![Home dashboard with your team, shortcuts and daily checklist](docs/preview/0791/start-en.png)
 
 ## Keep the team in view
 
-![Four characters on the floating bar with a leader and an active window](docs/preview/078/bar-en.png)
+![Four characters on the floating bar with a leader and an active window](docs/preview/0791/bar-en.png)
 
-Optional return to leader uses local text recognition on the combat results screen. It is experimental and off by default.
+Want to return to your leader after a fight? An optional setting uses Windows text recognition to detect the results screen locally. This experimental feature is off by default.
 
 The green dot marks the active window. The crown marks your leader. Click a character or use a shortcut to switch windows. Everyone keeps their spot on the bar even when turn order changes. Drag the egg to move the bar.
 
-## Check the party before you enter
+## Check who’s ready for the dungeon
 
-Search for **Bouftou Royal** using the French dungeon name, check the boss’s resistances and open the linked quests. See who still needs to finish a step. In **Quests → Tracking**, click the coordinates to center the map while keeping your guide open.
+Open **Royal Gobball’s Court** in the dungeon gallery. Check the boss’s resistances and review the linked quests. See who still needs to finish a step. In **Quests → Tracking**, click the coordinates to center the map while keeping your guide open.
 
-![Dungeon gallery with boss portraits and game mode filters](docs/preview/078/hero-en.png)
+![Dungeon gallery with boss portraits and game mode filters](docs/preview/0791/hero-en.png)
 
 ## Is that belt worth buying?
 
@@ -33,7 +33,7 @@ In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Tread
 <details>
 <summary>See the side-by-side gear comparison</summary>
 
-![Treadfast gear comparison showing stats and resistances](docs/preview/078/gear-en.png)
+![Treadfast gear comparison showing stats and resistances](docs/preview/0791/gear-en.png)
 
 </details>
 
@@ -41,7 +41,7 @@ In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Tread
 
 Plan seven days of Almanax offerings for up to eight characters. Add offerings, keys and ingredients to the **Basket**. It combines duplicates and subtracts stock you’ve recorded. You enter prices manually.
 
-_Screenshots from 0.79.0 with sample characters. English item and stat labels use the [DofusDu.de](https://dofusdu.de) catalogue. Game art © Ankama via [DofusDB](https://dofusdb.fr) and [DofusDu.de](https://dofusdu.de). Gear totals exclude smithmagic, requirements and active effects._
+_Screenshots from 0.79.1 with sample characters. English item and stat labels use the [DofusDu.de](https://dofusdu.de) catalogue. Game art © Ankama via [DofusDB](https://dofusdb.fr) and [DofusDu.de](https://dofusdu.de). Gear totals exclude smithmagic, requirements and active effects._
 
 ## Get started on Windows
 
@@ -49,7 +49,7 @@ _Screenshots from 0.79.0 with sample characters. English item and stat labels us
 2. Run **Tizécaille.exe** with WebView2Loader.dll beside it.
 3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
 
-Choose **English** or **Français** at first launch. Change it later in **Settings → Display**. Some labels and game data remain in French.
+Choose **English** or **French** at first launch. Change it later in **Settings → Display**. Some labels and game data remain in French.
 
 Already installed? If you use 0.73.0 or earlier, extract this version into a new folder and update your shortcut once. Your profile stays in the same location.
 
@@ -57,8 +57,8 @@ Already installed? If you use 0.73.0 or earlier, extract this version into a new
 
 - **Team bar** — Jump to the next or previous character, or assign a shortcut to each window. The bar learns turn order from Windows taskbar notifications.
 - **Window layout** — Identify characters by name and colour, and restore their window positions.
-- **Quest routes** — Open **Quêtes → Parcours de quêtes** and enter your character’s level. Use 200 for Omega characters. Each route starts at the first unfinished step recorded for that character.
-- **Uncertain requirements** — Check **Accès à vérifier** for quests that need confirmation. If you already accepted one in game, choose **Déjà acceptée en jeu**. You can undo this without changing prerequisite progress.
+- **Quest routes** — Open **Quests → Quest routes** and enter your character’s level. Use 200 for Omega characters. Each route starts at the first unfinished step recorded for that character.
+- **Quest prerequisites** — If the guide cannot confirm access, mark the quest as accepted only after you’ve picked it up in the game. You can undo that choice without changing your progress on earlier quests.
 - **Tools** — Look up the daily Almanax, follow treasure hunt clues, track Archmonsters and compare run times in the levelling log. Timers keep running while their windows are hidden.
 
 ## What Tizécaille can see
