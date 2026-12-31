@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="apparence.css">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="panier.css">
+  <link rel="stylesheet" href="duo.css">
   <script src="apparence.js"></script>
 </head>
 <body class="principale">
@@ -24,13 +25,14 @@
   </div>
   <header>
     <h1 id="page-title">Tizécaille</h1><button id="find-feature" aria-label="Rechercher dans Tizécaille"><span>Rechercher…</span></button>
+    <button id="duo-toggle" type="button" aria-controls="section-carte" hidden></button>
     <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.76.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.77.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -60,6 +62,7 @@
     <article><button data-go="checklist">Checklist du jour</button><div id="daily"></div><progress id="done" max="1" value="0"></progress><button data-go="minuteurs">Minuteurs</button><div id="timers"></div></article></div>
   </div>
 
+  <div id="duo-panels">
   <!-- ===================== Onglet CARTE ===================== -->
   <div class="panneau" role="tabpanel" data-panneau="carte">
     <section id="section-carte">
@@ -76,6 +79,10 @@
   <div class="panneau" role="tabpanel" data-panneau="quetes">
     <section id="section-quetes">
       <h2>Mes quêtes</h2>
+      <div id="duo-suivi" hidden>
+        <div><select id="duo-perso" aria-label="Personnage"></select><button id="duo-refresh" type="button">Actualiser</button></div>
+        <div id="duo-steps" aria-live="polite"></div>
+      </div>
       <p class="aide">Ouvre le parcours pour regrouper les prochaines étapes accessibles de ton personnage sur la carte. Le guide suit tes quêtes étape par étape (le /travel est copié, c'est toi qui le colles dans le jeu). La chasse au trésor donne l'indice suivant. Tout s'ouvre par-dessus le jeu.</p>
       <div class="boutons">
         <button id="ouvrir-parcours">Parcours de quêtes</button>
@@ -681,6 +688,7 @@
     </section>
   </div>
 
+  </div>
   <div class="pied"><button id="back-top" hidden aria-label="Retour en haut" title="Retour en haut">↑</button>
     <button class="principal" id="enregistrer">Enregistrer et activer</button>
     <span id="message"></span>
@@ -751,5 +759,6 @@
 <script src="eclaireur.js"></script>
 <script src="infernal.js"></script>
 <script src="i18n.js"></script>
+<script src="duo.js"></script>
 </body>
 </html>

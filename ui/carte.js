@@ -380,6 +380,7 @@
         }, 30000);
       }
     }
+    let duoPin=null;
     function dessiner() {
       if (enRepos || !fenetreVisible || document.hidden) return;
       const dpr = window.devicePixelRatio || 1;
@@ -527,6 +528,17 @@
         ctx.save();
         ctx.beginPath(); ctx.moveTo(mx, my - r); ctx.lineTo(mx + r, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r, my); ctx.closePath();
         ctx.fillStyle = "rgba(95,224,200,0.85)"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.stroke();
+        ctx.restore();
+      }
+      if(duoPin && duoPin.monde===MONDE.id && visible(duoPin.x,duoPin.y)){
+        const [px,py]=versEcran(duoPin.x,duoPin.y);
+        ctx.save();
+        ctx.beginPath();ctx.arc(px,py,11,0,Math.PI*2);
+        ctx.strokeStyle="#29103d";ctx.lineWidth=6;ctx.stroke();
+        ctx.strokeStyle="#ffc578";ctx.lineWidth=3;ctx.stroke();
+        ctx.font="bold 12px Segoe UI";ctx.textAlign="center";
+        ctx.fillStyle="#21162e";ctx.fillRect(px-38,py-36,76,19);
+        ctx.fillStyle="#ffd297";ctx.fillText("["+duoPin.x+", "+duoPin.y+"]",px,py-22);
         ctx.restore();
       }
       // Chasse au trésor (0.57) : départ de l'indice et cartes candidates surlignées.
@@ -1505,6 +1517,15 @@
 
     const api = {
       versEcran, cadrer, remettreAZero,
+      effacerObjectifDuo(){if(duoPin){duoPin=null;dessiner()}},
+      centrerObjectif(x,y,monde){
+        if((monde??1)!==MONDE.id){
+          annoncer(document.documentElement.lang==="en"?"Select the matching world first.":"Sélectionne "+nomMonde(monde??1)+" dans la liste des mondes.");
+          return;
+        }
+        duoPin={x,y,monde:MONDE.id};
+        cadrerSur([[x,y]],4);
+      },
       etat: () => ({ monde: MONDE.id, camera: { ...camera }, visitees: Array.from(visitees), selection, fond: !!fond, joueur, objectif, team, tournee, ordre: ordreTournee(), suivre, placer, modeTuiles }),
       focus: () => texte.focus(),
     };

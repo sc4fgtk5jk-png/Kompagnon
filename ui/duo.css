@@ -1,0 +1,27 @@
+#duo-toggle[hidden],#duo-suivi[hidden]{display:none}
+#duo-toggle{border:1px solid var(--bord);border-radius:8px;color:var(--or);background:var(--fond);font-size:12px;padding:7px 10px}
+#duo-toggle[aria-pressed=true]{background:var(--carte-2);border-color:var(--or)}
+#duo-suivi{padding:12px;background:var(--fond);border-radius:12px;margin:12px 0}
+#duo-suivi>div:first-child,#duo-steps>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#duo-steps strong,#duo-steps small{display:block;margin:9px 0;color:var(--or)}
+#duo-steps>div{border-top:1px solid var(--bord);padding:8px 0;font-size:13px}
+#duo-steps span{flex:1 1 155px;overflow-wrap:anywhere}
+#duo-steps .duo-done{color:var(--ok)}
+#duo-steps button{color:var(--or);font-variant-numeric:tabular-nums}
+body.duo main{max-width:1580px}
+.duo #duo-panels{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+.duo #duo-panels>.panneau{min-width:0}
+.duo #section-carte>.aide{display:none}
+.duo #section-carte .km-barre{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(80px,25%);gap:5px}
+.duo #section-carte .km-texte{grid-column:1/-1}
+.duo #section-carte select.km-monde{max-width:100%;width:100%}
+.duo #carte-principale{height:clamp(245px,40vh,350px)}
+.duo #section-carte{padding:12px}
+@media(min-width:1200px){
+ .duo #duo-panels{grid-template-columns:minmax(0,1fr) minmax(345px,36%);gap:16px}
+ .duo #duo-panels>[data-panneau=carte]{grid-column:2;grid-row:1;position:sticky;top:66px;max-height:calc(100vh - 142px);overflow:auto}
+ .duo #carte-principale{height:clamp(300px,100vh - 232px,730px)}
+}
+@media(max-width:1199px){
+ .duo #carte-principale{height:clamp(240px,32vh,330px)}
+}

@@ -706,6 +706,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.77.0", ["Double affichage · Clique sur + Carte dans Quêtes, Donjons ou Outils. La carte se place à droite dès 1 200 px, au-dessus sinon.","Quêtes → Suivi · Choisis ton personnage. Les coordonnées uniques centrent la carte sans modifier ta progression. Actualiser relit le guide."]],
   ["0.76.0", ["Panier commun par profil métier. Regroupe les ingrédients, butins, clés et offrandes. Le stock est déduit une seule fois.","Almanax → 7 jours. Sélectionne tes jours et prépare les quantités pour 1 à 8 personnages.","Icônes des objets et portraits des boss dans les fiches et les listes."]],
   ["0.75.0", ["HUD Escouade · En mode normal horizontal, la rangée des personnages reste fixe. Le point vert indique la fenêtre active et la couronne le chef choisi.","Éclaireur · Recherche un donjon ou une quête par son nom. Consulte les stratégies, les quêtes liées et le suivi local de tes personnages."]],
   ["0.74.0", ["La barre distingue les personnages aux initiales proches. La couronne repère le chef et la couleur pleine indique la fenêtre active.","Le nouveau ZIP portable contient Tizécaille.exe. Depuis la 0.73.0 ou une version antérieure, lance le nouvel exécutable et adapte ton raccourci."]],
