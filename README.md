@@ -2,24 +2,31 @@
 
 # Tizécaille · A Dofus 3 multi-account organizer
 
-## New turn. Right window. No hotkey needed.
+## Your Cra goes first. Your Eniripsa stays in charge. The right window opens automatically.
 
-Your Eniripsa finishes a turn. A monster plays. When it’s your Cra’s turn, **Tizécaille brings your Cra’s window to the front automatically**. No Alt+Tab, no character shortcut, no click on the team bar.
+You start a fight on your Eniripsa, but your Cra has the highest initiative. **As soon as Dofus signals your Cra’s turn, Tizécaille brings that window to the front.** No Alt+Tab, hotkey or click on the team bar required.
 
-**You play every turn.** Tizécaille sends zero clicks or keystrokes to Dofus.
+**Tizécaille switches windows. You play every turn.** It sends no clicks or keystrokes to Dofus.
 
 ![Floating team bar showing the active character and party leader](docs/preview/0791/bar-en.png)
 
-### Two ways to switch, built into the same free app
+### Tizécaille learns your turn order as you play
 
-| Mode | How it works |
+Take a team of four. Even with monsters acting between turns, your characters play in this order.
+
+**Cra → Pandawa → Iop → Eniripsa → Cra**
+
+- **On the first turn notification**, Tizécaille brings the right window forward. You can leave initiative values blank.
+- **When the Cra’s turn comes around again**, Tizécaille has seen a full cycle. It saves that order on your PC and remembers it the next time you launch the app.
+- **To sort the team bar**, enable automatic sorting in **Team → Combat**. The first character in your list keeps their spot. If that’s your Eniripsa, the bar shows **Eniripsa → Cra → Pandawa → Iop**. The crown marks your leader and the green dot marks the active window.
+- **After the fight**, Tizécaille can switch back to your Eniripsa even if the Iop landed the final hit. This optional feature uses local text recognition on the results screen. It’s experimental and off by default.
+
+### Two ways to switch in the same app
+
+| Mode | How to use it |
 | --- | --- |
-| **Automatic** | When a character’s turn starts, Tizécaille detects the flashing taskbar icon and brings that window forward. No keypress needed. |
-| **Manual** | Assign a hotkey to each character, cycle through your team, or click a character on the floating bar. |
-
-To get started, enable turn notifications on each Dofus account and turn on automatic switching in Tizécaille. You can still switch manually at any time.
-
-**After the fight**, you can return to your leader automatically. This optional feature uses local text recognition on the results screen. It’s experimental and off by default.
+| **Automatic** | Enable turn notifications on each Dofus account and automatic switching in Tizécaille. Keep one of your team’s windows in the foreground. |
+| **Manual** | Assign a hotkey to each character, cycle through your team or click a character on the bar. Your shortcuts still work in automatic mode. |
 
 [**Download for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · Free and open source · English and French · Independent fan project
 

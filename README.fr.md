@@ -2,24 +2,31 @@
 
 # Tizécaille · Organisateur multicompte pour Dofus 3
 
-## À chaque tour, le bon perso s’affiche sans appuyer sur une touche.
+## Ton Crâ joue en premier. Ton Éni reste chef. La fenêtre suit le combat.
 
-Ton Éni termine son tour. Un monstre joue. Dès que c’est au tour de ton Crâ, **Tizécaille passe automatiquement sur sa fenêtre**. Tu n’as besoin ni d’Alt+Tab, ni du raccourci du Crâ, ni d’un clic sur la barre.
+Tu lances le combat avec ton Éni, mais ton Crâ a la plus grosse initiative. **Dès que Dofus signale le tour du Crâ, sa fenêtre passe au premier plan.** Pas besoin d’Alt+Tab, de raccourci ou de clic sur la barre.
 
-**C’est toi qui joues chaque tour.** Tizécaille n’envoie aucun clic ni aucune frappe à Dofus.
+**Tizécaille change de fenêtre. Tu joues chaque tour.** Aucun clic ni aucune frappe ne sont envoyés à Dofus.
 
 ![Barre flottante avec le personnage actif et le chef](docs/preview/078/bar-fr.png)
 
-### Deux modes dans la même application gratuite
+### Ta team joue, Tizécaille apprend son ordre
 
-| Mode | Comment tu changes de perso |
+Imaginons une équipe de quatre. Tes personnages jouent dans cet ordre, même si des monstres s’intercalent entre leurs tours.
+
+**Crâ → Panda → Iop → Éni → Crâ**
+
+- **Dès le premier signal**, Tizécaille affiche la fenêtre du personnage attendu. Tu peux laisser les valeurs d’initiative vides.
+- **Quand le tour revient au Crâ**, Tizécaille a observé un cycle complet. Il mémorise cet ordre sur ton PC et le retrouve au prochain lancement.
+- **Pour ranger ta barre**, active le classement automatique dans **Équipe → Combat**. Le premier perso de ta liste garde sa place. Si c’est l’Éni, tu verras **Éni → Crâ → Panda → Iop**. La couronne indique le chef et le point vert indique la fenêtre active.
+- **Après le combat**, tu peux revenir automatiquement sur ton Éni, même si le Iop a porté le dernier coup. Cette option expérimentale, désactivée par défaut, reconnaît localement le texte de l’écran de résultats.
+
+### Deux façons de changer de perso dans la même application
+
+| Mode | Ce que tu fais |
 | --- | --- |
-| **Automatique** | Au début du tour, Tizécaille repère la fenêtre qui clignote dans la barre des tâches et la met au premier plan. Aucune touche à presser. |
-| **Manuel** | Tu affectes une touche à chaque perso, tu passes au suivant ou au précédent, ou tu cliques sur ton perso dans la barre flottante. |
-
-Pour démarrer, active les notifications de début de tour sur chaque compte Dofus et le changement automatique de fenêtre dans Tizécaille. Tu peux toujours utiliser tes raccourcis quand tu veux.
-
-**Et après le combat ?** Tu peux aussi activer le retour automatique au chef. Cette option expérimentale, désactivée par défaut, reconnaît localement le texte de l’écran de résultats.
+| **Automatique** | Active les notifications de début de tour sur chaque compte Dofus et le changement automatique de fenêtre dans Tizécaille. Garde une fenêtre de ta team au premier plan. |
+| **Manuel** | Attribue une touche à chaque perso, passe au suivant ou au précédent, ou clique sur la barre. Tes raccourcis restent disponibles en mode automatique. |
 
 [**Télécharger pour Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · Gratuit et open source · Français et anglais · Projet de fans indépendant
 
