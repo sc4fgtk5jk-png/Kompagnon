@@ -12,6 +12,7 @@ pub struct Almanax {
     pub date: String,
     /// Nom de l'objet à offrir.
     pub offrande: String,
+    pub item_id: Option<i64>,
     pub quantite: i64,
     /// Description du bonus du jour.
     pub bonus: String,
@@ -85,6 +86,7 @@ pub fn lire_almanax(date: &str, v: &Value) -> Result<Almanax, String> {
     Ok(Almanax {
         date: v["date"].as_str().unwrap_or(date).to_string(),
         offrande,
+        item_id: item["ankama_id"].as_i64().filter(|id| *id > 0),
         quantite: v["tribute"]["quantity"].as_i64().unwrap_or(1),
         bonus: v["bonus"]["description"].as_str().unwrap_or("").trim().to_string(),
         bonus_detail: v["bonus"]["type"]["name"].as_str().unwrap_or("").trim().to_string(),
@@ -187,6 +189,7 @@ mod tests {
                         "quantity": 2}
         });
         let a = lire_almanax("2026-12-16", &v).unwrap();
+        assert_eq!(a.item_id,Some(12898));
         assert_eq!(a.offrande, "Emballage de Nowel Écarlate");
         assert_eq!((a.quantite, a.kamas), (2, 1737));
         assert_eq!(a.bonus_detail, "Challenge supplémentaire");

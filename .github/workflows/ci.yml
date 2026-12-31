@@ -55,6 +55,7 @@ jobs:
           node outils/tests-ui/diagnostic.cjs
           node outils/tests-ui/portraits.cjs
           node outils/tests-ui/outils.cjs
+          node outils/tests-ui/panier.cjs
           node outils/tests-ui/formations.cjs
           node outils/tests-ui/succes.cjs
           node outils/tests-ui/bilan.cjs

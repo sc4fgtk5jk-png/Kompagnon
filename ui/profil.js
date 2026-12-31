@@ -6,7 +6,7 @@
     "carnet-farm","soiree-donjons","quete-reponses","quetes_recentes","minuteurs-recents",
     "couleurs-quetes","donjon-strategies","prix-hdv"]);
   const allowed = k => fixed.has(k) ||
-    /^(succes-v1|plan-v1|metier-stock|metier-dates|metier-prix-v1|fm-observations|monde-objectif|signalement)\/.+/.test(k) ||
+    /^(panier-v1|succes-v1|plan-v1|metier-stock|metier-dates|metier-prix-v1|fm-observations|monde-objectif|signalement)\/.+/.test(k) ||
     /^(milice-|camp-vulkania-).+/.test(k) || k.startsWith('["lieux-v1",');
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
   function check(ok, msg) { if (!ok) throw Error(msg || "Contenu du profil invalide."); }
@@ -31,6 +31,7 @@
       const v = JSON.parse(raw);
       safe(v);
       if (key.startsWith("succes-v1/")) check(Array.isArray(v) && v.every(id=>Number.isSafeInteger(id) && id>=0) && new Set(v).size===v.length,"Suivi des succès invalide.");
+      if (key.startsWith("panier-v1/")) check(window.panierCommun.valid(v),"Panier invalide.");
       if (key === "apparence-v1") check(window.apparenceValide(v),"Apparence invalide.");
       if (key === "bilan-v1") check(window.bilanValide(v),"Bilan de sessions invalide.");
       if (key === "formations-v1") check(window.formationsValides(v),"Composition d’équipe invalide.");

@@ -191,6 +191,7 @@
     if (!objet) { zoneObjet.append(el("p", "note", "Cherche un équipement ci-dessus (nom, même sans accents).")); return; }
     const tete = el("div", "fm-tete");
     if (objet.image) { const img = el("img"); img.src = objet.image; img.alt = ""; img.addEventListener("error", () => img.remove()); tete.append(img); }
+    if(!objet.image)panierCommun.image(tete,objet.id);
     const titre = el("div", "fm-titre");
     titre.append(el("strong", "", objet.nom), el("span", "note", "niveau " + objet.niveau));
     tete.append(titre);
@@ -242,6 +243,7 @@
       const runes = el("div", "fm-runes");
       for (const r of runesDe(l)) {
         const b = el("button", "fm-rune" + (choisie && choisie.effet === l.effet && choisie.puissance === r.puissance ? " choisie" : ""), r.nom);
+        panierCommun.image(b,window.iconesRunes[r.nom.toLowerCase()]);
         const c = chances(l, r.puissance);
         b.title = r.nom + " (+" + r.puissance + ", poids " + arrondi(poidsRune(l, r.puissance)) + ")" + (c.impossible ? " : dépasse la limite de la ligne" : "");
         if (c.impossible) b.disabled = true;
@@ -412,6 +414,7 @@
     zone.append(el("small","","Revoir un équipement • nouveau jet"));
     for(const o of recents.slice(1)){
       const b=el("button","bouton-texte",o.nom);
+      panierCommun.image(b,o.id);
       b.onclick=()=>{++numero;clearTimeout(minuteur);resultats.replaceChildren();champ.value=o.nom;ouvrir(o.id)};
       zone.append(b);
     }
@@ -448,6 +451,7 @@
         const li = el("li");
         const b = el("button", "fm-resultat");
         if (o.image) { const img = el("img"); img.src = o.image; img.alt = ""; img.loading = "lazy"; img.addEventListener("error", () => img.remove()); b.append(img); }
+        if(!o.image)panierCommun.image(b,o.id);
         b.append(el("span", "", o.nom), el("span", "note", "niv. " + o.niveau));
         b.addEventListener("click", () => { resultats.replaceChildren(); champ.value = o.nom; ouvrir(o.id); });
         li.append(b);

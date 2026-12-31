@@ -24,6 +24,10 @@ Group nearby stops, check prerequisites and record progress separately for every
 
 ![Quest route](docs/preview/route.png)
 
+## Shop once for the whole team
+
+Pick any of the next seven Almanax days for up to eight characters. Add offerings, keys, loot and ingredients to one **Basket**. Tizécaille merges duplicates and deducts saved stock once per profession profile. Prices are entered manually.
+
 ## What can you craft with your loot?
 
 Choose a profession and search for a resource. Open any matching recipe to see what’s missing for your batch based on the stock you entered.

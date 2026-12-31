@@ -105,15 +105,18 @@
     const nom = el("button", "metier-nom", r.nom);
     nom.title = "Copier le nom (pour la recherche de l'atelier ou de l'HDV)";
     nom.addEventListener("click", async () => { try { await invoke("copier", { texte: r.nom }); } catch (_) {} });
+    panierCommun.image(nom,r.id);
     t.append(nom, el("span", "note", "niv. " + r.niveau));
     c.append(t);if(cout(r)!==null)c.append(el("strong", "", montant(r)+" / fabrication"));
     const ul = el("ul", "metier-ingredients");
     for (const i of r.ingredients) {
       const li = el("li");
       li.append(el("b", "", i.quantite*lot + " ×"), " " + i.nom);
+      panierCommun.image(li,i.id);
       ul.append(li);
     }
     c.append(ul,achats(r));
+    if(r.ingredients.length)c.append(panierCommun.action(r.ingredients,lot));
     const marge=el("details","atelier-marge");
     const vente=el("input");
     Object.assign(vente,{type:"number",min:"0",step:"1",placeholder:"Vente / unité en K"});
@@ -182,19 +185,24 @@
       }
       function show(x,recipe,focus){
         card.replaceChildren(el("strong","",x.nom));
+        panierCommun.image(card.firstChild,x.id);
         for(const b of list.children)b.setAttribute("aria-pressed",String(b.item===x));
         if(recipe){
           card.append(el("small","","Niv. "+x.niveau+(x.niveau>lvl?" · À débloquer":" · Accessible")),el("b","","Ingrédients pour "+lot));
+          if(x.ingredients.length)card.append(panierCommun.action(x.ingredients,lot));
           if(!x.ingredients.length)card.append("Ingrédients non renseignés.");
           for(const i of x.ingredients){
             const n=i.quantite*lot,missing=Math.max(0,n-(stock[i.id]||0));
-            card.append(button(n+" × "+i.nom+" · "+(missing?"Manque "+missing:"En stock"),()=>show(resources.get(i.id),false,true)));
+            const ingredient=button(n+" × "+i.nom+" · "+(missing?"Manque "+missing:"En stock"),()=>show(resources.get(i.id),false,true));
+            panierCommun.image(ingredient,i.id);card.append(ingredient);
           }
         }else{
+          card.append(panierCommun.action([{id:x.id,nom:x.nom,quantite:1}]));
           card.append(el("small","",(x.niveau?"Récolte niv. "+x.niveau+" · ":"")+"Stock enregistré · "+(stock[x.id]||0)),el("b","","Recettes associées ("+x.uses.length+")"));
           if(!x.uses.length)card.append("Aucune utilisation répertoriée pour ce métier.");
           for(const {r,q} of x.uses.slice().sort((a,b)=>a.r.niveau-b.r.niveau)){
-            card.append(button("Niv. "+r.niveau+" · "+r.nom+" · "+q+" par unité",()=>show(r,true,true)));
+            const craft=button("Niv. "+r.niveau+" · "+r.nom+" · "+q+" par unité",()=>show(r,true,true));
+            panierCommun.image(craft,r.id);card.append(craft);
           }
         }
         card.scrollTop=0;
@@ -212,6 +220,7 @@
           const next=results.slice(pos,pos+40);
           for(const x of next){
             const b=button(mode?"Niv. "+x.niveau+" · "+x.nom:x.nom,()=>show(x,mode,true));
+            panierCommun.image(b,x.id);
             b.item=x;list.append(b);
           }
           pos+=next.length;
@@ -289,6 +298,7 @@
             needs.set(ing.id,item);
           }
         }
+        box.append(panierCommun.action([...needs].map(([id,i])=>({id,nom:i.nom,quantite:i.total})),1,document.documentElement.lang==="en"?"Add batch to shared basket":"Ajouter le lot au panier commun"));
         let cost=0, unknown=0;
         for(const [id,item] of needs){
           const missing=Math.max(0,item.total-(stock[id]||0));
@@ -358,7 +368,7 @@
       options.addEventListener("submit",event=>{
         event.preventDefault();
         serveur=profil.value.trim()||"Par défaut";
-        localStorage.setItem("metier-serveur",serveur);
+        localStorage.setItem("metier-serveur",serveur);panierCommun.badge();
         chargerPrix();dessiner(d,lvl);
       });
       const taille=el("select");taille.setAttribute("aria-label","Nombre de fabrications");
@@ -444,6 +454,7 @@
       for (const r of d.recoltes) {
         const li = el("li", recolte && r.id === recolte.id ? "courant" : r.niveau <= lvl ? "passe" : "");
         li.append(el("span", "metier-plage", "niv. " + r.niveau), el("span", "metier-quoi", r.nom));
+        panierCommun.image(li.querySelector(".metier-quoi"),r.id);
         liste.append(li);
       }
       rec.append(liste);

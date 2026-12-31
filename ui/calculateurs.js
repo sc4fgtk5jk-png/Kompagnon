@@ -44,6 +44,7 @@
         const b = document.createElement("button");
         b.className = "lien";
         b.textContent = r.nom + " (" + r.detail.split(" · ")[0] + ")";
+        panierCommun.image(b,r.id);
         b.addEventListener("click", () => choisir(r.id));
         li.append(b);
         resultats.append(li);
@@ -93,7 +94,8 @@
     const b = document.createElement("b");
     b.textContent = n + " × " + objet.nom;
     tete.append(b, (r.metier ? " · " + r.metier + (r.niveau ? " niv. " + r.niveau : "") : ""));
-    zone.append(tete);
+    panierCommun.image(tete,objet.id);
+    zone.append(tete,panierCommun.action(r.ingredients,n));
     const table = document.createElement("table");
     table.className = "calc-table";
     for (const ing of r.ingredients) {
@@ -104,6 +106,7 @@
       q.textContent = (ing.quantite || 1) * n + " ×";
       const nm = document.createElement("td");
       nm.textContent = ing.nom + (ing.craftable ? " 🔨" : "");
+      panierCommun.image(nm,ing.id);
       if (ing.craftable) nm.title = "Se fabrique aussi : cherche-le pour voir sa recette";
       const p = document.createElement("td");
       p.append(champPrix(ing.id, ing.nom));

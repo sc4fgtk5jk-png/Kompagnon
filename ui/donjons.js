@@ -83,7 +83,7 @@
         const visuel = document.createElement("div");
         visuel.className = "dj-visuel";
         visuel.append(porte(d));
-        if (d.boss?.length) portraitMonstre(visuel, {id:d.boss[0]}, "boss");
+        for(const id of (d.boss||[]).slice(0,2))portraitMonstre(visuel,{id},"boss");
         li.prepend(visuel);
       }
       li.tabIndex = 0;
@@ -183,7 +183,7 @@
     const visuel = document.createElement("div");
     visuel.className = "dj-visuel";
     visuel.append(porte(f));
-    if (f.boss?.length) portraitMonstre(visuel, f.boss[0], "boss");
+    for(const boss of (f.boss||[]).slice(0,2))portraitMonstre(visuel,boss,"boss");
     tete.prepend(visuel);
     a.appendChild(tete);
     for (const boss of f.boss || []) {
@@ -343,6 +343,11 @@
     const cle = document.createElement("p");
     cle.textContent = f.cle && f.cle.length ? "Clé : " + f.cle.map((c) => `${c[2]} × ${c[1] || "objet " + c[0]}`).join(", ") : "Pas de clé demandée.";
     autres.appendChild(cle);
+    if(f.cle?.length){
+      const keys=f.cle.map(([id,nom,quantite])=>({id,nom:nom||"Objet "+id,quantite}));
+      for(const key of keys)panierCommun.image(cle,key.id);
+      autres.append(panierCommun.action(keys));
+    }
     if (f.monstres && f.monstres.length) {
       const ul = document.createElement("ul");
       ul.className = "df-monstres";

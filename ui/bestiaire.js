@@ -161,7 +161,8 @@
       const t = document.createElement("span");
       t.className = "taux";
       t.textContent = taux;
-      li.append(nom, " ", t);
+      panierCommun.image(nom,b.id);
+      li.append(nom, " ", t,panierCommun.action([{id:b.id,nom:b.nom,quantite:1}]));
       ul.append(li);
     }
     if(m.butins.length){

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="profil.css">
   <link rel="stylesheet" href="apparence.css">
   <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="panier.css">
   <script src="apparence.js"></script>
 </head>
 <body class="principale">
@@ -29,7 +30,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.75.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.76.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -673,6 +674,7 @@
         <li>Almanax : <strong>dofusdu.de</strong>.</li>
         <li>Stratégies de donjon : rédigées pour Tizécaille avec nos propres mots (aucun texte recopié), à partir d'informations publiques recoupées (données du jeu DofusDB, guides de la communauté comme JeuxOnline, Lothorn et Dofus pour les Noobs).</li>
         <li>Bonnes répliques des dialogues de quête : <strong>Dofus pour les Noobs</strong> (dofuspourlesnoobs.com). Seule la réplique à choisir est reprise, au moment où tu ouvres l'objectif, et la source est affichée dessous.</li>
+        <li>Icônes des objets © Ankama, affichées depuis DofusDude. Tizécaille est un projet de fans indépendant.</li>
         <li>Forgemagie et métiers : poids des caractéristiques, équipements et recettes tirés des données du jeu (DofusDB) ; règles (puits, limite d'over, exo, XP des recettes) recoupées sur <strong>JeuxOnline</strong> et <strong>Gamosaurus</strong>, réécrites avec nos mots. Les chances de forgemagie sont des estimations.</li>
         <li>Dofus est une marque d'Ankama Games. Tizécaille n'est ni affilié ni approuvé par Ankama.</li>
       </ul>
@@ -710,6 +712,8 @@
   window.addEventListener("unhandledrejection", (e) => signalerErreur(e.reason && e.reason.message ? e.reason.message : e.reason));
 </script>
 <script src="raccourcis.js"></script>
+<script src="icones-objets.js"></script>
+<script src="panier.js"></script>
 <script src="app.js"></script>
 <script src="formations.js"></script>
 <script src="profil.js"></script>

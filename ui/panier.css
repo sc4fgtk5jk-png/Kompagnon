@@ -1,0 +1,30 @@
+.objet-visuel{display:inline-block;width:28px;height:28px;object-fit:contain;vertical-align:middle;flex:none;margin-right:6px;pointer-events:none}
+#ouvrir-courses,.principale .ajout-commun{padding:7px 10px;color:var(--or);background:var(--fond);border:1px solid var(--or-sombre);border-radius:9px;font-size:12px;white-space:normal;height:auto}
+#courses{color:var(--texte);background:var(--carte);border:1px solid var(--bord);border-radius:18px;width:min(540px,86vw);max-height:85vh;padding:18px;font:14px var(--corps-police)}
+#courses::backdrop{background:#080610ba}
+#courses-title{font-size:19px;color:var(--or)}
+#courses small{display:block;color:var(--texte-2);margin-top:4px}
+.courses-actions,.semaine-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.courses-list{overflow:auto;max-height:44vh}
+.course{display:grid;grid-template-columns:minmax(0,1fr) 92px 32px;align-items:center;gap:8px;padding:10px;background:var(--fond);margin-bottom:5px;border-radius:10px;overflow-wrap:anywhere}
+.course input{width:100%;min-width:0;box-sizing:border-box}
+.course button{padding:5px}
+.course img{float:left;width:36px;height:36px}
+.semaine-actions{padding:8px;margin:6px 0;background:var(--fond);border-radius:10px}
+.semaine-actions select{width:auto;max-width:100%}
+#almanax .alma-jour{grid-template-columns:16px 46px 26px minmax(0,1fr);padding:7px;gap:6px}
+#almanax .alma-jour input{margin:0;width:16px;height:16px;accent-color:var(--or)}
+#almanax .alma-jour:has(input:not(:checked)){opacity:.62}
+#almanax .alma-jour-bonus{white-space:normal;overflow-wrap:anywhere}
+#almanax .alma-offrande{white-space:normal;height:auto;text-align:left}
+#almanax .alma-jour-texte .alma-offrande{padding:0}
+.metier-ingredients .objet-visuel,.bestiaire-butins .objet-visuel{width:23px;height:23px}
+#courses .courses-actions button:last-child{color:var(--or)}
+#section-donjons .dj-visuel:has(.portrait-m.boss) .dj-porte{opacity:.35}
+#section-donjons .dj-visuel{background:radial-gradient(ellipse at center,#563369,#151325);border-radius:8px}
+#donjons-liste .dj-visuel .portrait-m.boss{width:75%;height:74px}
+#section-donjons .dj-visuel:has(.portrait-m.boss:nth-of-type(2)) .portrait-m.boss{width:49%;left:25%}
+#section-donjons .dj-visuel .portrait-m.boss:nth-of-type(2){left:75%}
+@media(max-width:850px){#find-feature span{display:none}.principale main>header{gap:7px}}
+
+.fm-rune .objet-visuel{width:20px;height:20px;margin-right:3px}
