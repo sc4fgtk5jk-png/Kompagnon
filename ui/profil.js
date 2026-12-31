@@ -2,7 +2,7 @@
   const $ = id => document.getElementById("profil-" + id);
   const call = (cmd, args) => window.__TAURI__.core.invoke("profil_" + cmd, args);
   const limit = 16 * 1024 * 1024;
-  const fixed = new Set(["metiers","metier-serveur","metier-lot","metier-prix-v1","fm-etat",
+  const fixed = new Set(["formations-v1","metiers","metier-serveur","metier-lot","metier-prix-v1","fm-etat",
     "carnet-farm","soiree-donjons","quete-reponses","quetes_recentes","minuteurs-recents",
     "couleurs-quetes","donjon-strategies","prix-hdv"]);
   const allowed = k => fixed.has(k) ||
@@ -30,6 +30,7 @@
       if (key === "metier-serveur") { safe(raw); continue; }
       const v = JSON.parse(raw);
       safe(v);
+      if (key === "formations-v1") check(window.formationsValides(v),"Composition d’équipe invalide.");
       if (key.startsWith("plan-v1/")) check(record(v) && Array.isArray(v.ids) && v.ids.every(Number.isSafeInteger)
         && Array.isArray(v.order) && v.order.every(x => typeof x === "string")
         && (v.level == null || (Number.isInteger(v.level) && v.level >= 1 && v.level <= 200))

@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.69.0", [
+    "Équipe → Mes équipes. Sauvegarde plusieurs compositions et active celle de ton choix hors combat. Les autres personnages sont mis de côté.",
+    "Le chef reste manuel. Une composition sans le chef configuré est bloquée. Les équipes sont incluses dans l’export du profil."
+  ]],
   ["0.68.1", [
     "L’œuf infernal porte le T de Tizécaille. Retrouve-le dans Windows, la barre flottante et les fenêtres en jeu."
   ]],

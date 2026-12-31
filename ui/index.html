@@ -21,7 +21,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.68.1</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.69.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -166,6 +166,24 @@
         <button id="actualiser">Actualiser</button>
       </div>
       <p class="aide">Les personnages connectés apparaissent ici. Ajuste leur ordre avec les flèches, puis enregistre ton équipe.</p>
+      <details id="formations">
+        <summary>Mes équipes</summary>
+        <p class="aide">Coche les membres dans la liste et utilise ↑ pour les remonter. Activer met les autres personnages de côté. Le chef, les raccourcis et les progressions restent inchangés.</p>
+        <fieldset id="formation-actions">
+          <div class="formation-bar">
+            <label>Composition<select id="formation-liste"></select></label>
+            <label>Nom de l’équipe<input id="formation-nom" maxlength="50" placeholder="Ex. Donjons à quatre"></label>
+          </div>
+          <div id="formation-membres"></div>
+          <div class="formation-bar">
+            <button id="formation-sauver">Sauvegarder</button>
+            <button id="formation-activer">Activer cette équipe</button>
+            <button id="formation-annuler" hidden>Annuler l’activation</button>
+            <button id="formation-supprimer" class="lien">Supprimer</button>
+          </div>
+        </fieldset>
+        <p id="formation-etat" role="status"></p>
+      </details>
       <div id="team"></div>
       <div class="boutons">
         <button id="classer-combat" title="Range la team selon l'ordre de jeu appris lors du dernier combat">↕ Classer selon le combat</button>
@@ -624,6 +642,7 @@
 </script>
 <script src="raccourcis.js"></script>
 <script src="app.js"></script>
+<script src="formations.js"></script>
 <script src="profil.js"></script>
 <script src="diagnostic.js"></script>
 <script src="minuteurs-outils.js"></script>
