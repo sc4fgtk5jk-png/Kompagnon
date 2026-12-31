@@ -150,6 +150,82 @@
   }
   // Panier temporaire par métier et profil. Aucun prélèvement sur le stock.
   const paniers = new Map();
+  // Index inversé limité au métier chargé. Aucun appel réseau supplémentaire.
+  function catalogue(d,lvl){
+    const panel=el("details","atlas-metier");
+    panel.append(el("summary","","Encyclopédie • Recettes et ressources"));
+    panel.addEventListener("toggle",()=>{
+      if(!panel.open || panel.querySelector("input"))return;
+      const resources=new Map();
+      function resource(i){
+        if(!resources.has(i.id))resources.set(i.id,{nom:i.nom,id:i.id,uses:[]});
+        return resources.get(i.id);
+      }
+      for(const h of d.recoltes)resource(h).niveau=h.niveau;
+      for(const r of d.recettes)for(const i of r.ingredients)resource(i).uses.push({r,q:i.quantite});
+      const items=[...resources.values()].sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+      const crafts=[...d.recettes].sort((a,b)=>a.niveau-b.niveau||a.nom.localeCompare(b.nom,"fr"));
+      const tools=el("div","atlas-tools"), search=el("input"), list=el("div","atlas-list"),card=el("article","atlas-card");
+      const count=el("small"), grid=el("div","atlas-grid");
+      count.setAttribute("role","status");
+      search.type="search";search.placeholder="Chercher par nom…";search.setAttribute("aria-label","Recherche dans ce métier");
+      function button(label,fn){
+        const b=el("button","",label);b.type="button";b.onclick=fn;return b;
+      }
+      let recipes=!!crafts.length;
+      const tabR=button("Recettes",()=>switchTo(true)),tabI=button("Ressources",()=>switchTo(false));
+      tools.append(tabR,tabI,search);
+      grid.append(list,card);
+      panel.append(tools,count,grid,el("small","note","Métier sélectionné uniquement • Stock enregistré · Lot de "+lot+" • DofusDB"));
+      function switchTo(mode){
+        recipes=mode;search.value="";render();
+      }
+      function show(x,recipe,focus){
+        card.replaceChildren(el("strong","",x.nom));
+        for(const b of list.children)b.setAttribute("aria-pressed",String(b.item===x));
+        if(recipe){
+          card.append(el("small","","Niv. "+x.niveau+(x.niveau>lvl?" · À débloquer":" · Accessible")),el("b","","Ingrédients pour "+lot));
+          if(!x.ingredients.length)card.append("Ingrédients non renseignés.");
+          for(const i of x.ingredients){
+            const n=i.quantite*lot,missing=Math.max(0,n-(stock[i.id]||0));
+            card.append(button(n+" × "+i.nom+" · "+(missing?"Manque "+missing:"En stock"),()=>show(resources.get(i.id),false,true)));
+          }
+        }else{
+          card.append(el("small","",(x.niveau?"Récolte niv. "+x.niveau+" · ":"")+"Stock enregistré · "+(stock[x.id]||0)),el("b","","Recettes associées ("+x.uses.length+")"));
+          if(!x.uses.length)card.append("Aucune utilisation répertoriée pour ce métier.");
+          for(const {r,q} of x.uses.slice().sort((a,b)=>a.r.niveau-b.r.niveau)){
+            card.append(button("Niv. "+r.niveau+" · "+r.nom+" · "+q+" par unité",()=>show(r,true,true)));
+          }
+        }
+        card.scrollTop=0;
+        if(focus){card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({block:"nearest"})}
+      }
+      function render(){
+        tabR.setAttribute("aria-pressed",String(recipes));tabI.setAttribute("aria-pressed",String(!recipes));
+        const term=normaliser(search.value.trim());
+        const results=(recipes?crafts:items).filter(x=>normaliser(x.nom).includes(term));
+        count.textContent=results.length+" résultat"+(results.length===1?"":"s")+" · Tous niveaux";
+        list.replaceChildren();list.scrollTop=0;
+        const mode=recipes;
+        let pos=0;
+        function more(){
+          const next=results.slice(pos,pos+40);
+          for(const x of next){
+            const b=button(mode?"Niv. "+x.niveau+" · "+x.nom:x.nom,()=>show(x,mode,true));
+            b.item=x;list.append(b);
+          }
+          pos+=next.length;
+          if(pos<results.length)list.append(button("Afficher la suite",e=>{e.currentTarget.remove();more()}));
+        }
+        more();
+        if(results.length)show(results[0],mode,false);
+        else card.replaceChildren("Aucun résultat dans ce métier.");
+      }
+      search.oninput=render;render();
+    });
+    return panel;
+  }
+
   function dessiner(d, lvl) {
     const cle=choix.value+"/"+lvl;
     if(dernierGuide!==cle){dernierGuide=cle;palierChoisi=null;requete="";}
@@ -172,7 +248,7 @@
       tableau.append(caseBilan);
     }
     const jauge=el("progress");jauge.max=200;jauge.value=lvl;jauge.setAttribute("aria-label","Niveau du métier");
-    maintenant.append(tableau,jauge);
+    maintenant.append(tableau,jauge,catalogue(d,lvl));
     if (palier) {
       const opts = meilleures(recettes, palier);
       if(palier!==actuel || lvl===200) maintenant.append(el("p","metier-phrase",palier>lvl?"Aperçu • niveau "+palier+" requis":lvl===200?"Niveau maximal atteint":"Consultation du palier "+palier));

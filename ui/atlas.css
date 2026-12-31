@@ -1,0 +1,12 @@
+.atlas-metier{border:1px solid var(--bord);border-radius:12px;padding:12px;margin:10px 0;background:var(--carte);min-width:0}
+.atlas-metier summary,.atlas-card strong{color:var(--or);font-weight:700;cursor:pointer}
+.atlas-tools,.atlas-list,.atlas-card{display:flex;gap:6px}
+.atlas-tools{flex-wrap:wrap;margin:12px 0 6px}
+.atlas-tools input{min-width:120px;flex:1}
+.atlas-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:8px 0}
+.atlas-list,.atlas-card{flex-direction:column;max-height:280px;overflow:auto;padding:5px;overflow-wrap:anywhere}
+.atlas-card{padding:12px;border-radius:10px;background:var(--fond);gap:10px}
+.atlas-card strong{cursor:auto;font-size:1.12em}
+.atlas-metier button{white-space:normal;height:auto;flex-shrink:0;text-align:left;overflow-wrap:anywhere;padding:8px}
+.atlas-metier button[aria-pressed=true]{border-color:var(--or);color:var(--or);background:var(--fond)}
+@media(max-width:740px){.atlas-grid{grid-template-columns:minmax(0,1fr)}.atlas-list{max-height:135px}}
