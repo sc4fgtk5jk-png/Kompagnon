@@ -155,9 +155,9 @@ jobs:
           if [ "$CANAL" = "beta" ]; then
             n=1
             while gh release view "v$version-beta.$n" >/dev/null 2>&1; do n=$((n+1)); done
-            tag="v$version-beta.$n"; titre="Kompagnon $version bêta $n"; option="--prerelease"
+            tag="v$version-beta.$n"; titre="Tizécaille $version bêta $n"; option="--prerelease"
           else
-            tag="v$version"; titre="Kompagnon $version"; option="--latest"
+            tag="v$version"; titre="Tizécaille $version"; option="--latest"
           fi
           notes="sortie/notes.md"
           journal="notes/RELEASE-$version.md"

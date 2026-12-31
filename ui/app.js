@@ -706,6 +706,9 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.68.1", [
+    "L’œuf infernal porte le T de Tizécaille. Retrouve-le dans Windows, la barre flottante et les fenêtres en jeu."
+  ]],
   ["0.68.0", [
     "Métiers : regroupe les recettes de plusieurs paliers et copie les achats après déduction du stock.",
     "Carnet PL : combats restants des présents, durée estimée et bilan à copier. Bestiaire : filtre les butins par nom."

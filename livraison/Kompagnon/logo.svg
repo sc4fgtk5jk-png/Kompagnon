@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Kompagnon — Œuf infernal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Tizécaille — Œuf infernal">
 <defs>
 <linearGradient id="p" x2="0.7" y2="1"><stop stop-color="#bf85ff"/><stop offset=".37" stop-color="#321548"/><stop offset=".66" stop-color="#130c21"/><stop offset="1" stop-color="#470e30"/></linearGradient>
 <linearGradient id="f" x2="0" y2="1"><stop stop-color="#ffad15"/><stop offset=".52" stop-color="#ff5700"/><stop offset="1" stop-color="#cc1020"/></linearGradient>
-<path id="k" d="M37 99 46 74 44 66 52 54 54 43 62 30 55 60 71 50 76 43 94 35 79 53 60 64 72 69 78 78 96 90 72 83 63 75 52 71 49 86Z"/>
+<path id="t" d="M33 36Q64 41 95 36L90 50 72 48 69 73 64 103 58 78 57 48 38 50Z"/>
 </defs>
 <path d="M64 5C52 8 15 46 15 79 15 105 36 122 64 122S113 105 113 79C113 46 76 8 64 5Z" fill="url(#p)" stroke="#b656ff" stroke-width="4"/>
 <path fill="#d3a6ff" d="M25 56 41 29 62 10 54 26Z"/><path fill="#170c24" d="M63 9 84 26 65 34 52 54 55 25Z"/><path fill="#62258b" d="M75 61 94 39 100 59 89 53Z"/><path fill="#492260" d="M55 79 76 87 49 107Z"/>
-<use href="#k" stroke="#ad10ff" stroke-width="9" stroke-linejoin="round"/><use href="#k" fill="#fff" stroke="#f08aff" stroke-width="3" stroke-linejoin="round"/>
+<use href="#t" stroke="#ad10ff" stroke-width="9" stroke-linejoin="round"/><use href="#t" fill="#fff" stroke="#f08aff" stroke-width="3" stroke-linejoin="round"/>
 <path fill="url(#f)" stroke="#360920" stroke-width="2" d="M60 125Q23 121 13 95L19 99Q-2 77 21 64Q11 75 25 86L27 80Q29 107 60 125ZM52 125Q89 114 94 94L93 103Q114 84 102 69Q120 58 108 42Q126 53 116 73L121 69Q128 94 104 107L111 99Q97 125 52 125Z"/>
 <path fill="#ffe346" d="M19 78Q20 91 41 113Q20 103 19 78ZM72 121Q89 110 101 93L99 100 116 79Q110 103 72 121Z"/>
 </svg>

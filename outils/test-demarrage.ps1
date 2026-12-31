@@ -13,7 +13,7 @@ try {
         Start-Sleep -Seconds 1
         $p.Refresh()
         if ($p.HasExited) { throw ('Arrêt prématuré 0x{0:X8}' -f $p.ExitCode) }
-        if ($p.MainWindowHandle -ne 0 -and $p.Responding -and $p.MainWindowTitle -eq 'Kompagnon') {
+        if ($p.MainWindowHandle -ne 0 -and $p.Responding -and $p.MainWindowTitle -eq 'Tizécaille') {
             Start-Sleep -Seconds 12
             $p.Refresh()
             if ($p.HasExited -or !$p.Responding -or !$p.MainWindowHandle) { throw 'Fenêtre instable' }

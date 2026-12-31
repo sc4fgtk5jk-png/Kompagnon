@@ -1536,14 +1536,14 @@ fn menu_overlays(app: &AppHandle) {
 }
 
 fn creer_icone(app: &AppHandle) -> tauri::Result<()> {
-    let ouvrir = MenuItem::with_id(app, "afficher", "Ouvrir Kompagnon", true, None::<&str>)?;
+    let ouvrir = MenuItem::with_id(app, "afficher", "Ouvrir Tizécaille", true, None::<&str>)?;
     let overlays = MenuItem::with_id(app, "overlays", "Afficher / masquer les overlays", true, None::<&str>)?;
     let parametres = MenuItem::with_id(app, "parametres", "Paramètres", true, None::<&str>)?;
     let separateur = PredefinedMenuItem::separator(app)?;
-    let quitter = MenuItem::with_id(app, "quitter", "Quitter Kompagnon", true, None::<&str>)?;
+    let quitter = MenuItem::with_id(app, "quitter", "Quitter Tizécaille", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&ouvrir, &overlays, &parametres, &separateur, &quitter])?;
     let mut icone = TrayIconBuilder::with_id("kompagnon")
-        .tooltip(format!("Kompagnon {VERSION}"))
+        .tooltip(format!("Tizécaille {VERSION}"))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, evenement| match evenement.id().as_ref() {
