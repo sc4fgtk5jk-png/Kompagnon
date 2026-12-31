@@ -706,6 +706,11 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.67.0", [
+    "Donjons et bestiaire : portraits depuis DofusDB. Sans réseau, les textes et les illustrations locales restent utilisables sur les fiches disponibles.",
+    "Quêtes liées : choisis ton personnage pour consulter les objectifs du guide et actualise après une modification.",
+    "Barre flottante : nouveaux pictogrammes, chef couronné et personnage actif souligné."
+  ]],
   ["0.66.0", [
     "Kompagnon devient Tizécaille. Le fichier Kompagnon.exe et tes réglages restent au même endroit.",
     "Donjons : galerie illustrée, recherche par boss de La Source, faiblesses en tête de fiche et raccourcis vers les sections disponibles."

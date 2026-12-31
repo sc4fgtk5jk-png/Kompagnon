@@ -330,7 +330,7 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.locator("#section-bestiaire").screenshot({ path: CAPT + "/30-bestiaire.png" });
     await page.waitForTimeout(200);
     verifier((await page.$$("#donjons-liste li[data-id]")).length === 5, "onglet Donjons : 5 donjons listés");
-    await page.waitForFunction(() => [...document.querySelectorAll("#donjons-liste img")].filter(i => i.naturalWidth).length === 5, null, {timeout: 3000});
+    await page.waitForFunction(() => [...document.querySelectorAll("#donjons-liste img.dj-porte")].filter(i => i.naturalWidth).length === 5, null, {timeout: 3000});
     await page.fill("#donjons-cherche", "tiama");
     verifier((await page.$$("#donjons-liste li[data-id]")).length === 1 && !!await page.$("#donjons-liste li[data-id='220']"), "galerie : recherche par boss de La Source");
     await page.fill("#donjons-cherche", "");

@@ -20,6 +20,8 @@ Whose turn is it? Which character still needs that quest? Kompagnon keeps your t
 
  ![Dungeon gallery · sample data](docs/preview/donjons.png)
 
+Open **Quêtes liées** on a dungeon card to check each character’s saved progress. Portraits © Ankama load from DofusDB when visible.
+
 <details>
 <summary>Preview the quest planner · French interface, sample character</summary>
 

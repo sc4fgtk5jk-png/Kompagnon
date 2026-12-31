@@ -53,6 +53,7 @@ jobs:
           node outils/tests-ui/mesurer.cjs
           node outils/tests-ui/ecrans.cjs
           node outils/tests-ui/diagnostic.cjs
+          node outils/tests-ui/portraits.cjs
           node outils/tests-ui/reprise.cjs --hors-ligne
       - uses: actions/upload-artifact@v4
         if: always()

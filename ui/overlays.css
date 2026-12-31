@@ -82,3 +82,25 @@
 .vue-barre #cadre :is(#b-quetes,#b-chasse,#b-pl) {background-color:#b690ff1c}
 .vue-barre #cadre :is(#b-kompagnon,#b-carte) .ico {font-size:0;width:14px;height:15px;background:center/contain no-repeat url(oeuf.png)}
 .vue-barre #cadre #b-carte .ico {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23ffdbac' fill='none' stroke-linejoin='round'%3E%3Cpath d='M1 4L6 2l4 2 5-2v10l-5 2-4-2-5 2zM6 2v10m4-8v10'/%3E%3C/svg%3E")}
+
+ .vue-barre body:not(.verticale) #cadre #outils{box-shadow:-1px 0 #ae8db455;padding-left:4px;margin-left:2px}
+.vue-barre body.verticale #cadre #outils{box-shadow:0 -1px #ae8db455;padding-top:4px;margin-top:2px}
+.vue-barre #cadre #persos .perso.chef-hud{border-color:#ffca76}
+.vue-barre #cadre #persos .perso.actif .nom{color:#fff3dd}
+.vue-barre #cadre .outil .lib{font-weight:550}
+/* HUD Tizécaille : mêmes dimensions, états, ordre et zones de clic. */
+.vue-barre #cadre{background:linear-gradient(110deg,#301a40,#141121 60%,#271628);border-color:#ad795a;box-shadow:inset 0 1px #ffffff18}
+.vue-barre #cadre #persos .perso.actif{background:linear-gradient(115deg,#783757,#4b275e);box-shadow:inset 0 -2px #ffba65}
+.vue-barre #cadre .chef-hud .pastille{position:relative;overflow:visible}
+.vue-barre #cadre .chef-hud .pastille:after{content:"♛";position:absolute;right:-2px;top:-2px;line-height:9px;font-size:10px;color:#ffd680;text-shadow:0 1px 2px #10081a;pointer-events:none}
+.vue-barre #cadre .outil[data-bouton]:enabled{background-color:#ffffff09;border-radius:6px}
+.vue-barre #cadre .outil[data-bouton]:enabled:hover{background-color:#593862;border-color:#ffc78d}
+.vue-barre #cadre #b-donjon.suggere{background:#70371d;border-color:#ffbf6a}
+.vue-barre #cadre .outil:focus-visible{outline:2px solid #ffd28e;outline-offset:-2px}
+.vue-barre #cadre .outil .point{z-index:1}
+.vue-barre #cadre #b-quetes .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e0baff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203h7q2%200%202%202q0-2%202-2h7v16h-7q-2%200-2%202q0-2-2-2H3ZM12%205v16%22%2F%3E%3C%2Fsvg%3E")}
+.vue-barre #cadre #b-chasse .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e0baff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202a10%2010%200%201%200%20.1%200ZM17%207l-3%207-7%203%203-7Z%22%2F%3E%3C%2Fsvg%3E")}
+.vue-barre #cadre #b-pl .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e0baff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020V4M4%2020h17M8%2015l4-5%203%202%206-7M16%205h5v5%22%2F%3E%3C%2Fsvg%3E")}
+.vue-barre #cadre #b-vignettes .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffc98e%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203h7v7H3ZM14%203h7v7h-7ZM3%2014h7v7H3ZM14%2014h7v7h-7Z%22%2F%3E%3C%2Fsvg%3E")}
+.vue-barre #cadre #b-donjon .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffc98e%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2021V4h4v4h3V4h2v4h3V4h4v17h-6v-5a2%202%200%200%200-4%200v5Z%22%2F%3E%3C%2Fsvg%3E")}
+.vue-barre #cadre #b-son .ico{font-size:0;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffc98e%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209h4l5-4v14l-5-4H3ZM16%208q4%204%200%208M19%205q7%207%200%2014%22%2F%3E%3C%2Fsvg%3E")}

@@ -80,6 +80,7 @@
       nom.className = "nom";
       nom.textContent = (m.boss ? "👑 " : m.archi ? "⭐ " : "") + m.nom;
       li.append(niv, nom);
+      portraitMonstre(li, m);
       li.title = niveaux(m) + (m.boss ? " · boss" : "") + (m.archi ? " · archimonstre" : "");
       li.addEventListener("click", () => ouvrir(m.id));
       ul.append(li);
@@ -111,6 +112,7 @@
     const infos = document.createElement("p");
     infos.className = "df-infos";
     infos.textContent = [m.famille, niveaux(m), (m.pv_min === m.pv_max ? nb(m.pv_max) : nb(m.pv_min) + "-" + nb(m.pv_max)) + " PV", m.pa + " PA · " + m.pm + " PM"].filter(Boolean).join(" · ");
+    portraitMonstre(h, m, "grand");
     f.append(h, infos);
     // Résistances (dernier grade) et faiblesse.
     const r = bloc("Résistances (grade max) · Faiblesse : " + m.faiblesses.map((e) => ELEMENTS[e]).join(", "));

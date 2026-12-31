@@ -79,7 +79,13 @@
         detail.textContent = boss;
         li.appendChild(detail);
       }
-      if (el("donjon-fiche").hidden) li.prepend(porte(d));
+      if (el("donjon-fiche").hidden) {
+        const visuel = document.createElement("div");
+        visuel.className = "dj-visuel";
+        visuel.append(porte(d));
+        if (d.boss?.length) portraitMonstre(visuel, {id:d.boss[0]}, "boss");
+        li.prepend(visuel);
+      }
       li.tabIndex = 0;
       li.setAttribute("role", "button");
       li.addEventListener("keydown", (e) => {
@@ -174,7 +180,11 @@
       zoneS.appendChild(bS);
       tete.appendChild(zoneS);
     }
-    tete.prepend(porte(f));
+    const visuel = document.createElement("div");
+    visuel.className = "dj-visuel";
+    visuel.append(porte(f));
+    if (f.boss?.length) portraitMonstre(visuel, f.boss[0], "boss");
+    tete.prepend(visuel);
     a.appendChild(tete);
     for (const boss of f.boss || []) {
       const faibles = (boss.faiblesses || []).filter(e => ELEMENTS[e]);
@@ -195,6 +205,7 @@
 
     // 1. Stratégie (en premier) : remplie toute seule (données du jeu + conseils rédigés pour
     // Kompagnon), tes notes perso restent possibles en dessous, repliées.
+    quetesDuDonjon(a, f.id);
     const strat = section("🧭 Stratégie", "df-strategie");
     const ecrit = f.guide || {};
     const LIBELLES = Object.fromEntries(CHAMPS);
@@ -286,6 +297,7 @@
       const bs = section("👑 " + b.nom + (b.niveau ? ` (niveau ${b.niveau})` : ""), "df-boss");
       const p = document.createElement("p");
       p.textContent = `${b.pv.toLocaleString("fr-FR")} PV · ${b.pa} PA · ${b.pm} PM · Faiblesse : ${b.faiblesses.map((e) => ELEMENTS[e]).join(", ")}`;
+      portraitMonstre(bs.firstChild,b);
       bs.appendChild(p);
       const t = document.createElement("div");
       t.className = "df-res";
@@ -335,6 +347,7 @@
         const n = document.createElement("b");
         n.textContent = m.nom;
         li.append(n, ` · niv. ${m.niveau} · ${m.pv.toLocaleString("fr-FR")} PV · faiblesse ${m.faiblesses.map((e) => ELEMENTS[e]).join(", ")}` + (m.particularites.length ? " · ⚠ " + m.particularites.join(", ") : ""));
+        portraitMonstre(li, m);
         ul.appendChild(li);
       }
       autres.appendChild(ul);

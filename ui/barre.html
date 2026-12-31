@@ -143,7 +143,7 @@
     pl: { icone: "PL", lib: "Carnet", titre: "Afficher / cacher le carnet PL", clic: () => invoke("afficher_pl", { visible: !config.pl_visible }) },
     vignettes: { icone: "▦", lib: "Vignettes", titre: "Afficher / cacher les vignettes des fenêtres", clic: () => invoke("afficher_vignettes", { visible: !config.vignettes_visible }) },
     son: { icone: "🔉", lib: "Son", titre: "Mettre en pause / reprendre le mixeur de son", clic: async () => { mixeurPause = await invoke("pause_mixeur", { pause: !mixeurPause }); afficher(); } },
-    kompagnon: { icone: "☰", lib: "Kompagnon", titre: "Ouvrir Kompagnon", clic: () => invoke("ouvrir_kompagnon", { onglet: null }) },
+    kompagnon: { icone: "☰", lib: "Tizécaille", titre: "Ouvrir Tizécaille", clic: () => invoke("ouvrir_kompagnon", { onglet: null }) },
   };
   const ETATS = ["reduite", "normale", "etendue"];
 
@@ -191,6 +191,7 @@
     b.id = "b-" + id;
     b.dataset.bouton = id;
     b.title = def.titre;
+    b.setAttribute("aria-label", def.titre);
     b.innerHTML = '<span class="ico"></span><span class="lib"></span>';
     b.querySelector(".ico").textContent = def.icone;
     b.querySelector(".lib").textContent = def.lib;
@@ -255,6 +256,12 @@
       const b = document.createElement("button");
       b.className = "perso" + (p.nom === actif ? " actif" : "") + (ouvert(p.nom) ? "" : " absent");
       b.title = p.nom;
+      if (config.chef_fin && config.chef_fin === p.nom) {
+        b.classList.add("chef-hud");
+        b.title += " · Chef";
+      }
+      b.setAttribute("aria-label", b.title);
+      b.setAttribute("aria-pressed", String(p.nom === actif));
       b.innerHTML = '<span class="pastille"></span><span class="nom"></span>';
       const pastille = b.querySelector(".pastille");
       pastille.textContent = (p.nom[0] || "?").toUpperCase();
