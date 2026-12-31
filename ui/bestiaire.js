@@ -164,6 +164,25 @@
       li.append(nom, " ", t);
       ul.append(li);
     }
+    if(m.butins.length){
+      const search=document.createElement("input");
+      search.type="search";
+      search.placeholder="Filtrer les butins…";
+      search.setAttribute("aria-label","Filtrer les butins");
+      const count=document.createElement("small");
+      count.setAttribute("role","status");
+      const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      search.oninput=()=>{
+        let n=0;
+        const q=norm(search.value.trim());
+        for(const li of ul.children){
+          li.hidden=!norm(li.querySelector("button").textContent).includes(q);
+          if(!li.hidden)n++;
+        }
+        count.textContent=n ? " "+n+" / "+m.butins.length : " Aucun résultat";
+      };
+      bu.append(search,count);
+    }
     bu.append(ul);
     f.append(bu);
   }

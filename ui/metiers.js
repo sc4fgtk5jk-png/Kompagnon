@@ -148,6 +148,8 @@
     }
     return Number.isSafeInteger(n)?n:Infinity;
   }
+  // Panier temporaire par métier et profil. Aucun prélèvement sur le stock.
+  const paniers = new Map();
   function dessiner(d, lvl) {
     const cle=choix.value+"/"+lvl;
     if(dernierGuide!==cle){dernierGuide=cle;palierChoisi=null;requete="";}
@@ -187,6 +189,51 @@
       ordre.value=tri;
       const info=el("div","note");info.setAttribute("role","status");
       const correspond=r=>normaliser([r.nom,...r.ingredients.map(i=>i.nom)].join(" ")).includes(normaliser(requete.trim()));
+      const key = JSON.stringify([serveur, choix.value]);
+      if (!paniers.has(key)) paniers.set(key, new Map());
+      const basket = paniers.get(key);
+      const box = el("section","atelier-panier");
+      function renderBasket(){
+        box.replaceChildren();
+        box.hidden = !basket.size;
+        if(!basket.size) return;
+        const needs = new Map(), lines = [];
+        box.append(el("strong","","Panier du métier · "+serveur),
+          el("p","note","Panier temporaire. Le stock enregistré est déduit une seule fois pour toutes les recettes."));
+        for(const [id,{r,n}] of basket){
+          const row = el("div","panier-ligne");
+          const remove = el("button","bouton-texte","Retirer");
+          remove.setAttribute("aria-label","Retirer "+r.nom);
+          remove.onclick=()=>{basket.delete(id);renderBasket()};
+          row.append(el("span","",n+" × "+r.nom),remove);
+          box.append(row);
+          for(const ing of r.ingredients){
+            const item = needs.get(ing.id) || {nom:ing.nom,total:0};
+            item.total += ing.quantite*n;
+            needs.set(ing.id,item);
+          }
+        }
+        let cost=0, unknown=0;
+        for(const [id,item] of needs){
+          const missing=Math.max(0,item.total-(stock[id]||0));
+          if(!missing)continue;
+          lines.push(missing+" × "+item.nom);
+          if(Number.isSafeInteger(prix[id]) && prix[id]>=0)cost+=missing*prix[id];
+          else unknown++;
+        }
+        if(!lines.length){box.append(el("p","","Stock suffisant pour le panier."));return}
+        box.append(el("p","",unknown ? "Budget incomplet · "+unknown+" prix manquant(s)" :
+          Number.isSafeInteger(cost) ? "À acheter · "+cost.toLocaleString("fr-FR")+" kamas" : "Montant trop élevé"));
+        const list=el("ul","metier-ingredients");
+        for(const line of lines)list.append(el("li","",line));
+        const copy=el("button","bouton-texte","Copier les achats groupés");
+        copy.onclick=async()=>{
+          try{await invoke("copier",{texte:lines.join("\n")});copy.textContent="Liste copiée"}
+          catch{copy.textContent="Copie impossible"}
+        };
+        box.append(list,copy);
+      }
+      renderBasket();
       function filtrer(){
         const niveaux=new Set(recettes.filter(correspond).map(r=>r.niveau));
         select.replaceChildren();
@@ -201,6 +248,16 @@
           const carte=carteRecette(r,i===0 && cout(r)!==null);
           const nb=disponible(r);
           if(nb!==null && r.ingredients.some(i=>stock[i.id]>0))carte.prepend(el("span","atelier-stock",nb>=lot?"Lot couvert":"Stock pour "+nb+" / "+lot));
+          if(r.ingredients.length){
+            const add=el("button","bouton-texte panier-ajout","Ajouter au panier × "+lot);
+            add.onclick=()=>{
+              const n=(basket.get(r.id)?.n||0)+lot;
+              if(!Number.isSafeInteger(n)||n>99999){info.textContent="Maximum de 99 999 fabrications par recette.";return}
+              basket.set(r.id,{r,n});renderBasket();
+              info.textContent=r.nom+" · "+n+" dans le panier";
+            };
+            carte.append(add);
+          }
           grille.append(carte);
         }
         info.textContent=!niveaux.size?"Aucune recette ni ressource correspondante.":visibles.length+(visibles.length===1?" recette":" recettes")+" au niveau "+palier+" · "+niveaux.size+(niveaux.size===1?" palier":" paliers")+(!visibles.length?" • Choisis un palier dans la liste.":"");
@@ -278,7 +335,7 @@
       profilForm.onsubmit=e=>{e.preventDefault();options.requestSubmit()};
       profils.append(profilForm);
       tarifs.append(form,profils); maintenant.append(tarifs);
-      maintenant.append(grille);
+      maintenant.append(box,grille);
       if(avecPrix)maintenant.append(el("p","note","Le coût unitaire inclut les ingrédients en stock. Les achats du lot déduisent ton stock. Chaque recette est évaluée séparément."));
     }
     if (recolte) {

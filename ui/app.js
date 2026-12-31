@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.68.0", [
+    "Métiers : regroupe les recettes de plusieurs paliers et copie les achats après déduction du stock.",
+    "Carnet PL : combats restants des présents, durée estimée et bilan à copier. Bestiaire : filtre les butins par nom."
+  ]],
   ["0.67.0", [
     "Donjons et bestiaire : portraits depuis DofusDB. Sans réseau, les textes et les illustrations locales restent utilisables sur les fiches disponibles.",
     "Quêtes liées : choisis ton personnage pour consulter les objectifs du guide et actualise après une modification.",

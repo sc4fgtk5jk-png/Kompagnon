@@ -198,3 +198,9 @@ body.principale:not(.ancienne-interface) .panneau>section{scroll-margin-top:60px
  #donjon-fiche header .dj-visuel{grid-row:auto;width:100%}
  #donjon-fiche header>:not(.dj-visuel){grid-column:1}
 }
+
+.atelier-panier:not([hidden]){padding:14px;border:1px solid #865782;border-radius:12px;background:#251c33;margin:12px 0;overflow-wrap:anywhere}
+.atelier-panier strong{color:#ffd39e}
+.panier-ligne{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ffffff20;padding:5px 0}
+#bestiaire-fiche input[type=search]{max-width:100%}
+.bestiaire-butins li[hidden]{display:none!important}

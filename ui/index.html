@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tizécaille · Kompagnon</title>
+  <title>Tizécaille</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="carte.css">
   <link rel="stylesheet" href="theme-dragon.css">
@@ -14,14 +14,14 @@
 <body class="principale">
 <main>
   <header>
-    <h1 id="page-title">Kompagnon</h1><button id="find-feature" aria-label="Rechercher dans Tizécaille"><span>Rechercher…</span></button>
+    <h1 id="page-title">Tizécaille</h1><button id="find-feature" aria-label="Rechercher dans Tizécaille"><span>Rechercher…</span></button>
     <div class="sous-titre"><span id="etat-appli" class="etat-appli">● Démarrage…</span> <button id="quoi-de-neuf" class="lien">Quoi de neuf</button> · <button id="avis-lien" class="lien" title="Donner ton avis ou une idée">Avis</button><span id="maj-discret" style="display:none"> · <button id="maj-rappel" class="lien" title="Réafficher la proposition de mise à jour"></button></span></div>
   </header>
 
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.67.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.68.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -142,7 +142,7 @@
         <ul id="donjons-liste" class="donjons-liste"></ul>
         <article id="donjon-fiche" class="donjon-fiche" hidden></article>
       </div>
-      <p class="aide">Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Kompagnon ne coche rien à ta place. Stratégies et conseils rédigés pour Kompagnon (nos propres mots, infos publiques recoupées) ; tes notes perso restent possibles, gardées sur ton PC.</p>
+      <p class="aide">Données du jeu : DofusDB (licence LPNC-IA 1.0). Les défis et succès sont là pour information : Tizécaille ne coche rien à ta place. Stratégies et conseils rédigés pour Tizécaille (nos propres mots, infos publiques recoupées) ; tes notes perso restent possibles, gardées sur ton PC.</p>
     </section>
     <section id="section-bestiaire">
       <h2>Bestiaire</h2>
@@ -175,7 +175,7 @@
 
     <section id="section-combat">
       <h2>Pendant le combat</h2><div id="battle-summary"></div>
-      <p class="aide">Kompagnon repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Le retour au chef utilise en option la reconnaissance de texte de Windows.</p>
+      <p class="aide">Tizécaille repère le perso dont c'est le tour quand sa fenêtre clignote dans la barre des tâches. Le retour au chef utilise en option la reconnaissance de texte de Windows.</p>
       <div class="reglages">
         <label class="case"><input type="checkbox" id="focus-auto"> Passer tout seul sur le perso dont c'est le tour</label>
         <span></span>
@@ -187,7 +187,7 @@
         <label class="case"><input type="checkbox" id="ordre-auto"> Ranger la team dans l'ordre réel du combat (appris au 1er tour)</label>
         <span></span>
       </div>
-      <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Kompagnon écoute.</p>
+      <p class="aide encart">À faire une fois dans Dofus, sur chaque compte : dans les options, active les notifications de début de tour (fenêtre qui clignote dans la barre des tâches). C'est ce signal de Windows que Tizécaille écoute.</p>
     </section>
     <section id="section-equipe-code">
       <h2>👥 Équipe par code</h2>
@@ -219,7 +219,7 @@
         <h2>Gardien de la team</h2>
         <button id="garde-effacer" class="lien" hidden title="Vider la liste">Effacer</button>
       </div>
-      <p class="aide">Un perso se déconnecte ou son Dofus plante pendant que le reste de la team joue ? Kompagnon le dit à voix haute et fait un bip. Il regarde seulement le titre des fenêtres.</p>
+      <p class="aide">Un perso se déconnecte ou son Dofus plante pendant que le reste de la team joue ? Tizécaille le dit à voix haute et fait un bip. Il regarde seulement le titre des fenêtres.</p>
       <div class="reglages">
         <label class="case"><input type="checkbox" id="garde-deco"> Prévenir si un perso se déconnecte ou si sa fenêtre Dofus se ferme</label>
         <span><button id="essai-garde" class="lien" title="Écouter l'alerte avec le premier perso de la team">▶ Écouter</button></span>
@@ -229,7 +229,7 @@
 
     <section id="section-notif">
       <h2>Alertes sur le téléphone</h2>
-      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Kompagnon y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
+      <p class="aide">Installe l'appli gratuite <b>ntfy</b> (Android ou iPhone), touche « + » et abonne-toi au sujet ci-dessous : Tizécaille y envoie ses alertes quand tu es loin du PC. Le sujet sert de mot de passe, garde-le pour toi.</p>
       <div class="reglages">
         <label for="notif-sujet">Sujet ntfy</label>
         <span class="notif-sujet"><input id="notif-sujet" placeholder="vide = coupé" spellcheck="false" autocomplete="off"> <button id="notif-generer" class="lien" title="Crée un sujet au hasard, difficile à deviner">🎲 créer</button> <button id="notif-tester" class="lien" title="Envoie un message d'essai sur le téléphone">▶ Tester</button></span>
@@ -270,7 +270,7 @@
 
     <section id="section-minuteurs">
       <div class="entete-section"><h2>Minuteurs</h2><span id="minu-resume" class="minu-resume"></span><button id="minu-archives-bouton" title="Historique des minuteurs finis, arrêtés ou rangés (runs de donjon…)">📜 Archives</button></div>
-      <p class="aide">Enclos, craft, événement… Un minuteur continue même si Kompagnon est caché ou fermé, et une petite alerte apparaît au-dessus du jeu quand il arrive à zéro.</p>
+      <p class="aide">Enclos, craft, événement… Un minuteur continue même si Tizécaille est caché ou fermé, et une petite alerte apparaît au-dessus du jeu quand il arrive à zéro.</p>
       <div id="minu-liste" class="minu-liste"></div>
       <div class="minu-modeles" id="minu-modeles"></div>
       <div class="minu-form">
@@ -333,7 +333,7 @@
       </div>
       <ul id="calc-resultats" class="calc-resultats"></ul>
       <div id="calc-recette" hidden></div>
-      <p class="aide">Recette : données du jeu (DofusDB, licence LPNC-IA 1.0). Les prix, c'est toi qui les mets (ceux de ton serveur) ; Kompagnon s'en souvient pour les prochains calculs.</p>
+      <p class="aide">Recette : données du jeu (DofusDB, licence LPNC-IA 1.0). Les prix, c'est toi qui les mets (ceux de ton serveur) ; Tizécaille s'en souvient pour les prochains calculs.</p>
       <h3>Dégâts après résistances</h3>
       <div class="calc-ligne">
         <label>Dégâts du coup <input id="calc-degats" type="number" min="0" value="1000"></label>
@@ -354,7 +354,7 @@
         <h2>Mixeur de son</h2>
         <button id="mixeur-pause" title="Tout le monde retrouve son volume, tes réglages sont gardés">⏸ Pause</button>
       </div>
-      <p class="aide">La fenêtre Dofus devant toi garde son volume, les autres baissent en douceur. Kompagnon règle le mélangeur de volume de Windows : rien n'est envoyé au jeu, Discord et ta musique ne bougent pas. Les volumes d'origine reviennent quand tu quittes Kompagnon.</p>
+      <p class="aide">La fenêtre Dofus devant toi garde son volume, les autres baissent en douceur. Tizécaille règle le mélangeur de volume de Windows : rien n'est envoyé au jeu, Discord et ta musique ne bougent pas. Les volumes d'origine reviennent quand tu quittes Tizécaille.</p>
       <div class="reglages">
         <label class="case"><input type="checkbox" id="mixeur-actif"> Baisser le son des fenêtres Dofus en arrière-plan</label>
         <span></span>
@@ -376,7 +376,7 @@
         <input class="raccourci" id="r-precedent" readonly>
         <label title="Coche l'objectif 🎯 en cours du guide sans quitter le jeu ; le 🎯 passe au suivant (et Ariane le lit si la voix est allumée).">Objectif du guide fait</label>
         <input class="raccourci" id="r-objectif" readonly title="Efface la touche pour désactiver.">
-        <label title="Cache d'un coup toutes les fenêtres de Kompagnon posées sur le jeu (barre, guide, PL, chasse, carte, vignettes). Rappuie pour les remontrer.">Cacher / montrer l'overlay</label>
+        <label title="Cache d'un coup toutes les fenêtres de Tizécaille posées sur le jeu (barre, guide, PL, chasse, carte, vignettes). Rappuie pour les remontrer.">Cacher / montrer l'overlay</label>
         <input class="raccourci" id="r-overlay" readonly title="Efface la touche pour désactiver.">
       </div>
       <p class="aide astuce">Clique sur une case puis appuie sur la touche voulue. Le raccourci de recherche rapide se règle dans Affichage → Fenêtres par-dessus le jeu.</p>
@@ -475,10 +475,10 @@
         <label class="case" title="S'applique tout de suite, sans enregistrer"><input type="checkbox" id="maj-auto"> Installer les mises à jour tout seul au lancement</label>
         <span></span>
       </div>
-      <p class="aide astuce">Quand tu ouvres Kompagnon et qu'une nouvelle version est sortie, il la télécharge et redémarre tout seul (tu as 5 secondes pour annuler). Décoché : un bandeau te propose de l'installer. Tes réglages et ta team sont gardés.</p>
+      <p class="aide astuce">Quand tu ouvres Tizécaille et qu'une nouvelle version est sortie, il la télécharge et redémarre tout seul (tu as 5 secondes pour annuler). Décoché : un bandeau te propose de l'installer. Tes réglages et ta team sont gardés.</p>
       <div class="maj-filet">
-        <span id="maj-precedente" hidden>Version d'avant gardée : <b id="maj-precedente-version"></b> <button id="maj-revenir" class="bouton-texte" title="Remet la version d'avant et redémarre Kompagnon. Tes réglages sont gardés (et sauvegardés avant).">↩ Revenir à cette version</button></span>
-        <button id="maj-sauvegardes" class="bouton-texte" title="Avant chaque mise à jour, Kompagnon copie tes réglages, ta team, ta progression et ton carnet PL (5 dernières copies).">📁 Sauvegardes de mes réglages</button>
+        <span id="maj-precedente" hidden>Version d'avant gardée : <b id="maj-precedente-version"></b> <button id="maj-revenir" class="bouton-texte" title="Remet la version d'avant et redémarre Tizécaille. Tes réglages sont gardés (et sauvegardés avant).">↩ Revenir à cette version</button></span>
+        <button id="maj-sauvegardes" class="bouton-texte" title="Avant chaque mise à jour, Tizécaille copie tes réglages, ta team, ta progression et ton carnet PL (5 dernières copies).">📁 Sauvegardes de mes réglages</button>
       </div>
       <div id="profil-panel">
         <h3>Transférer mon profil</h3>
@@ -494,7 +494,7 @@
           <p id="profil-summary"></p>
           <div class="boutons">
             <button type="button" id="profil-cancel">Annuler</button>
-            <button type="button" id="profil-apply">Remplacer et redémarrer Kompagnon</button>
+            <button type="button" id="profil-apply">Remplacer et redémarrer Tizécaille</button>
           </div>
         </div>
       </div>
@@ -516,15 +516,15 @@
         <select id="fermeture" title="S'applique tout de suite, sans enregistrer">
           <option value="demander">Me demander à chaque fois</option>
           <option value="reduire">Réduire près de l'horloge</option>
-          <option value="quitter">Quitter Kompagnon</option>
+          <option value="quitter">Quitter Tizécaille</option>
         </select>
       </div>
-      <p class="aide astuce">Réduit, Kompagnon reste dans la zone de notification (en bas à droite, près de l'horloge) : les raccourcis marchent toujours, un clic gauche rouvre la fenêtre. Un clic droit donne accès aux overlays, aux paramètres et à la fermeture complète.</p>
+      <p class="aide astuce">Réduit, Tizécaille reste dans la zone de notification (en bas à droite, près de l'horloge) : les raccourcis marchent toujours, un clic gauche rouvre la fenêtre. Un clic droit donne accès aux overlays, aux paramètres et à la fermeture complète.</p>
     </section>
 
     <section id="section-veille" data-resume="Empêcher la mise en veille pendant que Dofus tourne.">
       <h2>Veille du PC</h2>
-      <p class="aide">Un craft, un enclos ou un PL qui tourne pendant que tu t'éloignes ? Kompagnon peut empêcher Windows de mettre le PC en veille (et de te déconnecter) tant qu'une fenêtre Dofus est ouverte. Dès que tu fermes Dofus, Windows reprend ses réglages habituels.</p>
+      <p class="aide">Un craft, un enclos ou un PL qui tourne pendant que tu t'éloignes ? Tizécaille peut empêcher Windows de mettre le PC en veille (et de te déconnecter) tant qu'une fenêtre Dofus est ouverte. Dès que tu fermes Dofus, Windows reprend ses réglages habituels.</p>
       <div class="reglages">
         <label class="case"><input type="checkbox" id="anti-veille"> Empêcher la mise en veille tant qu'un Dofus est ouvert</label>
         <span id="anti-veille-etat" class="veille-etat"></span>
@@ -552,13 +552,13 @@
           <button type="button" id="profil-map">Carte et position</button>
         </div>
       </details>
-      <p class="aide">Tes réglages et le journal de Kompagnon sont rangés dans son dossier : utile si un souci survient.</p>
+      <p class="aide">Tes réglages et le journal de Tizécaille sont rangés dans son dossier : utile si un souci survient.</p>
       <div class="boutons">
-        <button id="ouvrir-dossier" title="Ouvre le dossier des réglages et du journal">📁 Ouvrir le dossier de Kompagnon</button>
+        <button id="ouvrir-dossier" title="Ouvre le dossier des réglages et du journal">📁 Ouvrir le dossier des données</button>
       </div>
       <div id="mode-sur" hidden>
         <h3 class="sous-titre">🛡 Mode sûr</h3>
-        <p class="aide">Une fonction a planté : Kompagnon l'a coupée pour continuer à tourner. Après deux plantages de suite, elle reste coupée au lancement jusqu'à ce que tu la réactives.</p>
+        <p class="aide">Une fonction a planté : Tizécaille l'a coupée pour continuer à tourner. Après deux plantages de suite, elle reste coupée au lancement jusqu'à ce que tu la réactives.</p>
         <ul id="mode-sur-liste" class="liste-boutons"></ul>
         <div class="boutons"><button id="copier-rapport" hidden title="Copie le rapport de plantage (rien n'est envoyé : tu le colles où tu veux)">📋 Copier le rapport de plantage</button></div>
       </div>
@@ -567,7 +567,7 @@
       <h2>💬 Donner mon avis</h2>
       <div class="calc-ligne">
         <select id="avis-genre">
-          <option value="general">Avis sur Kompagnon</option>
+          <option value="general">Avis sur Tizécaille</option>
           <option value="idee">Suggestion, idée</option>
           <option value="bug">Problème, bug</option>
         </select>
@@ -575,19 +575,19 @@
       </div>
       <textarea id="avis-texte" rows="3" maxlength="2000" placeholder="Ce qui te plaît, ce qui manque, ce qui ne marche pas…"></textarea>
       <div class="calc-ligne"><button id="avis-envoyer" class="principal">Envoyer</button> <span id="avis-etat" class="aide"></span></div>
-      <p class="aide">Ton message part directement chez le créateur de Kompagnon, avec seulement ta note et la version de l'appli (aucun nom de perso ni de compte).</p>
+      <p class="aide">Ton message part directement chez le créateur de Tizécaille, avec seulement ta note et la version de l'appli (aucun nom de perso ni de compte).</p>
     </section>
 
     <section id="section-credits" data-resume="Licence, sources des données.">
       <h2>À propos et crédits</h2>
-      <p class="aide">Kompagnon est un outil gratuit et open source (licence MIT). La reconnaissance facultative du bilan de combat fonctionne localement.</p>
+      <p class="aide">Tizécaille conserve le nom Kompagnon pour le fichier Kompagnon.exe et les mises à jour. Tizécaille est un outil gratuit et open source (licence MIT). La reconnaissance facultative du bilan de combat fonctionne localement.</p>
       <ul class="credits">
         <li>Données du jeu (quêtes, monstres, zones, mondes, cartes) : <strong>DofusDB</strong> (api.dofusdb.fr), licence LPNC-IA 1.0.</li>
         <li>Almanax : <strong>dofusdu.de</strong>.</li>
-        <li>Stratégies de donjon : rédigées pour Kompagnon avec nos propres mots (aucun texte recopié), à partir d'informations publiques recoupées (données du jeu DofusDB, guides de la communauté comme JeuxOnline, Lothorn et Dofus pour les Noobs).</li>
+        <li>Stratégies de donjon : rédigées pour Tizécaille avec nos propres mots (aucun texte recopié), à partir d'informations publiques recoupées (données du jeu DofusDB, guides de la communauté comme JeuxOnline, Lothorn et Dofus pour les Noobs).</li>
         <li>Bonnes répliques des dialogues de quête : <strong>Dofus pour les Noobs</strong> (dofuspourlesnoobs.com). Seule la réplique à choisir est reprise, au moment où tu ouvres l'objectif, et la source est affichée dessous.</li>
         <li>Forgemagie et métiers : poids des caractéristiques, équipements et recettes tirés des données du jeu (DofusDB) ; règles (puits, limite d'over, exo, XP des recettes) recoupées sur <strong>JeuxOnline</strong> et <strong>Gamosaurus</strong>, réécrites avec nos mots. Les chances de forgemagie sont des estimations.</li>
-        <li>Dofus est une marque d'Ankama Games. Kompagnon n'est ni affilié ni approuvé par Ankama.</li>
+        <li>Dofus est une marque d'Ankama Games. Tizécaille n'est ni affilié ni approuvé par Ankama.</li>
       </ul>
     </section>
   </div>
@@ -597,12 +597,12 @@
     <span id="message"></span>
   </div>
 
-  <p class="garantie">Kompagnon change la fenêtre active sans envoyer de clic ni de touche à Dofus.</p>
+  <p class="garantie">Tizécaille change la fenêtre active sans envoyer de clic ni de touche à Dofus.</p>
 </main>
 
 <div id="fermeture-fond" class="fermeture-fond" hidden>
   <div class="fermeture-boite" role="dialog" aria-modal="true" aria-labelledby="fermeture-titre">
-    <h3 id="fermeture-titre">Fermer Kompagnon ?</h3>
+    <h3 id="fermeture-titre">Fermer Tizécaille ?</h3>
     <p class="fermeture-texte">Tu peux le ranger près de l'horloge (en bas à droite) : tes raccourcis et la barre de la team continuent de marcher, et un clic sur l'icône le rouvre.</p>
     <div class="fermeture-choix">
       <button class="principal" id="fermeture-reduire">⇲ Réduire près de l'horloge</button>

@@ -659,8 +659,25 @@
     const enCours = clients.filter((c) => reste(c) > 0);
     const alertes=enCours.filter(c=>c.present && reste(c)===1);
     const bilan=el("div","pl-bilan");
-    bilan.append(el("strong","",t.presents+" en groupe")," · "+t.restants+" à faire au total");
+    bilan.append(el("strong","",t.presents+" en groupe")," · "+t.restants+" cumulés par client");
     if(alertes.length)bilan.append(el("div","","Dernier combat pour "+alertes.map(c=>c.nom).join(", ")));
+    const presents=enCours.filter(c=>c.present);
+    const rounds=presents.reduce((max,c)=>Math.max(max,reste(c)),0);
+    const group=pluriel(rounds,"combat")+" pour finir avec les présents";
+    if(rounds)bilan.append(el("div","",group));
+    const runs=runsDe(s.nom).filter(r=>r.combats>0 && r.duree>0).slice(-5);
+    if(rounds && runs.length){
+      const seconds=runs.reduce((n,r)=>n+r.duree,0)/1000;
+      const count=runs.reduce((n,r)=>n+r.combats,0);
+      bilan.append(el("div","gris","≈ "+Math.ceil(seconds*rounds/count/60)+" min · estimation sur "+pluriel(runs.length,"chrono")));
+    }
+    if(clients.length)bilan.append(bouton("Copier le bilan","mini",async()=>{
+      const lignes=[s.nom+" · "+pluriel(t.faits,"combat"),group,
+        k(t.encaisse)+" encaissés · "+k(t.du)+" à régler",
+        ...clients.map(c=>c.nom+" · "+(c.faits||0)+"/"+c.achetes+" · "+k(du(c))+" à régler")];
+      try{await invoke("copier",{texte:lignes.join("\n")});message("Bilan copié. Il contient les noms et montants de la session.")}
+      catch(e){message(e,"erreur")}
+    },"Copier les noms, combats et paiements de tous les clients"));
     const filtres=el("div","pl-pilotage");
     const recherche=el("input","pl-recherche");
     recherche.type="search"; recherche.placeholder="Chercher un client"; recherche.value=recherchePL;
