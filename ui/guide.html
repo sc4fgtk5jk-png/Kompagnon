@@ -1058,6 +1058,7 @@
     s.terminees = s.terminees.filter((x) => x !== id);
     if (oui) s.terminees.push(id);
     await sauver();
+    window.actualiserPlan?.();
   }
 
   // Ouvre une quête ; « garderRetour » permet de revenir à la précédente.
@@ -1998,7 +1999,8 @@
     const avant = el("div", "section");
     const rien = !p.niveau && !(p.quetes || []).length && !(p.au_choix || []).length && !(q.objets || []).length;
     avant.append(el("h3", "", "Avant cette quête"));
-    if (rien) avant.append(el("div", "note", "Aucune condition particulière."));
+    if (q.acces_a_confirmer) avant.append(el("div", "note", "Certaines conditions de départ sont à vérifier en jeu."));
+    if (rien && !q.acces_a_confirmer) avant.append(el("div", "note", "Aucune condition particulière."));
     if (p.niveau) avant.append(el("div", "", "Niveau " + p.niveau + " minimum"));
     zone.append(avant);
 
@@ -2230,6 +2232,12 @@
 </script>
 <dialog id="plan" aria-label="Parcours multi-quêtes">
   <div id="plan-head" class="plan-tools"><b>Parcours · <span id="plan-who"></span></b><button id="plan-close">Fermer</button></div>
+  <form id="plan-level-form" class="plan-tools">
+    <label for="plan-level">Niveau</label>
+    <input id="plan-level" type="number" min="1" max="200" step="1" placeholder="1–200" aria-describedby="plan-hint">
+    <button type="submit">Appliquer</button>
+  </form>
+  <small id="plan-hint">Par personnage · Oméga compte pour 200. Seules les quêtes accessibles rejoignent la carte.</small>
   <input id="plan-query" type="search" autocomplete="off" placeholder="Rechercher une quête…" aria-label="Ajouter une quête">
   <div id="plan-results"></div>
   <button id="plan-add" hidden>+ Quête active</button>

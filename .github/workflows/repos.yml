@@ -1,0 +1,26 @@
+name: Mesures Windows hors jeu
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repos:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mesurer le ZIP stable au repos sur profil vierge
+        env:
+          ESSAI: ${{ matrix.essai }}
+        shell: pwsh
+        run: ./outils/mesurer-repos.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repos-${{ matrix.essai }}
+          path: repos-*.csv
+          retention-days: 7
+          if-no-files-found: error

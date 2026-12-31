@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.65.0", [
+    "Quêtes → Parcours de quêtes. Renseigne le niveau de chaque personnage (200 pour un Oméga). Le parcours vérifie les prérequis connus et respecte les étapes non cochées.",
+    "Accès à vérifier regroupe les conditions manquantes. Si tu as déjà accepté la quête en jeu, confirme-le sans modifier ta progression."
+  ]],
   ["0.64.2", [
     "Les vignettes se réduisent si le panneau dépasse la zone de travail. La taille choisie reste mémorisée.",
     "Le calcul tient compte du zoom au survol et de la disposition horizontale ou verticale."

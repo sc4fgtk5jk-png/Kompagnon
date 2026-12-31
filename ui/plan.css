@@ -19,3 +19,10 @@
 #plan button[aria-pressed="true"] { border-color:#ffa65d; color:#ffce90; background:#452632 }
 #plan .plan-zone { color:#dac0ff; font-weight:600; padding-bottom:6px }
 #plan .plan-access { color:#ffce90; border-left:2px solid #ff944e; padding-left:6px }
+
+#plan #plan-level-form { margin:4px 0; gap:7px }
+#plan #plan-level { width:80px; min-width:65px; flex:1; margin:0; padding:5px }
+#plan #plan-hint { margin:6px 0 10px }
+#plan .plan-row div button { max-width:100%; margin-top:4px; font-size:12px; color:#ffcb90 }
+#plan .plan-row { overflow-wrap:break-word }
+#plan .plan-row div { overflow-wrap:anywhere }

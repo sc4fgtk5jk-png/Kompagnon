@@ -90,6 +90,7 @@ pub struct Quete {
     pub niveau: i64,
     pub etapes: Vec<Etape>,
     pub prerequis: Prerequis,
+    pub acces_a_confirmer: bool,
     /// Objets à avoir sur soi : [identifiant, quantité].
     pub objets: Vec<(i64, i64)>,
     /// Sous-zones où se passe la quête (cartes des objectifs) : sert à reconnaître
@@ -1000,6 +1001,33 @@ fn objets_de(q: &Value) -> Vec<(i64, i64)> {
     ids.iter().enumerate().map(|(i, id)| (*id, qtes.get(i).copied().unwrap_or(1).max(1))).collect()
 }
 
+// Le parcours ne doit pas interpréter une condition inconnue comme un accès libre.
+// Les alternatives mixtes restent à confirmer par le joueur.
+fn acces_a_confirmer(texte: &str) -> bool {
+    if texte.trim().is_empty() {
+        return false;
+    }
+    let quete = |a: &str| a.trim().strip_prefix("Qf=").is_some_and(|s| s.parse::<u32>().is_ok());
+    let mut pile = vec![analyser_critere(texte)];
+    while let Some(c) = pile.pop() {
+        match c {
+            Critere::Et(v) => pile.extend(v),
+            Critere::Ou(v) => {
+                if !v.iter().all(|c| matches!(c, Critere::Atome(a) if quete(a))) {
+                    return true;
+                }
+            }
+            Critere::Atome(a) => {
+                if !quete(&a) && !(a.starts_with("PL>") && niveau_minimum(&a).is_some()) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+
 fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
     let r = resume_de(q);
     static AIDES: OnceLock<Value> = OnceLock::new();
@@ -1029,6 +1057,7 @@ fn assembler_quete(q: &Value, ctx: &Contexte) -> Quete {
         niveau: r.niveau,
         etapes,
         prerequis: prerequis_depuis_critere(q["startCriterion"].as_str().unwrap_or("")),
+        acces_a_confirmer: acces_a_confirmer(q["startCriterion"].as_str().unwrap_or("")),
         objets: objets_de(q),
         sous_zones: sous_zones_de(q),
     }
@@ -1428,6 +1457,16 @@ mod tests {
         );
         // Objectif sans objet.
         assert!(objets_de_l_objectif(&json!({"typeId": 6}), "Vaincre x3 {monster,1}").is_empty());
+    }
+
+    #[test]
+    fn acces_du_parcours() {
+        assert!(!acces_a_confirmer(""));
+        assert!(!acces_a_confirmer("PL>39&Qf=1&(Qf=2|Qf=3)"));
+        assert!(acces_a_confirmer("PL=40"));
+        assert!(acces_a_confirmer("Qf=1|Ps=2"));
+        assert!(acces_a_confirmer("Qf=1&BT=1"));
+        assert!(acces_a_confirmer("Qf=42x"));
     }
 
     #[test]

@@ -676,6 +676,61 @@ await testPlan();
 assert.deepEqual(await planState(),[[1,2,5],[1,8,5],[2,2,5]]);
 assert((await planner.textContent("#plan-list")).includes("Zones indisponibles"));
 await planner.evaluate(()=>{localStorage.removeItem("plan-v1/Plan A");localStorage.removeItem("carte-plan-v1")});
+// Accès isolés, niveau réel et ordre des étapes indépendants de la page consultée.
+await planner.evaluate(async()=>{
+  perso="Filtre A";
+  const quest={id:9500,nom:"Essai accès",prerequis:{niveau:40,quetes:[9511],au_choix:[[9512,9513],[9514,9515]]},
+    etapes:[{objectifs:[{id:9501,texte:"Avant",x:1,y:2,monde:1}]},{objectifs:[{id:9502,texte:"Après",x:4,y:5,monde:1}]}]};
+  quetes[9500]=quest;
+  progression[perso]={quete:{id:9500},etape:1,faits:[],terminees:[9511,9513]};
+  localStorage.setItem("plan-v1/"+perso,JSON.stringify({ids:[9500],order:[]}));
+  document.querySelector("#plan").showModal();
+  await window.actualiserPlan();
+});
+assert.deepEqual(await planState(),[]);
+assert.match(await planner.textContent("#plan-list"),/9514 ou Quête 9515/);
+const niveau=async value=>planner.evaluate(async v=>{
+  document.querySelector("#plan-level").value=v;
+  document.querySelector("#plan-level-form").requestSubmit();
+  await window.actualiserPlan();
+},value);
+await niveau(39);
+assert.deepEqual(await planState(),[]);
+assert.equal(await planner.locator("#plan-list button[title^='Déjà acceptée']").count(),0);
+await niveau(40);
+assert.deepEqual(await planState(),[]);
+await planner.evaluate(async()=>{suivi().terminees.push(9514);await window.actualiserPlan();});
+assert.deepEqual(await planState(),[[1,1,2]]);
+await planner.evaluate(async()=>{suivi().faits.push(9501);await window.actualiserPlan();});
+assert.deepEqual(await planState(),[[1,4,5]]);
+await planner.evaluate(async()=>{quetes[9500].objets=[[123,1]];await window.actualiserPlan();});
+assert.deepEqual(await planState(),[]);
+const confirmPlan = async prefix=>planner.evaluate(async label=>{
+  document.querySelector('#plan-list button[title^="'+label+'"]').onclick();
+  await window.actualiserPlan();
+},prefix);
+const unchanged=await planner.evaluate(()=>JSON.stringify(progression));
+await confirmPlan("Déjà acceptée");
+assert.deepEqual(await planState(),[[1,4,5]]);
+await planner.evaluate(async()=>{
+  perso="Filtre B";
+  localStorage.setItem("plan-v1/"+perso,JSON.stringify({ids:[9500],order:[]}));
+  await window.actualiserPlan();
+});
+assert.equal(await planner.inputValue("#plan-level"),"");
+assert.deepEqual(await planState(),[]);
+await planner.evaluate(async()=>{perso="Filtre A";await window.actualiserPlan();});
+assert.equal(await planner.inputValue("#plan-level"),"40");
+assert.deepEqual(await planState(),[[1,4,5]]);
+await confirmPlan("Annuler la confirmation");
+assert.deepEqual(await planState(),[]);
+assert.equal(await planner.evaluate(()=>JSON.stringify(progression)),unchanged);
+await planner.evaluate(async()=>{quetes[9500].objets=[];quetes[9500].acces_a_confirmer=true;await window.actualiserPlan();});
+assert.deepEqual(await planState(),[]);
+await planner.evaluate(async()=>{suivi().terminees.push(9500);await window.actualiserPlan();});
+assert.deepEqual(await planState(),[]);
+assert.match(await planner.textContent("#plan-list"),/Terminée/);
+assert(await planner.evaluate(()=>document.querySelector("#plan").scrollWidth<=document.querySelector("#plan").clientWidth+1));
 await planner.close();
 // Transfert de profil dans un contexte isolé sans fichier ni redémarrage réel.
 const transfer = await browser.newContext({locale:"fr-FR",viewport:{width:560,height:670}});

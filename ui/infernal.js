@@ -158,7 +158,9 @@
   const resume=id('home-plan');
   resume.textContent=t('Ouvrir mon parcours','Open my route');
   resume.append(icon('arrow'));
-  resume.onclick=async()=>{
+  const route=id("ouvrir-parcours");
+  resume.onclick=route.onclick=async()=>{
+    route.disabled=true;
     resume.disabled=true;
     id('home-info').textContent='';
     try{
@@ -168,7 +170,8 @@
       remember('quetes');
     }catch{
       id('home-info').textContent=t('Ouvre le parcours depuis Quêtes → Guide de quêtes.','Open the route from Quests → Quest guide.');
-    }finally{resume.disabled=false;}
+      if(document.body.dataset.onglet==="quetes")message(id("home-info").textContent,"erreur");
+    }finally{route.disabled=resume.disabled=false;}
   };
   document.addEventListener('click',e=>{
     const tab=e.target.closest('#onglets [data-onglet]');

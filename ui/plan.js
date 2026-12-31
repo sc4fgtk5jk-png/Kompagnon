@@ -8,8 +8,11 @@
   const pointKey = p => [p.monde, p.x, p.y].join("/");
   function read(name) {
     const data = lireLocal(key(name), {});
+    const ids = Array.isArray(data.ids) ? [...new Set(data.ids.filter(Number.isSafeInteger))] : [];
     return {
-      ids: Array.isArray(data.ids) ? [...new Set(data.ids.filter(Number.isSafeInteger))] : [],
+      ids,
+      level: validLevel(data.level) ? data.level : null,
+      accepted: Array.isArray(data.accepted) ? data.accepted.filter(id => ids.includes(id)) : [],
       order: Array.isArray(data.order) ? data.order.filter(x => typeof x === "string") : [],
       byZone: data.byZone === true,
       start: typeof data.start === "string" ? data.start : ""
@@ -71,12 +74,63 @@
     return loadingZones;
   }
 
+  const level = $("plan-level");
+  const validLevel = n => Number.isInteger(n) && n >= 1 && n <= 200;
+  $("plan-level-form").onsubmit = e => {
+    e.preventDefault();
+    if (level.value && !validLevel(level.valueAsNumber)) return;
+    change(d => { d.level = level.valueAsNumber || null; });
+  };
+
+  function checkAccess(q, s, data) {
+    const p = q.prerequis || {};
+    const done = new Set(s.terminees || []);
+    const missing = (p.quetes || []).filter(id => !done.has(id));
+    const groups = (p.au_choix || []).filter(g => g.length && !g.some(id => done.has(id)));
+    const reasons = [];
+    const tooLow = p.niveau > 0 && data.level && data.level < p.niveau;
+    if (tooLow) return { blocked: true, confirmed: data.accepted.includes(q.id), note: "Niveau " + p.niveau + " requis · niveau indiqué " + data.level };
+    if (data.accepted.includes(q.id)) return { confirmed: true };
+    if (p.niveau > 0 && !data.level) reasons.push("Niveau " + p.niveau + " requis · indique ton niveau");
+    if (missing.length) reasons.push("Prérequis non cochés dans le guide");
+    if (groups.length) reasons.push("Une quête requise par groupe");
+    if (q.objets?.length) reasons.push("Objets de départ à vérifier dans le guide");
+    if (q.acces_a_confirmer) reasons.push("Autres conditions à vérifier en jeu");
+    return reasons.length ? { blocked: true, note: reasons.join(" · "), missing, groups, canConfirm: true } : {};
+  }
+
+  // Les noms sont facultatifs. Ne jamais bloquer la carte sur une requête de libellés.
+  const titles = new Map();
+  function prerequisites(rows, current) {
+    const nodes = [];
+    for (const row of rows) {
+      if (!row.requirements) continue;
+      for (const ids of [row.missing, ...row.groups]) {
+        if (!ids.length) continue;
+        const line = el("small", "plan-access");
+        row.requirements.append(line);
+        nodes.push({line,ids,choice:ids !== row.missing});
+      }
+    }
+    function render() {
+      for (const {line,ids,choice} of nodes) {
+        line.textContent = (choice ? "Au choix • " : "À terminer • ") +
+          ids.map(id => titles.get(id) || quetes[id]?.nom || "Quête " + id).join(choice ? " ou " : ", ");
+      }
+    }
+    render();
+    const ids = [...new Set(nodes.flatMap(n=>n.ids))].filter(id=>!titles.has(id) && !quetes[id]).slice(0,100);
+    if (!ids.length || !panel.open) return;
+    invoke("resumes_quetes",{ids}).then(infos=>{
+      for (const info of infos) if (info.nom) titles.set(info.id,info.nom);
+      if (current()) render();
+    }).catch(()=>{});
+  }
+
   function next(q, s, name) {
     if (s.terminees?.includes(q.id)) return { note: "Terminée" };
-    const active = s.quete?.id === q.id;
-    const saved = s.historique?.slice().reverse().find(h => h.quete?.id === q.id);
-    const step = active ? s.etape : saved?.etape;
-    const state = { ...s, etape: Math.max(0, step || 0) };
+    // Une étape consultée plus loin dans le guide ne valide pas les précédentes.
+    const state = { ...s, etape: 0 };
     const target = cibleDe(q, state, name);
     let index = target ? target.etape - 1 : state.etape;
     // Si la première étape est déjà cochée, expliquer le blocage de la suivante.
@@ -133,6 +187,7 @@
 
   async function refresh() {
     const name = cle(), token = ++generation, data = read(name);
+    if (owner !== name || document.activeElement !== level || !level.value) level.value = data.level ?? "";
     if (owner !== name) {
       owner = name;
       ecrireLocal("carte-plan-v1", null);
@@ -159,8 +214,11 @@
       quests.forEach((q, i) => {
         const id = data.ids[i];
         if (!q) { pending.push({ id, note: "Chargement impossible" }); return; }
-        const { target, index, note, access } = next(q, suivi() || {}, name);
-        const row = { q, id, index, note, target, access };
+        const s = suivi() || {};
+        const gate = s.terminees?.includes(id) ? {} : checkAccess(q, s, data);
+        if (gate.blocked) { pending.push({ q, id, ...gate }); return; }
+        const { target, index, note, access } = next(q, s, name);
+        const row = { q, id, index, note, target, access, ...gate };
         if (!target) { pending.push(row); return; }
         const key = pointKey(target);
         if (!points.has(key)) points.set(key, { key, ...target, world: worlds.get(target.monde) || "Monde " + target.monde, rows: [] });
@@ -186,12 +244,19 @@
       const text = el("div");
       text.append(el("strong", "", title), el("small", "", row.note || row.target.texte));
       if (row.access) text.append(el("small", "plan-access", row.access));
+      if (row.missing) row.requirements = text;
+      if (row.canConfirm || row.confirmed) {
+        const label = row.confirmed ? "Annuler la confirmation" : "Déjà acceptée en jeu";
+        text.append(button(label, () => current() && change(d => {
+          d.accepted = row.confirmed ? d.accepted.filter(id => id !== row.id) : [...d.accepted,row.id];
+        }),label + " · " + title));
+      }
       line.append(text);
       if (row.q && row.note !== "Terminée") line.append(button("Guide", async () => {
         if (!current()) return;
         panel.close();
         const s = suiviComplet();
-        if (s.quete?.id === row.id && row.index === s.etape) { afficher(); return; }
+        if (s.quete?.id === row.id && (row.blocked || row.index === s.etape)) { afficher(); return; }
         if (s.quete && s.quete.id !== row.id) {
           s.historique.push({ quete: s.quete, etape: s.etape || 0 });
           s.historique = s.historique.slice(-20);
@@ -203,6 +268,7 @@
       }, "Ouvrir " + title + " dans le guide"));
       line.append(button("×", () => current() && change(d => {
         d.ids = d.ids.filter(id => id !== row.id);
+        d.accepted = d.accepted.filter(id => id !== row.id);
         d.order = []; d.start = "";
       }), "Retirer " + title + " du parcours"));
       return line;
@@ -242,9 +308,17 @@
       list.append(card);
     });
     if (skip.size) list.append(button("Rétablir les arrêts passés", () => { skip.clear(); refresh(); }));
-    if (pending.length) {
+    const blocked = pending.filter(r=>r.blocked);
+    if (blocked.length) {
+      list.append(el("h3", "", "Accès à vérifier · " + blocked.length),
+        el("small", "", "Confirme uniquement les quêtes déjà acceptées par ce personnage en jeu. Cela ne coche aucun objectif."));
+      blocked.forEach(r=>list.append(rowNode(r)));
+      prerequisites(blocked, current);
+    }
+    const other = pending.filter(r=>!r.blocked);
+    if (other.length) {
       list.append(el("h3", "", "Hors parcours"));
-      pending.forEach(r => list.append(rowNode(r)));
+      other.forEach(r => list.append(rowNode(r)));
     }
   }
   window.actualiserPlan = refresh;

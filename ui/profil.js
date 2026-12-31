@@ -31,7 +31,9 @@
       const v = JSON.parse(raw);
       safe(v);
       if (key.startsWith("plan-v1/")) check(record(v) && Array.isArray(v.ids) && v.ids.every(Number.isSafeInteger)
-        && Array.isArray(v.order) && v.order.every(x => typeof x === "string"), "Parcours invalide.");
+        && Array.isArray(v.order) && v.order.every(x => typeof x === "string")
+        && (v.level == null || (Number.isInteger(v.level) && v.level >= 1 && v.level <= 200))
+        && (v.accepted == null || (Array.isArray(v.accepted) && v.accepted.every(Number.isSafeInteger))), "Parcours invalide.");
       if (key.startsWith('["lieux-v1",') || key.startsWith("fm-observations/") ||
           ["soiree-donjons","quetes_recentes","minuteurs-recents"].includes(key)) check(Array.isArray(v));
       if (/^(metier-stock|metier-prix-v1|metier-dates|metiers|fm-etat|carnet-farm|quete-reponses)/.test(key)) check(record(v));
