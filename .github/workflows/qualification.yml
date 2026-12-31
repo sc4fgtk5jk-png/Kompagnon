@@ -44,6 +44,13 @@ jobs:
       - name: Exporter, importer, redémarrer et restaurer
         if: matrix.scenario == 'restauration'
         run: node outils/tests-ui/restauration.cjs
+      - uses: actions/upload-artifact@v4
+        if: matrix.scenario == 'restauration'
+        with:
+          name: profil-fictif
+          path: ${{ runner.temp }}/export-fictif.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Préparer le profil isolé
         if: matrix.scenario != 'restauration'
         shell: pwsh
@@ -94,3 +101,42 @@ jobs:
             if (!$p.HasExited) { $p.Kill($true) }
           }
 
+
+  transfert:
+    needs: portable
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier le ZIP public et son dossier racine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
+          $release = Invoke-RestMethod $url
+          if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
+          $name = "Kompagnon-$v-Windows.zip"
+          $asset = $release.assets | Where-Object name -eq $name
+          $zip = Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest $asset.browser_download_url -OutFile $zip
+          $digest = (Get-FileHash $zip).Hash
+          if ("sha256:$digest" -ne $asset.digest) { throw 'Empreinte invalide' }
+          if ($v -eq '0.64.0' -and $digest -ne 'f28858c5047084bee81850ee27e6f6c1f57b0842830da6f23370c9ea1e3e20c2') { throw 'ZIP modifié' }
+          Expand-Archive $zip "$env:RUNNER_TEMP/portable"
+          foreach ($file in 'Kompagnon.exe','WebView2Loader.dll','A LIRE.txt') {
+            if (!(Test-Path "$env:RUNNER_TEMP/portable/Kompagnon-$v/$file" -PathType Leaf)) { throw $file }
+          }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer Playwright
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: profil-fictif
+          path: ${{ runner.temp }}
+      - name: Importer sur une seconde machine et revenir au profil vierge
+        env:
+          CIBLE_VIERGE: '1'
+        run: node outils/tests-ui/restauration.cjs

@@ -70,18 +70,36 @@ async function restore({p,current},file,expected){
 }
 async function run(){
   assert(!fs.existsSync(dir));
-  fs.mkdirSync(dir);
+  const fresh=env.CIBLE_VIERGE==="1";
   fs.mkdirSync(downloads,{recursive:true});
   assert.equal(copies().length,0);
   const config=path.join(dir,"config.json");
+  if(!fresh){
+  fs.mkdirSync(dir);
   write(config,{maj_auto:false,persos:[{nom:"Essai-A"},{nom:"Essai-B"}],opacite_barre:86});
   write(path.join(dir,"progression.json"),{"Essai-A":{faits:[1]},"Essai-B":{faits:[2]}});
+  }
   const child=spawn(exe,[],{cwd:path.dirname(exe),stdio:"ignore",env:{...env,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:"--remote-debugging-address=127.0.0.1 --remote-debugging-port=19461"}});
   child.unref();
   phase("ouverture");
   const first=await connect();
   const p=first.p;
+  const transfer=path.join(env.RUNNER_TEMP,"export-fictif.json");
+  if(fresh){
+    phase("profil vierge");
+    const empty=await snapshot(p);
+    assert.equal(empty.reglages.persos.length,0);
+    const original=read(transfer);
+    phase("import sur le second PC");
+    const next=await restore(first,transfer,empty);
+    assert.deepEqual(await snapshot(next.p),original);
+    assert.deepEqual(read(path.join(dir,"progression.json")),original.fichiers["progression.json"]);
+    phase("retour au profil vierge");
+    const back=await restore(next,next.backup,original);
+    assert.deepEqual(await snapshot(back.p),empty);
+    return;
+  }
   await p.evaluate(()=>{
     localStorage.setItem("plan-v1/Essai-A",JSON.stringify({ids:[10],order:[]}));
     localStorage.setItem("metier-stock/Essai",JSON.stringify({123:4}));
@@ -90,6 +108,8 @@ async function run(){
   phase("export initial");
   const a=await snapshot(p);
   assert.equal(a.reglages.persos.length,2);
+  const exported=(await p.textContent("#profil-status")).slice("Profil enregistré dans ".length);
+  fs.copyFileSync(exported,transfer);
   assert(a.outils["plan-v1/Essai-A"]);
   assert(!Object.hasOwn(a.outils,"temoin-local"));
   const b=structuredClone(a);
