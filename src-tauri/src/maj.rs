@@ -131,7 +131,7 @@ fn lien_release(v: &Value) -> Option<String> {
         })
         .unwrap_or_default();
     zips.iter()
-        .find(|(nom, _)| nom.to_lowercase().contains("windows"))
+        .find(|(nom, _)| nom == "Tizecaille.zip")
         .or(zips.first())
         .map(|(_, u)| u.clone())
         .or_else(|| champ(v, &["html_url"]).filter(|u| https(u)))
@@ -346,18 +346,18 @@ mod tests {
         let release = json!({
             "tag_name": "v0.34.0",
             "name": "Kompagnon 0.34",
-            "html_url": "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.34.0",
+            "html_url": "https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/tag/v0.34.0",
             "draft": false,
             "prerelease": false,
             "body": "## Nouveautés\r\n- Almanax de la semaine\r\n- **Sons** de notification\r\n",
             "assets": [
                 {"name": "sources.tar.gz", "browser_download_url": "https://github.com/x/sources.tar.gz"},
-                {"name": "Kompagnon-0.34-Windows.zip", "browser_download_url": "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.34.0/Kompagnon-0.34-Windows.zip"}
+                {"name": "Tizecaille.zip", "browser_download_url": "https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/v0.34.0/Tizecaille.zip"}
             ]
         });
         let m = lire_reponse(&release, "0.33.0").unwrap().unwrap();
         assert_eq!(m.version, "0.34.0");
-        assert_eq!(m.url.as_deref(), Some("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.34.0/Kompagnon-0.34-Windows.zip"));
+        assert_eq!(m.url.as_deref(), Some("https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/v0.34.0/Tizecaille.zip"));
         assert_eq!(m.notes.as_deref(), Some("Nouveautés · Almanax de la semaine · Sons de notification"));
         assert!(m.installable, "zip joint à la release : installable");
         // Même version ou plus vieille : rien.

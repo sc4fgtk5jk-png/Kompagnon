@@ -1,4 +1,4 @@
-**English** · [Français](README.fr.md) · [**Download Tizécaille for Windows**](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) · [Release notes](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
+**English** · [Français](README.fr.md) · [**Download Tizécaille for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Release notes](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
 ![Tizécaille and the floating team bar](docs/preview/tizecaille-en.png)
 
@@ -32,7 +32,7 @@ _French UI with sample data. Game portraits via DofusDB, © Ankama._
 
 ## Get started on Windows
 
-1. [Download Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) and extract everything into a dedicated folder.
+1. [Download Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) and extract everything into a dedicated folder.
 2. Run **Tizécaille.exe** with WebView2Loader.dll beside it.
 3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
 
@@ -40,7 +40,7 @@ Choose **English** or **Français** at first launch. Change it later in **Settin
 
 ![Language](docs/preview/langue.png)
 
-Already installed? Keep your shortcut. The Kompagnon archive supports updates for existing installations.
+Already installed? If you use 0.73.0 or earlier, extract this version into a new folder and update your shortcut once. Your profile stays in the same location.
 
 ## Play across windows
 

@@ -54,14 +54,13 @@ struct Progression {
 
 /// Vrai si l'adresse est un fichier joint à une release GitHub (le seul cas installable).
 pub fn adresse_installable(url: &str) -> bool {
-    let Some(chemin) = url.strip_prefix("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/") else {
+    let Some(chemin) = url.strip_prefix("https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/") else {
         return false;
     };
     let Some((tag, fichier)) = chemin.split_once('/') else { return false };
     let valide = |s: &str| !s.is_empty() && s != "." && s != ".."
         && s.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c));
-    valide(tag) && valide(fichier) && fichier.starts_with("Kompagnon-")
-        && fichier.ends_with("-Windows.zip")
+    valide(tag) && fichier == "Tizecaille.zip"
 }
 
 /// Chemin relatif sûr (pas de « .. », pas de lecteur, pas de racine).
@@ -87,11 +86,11 @@ pub fn plan_installation(noms: &[String]) -> Result<Vec<(String, PathBuf)>, Stri
         .map(|n| normaliser(n))
         .filter(|n| {
             let bas = n.to_lowercase();
-            bas == "kompagnon.exe" || bas.ends_with("/kompagnon.exe")
+            matches!(bas.rsplit('/').next(), Some("kompagnon.exe" | "tizécaille.exe"))
         })
         .min_by_key(|n| n.len())
-        .ok_or("le zip ne contient pas Kompagnon.exe")?;
-    let prefixe = &exe[..exe.len() - "kompagnon.exe".len()];
+        .ok_or("le zip ne contient pas Tizécaille.exe")?;
+    let prefixe = &exe[..exe.rfind('/').map_or(0, |i| i + 1)];
     let mut plan = Vec::new();
     for nom in noms {
         let n = normaliser(nom);
@@ -99,6 +98,8 @@ pub fn plan_installation(noms: &[String]) -> Result<Vec<(String, PathBuf)>, Stri
             continue;
         }
         let rel = &n[prefixe.len()..];
+        // Nom interne commun pour remplacer le fichier courant et conserver le retour arrière.
+        let rel = if rel.eq_ignore_ascii_case("Tizécaille.exe") { "Kompagnon.exe" } else { rel };
         if rel.to_lowercase().ends_with(".json") || rel.to_lowercase().ends_with(SUFFIXE_ANCIEN) {
             continue;
         }
@@ -337,7 +338,7 @@ fn decompresser(zip: &Path, dest: &Path) -> Result<Vec<PathBuf>, String> {
     let exe = fichiers
         .iter()
         .find(|r| r.to_string_lossy().eq_ignore_ascii_case("kompagnon.exe"))
-        .ok_or("le zip ne contient pas Kompagnon.exe")?;
+        .ok_or("le zip ne contient pas Tizécaille.exe")?;
     let mut debut = [0u8; 2];
     fs::File::open(dest.join(exe))
         .and_then(|mut f| f.read_exact(&mut debut))
@@ -574,8 +575,8 @@ mod tests {
 
     #[test]
     fn adresses() {
-        assert!(adresse_installable("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v0.35.0/Kompagnon-0.35.0-Windows.zip"));
-        assert!(!adresse_installable("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/tag/v0.35.0"));
+        assert!(adresse_installable("https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/v0.35.0/Tizecaille.zip"));
+        assert!(!adresse_installable("https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/tag/v0.35.0"));
         assert!(!adresse_installable("http://github.com/a/b/releases/download/v1/x.zip"));
         assert!(!adresse_installable("https://evil.com/github.com/releases/download/x.zip"));
         assert!(!adresse_installable("https://drive.google.com/x.zip"));
@@ -600,9 +601,33 @@ mod tests {
     }
 
     #[test]
+    fn mise_a_jour_portable_tizecaille() {
+        use std::io::Write;
+        let dir = dossier_test("portable-tizecaille");
+        let archive = dir.join("Tizecaille.zip");
+        let exe = dir.join("Tizécaille.exe");
+        fs::write(&exe, b"MZ ancien").unwrap();
+        let mut z = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        for f in ["Tizécaille.exe", "WebView2Loader.dll"] {
+            z.start_file(f, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(b"MZ nouveau").unwrap();
+        }
+        z.finish().unwrap();
+        let extrait = dir.join("extrait");
+        let fichiers = decompresser(&archive, &extrait).unwrap();
+        remplacer(&dir, &exe, &extrait, &fichiers).unwrap();
+        assert_eq!(fs::read(&exe).unwrap(), b"MZ nouveau");
+        assert!(!dir.join("Kompagnon.exe").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn perimetre_de_livraison() {
         assert!(!adresse_installable("https://github.com/tiers/autre/releases/download/v1/Kompagnon-1-Windows.zip"));
-        assert!(!adresse_installable("https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/v1/sources.zip"));
+        assert!(!adresse_installable("https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/v1/sources.zip"));
+        let plan = plan_installation(&s(&["Tizécaille.exe","WebView2Loader.dll"])).unwrap();
+        assert_eq!(plan[0], ("Tizécaille.exe".to_string(), PathBuf::from("Kompagnon.exe")));
+        assert!(plan_installation(&s(&["Tizécaille.exe","Kompagnon.exe"])).is_err());
         assert!(plan_installation(&s(&["Kompagnon.exe","KOMPAGNON.EXE"])).is_err());
         assert!(plan_installation(&s(&["Kompagnon.exe","ajout.dll"])).is_err());
     }

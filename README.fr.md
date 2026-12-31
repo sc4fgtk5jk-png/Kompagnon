@@ -1,4 +1,4 @@
-[English](README.md) · **Français** · [**Télécharger Tizécaille pour Windows**](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) · [Notes de version](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
+[English](README.md) · **Français** · [**Télécharger Tizécaille pour Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Notes de version](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
 ![Tizécaille et sa barre flottante](docs/preview/tizecaille-fr.png)
 
@@ -32,7 +32,7 @@ _Captures avec données de démonstration. Les portraits en jeu proviennent de D
 
 ## Installer sur Windows
 
-1. [Télécharge Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest/download/Tizecaille.zip) et extrais tout dans un dossier dédié.
+1. [Télécharge Tizecaille.zip](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) et extrais tout dans un dossier dédié.
 2. Lance **Tizécaille.exe** en conservant WebView2Loader.dll à côté.
 3. Connecte tes personnages, choisis ton chef dans **Équipe** et vérifie tes raccourcis dans **Réglages → Commandes**.
 
@@ -40,7 +40,7 @@ Choisis **Français** ou **English** au premier lancement. Tu peux changer de la
 
 ![Langue](docs/preview/langue.png)
 
-Déjà installé ? Garde ton raccourci. L’archive Kompagnon sert à la mise à jour des anciennes installations.
+Déjà installé ? Depuis la 0.73.0 ou une version plus ancienne, extrais cette version dans un nouveau dossier et change ton raccourci une fois. Le profil reste au même endroit.
 
 > Tizécaille est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
 > Dofus est une marque d'Ankama Games.
@@ -59,7 +59,7 @@ Déjà installé ? Garde ton raccourci. L’archive Kompagnon sert à la mise à
 
 Depuis **Accueil**, consulte l’équipe connectée, la checklist et les minuteurs. La couronne indique le chef choisi dans Tizécaille. Les six raccourcis Ctrl+1 à Ctrl+6 restent disponibles dans l’ordre Carte, Quêtes, Donjons, Équipe, Outils et Réglages.
 
-[Dernières notes de version](https://github.com/sc4fgtk5jk-png/Kompagnon/releases/latest)
+[Dernières notes de version](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
 ## Parcours de quêtes
 
@@ -118,7 +118,7 @@ L'exe sort dans `target/x86_64-pc-windows-gnu/release/organiseur-dofus.exe`, à 
 
 ### Mises à jour
 
-Au démarrage, Tizécaille recherche les versions stables sur [GitHub](https://github.com/sc4fgtk5jk-png/Kompagnon/releases). Les préversions sont exclues du canal stable.
+Au démarrage, Tizécaille recherche les versions stables sur [GitHub](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases). Les préversions sont exclues du canal stable.
 
 Plus de détails (architecture, tests, mode sans le jeu) : [LISEZ-MOI.md](LISEZ-MOI.md).
 

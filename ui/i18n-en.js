@@ -335,3 +335,14 @@ Object.assign(window.KOMPAGNON_EN,{
   "Minuteurs, carnet de farm, métiers, calculateurs (Ctrl+5)": "Timers, farming, professions and calculators (Ctrl+5)",
   "Son, raccourcis, affichage, barre, mises à jour, dépannage (Ctrl+6)": "Sound, shortcuts, display, team bar, updates and troubleshooting (Ctrl+6)"
 });
+
+Object.assign(window.KOMPAGNON_EN,{
+  "Ouvre le parcours pour regrouper les prochaines étapes accessibles de ton personnage sur la carte. Le guide suit tes quêtes étape par étape (le /travel est copié, c'est toi qui le colles dans le jeu). La chasse au trésor donne l'indice suivant. Tout s'ouvre par-dessus le jeu.": "Open your route to group nearby steps available to your character. The guide tracks each quest. Paste copied /travel commands into the game yourself. The hunt assistant shows the next clue. Both open above the game.",
+  "Installer maintenant": "Install now",
+  "Télécharger à la main": "Download manually",
+  "Détails": "Details",
+  "Plus tard": "Later",
+  "Réessayer": "Retry",
+  "Télécharger": "Download",
+  "Mes équipes": "My teams"
+});

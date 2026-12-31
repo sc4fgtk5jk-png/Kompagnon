@@ -18,8 +18,8 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use tauri::{AppHandle, Emitter, Manager};
 
-pub const URL_PAQUET: &str = "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/donnees/donnees.json";
-pub const URL_SHA: &str = "https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download/donnees/donnees.json.sha256";
+pub const URL_PAQUET: &str = "https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/donnees/donnees.json";
+pub const URL_SHA: &str = "https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download/donnees/donnees.json.sha256";
 /// Format du paquet compris par cette version.
 pub const FORMAT: u64 = 1;
 /// Fichiers que le paquet peut remplacer.

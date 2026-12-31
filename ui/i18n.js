@@ -33,6 +33,8 @@
   function traduireTexte(n) {
     const brut = n.nodeValue;
     if (!brut || !brut.trim()) return;
+    const update = normal(brut).match(/^⬆ Nouvelle version ([0-9.]+) disponible\.$/);
+    if (update) { n.nodeValue = "⬆ Version "+update[1]+" available."; return; }
     const t = Object.hasOwn(dico,normal(brut)) ? dico[normal(brut)] : undefined;
     if (t === undefined) return;
     const debut = brut.match(/^\s*/)[0], fin = brut.match(/\s*$/)[0];

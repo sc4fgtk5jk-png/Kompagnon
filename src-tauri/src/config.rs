@@ -16,13 +16,13 @@ use tauri::{AppHandle, Manager};
 /// Adresse de vérification des mises à jour : la dernière version publiée sur les
 /// GitHub Releases du dépôt public de Kompagnon (API publique, sans jeton).
 /// Chacun peut mettre une autre adresse dans config.json (champ maj_url).
-pub const MAJ_URL_PAR_DEFAUT: &str = "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest";
+pub const MAJ_URL_PAR_DEFAUT: &str = "https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest";
 
 /// Vrai pour une adresse d'avant le passage aux GitHub Releases (vide ou ancien script
 /// Google Apps Script) : elle est remplacée par l'adresse GitHub.
 fn adresse_perimee(url: &str) -> bool {
     let u = url.trim();
-    u.is_empty() || u.contains("script.google.com") || u.contains("script.googleusercontent.com")
+    u == "https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest" || u.is_empty() || u.contains("script.google.com") || u.contains("script.googleusercontent.com")
 }
 
 fn suivi_perso_par_defaut() -> String {
@@ -786,6 +786,7 @@ mod tests {
         assert_eq!(c3.maj_url, MAJ_URL_PAR_DEFAUT);
         assert!(MAJ_URL_PAR_DEFAUT.starts_with("https://api.github.com/repos/"));
         // Une adresse personnelle est gardée.
+        assert!(adresse_perimee("https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest"));
         let mut c4: Config = serde_json::from_str(r#"{"maj_url":"https://exemple.fr/version.json"}"#).unwrap();
         c4.reparer();
         assert_eq!(c4.maj_url, "https://exemple.fr/version.json");

@@ -18,7 +18,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
+          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest'
           $release = Invoke-RestMethod $url
           if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
           $name = "Tizecaille.zip"
@@ -60,7 +60,7 @@ jobs:
           if ($env:CAS -eq 'vierge') { exit 0 }
           New-Item "$profileDir/donnees" -ItemType Directory | Out-Null
           $old = "$env:RUNNER_TEMP/evenements.json"
-          Invoke-WebRequest 'https://raw.githubusercontent.com/sc4fgtk5jk-png/Kompagnon/430348774a30de05f6f3786c8f19a4e464934112/src-tauri/src/evenements.json' -OutFile $old
+          Invoke-WebRequest 'https://raw.githubusercontent.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/430348774a30de05f6f3786c8f19a4e464934112/src-tauri/src/evenements.json' -OutFile $old
           $pack = @{format=1;version='qualification-ancienne';fichiers=@{'evenements.json'=(Get-Content $old -Raw)}}
           if ($env:CAS -eq 'incompatible') { $pack.app_min='99.0.0' }
           $pack | ConvertTo-Json -Depth 4 | Set-Content "$profileDir/donnees/actuel.json" -Encoding utf8NoBOM
@@ -111,7 +111,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
+          $url = 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest'
           $release = Invoke-RestMethod $url
           if ($release.prerelease -or $release.draft -or $release.tag_name -ne "v$v") { throw 'Stable attendue' }
           $name = "Tizecaille.zip"

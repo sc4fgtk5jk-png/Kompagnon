@@ -18,30 +18,34 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $depart = '0.73.0'
-          $empreinte = '7f1b876967e17e786082299cd4d7e723fe48918c0cb92021a9547a2eff2505fe'
-          # Avant publication, valider le parcours entre les deux versions déjà en ligne.
-          if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
-            $version = $depart
-            $depart = '0.62.0'
-            $empreinte = '0c1e4e113766343bc401da0bd4dd5f4740fec9dbd5cc37f4d2c3f7e451ba14a5'
-          }
-          $base = 'https://github.com/sc4fgtk5jk-png/Kompagnon/releases/download'
+          $base = 'https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/download'
           $dir = Join-Path $env:RUNNER_TEMP ('maj-' + [guid]::NewGuid())
           New-Item -ItemType Directory $dir | Out-Null
-          Invoke-WebRequest "$base/v$depart/Kompagnon-$depart-Windows.zip" -OutFile "$dir/ancienne.zip"
-          if ((Get-FileHash "$dir/ancienne.zip").Hash -ne $empreinte) { throw 'Archive de départ incorrecte' }
-          Expand-Archive "$dir/ancienne.zip" "$dir/test"
-          Invoke-WebRequest "$base/v$version/Kompagnon-$version-Windows.zip" -OutFile "$dir/nouvelle.zip"
-          Expand-Archive "$dir/nouvelle.zip" "$dir/reference"
-          $hash = (Get-FileHash "$dir/reference/Kompagnon-$version/Kompagnon.exe").Hash
-          $exe = (Get-Item -LiteralPath "$dir/test/Kompagnon-$depart/Kompagnon.exe").FullName
+          $releases = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases?per_page=30'
+          $stable = @($releases | Where-Object { !$_.prerelease -and !$_.draft -and $_.assets.name -contains 'Tizecaille.zip' })
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { $version = $stable[0].tag_name.TrimStart('v') }
+          if ($stable[0].tag_name -ne "v$version") { throw 'Stable attendue' }
+          function Get-VerifiedPortable($r,$folder) {
+            $asset = $r.assets | Where-Object name -eq 'Tizecaille.zip'
+            Invoke-WebRequest "$base/$($r.tag_name)/Tizecaille.zip" -OutFile "$dir/$folder.zip"
+            if ("sha256:$((Get-FileHash "$dir/$folder.zip").Hash)" -ne $asset.digest) { throw 'Archive incorrecte' }
+            Expand-Archive "$dir/$folder.zip" "$dir/$folder"
+          }
+          Get-VerifiedPortable $stable[0] 'reference'
+          $hash = (Get-FileHash "$dir/reference/Tizécaille.exe").Hash
+          if ($version -eq '0.74.0') {
+            Write-Output 'Première version portable sous le nouveau nom. Transition manuelle, contrôle du ZIP uniquement.'
+            exit 0
+          }
+          $depart = $stable[1].tag_name
+          Get-VerifiedPortable $stable[1] 'test'
+          $exe = (Get-Item -LiteralPath "$dir/test/Tizécaille.exe").FullName
           $profil = "$env:APPDATA/fr.organiseurdofus.app"
           if (Test-Path $profil) { throw 'Profil non vierge' }
           $log = "$profil/journal.txt"
           # Attendre la diffusion de la version stable sur le point de contrôle utilisé par le client.
           for ($j=0; $j -lt 12; $j++) {
-            $latest = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest' -Headers @{Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
+            $latest = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest' -Headers @{Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
             if ($latest.tag_name -eq "v$version") { break }
             Start-Sleep 8
           }
@@ -53,7 +57,7 @@ jobs:
             $lines = Get-Content $log -Raw
             if ($old.HasExited -and $lines.Contains("Mise à jour vers $version installée") -and $lines.Contains("Démarrage de Kompagnon $version")) {
               Start-Sleep 10
-              $new = Get-Process -Name Kompagnon | Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 -and $_.Responding }
+              $new = Get-Process -Name Tizécaille | Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 -and $_.Responding }
               if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Exécutable différent du ZIP officiel' }
               if (!$new) { throw 'Fenêtre mise à jour absente ou sans réponse' }
               Write-Output "Version active $($new.MainModule.FileVersionInfo.ProductVersion), fenêtre réactive, SHA-256 $hash"
