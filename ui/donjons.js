@@ -37,6 +37,26 @@
   }
   const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+  // Les sept portes sont locales. Les versions Aventure partagent la même illustration.
+  function porte(d) {
+    const src = deLaSource(d.id);
+    const img = document.createElement("img");
+    img.alt = "";
+    img.className = "dj-porte";
+    const themes = [
+      [/mer|plage|aquat|kralamoure|corail|poisson/, 220],
+      [/foret|bois|bouftou|champ|arbre/, 216],
+      [/vent|sable|nuage|air/, 214],
+      [/feu|forge|lave|volcan/, 212],
+      [/ombre|mort|squelette|crypte/, 210],
+      [/roi|royal|reine|chateau/, 218],
+    ];
+    const nom = norm(d.nom);
+    const motif = src?.id ?? themes.find(([re]) => re.test(nom))?.[1] ?? 208;
+    img.src = "portes/" + motif + ".svg";
+    return img;
+  }
+
   function afficherListe() {
     const q = norm(el("donjons-cherche").value.trim());
     const n = Number(q);
@@ -45,7 +65,7 @@
     // Sans réseau, la liste de La Source reste disponible (données intégrées).
     const base = liste.length ? liste : source.map((d) => ({ id: d.id, nom: d.nom, niveau: d.niveau, boss: [d.boss[0]] }));
     const mode = (el("donjons-mode") || {}).value || "";
-    const trouves = base.filter((d) => (!filtreSource || deLaSource(d.id)) && bonMode(d, mode) && (!q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q))));
+    const trouves = base.filter((d) => (!filtreSource || deLaSource(d.id)) && bonMode(d, mode) && (!q || (Number.isFinite(n) && q !== "" ? Math.abs(d.niveau - n) <= 10 : norm(d.nom).includes(q) || norm(deLaSource(d.id)?.boss?.[1]).includes(q))));
     for (const d of trouves.slice(0, 250)) {
       const li = document.createElement("li");
       li.dataset.id = d.id;
@@ -53,6 +73,21 @@
       li.innerHTML = '<span class="niv"></span> <span class="nom"></span>';
       li.querySelector(".niv").textContent = d.niveau;
       li.querySelector(".nom").textContent = (deLaSource(d.id) ? "🌊 " : "") + d.nom + (rediges.has(d.id) ? " ✍" : "");
+      const boss = deLaSource(d.id)?.boss?.[1];
+      if (boss) {
+        const detail = document.createElement("small");
+        detail.textContent = boss;
+        li.appendChild(detail);
+      }
+      if (el("donjon-fiche").hidden) li.prepend(porte(d));
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
+      li.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          li.click();
+        }
+      });
       if (rediges.has(d.id)) li.title = "Stratégie rédigée disponible";
       li.addEventListener("click", () => ouvrir(d.id));
       ul.appendChild(li);
@@ -139,6 +174,7 @@
       zoneS.appendChild(bS);
       tete.appendChild(zoneS);
     }
+    tete.prepend(porte(f));
     a.appendChild(tete);
 
     // 1. Stratégie (en premier) : remplie toute seule (données du jeu + conseils rédigés pour
@@ -317,15 +353,31 @@
     }
   }
 
+  function retourGalerie(a) {
+    const retour = document.createElement("button");
+    retour.className = "lien dj-retour";
+    retour.textContent = "← Tous les résultats";
+    retour.onclick = () => {
+      a.hidden = true;
+      afficherListe();
+      (el("donjons-liste").querySelector(".actif") || el("donjons-cherche")).focus();
+    };
+    a.prepend(retour);
+    a.scrollTop = 0;
+  }
+
   async function ouvrir(id) {
     choisi = id;
-    afficherListe();
     const a = el("donjon-fiche");
     a.hidden = false;
+    afficherListe();
     a.innerHTML = '<p class="aide">Chargement de la fiche…</p>';
     try {
-      afficherFiche(await invoke("donjon_fiche", { id }));
+      const fiche = await invoke("donjon_fiche", { id });
+      if (choisi !== id || a.hidden) return;
+      afficherFiche(fiche);
     } catch (e) {
+      if (choisi !== id || a.hidden) return;
       const src = deLaSource(id);
       if (src) {
         // Sans réseau : la fiche de base de La Source (intégrée), avec ta stratégie.
@@ -335,6 +387,8 @@
         n.textContent = "⚠ DofusDB ne répond pas : fiche réduite (données de La Source intégrées à Kompagnon).";
         a.insertBefore(n, a.firstChild);
       } else afficherErreur(a, String(e), () => ouvrir(id));
+    } finally {
+      if (choisi === id && !a.hidden) retourGalerie(a);
     }
   }
 

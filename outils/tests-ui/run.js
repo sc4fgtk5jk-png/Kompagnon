@@ -330,6 +330,10 @@ const appels = (page, cmd) => page.evaluate((c) => window.__appels.filter((a) =>
     await page.locator("#section-bestiaire").screenshot({ path: CAPT + "/30-bestiaire.png" });
     await page.waitForTimeout(200);
     verifier((await page.$$("#donjons-liste li[data-id]")).length === 5, "onglet Donjons : 5 donjons listés");
+    await page.waitForFunction(() => [...document.querySelectorAll("#donjons-liste img")].filter(i => i.naturalWidth).length === 5, null, {timeout: 3000});
+    await page.fill("#donjons-cherche", "tiama");
+    verifier((await page.$$("#donjons-liste li[data-id]")).length === 1 && !!await page.$("#donjons-liste li[data-id='220']"), "galerie : recherche par boss de La Source");
+    await page.fill("#donjons-cherche", "");
     verifier((await page.textContent("#donjons-liste li[data-id='1']")).includes("✍"), "liste : ✍ sur les donjons avec stratégie rédigée");
     await page.selectOption("#donjons-mode", "aventure");
     verifier(JSON.stringify(await page.$$eval("#donjons-liste li[data-id]", (l) => l.map((x) => x.dataset.id))) === JSON.stringify(["211"]), "filtre Mode Aventure");
