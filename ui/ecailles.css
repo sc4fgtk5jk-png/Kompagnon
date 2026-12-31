@@ -34,7 +34,7 @@
 .vue-barre body.normale:not(.verticale) #cadre {
   display:inline-grid;grid-template-columns:32px auto;grid-template-rows:auto auto;
   gap:4px 6px;padding:5px 8px 5px 5px;border-radius:20px 10px 14px 20px;
-  background:radial-gradient(ellipse at left,var(--look-card,#422050),transparent 62%),var(--look-deep,#100e1d);
+  background:radial-gradient(ellipse at left,var(--look-card,#422050),transparent 62%),linear-gradient(115deg,var(--look-deep,#100e1d),var(--look-card,#1a1328));
 }
 .vue-barre .normale:not(.verticale) #cadre .poignee{
   grid-row:1/3;grid-column:1;width:32px;height:100%;font-size:0;
