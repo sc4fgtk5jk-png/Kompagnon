@@ -1,16 +1,22 @@
 **Français** · [Read in English](README.md) · [**Télécharger le ZIP Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Nouveautés](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
-# Tizécaille · Toute ta team Dofus 3 à portée de clic
+# Tizécaille · Changement automatique de fenêtre à chaque tour sur Dofus 3
 
-Ton Éni a encore une quête à prendre et ton Crâ attend déjà devant le donjon ? **Tizécaille** garde le fil pour chaque personnage. Passe d’un compte à l’autre depuis la barre flottante, retrouve la prochaine étape sur la carte et prépare les équipements de ta team.
+**C’est au tour de ton Éni ? Sa fenêtre passe au premier plan.** Active le changement de tour dans Tizécaille et le clignotement de fenêtre dans Dofus sur chaque compte. Tizécaille repère le signal de Windows et affiche le personnage concerné.
+
+**Zéro clic, zéro frappe envoyés à Dofus.** Tu gardes la main sur chaque sort, déplacement et action. Pour changer de perso à tout moment, utilise la barre flottante ou tes raccourcis.
+
+Entre deux combats, retrouve la prochaine étape de chaque perso, vérifie les quêtes liées au donjon et compare tes équipements avant de dépenser tes kamas.
 
 **Gratuit · Windows · Interface FR / EN · Projet de fans indépendant**
 
 ![Accueil avec équipe, raccourcis et checklist du jour](docs/preview/078/start-fr.png)
 
-## À qui de jouer ?
+## Garde ta team sous les yeux
 
 ![Barre flottante avec quatre personnages, le personnage actif et le chef](docs/preview/078/bar-fr.png)
+
+Tu peux aussi activer le retour au chef après le combat. Cette option expérimentale, désactivée par défaut, reconnaît localement le texte de l’écran de résultats.
 
 Le point vert indique la fenêtre active, la couronne repère ton chef. Clique sur un personnage ou utilise son raccourci. Les places restent fixes, même quand l’ordre des tours change. Déplace la barre en faisant glisser l’œuf.
 

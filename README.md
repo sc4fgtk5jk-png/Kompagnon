@@ -1,16 +1,22 @@
 **English** · [**Lire en français**](README.fr.md) · [**Download for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [What's new](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
-# Tizécaille · One overlay for your Dofus 3 team
+# Tizécaille · Automatic turn switching for Dofus 3
 
-Your Cra is at the dungeon entrance. Your Eniripsa still needs to pick up the quest. **Tizécaille** keeps track of where each character left off. Switch windows from a floating team bar, check your next stop on the map and compare gear before you spend your kamas.
+**Your turn? Your character’s window comes to the front.** Enable turn switching in Tizécaille and window flashing in Dofus on each account. When Windows signals a turn, Tizécaille brings the matching game window forward.
+
+**Zero clicks or keystrokes sent to Dofus.** You choose every spell, move and action. For quick manual switches, use the floating team bar or your own shortcuts.
+
+Between fights, pick up each character’s quests where you left off, check dungeon requirements and compare gear before spending your kamas.
 
 **Free · Windows · English / French interface · Independent fan project**
 
 ![Home dashboard with your team, shortcuts and daily checklist](docs/preview/078/start-en.png)
 
-## Whose turn is it?
+## Keep the team in view
 
 ![Four characters on the floating bar with a leader and an active window](docs/preview/078/bar-en.png)
+
+Optional return to leader uses local text recognition on the combat results screen. It is experimental and off by default.
 
 The green dot marks the active window. The crown marks your leader. Click a character or use a shortcut to switch windows. Everyone keeps their spot on the bar even when turn order changes. Drag the egg to move the bar.
 
