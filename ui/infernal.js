@@ -295,6 +295,7 @@
       b.onclick=()=>{dialog.close();go(key);sec.tabIndex=-1;sec.focus({preventScroll:true})};
       matches.append(b);
     }
+    window.chercherFiches();
     if(!matches.children.length)matches.textContent=t('Aucune rubrique trouvée.','No matching sections.');
   }
   id('find-feature').prepend(icon('search'));

@@ -4,7 +4,13 @@
 
 # Multi-account organizer and overlay for Dofus 3
 
-Your leader started the fight. Your fastest character plays first. The **crown** marks your chosen leader while the **bright tile** shows the active window. Switch characters with a shortcut or click their tile above the game.
+The **Squad HUD** keeps your characters in fixed positions. The green dot marks the active window and the crown marks your chosen leader. Drag the egg to move the HUD.
+
+## Planning your next fight?
+
+Search for a French name like **Bouftou Royal**. Scout matches keywords across 144 dungeons, 106 strategy guides and 1,998 quests offline. Select a linked quest to see saved progress for each character.
+
+![Scout in French](docs/preview/eclaireur.png)
 
 ## Is everyone ready for the dungeon?
 

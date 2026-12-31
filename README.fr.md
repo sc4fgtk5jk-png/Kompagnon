@@ -4,7 +4,13 @@
 
 # Organisateur multi-comptes et overlay pour Dofus 3
 
-Ton personnage principal mène le groupe, mais un autre joue en premier ? La **couronne** indique le chef que tu as choisi. La **tuile claire** indique la fenêtre active. Passe au personnage suivant au clavier ou clique sur son écaille pour le retrouver.
+Dans le HUD **Escouade**, tes personnages gardent leur place quand tu changes de fenêtre. Le point vert indique le personnage actif, la couronne indique le chef choisi. Déplace la barre par l’œuf ou passe en mode réduit.
+
+## Comment battre le Bouftou Royal ?
+
+Tape cette question dans **Rechercher**. L’Éclaireur retrouve les fiches par mots-clés, même hors ligne. Explore 144 donjons, 106 stratégies et 1 998 quêtes. Clique sur une quête liée pour consulter le suivi que tu as enregistré par personnage.
+
+![Éclaireur](docs/preview/eclaireur.png)
 
 ## Prêt pour le donjon ?
 

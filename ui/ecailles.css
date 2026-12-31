@@ -28,3 +28,44 @@
 .vue-barre #cadre #persos .perso:focus-visible{outline:2px solid white;outline-offset:-2px}
 .vue-barre #cadre .poignee{color:var(--feu)}
 .vue-barre #cadre #persos .perso .pastille{font-family:"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+
+/* Escouade : les places restent fixes quand la fenêtre active change. */
+#escouade {display:none}
+.vue-barre body.normale:not(.verticale) #cadre {
+  display:inline-grid;grid-template-columns:32px auto;grid-template-rows:auto auto;
+  gap:4px 6px;padding:5px 8px 5px 5px;border-radius:20px 10px 14px 20px;
+  background:radial-gradient(ellipse at left,var(--look-card,#422050),transparent 62%),var(--look-deep,#100e1d);
+}
+.vue-barre .normale:not(.verticale) #cadre .poignee{
+  grid-row:1/3;grid-column:1;width:32px;height:100%;font-size:0;
+  background:url(oeuf.png) center/32px auto no-repeat;cursor:grab
+}
+.vue-barre .normale:not(.verticale) #cadre #formation{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vue-barre .normale:not(.verticale) #escouade{display:grid;grid-template-columns:14px 86px;align-items:center;gap:1px 3px;text-align:left;line-height:14px}
+#escouade strong,#escouade small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Segoe UI",sans-serif}
+#escouade strong{color:var(--texte,#fff);font-size:12px}
+#escouade small{color:var(--feu);font-size:11px}
+#escouade i{font-style:normal;color:var(--feu);text-align:center}
+#escouade i:first-child{color:#7aebc4;font-size:10px}
+.vue-barre .normale:not(.verticale) #cadre #persos{gap:4px;align-items:center}
+.vue-barre .normale:not(.verticale) #cadre #persos .perso{
+  flex:none;justify-content:center;width:30px;height:30px;padding:0;border-radius:50% 50% 46% 46%;
+}
+.vue-barre .normale:not(.verticale) #cadre #persos .nom{display:none}
+.vue-barre .normale:not(.verticale) #cadre #persos .perso .pastille{
+  width:24px;height:24px;font-size:11px;border:0;border-radius:50% 50% 50% 22%;
+}
+.vue-barre .normale:not(.verticale) #cadre #persos .perso.chef-hud .pastille:after{top:-5px;left:-4px;font-size:12px}
+.vue-barre .normale:not(.verticale) #cadre #persos .perso.actif{box-shadow:0 0 0 1px var(--feu)}
+.vue-barre .normale:not(.verticale) #cadre #outils{
+  padding:4px 0 0;margin:0;box-shadow:none;border:0;border-top:1px solid #ffffff22;justify-content:space-between;gap:2px
+}
+.vue-barre .normale:not(.verticale) #cadre #outils .outil{min-width:23px;height:21px;padding:2px}
+.vue-barre .normale:not(.verticale) #cadre #outils .outil[data-bouton]:enabled:not(:hover):not(.suggere){background:transparent}
+.vue-barre .verticale #formation{display:flex;flex-direction:column}
+.vue-barre .verticale #cadre #persos .perso{justify-content:center}
+.vue-barre .verticale.normale #cadre #persos .perso .nom{display:none}
+.vue-barre .verticale.normale #cadre #persos .perso .pastille{width:21px;height:21px;font-size:10px}
+.vue-barre .normale:not(.verticale) #cadre #b-kompagnon .ico{background:none;font-size:0}
+.vue-barre .normale:not(.verticale) #cadre #b-kompagnon .ico:before{content:"⌂";font:700 19px/13px "Segoe UI";color:var(--feu)}
+.vue-barre .normale:not(.verticale) #cadre:after{border-radius:inherit}

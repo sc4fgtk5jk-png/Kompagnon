@@ -15,6 +15,16 @@ assert.deepEqual(await p.locator('#persos .pastille').allTextContents(),['TB','T
 assert.equal(await p.locator('.chef-hud .nom').textContent(),'Ti-Brume');
 assert.equal(await p.locator('.perso.actif .nom').textContent(),'Ti-Kiwi');
 if(process.env.VISUEL)await p.locator('#cadre').screenshot({omitBackground:true,path:process.env.VISUEL+'/hud.png'});
+const slots=()=>p.locator('.perso').evaluateAll(nodes=>nodes.map(b=>b.getBoundingClientRect().x));
+const before=await slots();
+await p.evaluate(()=>{actif="Nova";afficher()});
+assert.deepEqual(await slots(),before);
+assert.equal(await p.innerText('#escouade strong'),'Nova');
+assert.equal(await p.innerText('#escouade small'),'Ti-Brume');
+await p.evaluate(()=>{for(const nom of ["Raz","Onyx","Lis","Umi"]){config.persos.push({nom,actif:true});fenetres.push({titre:nom})}afficher()});
+assert.equal(await p.locator('.perso').count(),8);
+assert(await p.locator('#cadre').evaluate(c=>c.scrollWidth<=c.clientWidth+1));
+await p.evaluate(()=>{config.persos.splice(4);afficher()});
 for(const orientation of [false,true])for(const mode of ['reduite','normale','etendue']){
  await p.evaluate(([verticale,etat])=>{config.barre_verticale=verticale;config.barre_etat=etat;afficher()},[orientation,mode]);
  assert(await p.locator('.perso .pastille').evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));

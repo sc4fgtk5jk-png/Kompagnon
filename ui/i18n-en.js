@@ -346,3 +346,5 @@ Object.assign(window.KOMPAGNON_EN,{
   "Télécharger": "Download",
   "Mes équipes": "My teams"
 });
+
+Object.assign(window.KOMPAGNON_EN,{"Éclaireur · Recherche locale par rubrique, donjon ou quête":"Scout · Local search for tools, dungeons and quests","Comment battre le Bouftou Royal ?":"Search by French boss or quest name…"});

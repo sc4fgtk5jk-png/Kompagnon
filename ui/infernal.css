@@ -268,3 +268,11 @@ body:not(.ancienne-interface) .panneau>section.outside-group,
 #welcome-language button{border:1px solid var(--or);background:var(--fond);color:var(--or-clair);padding:8px 15px;border-radius:10px;font-weight:650}
 #welcome-language button:is(:hover,:focus-visible){color:#24112c;background:var(--or)}
 @media(max-width:620px){#welcome-language div:last-child{width:100%}#welcome-language button{flex:1}}
+
+#finder-help{display:block;color:var(--texte-2);margin:4px 0 10px}
+#matches .eclaireur{padding:10px 12px;border-radius:12px;background:var(--fond);font-size:14px;line-height:1.55}
+#matches .eclaireur h3{margin:12px 0 0;color:var(--or);font-size:18px}
+#matches .eclaireur :is(span,small){display:block;margin-top:6px}
+#matches .eclaireur summary{cursor:pointer;color:var(--or)}
+#matches .eclaireur button{border:1px solid var(--bord);border-radius:8px;margin:6px 0;white-space:normal;height:auto}
+#matches .fiche-locale{border-left:3px solid var(--or);height:auto;white-space:normal}

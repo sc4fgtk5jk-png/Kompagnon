@@ -118,7 +118,10 @@
 <body>
   <div id="cadre">
     <div class="poignee" data-tauri-drag-region title="Déplacer la barre">⋮⋮</div>
-    <div id="persos"></div>
+    <div id="formation">
+      <div id="persos"></div>
+      <div id="escouade"><i>●</i><strong></strong><i>♛</i><small></small></div>
+    </div>
     <div class="outils" id="outils">
       <button class="outil garde" id="b-etat" title="Réduite / normale / étendue">◧</button>
       <button class="outil" id="b-sens" title="Barre horizontale ou verticale">⇅</button>
@@ -271,6 +274,14 @@
     zone.innerHTML = "";
     // Seuls les persos connectés et actifs apparaissent dans la barre.
     const persos = config.persos.filter((x) => x.actif !== false && ouvert(x.nom));
+    const current=document.querySelector("#escouade strong");
+    const leader=document.querySelector("#escouade small");
+    const front=persos.find(p=>p.nom===actif);
+    current.textContent=front?.nom || (anglais()?"No focus":"Aucun actif");
+    leader.textContent=config.chef_fin || (anglais()?"No leader":"Sans chef");
+    current.title=(anglais()?"Active window · ":"Fenêtre active · ")+current.textContent;
+    leader.title=(anglais()?"Leader · ":"Chef · ")+leader.textContent;
+    document.getElementById("escouade").querySelector("i").style.opacity=front?"1":".32";
     if (persos.length === 0) {
       zone.innerHTML = '<span class="vide">' + (anglais()?"No characters":"Aucun perso") + '</span>';
     }
