@@ -1,8 +1,6 @@
 name: Qualification du ZIP stable
 on:
   workflow_dispatch:
-  push:
-    branches: ['verification/restauration-0640']
 permissions:
   contents: read
 jobs:
