@@ -1,52 +1,41 @@
-**English** · [Français](README.fr.md) · [**Download Tizécaille for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Release notes](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
+**English** · [**Lire en français**](README.fr.md) · [**Download for Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [What's new](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
-![Tizécaille and the floating team bar](docs/preview/tizecaille-en.png)
+# Tizécaille · One overlay for your Dofus 3 team
 
-# Multi-account organizer and overlay for Dofus 3
+Your Cra is at the dungeon entrance. Your Eniripsa still needs to pick up the quest. **Tizécaille** keeps track of where each character left off. Switch windows from a floating team bar, check your next stop on the map and compare gear before you spend your kamas.
 
-The **Squad HUD** keeps your characters in fixed positions. The green dot marks the active window and the crown marks your chosen leader. Drag the egg to move the HUD.
+**Free · Windows · English / French interface · Independent fan project**
 
-## Planning your next fight?
+![Home dashboard with your team, shortcuts and daily checklist](docs/preview/078/start-en.png)
 
-Search for a French name like **Bouftou Royal**. Scout matches keywords across 144 dungeons, 106 strategy guides and 1,998 quests offline. Select a linked quest to see saved progress for each character.
+## Whose turn is it?
 
-![Scout in French](docs/preview/eclaireur.png)
+![Four characters on the floating bar with a leader and an active window](docs/preview/078/bar-en.png)
 
-## Is everyone ready for the dungeon?
+The green dot marks the active window. The crown marks your leader. Click a character or use a shortcut to switch windows. Everyone keeps their spot on the bar even when turn order changes. Drag the egg to move the bar.
 
-Check the boss’s resistances and save your strategy. Open **Linked quests** to see which characters still have a step to complete before the fight.
+## Check the party before you enter
 
-![Dungeon gallery](docs/preview/donjons.png)
+Search for **Bouftou Royal**, check the boss’s resistances and open the linked quests. See who still needs to finish a step. In **Quests → Tracking**, click the coordinates to center the map while keeping your guide open.
 
-## Pick up each character’s quest where you left off
+![Dungeon gallery with boss portraits and game mode filters](docs/preview/078/hero-en.png)
 
-Group nearby stops, check prerequisites and record progress separately for every character.
+## Is that belt worth buying?
 
-![Quest route](docs/preview/route.png)
+In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Strigide belt to the amulet gives **+110 Power** including the set bonus, at the cost of **16 Critical Resistance** at maximum rolls. Select **Changes only** to see what moved.
 
-## Keep the map in view
+<details>
+<summary>See the side-by-side gear comparison</summary>
 
-Click **+ Map** in Quests, Dungeons or Tools. In **Quests → Tracking**, choose a character and click the coordinates to locate the objective. **Refresh** reads saved progress.
+![Strigide gear comparison showing stats and resistances](docs/preview/078/gear-en.png)
 
-## What changes with a new set?
-
-In **Tools → Compare**, search for items in French, copy A to B and replace one piece. **B − A** includes set bonuses and penalties. Theoretical rolls exclude smithmagic, requirements and active effects. Data from [DofusDu.de](https://dofusdu.de).
+</details>
 
 ## Shop once for the whole team
 
-Pick any of the next seven Almanax days for up to eight characters. Add offerings, keys, loot and ingredients to one **Basket**. Tizécaille merges duplicates and deducts saved stock once per profession profile. Prices are entered manually.
+Plan seven days of Almanax offerings for up to eight characters. Add offerings, keys and ingredients to the **Basket**. It combines duplicates and subtracts stock you’ve recorded. You enter prices manually.
 
-## What can you craft with your loot?
-
-Choose a profession and search for a resource. Open any matching recipe to see what’s missing for your batch based on the stock you entered.
-
-![Recipes using wheat](docs/preview/atlas.png)
-
-**Between fights**, compare net kamas per hour, time your runs or pick a new HUD palette.
-
-![Palette and density settings](docs/preview/palettes.png)
-
-_French UI with sample data. Game portraits via DofusDB, © Ankama._
+_Screenshots from 0.78.0 with sample characters. The English interface retains French game names and stat labels. Game art © Ankama via [DofusDB](https://dofusdb.fr) and [DofusDu.de](https://dofusdu.de). Gear totals exclude smithmagic, requirements and active effects._
 
 ## Get started on Windows
 
@@ -55,8 +44,6 @@ _French UI with sample data. Game portraits via DofusDB, © Ankama._
 3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
 
 Choose **English** or **Français** at first launch. Change it later in **Settings → Display**. Some labels and game data remain in French.
-
-![Language](docs/preview/langue.png)
 
 Already installed? If you use 0.73.0 or earlier, extract this version into a new folder and update your shortcut once. Your profile stays in the same location.
 

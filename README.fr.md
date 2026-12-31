@@ -1,52 +1,41 @@
-[English](README.md) · **Français** · [**Télécharger Tizécaille pour Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Notes de version](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
+**Français** · [Read in English](README.md) · [**Télécharger le ZIP Windows**](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest/download/Tizecaille.zip) · [Nouveautés](https://github.com/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest)
 
-![Tizécaille et sa barre flottante](docs/preview/tizecaille-fr.png)
+# Tizécaille · Toute ta team Dofus 3 à portée de clic
 
-# Organisateur multi-comptes et overlay pour Dofus 3
+Ton Éni a encore une quête à prendre et ton Crâ attend déjà devant le donjon ? **Tizécaille** garde le fil pour chaque personnage. Passe d’un compte à l’autre depuis la barre flottante, retrouve la prochaine étape sur la carte et prépare les équipements de ta team.
 
-Dans le HUD **Escouade**, tes personnages gardent leur place quand tu changes de fenêtre. Le point vert indique le personnage actif, la couronne indique le chef choisi. Déplace la barre par l’œuf ou passe en mode réduit.
+**Gratuit · Windows · Interface FR / EN · Projet de fans indépendant**
 
-## Comment battre le Bouftou Royal ?
+![Accueil avec équipe, raccourcis et checklist du jour](docs/preview/078/start-fr.png)
 
-Tape cette question dans **Rechercher**. L’Éclaireur retrouve les fiches par mots-clés, même hors ligne. Explore 144 donjons, 106 stratégies et 1 998 quêtes. Clique sur une quête liée pour consulter le suivi que tu as enregistré par personnage.
+## À qui de jouer ?
 
-![Éclaireur](docs/preview/eclaireur.png)
+![Barre flottante avec quatre personnages, le personnage actif et le chef](docs/preview/078/bar-fr.png)
 
-## Prêt pour le donjon ?
+Le point vert indique la fenêtre active, la couronne repère ton chef. Clique sur un personnage ou utilise son raccourci. Les places restent fixes, même quand l’ordre des tours change. Déplace la barre en faisant glisser l’œuf.
 
-Ouvre la fiche du boss, vérifie ses résistances et prépare ta stratégie. Dans **Quêtes liées**, vérifie qui a encore une étape à valider avant de lancer le combat.
+## Avant de lancer le donjon
 
-![Galerie des donjons](docs/preview/donjons.png)
+Cherche **Bouftou Royal**, consulte les résistances du boss et ouvre les quêtes liées. Vérifie qui en est à quelle étape avant de réunir tout le monde. Dans **Quêtes → Suivi**, clique sur les coordonnées pour centrer la carte sans fermer le guide.
 
-## Reprends la bonne quête sur le bon perso
+![Galerie des donjons avec portraits de boss et filtres](docs/preview/078/hero-fr.png)
 
-Regroupe les étapes proches et retrouve les prérequis que tu dois encore vérifier. La progression que tu coches reste associée à chaque personnage.
+## Est-ce que cette ceinture vaut le coup ?
 
-![Parcours de quêtes](docs/preview/route.png)
+Dans **Outils → Comparateur**, copie A vers B et change une pièce. Ici, ajouter la ceinture à l’amulette du Strigide donne **+110 en puissance** avec le bonus de panoplie, mais coûte **16 en résistance critique** à jets maximums. Active **Écarts seuls** pour isoler les changements.
 
-## Garde la carte sous les yeux
+<details>
+<summary>Voir les stats et résistances côte à côte</summary>
 
-Clique sur **+ Carte** dans Quêtes, Donjons ou Outils. Dans **Quêtes → Suivi**, sélectionne un personnage puis clique sur les coordonnées pour repérer son objectif. **Actualiser** relit la progression enregistrée.
+![Comparaison de deux équipements du Strigide](docs/preview/078/gear-fr.png)
 
-## Que gagnes-tu en changeant de panoplie ?
+</details>
 
-Dans **Outils → Comparateur**, cherche tes objets en français, copie A vers B et remplace une pièce. Les écarts **B − A** incluent les bonus de panoplie et les malus. Jets théoriques hors forgemagie, conditions et effets actifs. Données de [DofusDu.de](https://dofusdu.de).
+## Une liste de courses pour toute l’équipe
 
-## Prépare les courses de toute l’équipe
+Prépare sept jours d’Almanax pour huit personnages maximum. Ajoute les offrandes, les clés et les ingrédients au **Panier**. Il regroupe les doublons et déduit le stock que tu as saisi. Les prix sont manuels.
 
-Dans **Almanax → 7 jours**, coche les jours utiles et choisis de 1 à 8 personnages. Ajoute les offrandes au **Panier**, avec tes clés, butins et ingrédients. Tizécaille regroupe les quantités et déduit une seule fois le stock de ton profil métier. Les prix sont saisis manuellement.
-
-## Que fabriquer avec tes ressources ?
-
-Dans **Outils → Atelier des métiers**, choisis ton métier et recherche une ressource. Ouvre une recette pour voir ce qui manque à ton lot selon le stock que tu as renseigné.
-
-![Recettes associées au blé](docs/preview/atlas.png)
-
-**Entre deux combats**, compare tes gains nets par heure dans le bilan, chronomètre tes runs dans le carnet de PL ou change les couleurs de ton HUD.
-
-![Palettes et densité](docs/preview/palettes.png)
-
-_Captures avec données de démonstration. Les portraits en jeu proviennent de DofusDB, © Ankama._
+_Captures de la 0.78.0 avec des personnages de démonstration. Visuels du jeu © Ankama via [DofusDB](https://dofusdb.fr) et [DofusDu.de](https://dofusdu.de). Le comparateur utilise les jets théoriques hors forgemagie, conditions et effets actifs._
 
 ## Installer sur Windows
 
@@ -55,8 +44,6 @@ _Captures avec données de démonstration. Les portraits en jeu proviennent de D
 3. Connecte tes personnages, choisis ton chef dans **Équipe** et vérifie tes raccourcis dans **Réglages → Commandes**.
 
 Choisis **Français** ou **English** au premier lancement. Tu peux changer de langue dans **Réglages → Affichage**. Certains textes et les données de jeu restent en français.
-
-![Langue](docs/preview/langue.png)
 
 Déjà installé ? Depuis la 0.73.0 ou une version plus ancienne, extrais cette version dans un nouveau dossier et change ton raccourci une fois. Le profil reste au même endroit.
 
@@ -93,7 +80,7 @@ Dans **Quêtes → Parcours de quêtes**, indique le niveau du personnage (200 p
 - **Guide de quêtes** : recherche, étapes, positions vérifiées, prérequis, parcours ; la
   commande `/travel` est prête à coller.
 - **Guides des Dofus** et suivi de l'Archidex.
-- **Almanax** du jour (via [api.dofusdu.de](https://api.dofusdu.de)).
+- **Almanax** sur sept jours (via [api.dofusdu.de](https://api.dofusdu.de)).
 - **Assistant de chasse au trésor** (via l'API publique de [DofusDB](https://dofusdb.fr)).
 - **Équipe par code** : présence, étapes de quête validées par chacun, rendez-vous et messages
   entre amis, relayés par le service gratuit [ntfy.sh](https://ntfy.sh) (canal tiré du code).
