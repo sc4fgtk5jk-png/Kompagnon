@@ -22,6 +22,8 @@ Whose turn is it? Which character still needs that quest? Kompagnon keeps your t
 
 Open **Quêtes liées** on a dungeon card to check each character’s saved progress. Portraits © Ankama load from DofusDB when visible.
 
+**Achievements** · Search 2,857 entries, track progress per character and preview linked quests or dungeon guides.
+
 <details>
 <summary>Preview the quest planner · French interface, sample character</summary>
 

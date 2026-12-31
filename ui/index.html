@@ -21,7 +21,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.69.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.70.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -73,6 +73,22 @@
         <button id="ouvrir-chasse" data-case="chasse-visible" title="Affiche ou cache l'assistant de chasse au trésor">🧭 Chasse au trésor</button>
         <button id="ouvrir-pl" data-case="pl-visible" title="Affiche ou cache le carnet PL">📒 Carnet PL</button>
       </div>
+    </section>
+    <section id="section-succes" data-resume="Encyclopédie et suivi des succès par personnage">
+      <h2>Succès</h2>
+      <div class="sc-fields">
+        <label>Personnage<select id="succes-perso"></select></label>
+        <label>Catégorie<select id="succes-categorie"><option value="">Toutes</option></select></label>
+        <label>Liens<select id="succes-type"><option value="">Tous</option><option value="quete">Quêtes</option><option value="donjon">Donjons</option></select></label>
+        <label>Suivi<select id="succes-etat"><option value="">Tous</option><option value="non">À faire</option><option value="oui">Terminés</option></select></label>
+      </div>
+      <input id="succes-recherche" type="search" placeholder="Succès, objectif, quête ou donjon…" aria-label="Rechercher un succès">
+      <p class="aide" id="succes-aide"></p>
+      <div class="sc-tools"><button id="succes-reset">Tout afficher</button><button id="succes-actualiser">Actualiser</button>
+        <button id="succes-avant" disabled aria-label="Page précédente">←</button><button id="succes-apres" disabled aria-label="Page suivante">→</button></div>
+      <p id="succes-info" role="status">Lecture du catalogue…</p>
+      <div id="succes-liste"></div>
+      <small>Données DofusDB · LPNC-IA 1.0 · Illustrations © Ankama</small>
     </section>
     <section id="section-dofus">
       <div class="entete-section"><h2>🥚 Guide des Dofus</h2><select id="dofus-perso" title="Perso dont on montre l'avancement"></select></div>
@@ -657,6 +673,7 @@
   <script src="catalogue-donjons.js"></script>
   <script src="fiches-donjons.js"></script>
   <script src="donjons.js"></script>
+  <script src="succes.js"></script>
   <script src="bestiaire.js"></script>
   <script src="donnees.js"></script>
   <script src="la-source.js"></script>

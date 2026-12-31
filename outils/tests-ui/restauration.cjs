@@ -104,6 +104,7 @@ async function run(){
     localStorage.setItem("plan-v1/Essai-A",JSON.stringify({ids:[10],order:[]}));
     localStorage.setItem("metier-stock/Essai",JSON.stringify({123:4}));
     localStorage.setItem("formations-v1",JSON.stringify([{nom:"Duo",membres:["Essai-A","Essai-B"]}]));
+    localStorage.setItem("succes-v1/Essai-A","[37,9104]");
     localStorage.setItem("temoin-local","intact");
   });
   phase("export initial");
@@ -112,6 +113,7 @@ async function run(){
   const exported=(await p.textContent("#profil-status")).slice("Profil enregistré dans ".length);
   fs.copyFileSync(exported,transfer);
   assert(a.outils["plan-v1/Essai-A"]);
+  assert.equal(a.outils["succes-v1/Essai-A"],"[37,9104]");
   assert.deepEqual(JSON.parse(a.outils["formations-v1"])[0].membres,["Essai-A","Essai-B"]);
   assert(!Object.hasOwn(a.outils,"temoin-local"));
   const b=structuredClone(a);
@@ -122,11 +124,13 @@ async function run(){
   b.outils["plan-v1/Essai-C"]=JSON.stringify({ids:[20],order:[]});
   delete b.outils["plan-v1/Essai-A"];
   delete b.outils["formations-v1"];
+  delete b.outils["succes-v1/Essai-A"];
   b.outils["metier-stock/Essai"]=JSON.stringify({123:9});
   const file=path.join(env.RUNNER_TEMP,"cible.json");
   write(file,b);
   for(const [label,content,message] of [
     ["composition invalide",JSON.stringify({...b,outils:{"formations-v1":"[{}]"}}),"Composition d’équipe invalide"],
+    ["succès invalides",JSON.stringify({...b,outils:{"succes-v1/Essai-A":"[1,1]"}}),"Suivi des succès invalide"],
     ["fichier tronqué",JSON.stringify(b).slice(0,-4),"illisible ou tronqué"],
     ["version incompatible",JSON.stringify({...b,version:999}),"Version de profil incompatible"]
   ]){

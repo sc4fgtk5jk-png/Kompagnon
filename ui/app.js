@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.70.0", [
+    "Quêtes → Succès. Recherche par nom, catégorie, quête ou donjon. Les coches et le total de points sont propres à chaque personnage.",
+    "Consulte les étapes des quêtes liées sans changer le guide. Depuis un donjon, utilise Suivre ce succès pour retrouver sa fiche."
+  ]],
   ["0.69.0", [
     "Équipe → Mes équipes. Sauvegarde plusieurs compositions et active celle de ton choix hors combat. Les autres personnages sont mis de côté.",
     "Le chef reste manuel. Une composition sans le chef configuré est bloquée. Les équipes sont incluses dans l’export du profil."

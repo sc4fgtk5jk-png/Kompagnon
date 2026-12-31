@@ -281,7 +281,11 @@
         ta.hidden = !note;
         ta.addEventListener("input", () => sauverStrategie(f.id, cle, ta.value));
         btn.addEventListener("click", () => { ta.hidden = !ta.hidden; if (!ta.hidden) ta.focus(); });
-        li.append(btn, ta);
+        const suivi = document.createElement("button");
+        suivi.className = "lien";
+        suivi.textContent = "Suivre ce succès";
+        suivi.onclick = () => window.voirSucces(x.id);
+        li.append(btn, " · ", suivi, ta);
         ul.appendChild(li);
       }
       sc.appendChild(ul);

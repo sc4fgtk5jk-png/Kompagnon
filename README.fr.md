@@ -22,6 +22,8 @@ Anciennement **Kompagnon**. Lance toujours `Kompagnon.exe` sous Windows.
 
 Ouvre **Quêtes liées** dans une fiche de donjon pour consulter le suivi de chaque personnage. Les portraits © Ankama sont chargés depuis DofusDB à l’affichage.
 
+**Quêtes → Succès** · Recherche parmi 2 857 fiches, suis tes succès par personnage et consulte les quêtes et donjons associés.
+
 <details>
 <summary>Voir le parcours de quêtes avec un personnage fictif</summary>
 

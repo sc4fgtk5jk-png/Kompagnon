@@ -56,6 +56,7 @@
     ],
     quetes: [
       ['Suivi','Tracking','quetes ecart'],
+      ['Succès','Achievements','succes'],
       ['Dofus','Dofus','dofus la-source'],
       ['Almanax','Almanax','almanax'],
       ['Checklist','Checklist','checklist']
