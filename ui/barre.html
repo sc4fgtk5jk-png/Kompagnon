@@ -198,6 +198,7 @@
   };
   const anglais=()=>document.documentElement.lang==="en";
   function langueBarre(){
+    document.title=localStorage.getItem("langue")==="en"?"Team bar":"Barre de la team";
     document.documentElement.lang=localStorage.getItem("langue")==="en"?"en":"fr";
     document.querySelector(".poignee").title=anglais()?"Move bar":"Déplacer la barre";
   }

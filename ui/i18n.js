@@ -38,7 +38,7 @@
     const key=normal(brut);
     let t = Object.hasOwn(dico,key) ? dico[key] : undefined;
     if(t===undefined){
-      const dynamic=key.replace(/^Dégâts reçus : (.+) sur (.+) · réduction (.+)$/,"Damage taken · $1 of $2 · reduction $3")
+      const dynamic=window.translateControl(key).replace(/^Dégâts reçus : (.+) sur (.+) · réduction (.+)$/,"Damage taken · $1 of $2 · reduction $3")
         .replace(/^joué · (.+) connecté$/,"played · $1 online")
         .replace(/^Écran (\d+) (.+)$/,"Display $1 $2").replace(/ · principal$/," · primary")
         .replace(/^🗓 Cette semaine · remise lundi à minuit, dans (.+)$/,"🗓 This week · resets Monday at midnight in $1")
@@ -54,7 +54,7 @@
   function traduireElement(el) {
     for (const a of ATTRS) {
       const v = el.getAttribute && el.getAttribute(a);
-      if (v && Object.hasOwn(dico,normal(v))) el.setAttribute(a, dico[normal(v)]);
+      if(v){const next=window.translateControl(normal(v));if(next!==normal(v))el.setAttribute(a,next);}
     }
   }
   function traduire(racine) {
@@ -73,7 +73,10 @@
   document.title = dico[document.title] || document.title;
   // Les textes ajoutés plus tard qui reprennent une phrase connue sont traduits aussi.
   new MutationObserver((muts) => {
-    for (const m of muts) for (const n of m.addedNodes) traduire(n);
-  }).observe(document.body, { childList: true, subtree: true });
+    for(const m of muts){
+      if(m.type==="attributes")traduireElement(m.target);
+      else for(const n of m.addedNodes)traduire(n);
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes:true, attributeFilter:ATTRS });
   window.__traduire = traduire;
 })();
