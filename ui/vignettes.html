@@ -10,7 +10,7 @@
     body { font: 11.5px "Segoe UI", system-ui, sans-serif; color: #e9e6df; user-select: none; }
 
     /* Le cadre prend exactement la taille de son contenu ; la fenêtre s'ajuste dessus. */
-    #cadre { position: relative; display: inline-flex; flex-direction: column; padding: 3px 5px 5px; }
+    #cadre { width: max-content; position: relative; display: inline-flex; flex-direction: column; padding: 3px 5px 5px; }
 
     .entete { display: flex; align-items: center; gap: 4px; height: 20px; cursor: grab; }
     .poignee { color: var(--or-sombre); font-size: 10px; width: 10px; text-align: center; }
@@ -157,7 +157,46 @@
       });
       liste.appendChild(b);
     }
-    requestAnimationFrame(() => { ajusterTaille(); placer(true); });
+    requestAnimationFrame(adapterEtPlacer);
+  }
+
+  // Conserver la préférence et limiter seulement les images du panneau courant.
+  // Les dimensions de screen et des rectangles CSS sont déjà en pixels logiques.
+  let espace = "";
+  const zone = () => [screen.availWidth, screen.availHeight, devicePixelRatio].join("/");
+  function adapter() {
+    espace = zone();
+    const cadre = document.getElementById("cadre");
+    const images = [...cadre.querySelectorAll(".ecran")];
+    if (!images.length || !screen.availWidth || !screen.availHeight) return;
+    const dimensions = images.map(image => {
+      const facteur = image.parentElement.classList.contains("zoom") ? ZOOM : 1;
+      return [Math.round(taille() * facteur), Math.round(Math.round(taille() * proportion) * facteur)];
+    });
+    function appliquer(ratio) {
+      images.forEach((image, i) => {
+        const [w, h] = dimensions[i];
+        image.style.width = Math.floor(w * ratio) + "px";
+        image.style.height = Math.floor(h * ratio) + "px";
+        image.nextElementSibling.style.maxWidth = image.style.width;
+      });
+    }
+    appliquer(1);
+    const r = cadre.getBoundingClientRect();
+    const maxW = screen.availWidth - 10, maxH = screen.availHeight - 10;
+    if (r.width <= maxW && r.height <= maxH) return;
+    const rects = images.map(img => img.getBoundingClientRect());
+    const longueur = axe => rects.reduce((sum, item) => sum + item[axe], 0);
+    const maximum = axe => Math.max(...rects.map(item => item[axe]));
+    const w = config.vignettes_verticale ? maximum("width") : longueur("width");
+    const h = config.vignettes_verticale ? longueur("height") : maximum("height");
+    if (w && h) appliquer(Math.max(0.05, Math.min(1, 1 + (maxW - r.width) / w, 1 + (maxH - r.height) / h)));
+  }
+
+  function adapterEtPlacer() {
+    adapter();
+    ajusterTaille();
+    placer(true);
   }
 
   // La fenêtre du panneau prend la taille de son contenu.
@@ -257,12 +296,13 @@
         const avant = JSON.stringify(fenetres);
         fenetres = await invoke("lister_fenetres");
         if (JSON.stringify(fenetres) !== avant) afficher();
+        else if (espace !== zone()) adapterEtPlacer();
         else placer(true);
       } catch (_) {}
     }, 2000);
   }
-  window.addEventListener("resize", () => placer(false));
-  window.addEventListener("taille-jeu", () => requestAnimationFrame(() => { ajusterTaille(); placer(false); }));
+  window.addEventListener("resize", () => espace !== zone() ? adapterEtPlacer() : placer(false));
+  window.addEventListener("taille-jeu", () => requestAnimationFrame(adapterEtPlacer));
   demarrer();
 </script>
 </body>

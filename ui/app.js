@@ -706,6 +706,10 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.64.2", [
+    "Les vignettes se réduisent si le panneau dépasse la zone de travail. La taille choisie reste mémorisée.",
+    "Le calcul tient compte du zoom au survol et de la disposition horizontale ou verticale."
+  ]],
   ["0.64.1", [
     "Réglages → Aide → Dépannage. Retrouve les dernières mises à jour, les sauvegardes, le mode sûr et les données de jeu dans un résumé local.",
     "Relis le résumé avant de le copier. Les noms, journaux et messages d’erreur détaillés restent sur ton PC."
