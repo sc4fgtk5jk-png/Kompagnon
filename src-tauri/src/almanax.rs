@@ -23,6 +23,18 @@ pub struct Almanax {
     pub image: String,
 }
 
+fn localiser(valeur: String, english: Option<bool>) -> String {
+    if english == Some(true) {
+        valeur.replace("/v1/fr/almanax", "/v1/en/almanax")
+    } else {
+        valeur
+    }
+}
+
+fn cle_langue(date: &str, english: Option<bool>) -> String {
+    if english == Some(true) { format!("en/{date}") } else { date.to_string() }
+}
+
 fn base() -> String {
     std::env::var("ORGANISEUR_ALMANAX")
         .unwrap_or_else(|_| "https://api.dofusdu.de/dofus3/v1/fr/almanax".to_string())
@@ -96,18 +108,18 @@ pub fn lire_almanax(date: &str, v: &Value) -> Result<Almanax, String> {
 }
 
 #[tauri::command]
-pub async fn almanax(etat: State<'_, Etat>, date: String) -> Result<Almanax, String> {
+pub async fn almanax(etat: State<'_, Etat>, date: String, english: Option<bool>) -> Result<Almanax, String> {
     let date = date.trim().to_string();
     if !date_valide(&date) {
         return Err("Date invalide.".into());
     }
-    if let Some(a) = etat.almanax.lock().unwrap().get(&date) {
+    if let Some(a) = etat.almanax.lock().unwrap().get(&cle_langue(&date, english)) {
         return Ok(a.clone());
     }
     // L'interface attend 5 secondes au plus : on répond avant.
     let reponse = etat
         .http
-        .get(adresse(&date))
+        .get(localiser(adresse(&date), english))
         .timeout(Duration::from_millis(4500))
         .send()
         .await
@@ -121,14 +133,14 @@ pub async fn almanax(etat: State<'_, Etat>, date: String) -> Result<Almanax, Str
     }
     let v: Value = reponse.json().await.map_err(|e| format!("Réponse almanax illisible : {e}"))?;
     let a = lire_almanax(&date, &v)?;
-    etat.almanax.lock().unwrap().insert(date, a.clone());
+    etat.almanax.lock().unwrap().insert(cle_langue(&date, english), a.clone());
     Ok(a)
 }
 
 /// Les 7 jours à partir de `debut` (le jour du PC), en un seul appel réseau.
 /// Chaque jour reçu remplit aussi le cache du jour par jour (onglets Aujourd'hui/Demain, guide).
 #[tauri::command]
-pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String) -> Result<Vec<Almanax>, String> {
+pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String, english: Option<bool>) -> Result<Vec<Almanax>, String> {
     let debut = debut.trim().to_string();
     if !date_valide(&debut) {
         return Err("Date invalide.".into());
@@ -139,7 +151,7 @@ pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String) -> Result<Vec
         let cache = etat.almanax.lock().unwrap();
         let d0 = chrono::NaiveDate::parse_from_str(&debut, "%Y-%m-%d").unwrap();
         let jours: Vec<Almanax> = (0..JOURS_SEMAINE)
-            .filter_map(|i| cache.get(&(d0 + chrono::Duration::days(i)).format("%Y-%m-%d").to_string()).cloned())
+            .filter_map(|i| cache.get(&cle_langue(&(d0 + chrono::Duration::days(i)).format("%Y-%m-%d").to_string(), english)).cloned())
             .collect();
         if jours.len() as i64 == JOURS_SEMAINE {
             return Ok(jours);
@@ -147,7 +159,7 @@ pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String) -> Result<Vec
     }
     let reponse = etat
         .http
-        .get(adresse_semaine(&debut, &fin))
+        .get(localiser(adresse_semaine(&debut, &fin), english))
         .timeout(Duration::from_millis(6000))
         .send()
         .await
@@ -166,7 +178,7 @@ pub async fn almanax_semaine(etat: State<'_, Etat>, debut: String) -> Result<Vec
         .collect();
     let mut cache = etat.almanax.lock().unwrap();
     for a in &jours {
-        cache.insert(a.date.clone(), a.clone());
+        cache.insert(cle_langue(&a.date, english), a.clone());
     }
     Ok(jours)
 }

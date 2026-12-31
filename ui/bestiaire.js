@@ -155,9 +155,9 @@
       const taux = b.taux_min === b.taux_max ? b.taux_max + " %" : b.taux_min + "-" + b.taux_max + " %";
       const nom = document.createElement("button");
       nom.className = "lien";
-      nom.textContent = b.nom;
+      nom.textContent = gameText.item(b.id,b.nom);
       nom.title = "Copier le nom (hôtel de vente)";
-      nom.addEventListener("click", () => invoke("copier", { texte: b.nom }).then(() => dire("Copié : " + b.nom)).catch(() => {}));
+      nom.addEventListener("click", () => invoke("copier", { texte: gameText.item(b.id,b.nom) }).then(() => dire("Copié : " + gameText.item(b.id,b.nom))).catch(() => {}));
       const t = document.createElement("span");
       t.className = "taux";
       t.textContent = taux;

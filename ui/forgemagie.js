@@ -57,7 +57,7 @@
     const l = (objet ? objet.lignes : []).map((x) => ({ ...x, exo: false }));
     for (const id of exos) {
       const e = EXOS.find((x) => x.effet === id);
-      if (e && !l.some((x) => x.effet === id)) l.push({ effet: id, nom: e.nom, min: 0, max: 0, poids: e.poids, exo: true });
+      if (e && !l.some((x) => x.effet === id)) l.push({ effet: id, nom: gameText.stat(e.nom), min: 0, max: 0, poids: e.poids, exo: true });
     }
     return l;
   }
@@ -413,9 +413,9 @@
     if(recents.length<2)return;
     zone.append(el("small","","Revoir un équipement • nouveau jet"));
     for(const o of recents.slice(1)){
-      const b=el("button","bouton-texte",o.nom);
+      const b=el("button","bouton-texte",gameText.item(o.id,o.nom));
       panierCommun.image(b,o.id);
-      b.onclick=()=>{++numero;clearTimeout(minuteur);resultats.replaceChildren();champ.value=o.nom;ouvrir(o.id)};
+      b.onclick=()=>{++numero;clearTimeout(minuteur);resultats.replaceChildren();champ.value=gameText.item(o.id,o.nom);ouvrir(o.id)};
       zone.append(b);
     }
   }
@@ -425,6 +425,7 @@
       const resultat=await invoke("fm_objet", { id });
       if(version!==derniereOuverture)return;
       objet=resultat;memoriserObjet(id);
+      if(gameText.en)objet={...objet,nom:gameText.item(id,objet.nom),lignes:objet.lignes.map(l=>({...l,nom:gameText.stat(l.nom)}))};
     } catch (e) { if(version!==derniereOuverture)return; zoneObjet.replaceChildren(el("p", "note", "Objet indisponible : " + e)); return; }
     valeurs = {}; cibles = {}; exos = []; puits = 0; historique = []; choisie = null;
     for (const l of objet.lignes) valeurs[l.effet] = Math.round((l.min + l.max) / 2);
@@ -443,7 +444,8 @@
       const t = champ.value.trim();
       if (t.length < 2) { resultats.replaceChildren(); return; }
       let liste = [];
-      try { liste = await invoke("fm_chercher", { texte: t }); } catch (e) { if(n!==numero)return; resultats.replaceChildren(el("li", "note", String(e))); return; }
+      try { const local=gameText.search(t,true);
+        liste = local.length?local.map(i=>({id:i.ankama_id,nom:i.name,niveau:i.level})):await invoke("fm_chercher", { texte: t }); } catch (e) { if(n!==numero)return; resultats.replaceChildren(el("li", "note", String(e))); return; }
       if (n !== numero) return;
       resultats.replaceChildren();
       if (!liste.length) resultats.append(el("li", "note", "Aucun équipement trouvé."));
@@ -452,8 +454,8 @@
         const b = el("button", "fm-resultat");
         if (o.image) { const img = el("img"); img.src = o.image; img.alt = ""; img.loading = "lazy"; img.addEventListener("error", () => img.remove()); b.append(img); }
         if(!o.image)panierCommun.image(b,o.id);
-        b.append(el("span", "", o.nom), el("span", "note", "niv. " + o.niveau));
-        b.addEventListener("click", () => { resultats.replaceChildren(); champ.value = o.nom; ouvrir(o.id); });
+        b.append(el("span", "", gameText.item(o.id,o.nom)), el("span", "note", "niv. " + o.niveau));
+        b.addEventListener("click", () => { resultats.replaceChildren(); champ.value = gameText.item(o.id,o.nom); ouvrir(o.id); });
         li.append(b);
         resultats.append(li);
       }

@@ -493,7 +493,7 @@
     if (specialites[id]) {specialite(id,lvl);return;}
     if (!details[id]) {
       zone.replaceChildren(el("p", "note", "Chargement des recettes du métier…"));
-      try { details[id] = await invoke("metier_detail", { id }); }
+      try { details[id] = gameText.profession(await invoke("metier_detail", { id })); }
       catch (err) { if(version!==revision)return; reessayer("Chargement impossible • "+err); return; }
       if (version!==revision || Number(choix.value) !== id) return;
     }
@@ -512,7 +512,7 @@
       for(const m of liste){
         if([75,78].includes(m.id))continue;
         if(ids?!ids.includes(m.id):groupes.some(([,g])=>g?.includes(m.id)))continue;
-        groupe.append(new Option(m.nom,String(m.id)));
+        groupe.append(new Option(gameText.en?(window.KOMPAGNON_EN?.[m.nom]||m.nom):m.nom,String(m.id)));
       }
       if(groupe.children.length)choix.append(groupe);
     }

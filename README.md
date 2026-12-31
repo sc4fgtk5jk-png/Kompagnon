@@ -16,18 +16,18 @@ The green dot marks the active window. The crown marks your leader. Click a char
 
 ## Check the party before you enter
 
-Search for **Bouftou Royal**, check the boss’s resistances and open the linked quests. See who still needs to finish a step. In **Quests → Tracking**, click the coordinates to center the map while keeping your guide open.
+Search for **Bouftou Royal** using the French dungeon name, check the boss’s resistances and open the linked quests. See who still needs to finish a step. In **Quests → Tracking**, click the coordinates to center the map while keeping your guide open.
 
 ![Dungeon gallery with boss portraits and game mode filters](docs/preview/078/hero-en.png)
 
 ## Is that belt worth buying?
 
-In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Strigide belt to the amulet gives **+110 Power** including the set bonus, at the cost of **16 Critical Resistance** at maximum rolls. Select **Changes only** to see what moved.
+In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Treadfast belt to the amulet gives **+110 Power** including the set bonus, at the cost of **16 Critical Resistance** at maximum rolls. Select **Changes only** to see what moved.
 
 <details>
 <summary>See the side-by-side gear comparison</summary>
 
-![Strigide gear comparison showing stats and resistances](docs/preview/078/gear-en.png)
+![Treadfast gear comparison showing stats and resistances](docs/preview/078/gear-en.png)
 
 </details>
 
@@ -35,7 +35,7 @@ In **Tools → Compare**, copy A to B and swap one piece. Here, adding the Strig
 
 Plan seven days of Almanax offerings for up to eight characters. Add offerings, keys and ingredients to the **Basket**. It combines duplicates and subtracts stock you’ve recorded. You enter prices manually.
 
-_Screenshots from 0.78.0 with sample characters. The English interface retains French game names and stat labels. Game art © Ankama via [DofusDB](https://dofusdb.fr) and [DofusDu.de](https://dofusdu.de). Gear totals exclude smithmagic, requirements and active effects._
+_Screenshots from 0.79.0 with sample characters. English item and stat labels use the [DofusDu.de](https://dofusdu.de) catalogue. Game art © Ankama via [DofusDB](https://dofusdb.fr) and [DofusDu.de](https://dofusdu.de). Gear totals exclude smithmagic, requirements and active effects._
 
 ## Get started on Windows
 

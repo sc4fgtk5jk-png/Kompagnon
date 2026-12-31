@@ -35,7 +35,18 @@
     if (!brut || !brut.trim()) return;
     const update = normal(brut).match(/^⬆ Nouvelle version ([0-9.]+) disponible\.$/);
     if (update) { n.nodeValue = "⬆ Version "+update[1]+" available."; return; }
-    const t = Object.hasOwn(dico,normal(brut)) ? dico[normal(brut)] : undefined;
+    const key=normal(brut);
+    let t = Object.hasOwn(dico,key) ? dico[key] : undefined;
+    if(t===undefined){
+      const dynamic=key.replace(/^Dégâts reçus : (.+) sur (.+) · réduction (.+)$/,"Damage taken · $1 of $2 · reduction $3")
+        .replace(/^joué · (.+) connecté$/,"played · $1 online")
+        .replace(/^Écran (\d+) (.+)$/,"Display $1 $2").replace(/ · principal$/," · primary")
+        .replace(/^🗓 Cette semaine · remise lundi à minuit, dans (.+)$/,"🗓 This week · resets Monday at midnight in $1")
+        .replace(/^niv\. (\d+)$/,"Lvl. $1").replace(/^niveau (\d+)$/,"Level $1")
+        .replace(/^Toutes les quêtes (\(\d+\))$/,"All quests $1")
+        .replace(/^dès le niveau (\d+)$/,"From level $1");
+      if(dynamic!==key)t=dynamic;
+    }
     if (t === undefined) return;
     const debut = brut.match(/^\s*/)[0], fin = brut.match(/\s*$/)[0];
     n.nodeValue = debut + t + fin;

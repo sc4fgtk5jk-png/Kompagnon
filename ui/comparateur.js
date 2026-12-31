@@ -33,7 +33,7 @@
   }
   const button=(p,name,fn)=>{const b=node(p,'button',name);b.type='button';b.onclick=fn;return b;};
   const form=node(root,'form','','eqRow'),query=node(form,'input');
-  query.placeholder=t('Nom en français · ex. Strigide','French item name · e.g. Strigide');
+  query.placeholder=t('Nom en français · ex. Strigide','Item name · e.g. Treadfast');
   query.maxLength=100;query.minLength=2;query.required=true;query.setAttribute('aria-label',query.placeholder);
   node(form,'button',t('Rechercher','Search')).type='submit';
   const msg=node(root,'div');msg.setAttribute('role','status');
@@ -48,7 +48,7 @@
     c.onchange=()=>{save({[id]:c.checked});c.checked=state[id];};
   }
   const builds=node(root,'div','','eqBuilds'),table=node(root,'table');
-  node(root,'small',t('DofusDu.de · Jets maximums par défaut. Bonus de panoplie inclus. Hors stats de base, conditions, effets actifs et forgemagie.','DofusDu.de · Maximum rolls by default. Includes set bonuses. Excludes character stats, conditions, active effects and smithmagic. Names and stats in French.'));
+  node(root,'small',t('DofusDu.de · Jets maximums par défaut. Bonus de panoplie inclus. Hors stats de base, conditions, effets actifs et forgemagie.','DofusDu.de · Maximum rolls by default. Includes set bonuses. Excludes character stats, conditions, active effects and smithmagic.'));
   let found=[],busy=false,seq=0;
   function save(patch){
     const next={...state,...patch};
@@ -63,7 +63,8 @@
     e.preventDefault();const n=++seq,texte=query.value.trim();
     found=[];show();msg.textContent=t('Recherche…','Searching…');
     try{
-      const data=await api('chercher_equipement',{texte});
+      const matches=gameText.search(texte);
+      const data=matches.length?matches:await api('chercher_equipement',{texte});
       if(n!==seq)return;
       found=data.filter(i=>slots.has(i.type?.name));
       msg.textContent=found.length?'':t('Aucun équipement trouvé.','No equipment found.');
@@ -75,13 +76,13 @@
     for(const i of found){
       const row=node(results,'div','','eqRow');
       window.panierCommun?.image(row,i.ankama_id);
-      node(row,'span',i.name+' · '+i.level);
+      node(row,'span',gameText.item(i.ankama_id,i.name)+' · '+i.level);
       for(const side of ['A','B']){
         const group=slots.get(i.type.name),same=state[side].filter(j=>slots.get(j.type)===group);
         const full=same.length>=limit(group),exists=same.some(j=>j.id===i.ankama_id);
         const b=button(row,(exists?'✓ ':full?'↻ ':'+ ')+side,async()=>{
           if(busy)return;
-          if(full&&!confirm(t('Remplacer ','Replace ')+same[0].name+' ('+side+') ?'))return;
+          if(full&&!confirm(t('Remplacer ','Replace ')+gameText.item(same[0].id,same[0].name)+' ('+side+') ?'))return;
           busy=true;render();msg.textContent=t('Chargement…','Loading…');
           const start=seq;
           try{
@@ -93,7 +94,7 @@
           finally{busy=false;render();}
         });
         b.disabled=busy||exists||(full&&limit(group)>1);
-        if(full&&!exists)b.title=limit(group)>1?t('Retire un objet de ce groupe','Remove an item first'):same[0].name;
+        if(full&&!exists)b.title=limit(group)>1?t('Retire un objet de ce groupe','Remove an item first'):gameText.item(same[0].id,same[0].name);
       }
     }
   }
@@ -105,17 +106,17 @@
     for(const i of state[side]){
       const row=node(box,'div','','eqRow');
       window.panierCommun?.image(row,i.id);
-      const details=node(row,'details');node(details,'summary',i.name);
-      for(const [name,a,b] of i.lines)node(details,'small',name+' '+a+(a===b?'':' … '+b));
-      button(row,'×',()=>save({[side]:state[side].filter(j=>j!==i)})).setAttribute('aria-label',t('Retirer ','Remove ')+i.name+' '+side);
+      const details=node(row,'details');node(details,'summary',gameText.item(i.id,i.name));
+      for(const [name,a,b] of i.lines)node(details,'small',gameText.stat(name)+' '+a+(a===b?'':' … '+b));
+      button(row,'×',()=>save({[side]:state[side].filter(j=>j!==i)})).setAttribute('aria-label',t('Retirer ','Remove ')+gameText.item(i.id,i.name)+' '+side);
       add(i.lines);
       if(i.set)sets.set(i.set.id,i.set);
     }
     for(const set of sets.values()){
       const n=state[side].filter(i=>i.set?.id===set.id).length,bonus=set.tiers[n];
       if(!bonus?.length)continue;
-      add(bonus);const d=node(box,'details');node(d,'summary',set.name+' × '+n);
-      for(const r of bonus)node(d,'small',r[0]+' '+r[state.low?1:2]);
+      add(bonus);const d=node(box,'details');node(d,'summary',gameText.set(set.id,set.name)+' × '+n);
+      for(const r of bonus)node(d,'small',gameText.stat(r[0])+' '+r[state.low?1:2]);
     }
     return stats;
   }
@@ -125,7 +126,7 @@
     copy.disabled=!state.A.length||busy;
     bar.querySelectorAll('button')[1].disabled=busy;
     builds.querySelectorAll('button').forEach(el=>el.disabled=busy);
-    const names=[...new Set([...a.keys(),...b.keys()])].sort((x,y)=>x.localeCompare(y,'fr'));
+    const names=[...new Set([...a.keys(),...b.keys()])].sort((x,y)=>gameText.stat(x).localeCompare(gameText.stat(y),en?'en':'fr'));
     for(const res of [false,true]){
       const rows=names.filter(k=>/résist/i.test(k)===res&&(!state.diff||(a.get(k)||0)!==(b.get(k)||0)));
       if(!rows.length)continue;
@@ -133,7 +134,7 @@
       for(const h of [res?t('Résistances','Resistances'):t('Caractéristiques','Stats'),'A','B','B − A'])node(head,'th',h);
       for(const k of rows){
         const row=node(table,'tr'),x=a.get(k)||0,y=b.get(k)||0,d=y-x;
-        node(row,'td',k);node(row,'td',x);node(row,'td',y);node(row,'td',(d>0?'+':'')+d,d>0?'gain':d<0?'loss':'');
+        node(row,'td',gameText.stat(k));node(row,'td',x);node(row,'td',y);node(row,'td',(d>0?'+':'')+d,d>0?'gain':d<0?'loss':'');
       }
     }
     if(!table.rows.length&&names.length)node(table,'caption',t('Aucun écart','No differences'));

@@ -2207,7 +2207,7 @@
     const d = new Date();
     const date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     try {
-      const a = await invoke("almanax", { date });
+      const a = await invoke("almanax", { date, english:localStorage.getItem("langue")==="en" });
       z.innerHTML = "";
       if (a.image) {
         const img = document.createElement("img");

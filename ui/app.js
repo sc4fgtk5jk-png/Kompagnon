@@ -706,6 +706,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.79.0", gameText.en ? ["English equipment search, stats, sets, ingredients and Almanax."] : ["Recherche en anglais, statistiques, panoplies, ingrédients et Almanax traduits."]],
   ["0.78.0", ["Outils → Comparateur · Compose deux équipements et compare les stats, résistances et bonus de panoplie.","Copie A dans B puis remplace un objet. Active Écarts seuls pour voir son impact."]],
   ["0.77.0", ["Double affichage · Clique sur + Carte dans Quêtes, Donjons ou Outils. La carte se place à droite dès 1 200 px, au-dessus sinon.","Quêtes → Suivi · Choisis ton personnage. Les coordonnées uniques centrent la carte sans modifier ta progression. Actualiser relit le guide."]],
   ["0.76.0", ["Panier commun par profil métier. Regroupe les ingrédients, butins, clés et offrandes. Le stock est déduit une seule fois.","Almanax → 7 jours. Sélectionne tes jours et prépare les quantités pour 1 à 8 personnages.","Icônes des objets et portraits des boss dans les fiches et les listes."]],
@@ -1377,7 +1378,7 @@ function dateLocale(offset = 0) {
 // 0 = aujourd'hui, 1 = demain, "semaine" = les 7 prochains jours (onglet retenu d'une fois sur l'autre).
 let almaJour = localStorage.getItem("alma-onglet") === "semaine" ? "semaine" : 0;
 
-const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const JOURS_COURTS = gameText.en ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 
 // « mer. 16 » à partir de « 2026-12-16 » (sans décalage de fuseau).
 function jourCourt(iso) {
@@ -1393,7 +1394,7 @@ async function copierOffrande(nom) {
 
 // Almanax de la semaine : une ligne compacte par jour (date, image, offrande, bonus), un seul appel réseau.
 async function afficherSemaine(corps) {
-  const jours = await invoke("almanax_semaine", { debut: dateLocale(0) });
+  const jours = await invoke("almanax_semaine", { english:gameText.en, debut: dateLocale(0) });
   corps.innerHTML = "";
   const liste = document.createElement("div");
   liste.className = "alma-semaine";
@@ -1422,8 +1423,8 @@ async function afficherSemaine(corps) {
     const off = document.createElement("button");
     off.className = "alma-offrande";
     off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
-    off.textContent = a.quantite + " × " + a.offrande;
-    off.addEventListener("click", () => copierOffrande(a.offrande));
+    off.textContent = a.quantite + " × " + gameText.item(a.item_id,a.offrande);
+    off.addEventListener("click", () => copierOffrande(gameText.item(a.item_id,a.offrande)));
     texte.append(off);
     if (a.bonus) {
       const b = document.createElement("div");
@@ -1447,7 +1448,7 @@ async function afficherSemaine(corps) {
   tout.addEventListener("click", async () => {
     const selected=selection();
     if(!selected.length)return;
-    const texteListe = selected.map((a) => jourCourt(a.date) + " : " + a.quantite + " × " + a.offrande).join("\n");
+    const texteListe = selected.map((a) => jourCourt(a.date) + " : " + a.quantite + " × " + gameText.item(a.item_id,a.offrande)).join("\n");
     try { await invoke("copier", { texte: texteListe }); message("Offrandes de la semaine copiées (" + selected.length + " jours)."); }
     catch (e) { message(e, "erreur"); }
   });
@@ -1487,7 +1488,7 @@ async function chargerAlmanax() {
     return;
   }
   try {
-    const a = await invoke("almanax", { date: dateLocale(almaJour) });
+    const a = await invoke("almanax", { english:gameText.en, date: dateLocale(almaJour) });
     corps.innerHTML = "";
     // Ligne offrande avec image de l'item
     const ligneOff = document.createElement("div");
@@ -1495,7 +1496,7 @@ async function chargerAlmanax() {
     if (a.image) {
       const img = document.createElement("img");
       img.src = a.image;
-      img.alt = a.offrande;
+      img.alt = gameText.item(a.item_id,a.offrande);
       img.className = "alma-item-img";
       img.width = 40;
       img.height = 40;
@@ -1505,25 +1506,25 @@ async function chargerAlmanax() {
     const off = document.createElement("button");
     off.className = "alma-offrande";
     off.title = "Copier le nom de l'offrande (pour la chercher en HDV)";
-    off.textContent = a.quantite + " × " + a.offrande;
-    off.addEventListener("click", () => copierOffrande(a.offrande));
+    off.textContent = a.quantite + " × " + gameText.item(a.item_id,a.offrande);
+    off.addEventListener("click", () => copierOffrande(gameText.item(a.item_id,a.offrande)));
     ligneOff.append(off);
     corps.append(ligneOff,panierCommun.action([{id:a.item_id,nom:a.offrande,quantite:a.quantite}]));
     if (almaJour === 0) {
       // La checklist du jour affiche l'offrande à côté de la tâche « Almanax ».
-      window.__offrandeDuJour = a.quantite + " × " + a.offrande;
+      window.__offrandeDuJour = a.quantite + " × " + gameText.item(a.item_id,a.offrande);
       window.dispatchEvent(new CustomEvent("almanax-du-jour", { detail: window.__offrandeDuJour }));
     }
     if (a.bonus) {
       const b = document.createElement("div");
       b.className = "alma-bonus";
-      b.textContent = "Bonus : " + a.bonus;
+      b.textContent = (gameText.en?"Bonus · ":"Bonus : ") + a.bonus;
       corps.append(b);
     }
     if (a.kamas) {
       const k = document.createElement("div");
       k.className = "alma-kamas";
-      k.textContent = "Récompense : " + a.kamas.toLocaleString("fr-FR") + " kamas";
+      k.textContent = (gameText.en?"Reward · ":"Récompense : ") + a.kamas.toLocaleString(gameText.en?"en-US":"fr-FR") + " kamas";
       corps.append(k);
     }
   } catch (e) {

@@ -32,7 +32,7 @@
      if(!integer(factor)||!items.length)throw Error();
      const rows=load();
      for(const i of items){
-       const x={id:i.id??0,nom:i.nom,quantite:i.quantite*factor};
+       const x={id:i.id??0,nom:gameText.original(i.id,i.nom),quantite:i.quantite*factor};
        if(!valid([x]))throw Error();
        const found=rows.find(y=>x.id&&y.id?x.id===y.id:x.nom.toLowerCase()===y.nom.toLowerCase());
        if(found){found.quantite+=x.quantite;found.id ||= x.id}
@@ -68,17 +68,17 @@
      const labels=[];
      for(const [index,x] of rows.entries()){
        const line=el('div','','course'),label=el('div'),q=el('input');
-       const status=el('small');labels.push(status);label.append(el('b',x.nom),status);
+       const status=el('small');labels.push(status);label.append(el('b',gameText.item(x.id,x.nom)),status);
        image(label,x.id);
        Object.assign(q,{type:'number',min:'1',max:'99999999',step:'1',value:String(x.quantite)});
-       q.setAttribute('aria-label',t('Quantité totale de ','Total quantity of ')+x.nom);
+       q.setAttribute('aria-label',t('Quantité totale de ','Total quantity of ')+gameText.item(x.id,x.nom));
        q.onchange=()=>{
          if(!integer(q.valueAsNumber)||!q.validity.valid){q.value=rows[index].quantite;return}
          const next=rows.slice();next[index]={...x,quantite:q.valueAsNumber};
          try{save(next);rows[index]=next[index];update()}catch{q.value=x.quantite;error()}
        };
        const remove=button('×',()=>commit(rows.filter((_,i)=>i!==index)));
-       remove.setAttribute('aria-label',t('Retirer ','Remove ')+x.nom);
+       remove.setAttribute('aria-label',t('Retirer ','Remove ')+gameText.item(x.id,x.nom));
        line.append(label,q,remove);list.append(line);
      }
      function update(){
@@ -88,7 +88,7 @@
        const have=integer(stock[x.id])?stock[x.id]:0,need=Math.max(0,x.quantite-have);
        labels[index].textContent=t('Stock ','Stock ')+have+t(' · À acheter ',' · Buy ')+need;
        if(need){
-         shopping.push(need+' × '+x.nom);
+         shopping.push(need+' × '+gameText.item(x.id,x.nom));
          if(Number.isSafeInteger(prices[x.id])&&prices[x.id]>=0)cost+=need*prices[x.id];else unknown++;
        }
      }
@@ -109,14 +109,14 @@
    const send=button('',()=>add(selected().map(item),+n.value));
    send.className='ajout-commun';
    const checks=lines.map((l,i)=>{
-     const c=el('input');c.type='checkbox';c.checked=true;c.setAttribute('aria-label',days[i].date+' · '+days[i].offrande);
+     const c=el('input');c.type='checkbox';c.checked=true;c.setAttribute('aria-label',days[i].date+' · '+gameText.item(days[i].item_id,days[i].offrande));
      l.prepend(c);c.onchange=update;return c;
    });
    function update(){
      const count=selected().length;
      send.disabled=!count;send.textContent=t('+ Panier · ','+ Basket · ')+count+t(' j',' d');
      info.textContent=days.length+'/7 '+t('jours disponibles','days available')+' · '+selected().reduce((s,a)=>s+a.quantite,0)*n.value+t(' objets',' items');
-     lines.forEach((l,i)=>{l.querySelector('.alma-offrande').textContent=days[i].quantite*n.value+' × '+days[i].offrande});
+     lines.forEach((l,i)=>{l.querySelector('.alma-offrande').textContent=days[i].quantite*n.value+' × '+gameText.item(days[i].item_id,days[i].offrande)});
    }
    n.onchange=update;
    n.value=String(Math.min(8,Math.max(1,Number(sessionStorage.getItem('alma-equipe'))||1)));

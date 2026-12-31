@@ -341,7 +341,7 @@
     // 4. Clé et monstres (niveau, PV, faiblesse, particularités).
     const autres = section("🗝 Clé et monstres", "df-autres");
     const cle = document.createElement("p");
-    cle.textContent = f.cle && f.cle.length ? "Clé : " + f.cle.map((c) => `${c[2]} × ${c[1] || "objet " + c[0]}`).join(", ") : "Pas de clé demandée.";
+    cle.textContent = f.cle && f.cle.length ? (gameText.en?"Key · ":"Clé : ") + f.cle.map((c) => `${c[2]} × ${gameText.item(c[0],c[1]) || (gameText.en?"item ":"objet ") + c[0]}`).join(", ") : "Pas de clé demandée.";
     autres.appendChild(cle);
     if(f.cle?.length){
       const keys=f.cle.map(([id,nom,quantite])=>({id,nom:nom||"Objet "+id,quantite}));

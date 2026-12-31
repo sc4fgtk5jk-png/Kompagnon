@@ -35,7 +35,7 @@ Dans **Outils → Comparateur**, copie A vers B et change une pièce. Ici, ajout
 
 Prépare sept jours d’Almanax pour huit personnages maximum. Ajoute les offrandes, les clés et les ingrédients au **Panier**. Il regroupe les doublons et déduit le stock que tu as saisi. Les prix sont manuels.
 
-_Captures de la 0.78.0 avec des personnages de démonstration. Visuels du jeu © Ankama via [DofusDB](https://dofusdb.fr) et [DofusDu.de](https://dofusdu.de). Le comparateur utilise les jets théoriques hors forgemagie, conditions et effets actifs._
+_Captures de la 0.79.0 avec des personnages de démonstration. Visuels du jeu © Ankama via [DofusDB](https://dofusdb.fr) et [DofusDu.de](https://dofusdu.de). Le comparateur utilise les jets théoriques hors forgemagie, conditions et effets actifs._
 
 ## Installer sur Windows
 
