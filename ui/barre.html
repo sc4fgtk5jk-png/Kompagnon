@@ -188,7 +188,23 @@
     return "";
   }
 
+  const labelsEn = {
+    carte:["Map","Toggle map"],quetes:["Guide","Toggle quest guide"],chasse:["Hunt","Toggle treasure hunt"],
+    pl:["Log","Toggle leveling log"],son:["Sound","Toggle audio mixer"],kompagnon:["Tizécaille","Open Tizécaille"],
+    vignettes:["Windows","Toggle window previews"],fantome:["Click-through","Disable click-through mode"]
+  };
+  const anglais=()=>document.documentElement.lang==="en";
+  function langueBarre(){
+    document.documentElement.lang=localStorage.getItem("langue")==="en"?"en":"fr";
+    document.querySelector(".poignee").title=anglais()?"Move bar":"Déplacer la barre";
+  }
+  langueBarre();
+  window.addEventListener("storage",e=>{if(e.key==="langue"){langueBarre();afficher()}});
   function bouton(id, def) {
+    if(anglais()){
+      const label=id==="donjon"?[donjon?.nom||"Dungeon",donjon?"Open dungeon guide":"Outside a dungeon"]:labelsEn[id];
+      if(label)def={...def,lib:label[0],titre:label[1]};
+    }
     const b = document.createElement("button");
     b.className = "outil";
     b.id = "b-" + id;
@@ -245,6 +261,10 @@
     document.getElementById("b-etat").textContent = { reduite: "◧", normale: "◨", etendue: "▣" }[etat];
     document.getElementById("b-etat").title = "Barre " + { reduite: "réduite", normale: "normale", etendue: "étendue" }[etat] + " (clic : état suivant)";
     document.getElementById("b-sens").textContent = config.barre_verticale ? "⇆" : "⇅";
+    if(anglais()){
+      document.getElementById("b-etat").title="Change bar size";
+      document.getElementById("b-sens").title=config.barre_verticale?"Horizontal bar":"Vertical bar";
+    }
     afficherOutils();
 
     const zone = document.getElementById("persos");
@@ -252,7 +272,7 @@
     // Seuls les persos connectés et actifs apparaissent dans la barre.
     const persos = config.persos.filter((x) => x.actif !== false && ouvert(x.nom));
     if (persos.length === 0) {
-      zone.innerHTML = '<span class="vide">Aucun perso</span>';
+      zone.innerHTML = '<span class="vide">' + (anglais()?"No characters":"Aucun perso") + '</span>';
     }
     document.body.classList.toggle("nombreux", persos.length > 4);
     // Repères visuels calculés sur l’équipe configurée, même après une déconnexion.
@@ -272,7 +292,7 @@
       b.title = p.nom;
       if (config.chef_fin && config.chef_fin === p.nom) {
         b.classList.add("chef-hud");
-        b.title += " · Chef";
+        b.title += anglais()?" · Leader":" · Chef";
       }
       b.setAttribute("aria-label", b.title);
       b.setAttribute("aria-pressed", String(p.nom === actif));

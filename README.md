@@ -36,6 +36,10 @@ _French UI with sample data. Game portraits via DofusDB, © Ankama._
 2. Run **Tizécaille.exe** with WebView2Loader.dll beside it.
 3. Connect your characters, select a leader in **Team** and check your shortcuts in **Settings**.
 
+Choose **English** or **Français** at first launch. Change it later in **Settings → Display**. Some labels and game data remain in French.
+
+![Language](docs/preview/langue.png)
+
 Already installed? Keep your shortcut. The Kompagnon archive supports updates for existing installations.
 
 ## Play across windows

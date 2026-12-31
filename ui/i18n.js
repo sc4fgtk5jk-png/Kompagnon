@@ -12,6 +12,19 @@
       setTimeout(() => location.reload(), 300);
     });
   }
+  const welcome = document.getElementById("welcome-language");
+  if (welcome && !["fr","en"].includes(localStorage.getItem("langue"))) {
+    welcome.hidden = false;
+    for (const button of welcome.querySelectorAll("[data-lang]")) {
+      button.onclick = () => {
+        const selected = button.dataset.lang;
+        localStorage.setItem("langue",selected);
+        welcome.hidden = true;
+        choix.value = selected;
+        if (selected !== langue) location.reload();
+      };
+    }
+  }
   const dico = window.KOMPAGNON_EN || {};
   if (langue !== "en") return;
 
@@ -20,7 +33,7 @@
   function traduireTexte(n) {
     const brut = n.nodeValue;
     if (!brut || !brut.trim()) return;
-    const t = dico[normal(brut)];
+    const t = Object.hasOwn(dico,normal(brut)) ? dico[normal(brut)] : undefined;
     if (t === undefined) return;
     const debut = brut.match(/^\s*/)[0], fin = brut.match(/\s*$/)[0];
     n.nodeValue = debut + t + fin;
@@ -28,7 +41,7 @@
   function traduireElement(el) {
     for (const a of ATTRS) {
       const v = el.getAttribute && el.getAttribute(a);
-      if (v && dico[normal(v)] !== undefined) el.setAttribute(a, dico[normal(v)]);
+      if (v && Object.hasOwn(dico,normal(v))) el.setAttribute(a, dico[normal(v)]);
     }
   }
   function traduire(racine) {

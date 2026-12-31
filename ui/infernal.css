@@ -260,3 +260,11 @@ body:not(.ancienne-interface) .panneau>section.outside-group,
   #home #quick{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
   #dashboard{grid-template-columns:1fr}
 }
+
+#welcome-language:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--or-sombre);border-radius:14px;background:linear-gradient(110deg,var(--carte-2),var(--carte));padding:12px 16px;margin-top:12px}
+#welcome-language strong,#welcome-language span{display:block}
+#welcome-language span{color:var(--texte-2)}
+#welcome-language div:last-child{display:flex;gap:8px;margin-left:auto}
+#welcome-language button{border:1px solid var(--or);background:var(--fond);color:var(--or-clair);padding:8px 15px;border-radius:10px;font-weight:650}
+#welcome-language button:is(:hover,:focus-visible){color:#24112c;background:var(--or)}
+@media(max-width:620px){#welcome-language div:last-child{width:100%}#welcome-language button{flex:1}}

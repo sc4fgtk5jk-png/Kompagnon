@@ -36,6 +36,10 @@ _Captures avec données de démonstration. Les portraits en jeu proviennent de D
 2. Lance **Tizécaille.exe** en conservant WebView2Loader.dll à côté.
 3. Connecte tes personnages, choisis ton chef dans **Équipe** et vérifie tes raccourcis dans **Réglages → Commandes**.
 
+Choisis **Français** ou **English** au premier lancement. Tu peux changer de langue dans **Réglages → Affichage**. Certains textes et les données de jeu restent en français.
+
+![Langue](docs/preview/langue.png)
+
 Déjà installé ? Garde ton raccourci. L’archive Kompagnon sert à la mise à jour des anciennes installations.
 
 > Tizécaille est un projet de fan, non officiel. Il n'est ni affilié ni approuvé par Ankama.
