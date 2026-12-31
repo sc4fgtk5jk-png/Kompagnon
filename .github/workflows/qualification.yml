@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [restauration]
+        scenario: [vierge, secours, incompatible, restauration]
     steps:
       - uses: actions/checkout@v4
       - name: Vérifier le ZIP public et son dossier racine

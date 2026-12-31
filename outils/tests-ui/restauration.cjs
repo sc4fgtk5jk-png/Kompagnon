@@ -102,6 +102,20 @@ async function run(){
   b.outils["metier-stock/Essai"]=JSON.stringify({123:9});
   const file=path.join(env.RUNNER_TEMP,"cible.json");
   write(file,b);
+  for(const [label,content,message] of [
+    ["fichier tronqué",JSON.stringify(b).slice(0,-4),"illisible ou tronqué"],
+    ["version incompatible",JSON.stringify({...b,version:999}),"Version de profil incompatible"]
+  ]){
+    phase(label);
+    const invalid=path.join(env.RUNNER_TEMP,"refus-"+content.length+".json");
+    fs.writeFileSync(invalid,content);
+    await p.locator("#profil-file").setInputFiles(invalid);
+    await p.waitForFunction(msg=>document.querySelector("#profil-status").textContent.includes(msg),message);
+    assert(await p.locator("#profil-preview").isHidden());
+    assert.equal(copies().length,0);
+    assert.equal(pid(),first.current);
+    assert.deepEqual(await snapshot(p),a);
+  }
   phase("annulation");
   await preview(p,file);
   assert.match(await p.textContent("#profil-summary"),/Noms communs • Essai-A/);
@@ -112,12 +126,18 @@ async function run(){
   const second=await restore(first,file,a);
   phase("comparaison B");
   assert.deepEqual(await snapshot(second.p),b);
+  assert.deepEqual(read(path.join(dir,"progression.json")),b.fichiers["progression.json"]);
+  assert.deepEqual(read(path.join(dir,"notes-persos.json")),b.fichiers["notes-persos.json"]);
+  assert.equal(read(config).opacite_barre,76);
   assert.equal(read(config).maj_auto,false);
   assert.equal(await second.p.evaluate(()=>localStorage.getItem("temoin-local")),"intact");
   phase("retour par copie de secours");
   const third=await restore(second,second.backup,b);
   phase("comparaison A");
   assert.deepEqual(await snapshot(third.p),a);
+  assert.deepEqual(read(path.join(dir,"progression.json")),a.fichiers["progression.json"]);
+  assert.deepEqual(read(path.join(dir,"notes-persos.json")),a.fichiers["notes-persos.json"]);
+  assert.equal(read(config).opacite_barre,86);
   assert.equal(read(config).maj_auto,false);
   assert.equal(await third.p.evaluate(()=>localStorage.getItem("temoin-local")),"intact");
   assert.equal(new Set([first.current,second.current,third.current]).size,3);
