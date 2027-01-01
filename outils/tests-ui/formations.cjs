@@ -16,7 +16,7 @@ await ctx.addInitScript({content:'('+fs.readFileSync('outils/tests-ui/stub.js','
 const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
 async function open(){
  await p.goto(url('ui/index.html').href);
- await p.click('[data-onglet=equipe]');
+ await p.click('button[data-onglet=equipe]');
  await p.click('#formations summary');
  await p.waitForSelector('#formation-membres input[value=Cra]');
 }
