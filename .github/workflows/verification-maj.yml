@@ -2,6 +2,11 @@ name: Test de mise à jour Windows
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      depuis:
+        description: "Version stable de départ sans v (vide pour la précédente)"
+        required: false
+        type: string
   pull_request:
     paths:
       - '.github/workflows/verification-maj.yml'
@@ -13,7 +18,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Mise à jour réelle depuis le ZIP stable précédent
+      - name: Mise à jour réelle depuis un ZIP stable
+        env:
+          DEPUIS: ${{ inputs.depuis }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -37,9 +44,20 @@ jobs:
             Write-Output 'Première version portable sous le nouveau nom. Transition manuelle, contrôle du ZIP uniquement.'
             exit 0
           }
-          $depart = $stable[1].tag_name
-          Get-VerifiedPortable $stable[1] 'test'
+          $source = $stable[1]
+          if ($env:DEPUIS) {
+            if ($env:DEPUIS -notmatch '^\d+\.\d+\.\d+$' -or [version]$env:DEPUIS -ge [version]$version) {
+              throw 'Version antérieure attendue'
+            }
+            $source = Invoke-RestMethod "https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/tags/v$env:DEPUIS"
+          }
+          if (!$source -or $source.prerelease -or $source.draft -or $source.assets.name -notcontains 'Tizecaille.zip') {
+            throw 'ZIP stable de départ absent'
+          }
+          $depart = $source.tag_name
+          Get-VerifiedPortable $source 'test'
           $exe = (Get-Item -LiteralPath "$dir/test/Tizécaille.exe").FullName
+          if ("v$((Get-Item $exe).VersionInfo.ProductVersion)" -ne $depart) { throw 'Version de départ incorrecte' }
           $profil = "$env:APPDATA/fr.organiseurdofus.app"
           if (Test-Path $profil) { throw 'Profil non vierge' }
           $log = "$profil/journal.txt"

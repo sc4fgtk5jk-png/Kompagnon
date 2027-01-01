@@ -34,7 +34,15 @@ assert(await p.isVisible('#section-carte'));
 await p.click('button[data-onglet=reglages]');
 assert(await p.isHidden('#section-carte'));
 await p.click('button[data-onglet=donjons]');
+// A visible map alone can also mean the standalone Map tab was restored.
+const checkDuo=async()=>{
+  await p.waitForSelector('body[data-onglet=donjons] #section-donjons');
+  assert.equal(await p.getAttribute('#duo-toggle','aria-pressed'),'true');
+  assert.deepEqual(await p.evaluate(()=>['onglet-principal','duo-carte'].map(k=>localStorage.getItem(k))),['donjons','1']);
+};
+await checkDuo();
 await p.reload();
+await checkDuo();
 assert(await p.isVisible('#section-carte'));
 await p.click('#duo-toggle');
 assert(await p.isHidden('#section-carte'));
