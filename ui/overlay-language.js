@@ -2,7 +2,7 @@
 // leaves in-progress forms, active timers and window state intact.
 (()=>{
   const attrs=['title','aria-label','placeholder'];
-  const skip='script,style,textarea,[contenteditable=true],[translate=no],.nom,.session-nom,.l-nom,.chip,#perso,#plan-who,.barre-persos,.nom-perso';
+  const skip='script,style,textarea,[contenteditable=true],[translate=no],.nom,.session-nom,.l-nom,.chip,#perso,#plan-who,.puce-perso,.nom-perso';
   const originals=new WeakMap();
   const heading=document.querySelector('title');
   let english=false;

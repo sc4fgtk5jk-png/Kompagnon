@@ -5,6 +5,7 @@
     type = field("type"), state = field("etat"), results = field("liste"), status = field("info");
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const key = () => "succes-v1/"+who.value;
+  const en=localStorage.getItem("langue")==="en";
   const pageSize = 24;
   let catalog, loading, progress = {}, page = 0, target, request = 0, unavailable=false;
   function add(parent,tag,text,cls) {
@@ -21,12 +22,28 @@
       script.onerror=()=>{loading=null;reject(Error("Catalogue indisponible."))};
       script.onload=()=>{
         catalog=window.catalogueSucces;
-        for(const a of catalog) a.search=norm([a.nom,a.desc,a.cat,...a.obj.map(x=>x[0]),...a.dj.map(x=>x[0])].join(" "));
-        for(const label of [...new Set(catalog.map(a=>a.cat))].sort((a,b)=>a.localeCompare(b,"fr")))
+        if(en && window.achievementEN){
+          catalog=catalog.map(a=>{
+            const tr=window.achievementEN[a.id];
+            if(!tr)return a;
+            const [nom,cat,desc,obj,dj]=tr;
+            const labels=(rows,translated)=>rows.map(([name,id],i)=>[translated[i]||name,id]);
+            return {...a,nom:nom||a.nom,cat:cat||a.cat,desc:desc||a.desc,
+              obj:labels(a.obj,obj),dj:labels(a.dj,dj),
+              original:[a.nom,a.desc,a.cat,...a.obj.map(x=>x[0]),...a.dj.map(x=>x[0])].join(" ")};
+          });
+        }
+        for(const a of catalog) a.search=norm([a.original||"",a.nom,a.desc,a.cat,...a.obj.map(x=>x[0]),...a.dj.map(x=>x[0])].join(" "));
+        for(const label of [...new Set(catalog.map(a=>a.cat))].sort((a,b)=>a.localeCompare(b,en?"en":"fr")))
           cat.add(new Option(label,label));
         resolve();
       };
-      document.head.append(script);
+      if(en && !window.achievementEN){
+        const lang=document.createElement("script");
+        lang.src="achievements-en.js";
+        lang.onload=lang.onerror=()=>document.head.append(script);
+        document.head.append(lang);
+      }else document.head.append(script);
     });
     return loading;
   }
@@ -73,7 +90,7 @@
     field("avant").disabled=!page;
     field("apres").disabled=page+1>=pages;
     const done=catalog.filter(a=>checked.has(a.id));
-    status.textContent=matches.length+" résultats · Page "+(page+1)+"/"+pages+" · "+done.length+" cochés · "+done.reduce((s,a)=>s+a.pts,0)+" pts";
+    status.textContent=matches.length+(en?" results · Page ":" résultats · Page ")+(page+1)+"/"+pages+" · "+done.length+(en?" completed · ":" cochés · ")+done.reduce((s,a)=>s+a.pts,0)+" pts";
     field("aide").textContent=unavailable?"Guide indisponible. Les coches de succès restent manuelles.":"Suivi manuel par personnage. ✓ indique les quêtes terminées dans ton guide. Les conditions affichées peuvent être partielles.";
     results.replaceChildren();
     for(const a of matches.slice(page*pageSize,page*pageSize+pageSize)){
@@ -88,7 +105,7 @@
       }
       const title=add(head,"div","","sc-title");
       add(title,"strong",a.nom);
-      add(title,"small",a.cat+" · Niv. "+a.lv+" · "+a.pts+" pts"+(a.compte?" · Compte":""));
+      add(title,"small",a.cat+(en?" · Level ":" · Niv. ")+a.lv+" · "+a.pts+(en&&a.pts===1?" pt":" pts")+(a.compte?(en?" · Account":" · Compte"):""));
       const label=add(head,"label","");
       const tick=add(label,"input","");
       tick.type="checkbox";tick.checked=checked.has(a.id);
@@ -109,13 +126,13 @@
       };
       if(a.desc)add(row,"p",a.desc);
       for(const [nom,id] of a.dj){
-        const b=add(row,"button","Donjon · "+nom,"bouton-texte");
+        const b=add(row,"button",(en?"Dungeon · ":"Donjon · ")+nom,"bouton-texte");
         b.onclick=()=>{window.choisirOnglet("donjons");window.ouvrirRubrique("section-donjons");window.__donjons.ouvrir(id)};
       }
       if(a.obj.length){
         const body=add(row,"details","");
         const quests=a.obj.filter(x=>x[1]);
-        add(body,"summary",quests.length?"Quêtes du guide · "+quests.filter(x=>completed.has(x[1])).length+"/"+quests.length+" terminées":"Objectifs · "+a.obj.length);
+        add(body,"summary",quests.length?(en?"Guide quests · ":"Quêtes du guide · ")+quests.filter(x=>completed.has(x[1])).length+"/"+quests.length+(en?" completed":" terminées"):(en?"Objectives · ":"Objectifs · ")+a.obj.length);
         for(const [txt,id] of a.obj){
           if(id)quest(body,txt,id,completed.has(id));else add(body,"div",txt,"aide");
         }
@@ -137,7 +154,7 @@
       const names=new Set([...(config.persos||[]).map(p=>p.nom).filter(Boolean),...Object.keys(progress)]);
       try{for(const k of Object.keys(localStorage))if(k.startsWith("succes-v1/"))names.add(k.slice(10))}catch{}
       if(!names.size)names.add("Sans perso");
-      who.replaceChildren(...[...names].map(n=>new Option(n,n)));
+      who.replaceChildren(...[...names].map(n=>new Option(en&&n==="Sans perso"?"No character":n,n)));
       if(names.has(selected))who.value=selected;
       render();
     }catch(e){status.textContent=e.message}

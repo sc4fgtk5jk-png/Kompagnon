@@ -7,6 +7,7 @@
   if (!$("section-bestiaire")) return;
   const invoke = window.__TAURI__.core.invoke;
   const ELEMENTS = { neutre: "⚪ Neutre", terre: "🟤 Terre", feu: "🔴 Feu", eau: "🔵 Eau", air: "🟢 Air" };
+  const familyName=name=>localStorage.getItem("langue")==="en" && Object.hasOwn(window.familyEN||{},name)?window.familyEN[name]:name;
   let familles = [];
   let charge = false;
   let monstres = [];
@@ -42,12 +43,12 @@
       if (f.groupe_nom !== groupe) {
         groupe = f.groupe_nom;
         og = document.createElement("optgroup");
-        og.label = groupe || "Autres";
+        og.label = familyName(groupe || "Autres");
         sel.append(og);
       }
       const o = document.createElement("option");
       o.value = String(f.id);
-      o.textContent = f.nom + " (" + f.monstres.length + ")";
+      o.textContent = familyName(f.nom) + " (" + f.monstres.length + ")";
       og.append(o);
     }
   }

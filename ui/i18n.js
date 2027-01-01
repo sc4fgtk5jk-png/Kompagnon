@@ -28,7 +28,7 @@
   const dico = window.KOMPAGNON_EN || {};
   if (langue !== "en") return;
 
-  const ATTRS = ["title", "placeholder", "aria-label"];
+  const ATTRS = ["title", "placeholder", "aria-label", "label"];
   const normal = (s) => s.replace(/\s+/g, " ").trim();
   function traduireTexte(n) {
     const brut = n.nodeValue;
@@ -58,12 +58,13 @@
     }
   }
   function traduire(racine) {
-    if (racine.nodeType === 3) return traduireTexte(racine);
+    if (racine.nodeType === 3) return racine.parentElement?.closest("textarea,script,style") ? undefined : traduireTexte(racine);
+    if (racine.nodeName === "TEXTAREA") return traduireElement(racine);
     if (racine.nodeType !== 1) return;
     if (racine.closest && racine.closest("script,style,textarea")) return;
     traduireElement(racine);
     const w = document.createTreeWalker(racine, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))
+      acceptNode: (n) => n.nodeType===3 && n.parentElement?.matches("textarea") ? NodeFilter.FILTER_REJECT : (n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName))
         ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     let n;
