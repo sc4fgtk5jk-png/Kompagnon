@@ -50,6 +50,7 @@ jobs:
           "$CHROME" --version
           # L'ancien parcours injectait des clics et des frappes. Contrôler sa syntaxe uniquement.
           node --check outils/tests-ui/run.js
+          node outils/verifier-catalogues.cjs
           node outils/tests-ui/mesurer.cjs
           node outils/tests-ui/idle.cjs
           node outils/tests-ui/cycles-overlays.cjs

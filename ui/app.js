@@ -712,6 +712,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.99.0", gameText.en ? ["Candidate for 1.0. Automated checks now cross-check achievement translations, quests and dungeon links. Group guidance remains available for 13 objectives awaiting individual confirmation. Real combat and mixed-DPI checks are pending."] : ["Candidate pour la 1.0. Contrôle croisé des succès, traductions, quêtes et liens de donjons. Guidage collectif conservé pour 13 objectifs à confirmer individuellement. Essais en combat et entre écrans à échelles différentes en attente."]],
   ["0.90.0", gameText.en ? ["Hidden quest panels pause periodic progress reads and refresh when reopened. Profile imports reject duplicate destinations. Added tests for recovery and overlay visibility."] : ["Les rubriques de quêtes masquées suspendent les lectures périodiques et se rafraîchissent à la réouverture. Import de profils protégé contre les doublons. Tests de récupération et de visibilité des overlays renforcés."]],
   ["0.82.0", gameText.en ? ["Team → Roster → Team setup. Review your characters, leader and combat preferences in three steps."] : ["Équipe → Effectif → Assistant. Vérifie tes personnages, ton chef et tes préférences de combat en trois étapes."]],
   ["0.81.0", gameText.en ? ["Clearer navigation, more compact timers and farming, and side-by-side calculators on wide screens."] : ["Navigation plus lisible, minuteurs et farm plus compacts, calculateurs côte à côte sur grand écran."]],
