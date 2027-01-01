@@ -51,6 +51,8 @@ jobs:
           # L'ancien parcours injectait des clics et des frappes. Contrôler sa syntaxe uniquement.
           node --check outils/tests-ui/run.js
           node outils/tests-ui/mesurer.cjs
+          node outils/tests-ui/idle.cjs
+          node outils/tests-ui/cycles-overlays.cjs
           node outils/tests-ui/ecrans.cjs
           node outils/tests-ui/diagnostic.cjs
           node outils/tests-ui/portraits.cjs

@@ -200,7 +200,13 @@ pub fn importer_lot(d: &Path, lot: &[(&str, &Value, &Value)]) -> Result<(), Stri
 }
 
 fn appliquer_lot(d: &Path, lot: &[(&str, &Value, &Value)], ecrire: impl Fn(&Path,&str,&Value) -> io::Result<()>) -> Result<(), String> {
-    let verrous: Vec<_> = lot.iter().map(|(nom,_,_)| verrou(d,nom)).collect();
+    // Un ordre de verrouillage unique, indépendant de l'ordre de publication.
+    let mut noms: Vec<_> = lot.iter().map(|&(nom, _, _)| nom).collect();
+    noms.sort_unstable();
+    if noms.windows(2).any(|pair| pair[0] == pair[1]) {
+        return Err("Destination répétée dans le profil".into());
+    }
+    let verrous: Vec<_> = noms.into_iter().map(|nom| verrou(d, nom)).collect();
     let _gardes: Vec<_> = verrous.iter().map(|v| v.lock().unwrap_or_else(|e|e.into_inner())).collect();
     let mut originaux = Vec::new();
     for &(nom, ancien, nouveau) in lot {
@@ -305,6 +311,27 @@ mod tests {
         fs::create_dir(&d).unwrap();
         test(&d);
         fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn import_sans_ecrasement_sur_doublon_ou_conflit() {
+        profil(|d| {
+            let initial = serde_json::json!({});
+            let recent = serde_json::json!({"Cra":{"faits":[1]}});
+            let futur = serde_json::json!({"Eni":{"faits":[2]}});
+            ecrire(d, "progression.json", &initial).unwrap();
+            ecrire(d, "progression.json", &recent).unwrap();
+            let entree = ("progression.json", &recent, &futur);
+            assert!(importer_lot(d, &[entree, entree]).is_err());
+            let lot = [
+                ("pl.json", &initial, &serde_json::json!({"archives":[]})),
+                ("progression.json", &initial, &futur),
+            ];
+            assert!(importer_lot(d, &lot).is_err());
+            assert!(!d.join("pl.json").exists());
+            assert_eq!(json_lu(d,"progression.json"), recent);
+            assert_eq!(json_lu(d,"progression.json.bak"), initial);
+        });
     }
 
     fn json_lu(d: &Path, nom: &str) -> Value {

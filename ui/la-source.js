@@ -68,7 +68,6 @@
     afficher();
   }
   invoke("donjons_la_source").then((v) => { donnees = v; rafraichir(); }).catch(() => {});
-  setInterval(rafraichir, 15000);
-  window.addEventListener("focus", rafraichir);
+  window.refreshQuestPanel("section-la-source", rafraichir);
   window.__laSource = { rafraichir };
 })();

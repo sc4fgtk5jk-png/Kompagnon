@@ -154,7 +154,6 @@
   }
   choix.addEventListener("change", () => { persoChoisi = choix.value; afficher(); });
   rafraichir();
-  setInterval(rafraichir, 15000);
-  window.addEventListener("focus", rafraichir);
+  window.refreshQuestPanel("section-dofus", rafraichir);
   window.__guideDofus = { rafraichir };
 })();
