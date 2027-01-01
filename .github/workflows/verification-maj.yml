@@ -46,37 +46,7 @@ jobs:
           }
           $source = $stable[1]
           if ($env:DEPUIS) {
-            if ($env:DEPUIS -notmatch '^\d+\.\d+\.\d+
-          $exe = (Get-Item -LiteralPath "$dir/test/Tizécaille.exe").FullName
-          if ("v$((Get-Item $exe).VersionInfo.ProductVersion)" -ne $depart) { throw 'Version de départ incorrecte' }
-          $profil = "$env:APPDATA/fr.organiseurdofus.app"
-          if (Test-Path $profil) { throw 'Profil non vierge' }
-          $log = "$profil/journal.txt"
-          # Attendre la diffusion de la version stable sur le point de contrôle utilisé par le client.
-          for ($j=0; $j -lt 12; $j++) {
-            $latest = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest' -Headers @{Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
-            if ($latest.tag_name -eq "v$version") { break }
-            Start-Sleep 8
-          }
-          if ($latest.tag_name -ne "v$version") { throw 'Version stable non visible' }
-          $old = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
-          for ($i=0; $i -lt 100; $i++) {
-            Start-Sleep 2
-            if (!(Test-Path $log)) { continue }
-            $lines = Get-Content $log -Raw
-            if ($old.HasExited -and $lines.Contains("Mise à jour vers $version installée") -and $lines.Contains("Démarrage de Kompagnon $version")) {
-              Start-Sleep 10
-              $new = Get-Process -Name Tizécaille | Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 -and $_.Responding }
-              if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Exécutable différent du ZIP officiel' }
-              if (!$new) { throw 'Fenêtre mise à jour absente ou sans réponse' }
-              Write-Output "Version active $($new.MainModule.FileVersionInfo.ProductVersion), fenêtre réactive, SHA-256 $hash"
-              Write-Output "Installation automatique et redémarrage confirmés de $depart vers $version. Exécutable identique au ZIP public."
-              exit 0
-            }
-          }
-          if (Test-Path $log) { Select-String -Path $log -Pattern 'Mise à jour|Démarrage de Kompagnon' }
-          throw 'Mise à jour non confirmée dans le délai prévu'
- -or [version]$env:DEPUIS -ge [version]$version) {
+            if ($env:DEPUIS -notmatch '^\d+\.\d+\.\d+$' -or [version]$env:DEPUIS -ge [version]$version) {
               throw 'Version antérieure attendue'
             }
             $source = Invoke-RestMethod "https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/tags/v$env:DEPUIS"
@@ -87,6 +57,7 @@ jobs:
           $depart = $source.tag_name
           Get-VerifiedPortable $source 'test'
           $exe = (Get-Item -LiteralPath "$dir/test/Tizécaille.exe").FullName
+          if ("v$((Get-Item $exe).VersionInfo.ProductVersion)" -ne $depart) { throw 'Version de départ incorrecte' }
           $profil = "$env:APPDATA/fr.organiseurdofus.app"
           if (Test-Path $profil) { throw 'Profil non vierge' }
           $log = "$profil/journal.txt"
