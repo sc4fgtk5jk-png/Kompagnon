@@ -1,4 +1,8 @@
-# Tizécaille · Validation avant la 1.0
+# Tizécaille · Validation de la 1.0
+
+**Essai réalisé sur la 0.99.0 à Astrub, en [6, -19]** — Victoire à quatre en deux tours. Le chef jouait en deuxième position. Cinq passages automatiques de 103 à 178 ms, ordre appris au deuxième tour et retour au chef à la détection du bilan. La réutilisation au combat suivant et les autres scénarios restent à confirmer.
+
+## Fiche pour les prochains essais
 
 Version testée ______   Date ______   Windows ______   Échelles et écrans ______
 
