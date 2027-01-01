@@ -3,15 +3,16 @@ $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true') { throw 'Machine isolée requise' }
 if (Test-Path "$env:APPDATA/fr.organiseurdofus.app") { throw 'Profil non vierge' }
 $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-$release = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Kompagnon/releases/latest'
+$release = Invoke-RestMethod 'https://api.github.com/repos/sc4fgtk5jk-png/Tizecaille-Organizer-Dofus-3-Overlays-/releases/latest'
 if ($release.tag_name -ne "v$v" -or $release.prerelease) { throw 'Version stable différente' }
-$asset = $release.assets | Where-Object name -eq "Kompagnon-$v-Windows.zip"
+$asset = $release.assets | Where-Object name -eq "Tizecaille.zip"
 $zip = "$env:RUNNER_TEMP/portable.zip"
 Invoke-WebRequest $asset.browser_download_url -OutFile $zip
 if ("sha256:$((Get-FileHash $zip).Hash)" -ne $asset.digest) { throw 'Empreinte invalide' }
 Expand-Archive $zip "$env:RUNNER_TEMP/portable"
-$dir = "$env:RUNNER_TEMP/portable/Kompagnon-$v"
-$main = Start-Process "$dir/Kompagnon.exe" -WorkingDirectory $dir -PassThru
+$dir = "$env:RUNNER_TEMP/portable"
+if (!(Test-Path "$dir/WebView2Loader.dll") -or (Get-Item "$dir/Tizécaille.exe").VersionInfo.ProductVersion -ne $v) { throw 'Archive inattendue' }
+$main = Start-Process "$dir/Tizécaille.exe" -WorkingDirectory $dir -PassThru
 function Lire-Echantillon {
     $main.Refresh()
     if ($main.HasExited -or !$main.Responding -or !$main.MainWindowHandle) { throw 'Fenêtre inactive' }
