@@ -289,8 +289,10 @@ async function enregistrer() {
     await invoke("enregistrer_config", { config });
     message("Enregistré : les raccourcis sont actifs.");
     tout_afficher();
+    return true;
   } catch (e) {
     message(e, "erreur");
+    return false;
   }
 }
 
@@ -513,6 +515,10 @@ async function demarrer() {
   if (bDossier) bDossier.addEventListener("click", () => invoke("ouvrir_dossier_config").catch((e) => message(e, "erreur")));
 
   await actualiser();
+  if (!derniereErreur) {
+    document.body.dataset.setupReady="1";
+    document.dispatchEvent(new Event("setup-ready"));
+  }
   if (config.annonce_tour) prechargerAnnonces();
   chargerAlmanax();
   vientDEtreMisAJour = await annoncerMiseAJour();
@@ -706,6 +712,7 @@ function essayerAnnonce() {
 
 // Nouveautés récentes, affichées par le bouton « Quoi de neuf ».
 const QUOI_DE_NEUF = [
+  ["0.82.0", gameText.en ? ["Team → Roster → Team setup. Review your characters, leader and combat preferences in three steps."] : ["Équipe → Effectif → Assistant. Vérifie tes personnages, ton chef et tes préférences de combat en trois étapes."]],
   ["0.81.0", gameText.en ? ["Clearer navigation, more compact timers and farming, and side-by-side calculators on wide screens."] : ["Navigation plus lisible, minuteurs et farm plus compacts, calculateurs côte à côte sur grand écran."]],
   ["0.80.0", gameText.en ? ["Search achievements in English or French. Explore objectives and monster families in English."] : ["Recherche de succès bilingue, objectifs et familles du bestiaire en anglais."]],
   ["0.79.3", gameText.en ? ["Search quests in English. Read translated objectives, NPC dialogue and route messages."] : ["Le guide anglais utilise les titres, étapes, objectifs et dialogues disponibles dans DofusDB."]],

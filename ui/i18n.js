@@ -19,7 +19,9 @@
       button.onclick = () => {
         const selected = button.dataset.lang;
         localStorage.setItem("langue",selected);
+        localStorage.setItem("setup-offer","1");
         welcome.hidden = true;
+        document.dispatchEvent(new Event("setup-language"));
         choix.value = selected;
         if (selected !== langue) location.reload();
       };
@@ -58,13 +60,14 @@
     }
   }
   function traduire(racine) {
+    if ((racine.parentElement || racine).closest?.("#team-setup")) return;
     if (racine.nodeType === 3) return racine.parentElement?.closest("textarea,script,style") ? undefined : traduireTexte(racine);
     if (racine.nodeName === "TEXTAREA") return traduireElement(racine);
     if (racine.nodeType !== 1) return;
     if (racine.closest && racine.closest("script,style,textarea")) return;
     traduireElement(racine);
     const w = document.createTreeWalker(racine, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => n.nodeType===3 && n.parentElement?.matches("textarea") ? NodeFilter.FILTER_REJECT : (n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName))
+      acceptNode: (n) => n.id==="team-setup" ? NodeFilter.FILTER_REJECT : n.nodeType===3 && n.parentElement?.matches("textarea") ? NodeFilter.FILTER_REJECT : (n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName))
         ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     let n;

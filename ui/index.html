@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="duo.css">
   <link rel="stylesheet" href="comparateur.css">
   <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="setup.css">
   <script src="catalog-en.js"></script>
   <script src="apparence.js"></script>
 </head>
@@ -35,7 +36,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.81.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.82.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -44,6 +45,30 @@
     <button class="onglet" role="tab" data-onglet="outils" title="Minuteurs, carnet de farm, métiers, calculateurs (Ctrl+5)"><span class="onglet-ico">🧰</span><span>Outils</span><span class="pastille" id="pastille-outils" hidden></span></button>
     <button class="onglet" role="tab" data-onglet="reglages" title="Son, raccourcis, affichage, barre, mises à jour, dépannage (Ctrl+6)"><span class="onglet-ico">⚙</span><span>Réglages</span></button>
   </nav></aside>
+  <div id="setup-invite" hidden>
+    <div><strong id="setup-offer"></strong><p id="setup-intro"></p></div>
+    <button id="setup-start" class="principal"></button><button id="setup-later" class="lien"></button>
+  </div>
+  <dialog id="team-setup" aria-labelledby="setup-title">
+    <header><img src="oeuf.png" alt=""><div><small id="setup-count"></small><h2 id="setup-title" tabindex="-1"></h2></div></header>
+    <progress id="setup-progress" aria-labelledby="setup-count" max="3" value="1"></progress>
+    <article>
+      <p id="setup-status"></p><div id="setup-list" class="setup-rows"></div>
+      <button id="setup-refresh"></button>
+    </article>
+    <article hidden>
+      <label id="setup-label" for="setup-leader"></label>
+      <select id="setup-leader" aria-describedby="setup-hint"></select>
+      <p id="setup-hint"></p>
+      <label><input id="setup-switch" type="checkbox" aria-describedby="setup-switch-help"><span id="setup-switch-label"></span></label>
+      <p id="setup-switch-help"></p>
+      <label><input id="setup-order" type="checkbox" aria-describedby="setup-order-help"><span id="setup-order-label"></span></label>
+      <p id="setup-order-help"></p>
+    </article>
+    <article hidden><div id="setup-summary" class="setup-rows"></div><p id="setup-save-help"></p></article>
+    <div id="setup-error" role="alert"></div>
+    <footer><button id="setup-cancel" class="lien"></button><button id="setup-prev"></button><button id="setup-next" class="principal"></button></footer>
+  </dialog>
   <nav id="groups" aria-label="Rubriques"></nav>
   <dialog id="finder" aria-labelledby="finder-title">
     <div><strong id="finder-title">Rechercher dans Tizécaille</strong><button id="close-find" aria-label="Fermer">×</button></div>
@@ -199,6 +224,7 @@
     <section id="section-team">
       <div class="entete-section">
         <h2>Ma team</h2>
+        <button id="setup-launch" disabled></button>
         <button id="actualiser">Actualiser</button>
       </div>
       <p class="aide">Les personnages connectés apparaissent ici. Ajuste leur ordre avec les flèches, puis enregistre ton équipe.</p>
@@ -770,6 +796,7 @@
 <script src="eclaireur.js"></script>
 <script src="infernal.js"></script>
 <script src="overlay-en.js"></script>
+<script src="setup.js"></script>
 <script src="i18n.js"></script>
 <script src="duo.js"></script>
 </body>
