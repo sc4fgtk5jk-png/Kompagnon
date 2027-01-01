@@ -22,6 +22,23 @@
     arrow:'M4 12H20M14 6L20 12L14 18',
     crown:'M2 6L7 11L12 4L17 11L22 6L19 18H5ZM6 21H18'
   };
+  Object.assign(paths,{
+    team:paths.equipe,combat:paths.donjons,'equipe-code':paths.crown,
+    gardien:'M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM8 12L11 15L16 9',
+    temps:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M12 6V12L16 15',
+    succes:'M6 3H18V9Q18 16 12 16Q6 16 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V21M8 21H16',
+    dofus:'M20 14C20 24 4 24 4 14C4 8 9 2 12 2S20 8 20 14ZM8 13L12 9L16 13L12 17Z',
+    checklist:'M3 5L5 7L8 3M11 5H21M3 12L5 14L8 10M11 12H21M3 19L5 21L8 17M11 19H21',
+    bestiaire:'M6 13Q12 4 18 13T12 20Q1 23 6 13ZM3 8a1.5 2 0 1 0 .1 0M9 3a1.5 2 0 1 0 .1 0M15 3a1.5 2 0 1 0 .1 0M21 8a1.5 2 0 1 0 .1 0',
+    minuteurs:'M21 14a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 5V2M9 2H15M18 7L21 4M12 14L16 10',
+    farm:'M3 21L16 8M7 17Q1 3 22 2Q21 23 7 17Z',
+    comparateur:'M2 5H9V19H2ZM15 5H22V19H15ZM12 2V22',
+    calculateurs:'M5 2H19V22H5ZM8 6H16M8 11H9M12 11H13M16 11H16.1M8 16H9M12 16H13M16 16H16.1',
+    raccourcis:'M2 5H22V19H2ZM6 10H7M10 10H11M14 10H15M18 10H18.1M8 15H16',
+    affichage:'M2 3H22V17H2ZM12 17V21M7 21H17',fermeture:paths.reglages,
+    maj:'M12 2V15M6 9L12 15L18 9M3 15V21H21V15',
+    depannage:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3L12 14M12 18V17'
+  });
   function icon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');
@@ -204,6 +221,7 @@
       const b=document.createElement('button');
       b.textContent=t(group[0],group[1]);
       b.dataset.group=keys(group)[0];
+      b.prepend(icon(b.dataset.group));
       b.setAttribute('aria-pressed',String(group===current));
       b.onclick=()=>{
         showGroups(b.dataset.group);

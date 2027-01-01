@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="panier.css">
   <link rel="stylesheet" href="duo.css">
   <link rel="stylesheet" href="comparateur.css">
+  <link rel="stylesheet" href="layout.css">
   <script src="catalog-en.js"></script>
   <script src="apparence.js"></script>
 </head>
@@ -34,7 +35,7 @@
   <div id="banniere-maj" class="banniere-maj" style="display:none"></div>
   <div id="panneau-neuf" class="panneau-neuf" style="display:none"></div>
 
-  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.80.0</button></b></div>
+  <aside id="rail"><div class="brand"><img src="oeuf.png" alt=""><b>Tizécaille<button id="version" title="Mises à jour">v0.81.0</button></b></div>
   <nav aria-orientation="vertical" class="onglets" id="onglets" role="tablist" aria-label="Rubriques"><button id="home-nav" role="tab" data-onglet="accueil"><span class="onglet-ico"></span><span>Accueil</span></button>
     <button class="onglet" role="tab" data-onglet="carte" title="Mini-map et recherche (Ctrl+1)"><span class="onglet-ico">🗺</span><span>Carte</span></button>
     <button class="onglet" role="tab" data-onglet="quetes" title="Guide de quêtes, chasse au trésor, Almanax et checklist du jour (Ctrl+2)"><span class="onglet-ico">📜</span><span>Quêtes</span><span class="pastille" id="pastille-journee" hidden></span></button>
@@ -410,6 +411,7 @@
     </section>
     <section id="section-calculateurs" data-resume="Coût d'un craft, dégâts après résistances.">
       <h2>🧮 Calculateurs</h2>
+      <div class="calc-pair"><div class="calc-card">
       <h3>Coût d'un craft</h3>
       <div class="calc-ligne">
         <label class="field-title" for="calc-objet">Objet à fabriquer</label><input id="calc-objet" placeholder="3 lettres minimum" autocomplete="off" spellcheck="false">
@@ -418,6 +420,7 @@
       <ul id="calc-resultats" class="calc-resultats"></ul>
       <div id="calc-recette" hidden></div>
       <p class="aide">Recette : données du jeu (DofusDB, licence LPNC-IA 1.0). Les prix, c'est toi qui les mets (ceux de ton serveur) ; Tizécaille s'en souvient pour les prochains calculs.</p>
+      </div><div class="calc-card">
       <h3>Dégâts après résistances</h3>
       <div class="calc-ligne">
         <label>Dégâts du coup <input id="calc-degats" type="number" min="0" value="1000"></label>
@@ -426,6 +429,7 @@
         <label class="case"><input type="checkbox" id="calc-joueur" checked> Cible = joueur (plafond 50 %)</label>
       </div>
       <p id="calc-degats-resultat" class="calc-resultat"></p>
+      </div></div>
     </section>
 
 

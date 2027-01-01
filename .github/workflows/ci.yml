@@ -70,6 +70,7 @@ jobs:
           node outils/tests-ui/overlays-en.cjs
           node outils/tests-ui/quests-en.cjs
           node outils/tests-ui/audit-en.cjs
+          node outils/tests-ui/layout.cjs
           node outils/tests-ui/reprise.cjs --hors-ligne
       - uses: actions/upload-artifact@v4
         if: always()
